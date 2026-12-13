@@ -61,7 +61,8 @@ p{margin:0;color:var(--doux)}
 .cartes{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;width:100%}
 .cartes button{flex:1 1 180px;height:clamp(70px,16vh,130px);display:flex;align-items:flex-end;padding:10px 14px;border:3px solid #ffffff33;border-radius:12px;font-family:"Teko","Chakra Petch",sans-serif;font-size:26px;text-transform:uppercase;letter-spacing:.06em;color:#fff;text-shadow:0 2px 6px #000}
 .cartes button.actif{border-color:var(--or);box-shadow:0 0 22px #f2c14e77}
-.z-foret{background:linear-gradient(#4f7397,#2f5a38 60%,#14260f)}.z-desert{background:linear-gradient(#8a9a45,#c3a45a 55%,#6b4e22)}.z-neige{background:linear-gradient(#5c85bd,#dbe7f3 55%,#6f86a3)}
+.cartes button small{display:block;font:600 11px "Inter",sans-serif;letter-spacing:.04em;text-transform:none}.cartes button span{text-align:left;line-height:1}.cartes button:disabled{filter:grayscale(.8) brightness(.55);cursor:default}
+.zones .cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.zones .cartes button{height:clamp(66px,14vh,110px);font-size:21px}
 .braises{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .braises i{position:absolute;bottom:-10px;width:var(--t);height:var(--t);border-radius:50%;background:#ffb04a;box-shadow:0 0 8px 2px #ff7a1a;animation:monte linear infinite}
 @keyframes monte{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(var(--d),-80vh);opacity:0}}
@@ -110,6 +111,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 <div id="viseur"></div>
 <div id="etatJ" class="boite">
   <div class="t">Chasseur niveau <span id="hNiv">1</span></div>
+  <div id="hZone" style="color:var(--doux);font-size:12px"></div>
   <div>Vie <span id="hVie"></span></div><div class="barre"><i id="bVie" style="background:var(--vie)"></i></div>
   <div>Expérience <span id="hXp"></span></div><div class="barre"><i id="bXp" style="background:var(--xp)"></i></div>
   <div class="barre" style="height:4px"><i id="bEnd" style="background:#9fd672"></i></div>
@@ -138,21 +140,83 @@ const ARMES=[
  {nom:"Revolver",prix:250,deg:25,cad:.45,charg:6,rech:1.4,portee:34,plombs:1},
  {nom:"Mitraillette",prix:750,deg:40,cad:.18,charg:30,rech:1.6,portee:28,plombs:1},
  {nom:"Fusil à pompe",prix:1500,deg:85,cad:.8,charg:6,rech:2,portee:18,plombs:5},
- {nom:"Fusil d'assaut",prix:3500,deg:120,cad:.14,charg:30,rech:1.8,portee:40,plombs:1}
+ {nom:"Fusil d'assaut",prix:3500,deg:120,cad:.14,charg:30,rech:1.8,portee:40,plombs:1},
+ /* une arme par nouvelle zone : « zone » indique à partir de laquelle le marchand la vend */
+ {nom:"Carabine de chasse",prix:8000,deg:420,cad:.38,charg:12,rech:1.6,portee:48,plombs:1,zone:2,son:"revolver",teinte:0x8a6a45},
+ {nom:"Fusil à givre",prix:18000,deg:240,cad:.16,charg:35,rech:1.7,portee:40,plombs:1,zone:3,son:"assaut",teinte:0x6fb8e0},
+ {nom:"Double canon toxique",prix:35000,deg:1400,cad:.7,charg:8,rech:1.9,portee:22,plombs:6,zone:4,son:"pompe",teinte:0x6c9a3a},
+ {nom:"Lance-braise",prix:65000,deg:380,cad:.13,charg:45,rech:1.9,portee:36,plombs:1,zone:5,son:"mitraillette",teinte:0xd0602a},
+ {nom:"Canon des ruines",prix:120000,deg:2300,cad:.55,charg:10,rech:1.8,portee:45,plombs:1,zone:6,son:"revolver",teinte:0xb09a5a},
+ {nom:"Fusil de cristal",prix:210000,deg:850,cad:.14,charg:40,rech:1.6,portee:45,plombs:1,zone:7,son:"assaut",teinte:0xb060e0},
+ {nom:"Arquebuse fantôme",prix:360000,deg:8500,cad:.9,charg:6,rech:2,portee:26,plombs:7,zone:8,son:"pompe",teinte:0x9fb4c0},
+ {nom:"Fusil des abysses",prix:600000,deg:1800,cad:.12,charg:50,rech:1.7,portee:46,plombs:1,zone:9,son:"mitraillette",teinte:0x4a3a8a},
+ {nom:"Tueur de dragon",prix:1000000,deg:4200,cad:.2,charg:40,rech:1.5,portee:55,plombs:1,zone:10,son:"assaut",teinte:0xe0b23a}
 ];
+["pistolet","revolver","mitraillette","pompe","assaut"].forEach((n,i)=>ARMES[i].son=n);
 const AMELIOS={deg:["Dégâts","+15 %"],cad:["Cadence de tir","+10 %"],rech:["Rechargement","12 % plus rapide"],charg:["Chargeur","+25 %"],crit:["Coup critique","+6 % de chances"]};
+const STAT_MAX={vie:100,force:100,vitesse:30,resist:50,butin:100,sac:100,regen:100,endur:100};
 const STATS={vie:["Points de vie","+8 PV"],force:["Force","+3 % de dégâts"],vitesse:["Vitesse","+1,5 %"],resist:["Résistance","-1,5 % de dégâts subis"],butin:["Chance de butin","+3 %"],sac:["Capacité du sac","+3 places"],regen:["Régénération","+0,25 PV par seconde"],endur:["Endurance","+10 pour courir"]};
 /* nom, prix, poids de rareté, rareté, couleur */
 const RESS=[
  ["Peau de monstre",5,50,"Commun",0xb9a58a],["Crocs",10,25,"Peu commun",0x8fd672],["Griffes",15,15,"Rare",0x5bb8ff],
  ["Os rares",50,7,"Épique",0xc58bff],["Cristal énergétique",150,2.5,"Légendaire",0xf2c14e],["ADN mutant",300,.45,"Mythique",0xff6fae],["Essence légendaire",10000,.05,"Divin",0xffffff]
 ];
-const TYPES={
- loup:{nom:"Loup mutant",pv:28,vit:5.2,deg:9,r:.9,haut:1.8,xp:16},
- sanglier:{nom:"Sanglier enragé",pv:65,vit:3.2,deg:16,r:1.2,haut:1.9,xp:30},
- araignee:{nom:"Araignée sauvage",pv:16,vit:6.2,deg:6,r:.7,haut:1.2,xp:12},
- alpha:{nom:"Loup alpha",pv:2200,vit:5,deg:28,r:2.6,haut:4.4,xp:600}
+/* valeurs de base de chaque silhouette ; les zones les rendent plus fortes */
+const FORMES={
+ loup:{pv:28,vit:5.2,deg:9,r:.9,haut:1.8,xp:16},
+ sanglier:{pv:65,vit:3.2,deg:16,r:1.2,haut:1.9,xp:30},
+ araignee:{pv:16,vit:6.2,deg:6,r:.7,haut:1.2,xp:12},
+ scorpion:{pv:34,vit:4.6,deg:11,r:1,haut:1.7,xp:20},
+ brute:{pv:80,vit:3,deg:18,r:1,haut:2.8,xp:34},
+ croco:{pv:60,vit:3.4,deg:15,r:1.3,haut:1.2,xp:28},
+ dragon:{pv:90,vit:4,deg:20,r:1.4,haut:2.6,xp:40}
 };
+const TYPES={};
+function espece(id,forme,nom,c1,c2,extra){TYPES[id]=Object.assign({},FORMES[forme],{forme,nom,c1,c2,ech:1},extra)}
+/* un chef : beaucoup plus gros, plus lent à tuer */
+function chef(id,forme,nom,c1,c2,ech,r,haut,xp){espece(id,forme,nom,c1,c2,{boss:true,ech,r,haut,xp,pv:2200,vit:4.6,deg:28,yeux:0xff2a10})}
+espece("loup","loup","Loup mutant",0x77726a,0x45403a,{crete:0x8a9a5a});
+espece("sanglier","sanglier","Sanglier enragé",0x5c4334,0x2e211b);
+espece("araignee","araignee","Araignée sauvage",0x3a2a30,0x1c1418);
+chef("alpha","loup","Loup alpha",0x4a3c52,0x2a2032,2.4,2.6,4.4,600);TYPES.alpha.vit=5;TYPES.alpha.crete=0xb070ff;
+espece("scorpion","scorpion","Scorpion des sables",0xb07a3a,0x6a4520);
+espece("hyene","loup","Hyène toxique",0xa8925a,0x5a4a2a,{crete:0x9dff3a});
+espece("phacochere","sanglier","Phacochère galeux",0x9a7a50,0x5a4428);
+chef("scorpionroi","scorpion","Roi scorpion",0x7a2a1a,0x3a120c,2.6,2.8,4.2,600);
+espece("loupneige","loup","Loup des neiges",0xe4ecf4,0x9aacc0,{crete:0x7fc8ff});
+espece("yeti","brute","Yéti",0xe8eef6,0x8fa0b4);
+espece("ours","sanglier","Ours polaire",0xd8dde4,0xa8b0bc,{ech:1.15,r:1.3});
+chef("yetiroi","brute","Yéti ancien",0xbfd4ea,0x4a5a72,2.2,2.3,6,600);
+espece("croco","croco","Crocodile des marais",0x4a6a38,0x2a3c22);
+espece("crapaudaraignee","araignee","Araignée des marais",0x4a5a2a,0x222c14);
+espece("noye","brute","Noyé mutant",0x6a8a6a,0x33483a,{ech:.85,r:.9,haut:2.4});
+chef("crocotitan","croco","Crocodile titan",0x385030,0x1a2a18,2.8,3.4,3.6,600);
+espece("chienbraise","loup","Chien de braise",0x4a2418,0x23100a,{crete:0xff6a1a,yeux:0xff7a1a});
+espece("golemlave","brute","Golem de lave",0x3a2a26,0xff6a1a,{pierre:true});
+espece("salamandre","croco","Salamandre",0xa83a1a,0x3a140a);
+chef("volcan","brute","Colosse de lave",0x2a1a18,0xff5a10,2.4,2.5,6.6,600);TYPES.volcan.pierre=true;
+espece("gardienpierre","brute","Gardien de pierre",0x8a8470,0x5ad0b0,{pierre:true});
+espece("chacal","loup","Chacal des ruines",0x6a5a40,0x2a2418,{crete:0x5ad0b0});
+espece("scarabee","scorpion","Scarabée géant",0x2a6a5a,0x123028);
+chef("pharaon","brute","Roi des ruines",0xb89a50,0x40e0c0,2.3,2.4,6.3,600);TYPES.pharaon.pierre=true;
+espece("aracristal","araignee","Araignée de cristal",0x8a6ab0,0x3a2a58,{yeux:0x80f0ff});
+espece("golemcristal","brute","Golem de cristal",0x5a4a78,0xc070ff,{pierre:true});
+espece("scorpcristal","scorpion","Scorpion de cristal",0x7a5aa8,0x34245a,{yeux:0x80f0ff});
+chef("reine","araignee","Reine araignée",0x5a2a6a,0x22102c,3.6,3.2,4.5,600);
+espece("goule","brute","Goule",0x8a948a,0x3a423c,{ech:.85,r:.9,haut:2.4});
+espece("loupspectre","loup","Loup spectral",0xaab8c8,0x56687c,{crete:0x80ffd0,yeux:0x80ffd0});
+espece("corbeau","dragon","Harpie noire",0x2c2c34,0x14141a,{ech:.8,r:1.1,haut:2.1});
+chef("faucheur","brute","Le Fossoyeur",0x2a3038,0x80ffd0,2.3,2.4,6.3,600);
+espece("demon","brute","Démon des abysses",0x4a1c38,0x1c0a18,{yeux:0xff3060});
+espece("rodeur","scorpion","Rôdeur des abysses",0x2c2050,0x120c28,{yeux:0xff3060});
+espece("bete","sanglier","Bête du néant",0x2a1c3a,0x100a18,{yeux:0xff3060});
+chef("leviathan","croco","Léviathan",0x2a1c4a,0x0e0a20,3,3.6,4,600);
+espece("drake","dragon","Drake",0x8a3028,0x3a1210);
+espece("garde","brute","Garde mutant",0x5a3a48,0xffb030,{pierre:true});
+espece("cerbere","loup","Cerbère",0x3a1c18,0x160a08,{crete:0xffb030,yeux:0xff5010,ech:1.35,r:1.2,haut:2.4});
+chef("dragon","dragon","Dragon mutant",0x6a1c20,0x24080a,2.8,3.4,7,600);
+/* force des zones : points de vie et dégâts des monstres, points de vie du chef, prix de vente */
+const PV_ZONE=[1,12,26,48,80,130,210,330,520,800],PV_CHEF=[1,7,14,25,42,68,110,170,270,480],VENTE=[1,2.5,5,9,15,24,38,60,95,150];
 const CLE="hunter-evolution-v1";
 /* Réglages : chaque touche est [emplacement physique, nom affiché] ; les noms par défaut sont ceux d'un clavier AZERTY */
 const ACTIONS={avant:"Avancer",arriere:"Reculer",gauche:"Aller à gauche",droite:"Aller à droite",courir:"Courir",tirer:"Tirer (en plus du clic)",recharger:"Recharger",marchand:"Marchand",perso:"Personnage",menu:"Ouvrir les réglages"};
@@ -161,9 +225,16 @@ const CLE_R="hunter-reglages";
 let R=defauts();
 try{const d=JSON.parse(localStorage.getItem(CLE_R));if(d&&d.touches)R={...R,...d,touches:{...R.touches,...d.touches}}}catch(e){}
 function sauverReglages(){try{localStorage.setItem(CLE_R,JSON.stringify(R))}catch(e){}}
-const neuf=()=>({niv:1,xp:0,argent:0,points:0,stats:Object.fromEntries(Object.keys(STATS).map(k=>[k,0])),armes:[0],arme:0,am:ARMES.map(()=>({deg:0,cad:0,rech:0,charg:0,crit:0})),sac:RESS.map(()=>0),grandSac:0,boss:false});
+const neuf=()=>({niv:1,xp:0,argent:0,points:0,stats:Object.fromEntries(Object.keys(STATS).map(k=>[k,0])),armes:[0],arme:0,am:ARMES.map(()=>({deg:0,cad:0,rech:0,charg:0,crit:0})),sac:RESS.map(()=>0),grandSac:0,boss:false,chapitre:0,ici:0});
 let s=neuf();
-try{const d=JSON.parse(localStorage.getItem(CLE));if(d&&d.niv)s=Object.assign(s,d)}catch(e){}
+try{const d=JSON.parse(localStorage.getItem(CLE));if(d&&d.niv){
+  s=Object.assign(s,d);
+  /* sauvegarde de l'ancienne version (10 niveaux) : le Loup alpha vaincu ouvre la zone 2 */
+  if(d.chapitre===undefined){s.chapitre=d.boss?1:0;s.ici=s.chapitre}
+  while(s.am.length<ARMES.length)s.am.push({deg:0,cad:0,rech:0,charg:0,crit:0});
+}}catch(e){}
+const niveauMax=()=>Math.min(100,(s.chapitre+1)*10);
+const prixRess=i=>Math.round(RESS[i][1]*VENTE[Math.min(9,s.chapitre)]);
 function sauver(){try{localStorage.setItem(CLE,JSON.stringify(s))}catch(e){}}
 
 const vieMax=()=>100+s.stats.vie*8;
@@ -330,7 +401,7 @@ let herbe;
   const l=[];for(let i=0;i<3;i++){const p=new THREE.PlaneGeometry(1,.7);p.translate(0,.35,0);p.rotateY(i*1.047);l.push(p)}
   const n=6000;herbe=new THREE.InstancedMesh(normales(fusion(l),0),matFeuille(txHerbe),n);const o=new THREE.Object3D();
   for(let i=0;i<n;i++){const a=hasard(0,6.283),d=Math.sqrt(Math.random())*(RAYON+4-BASE)**1+BASE-1+Math.random()*4;o.position.set(Math.cos(a)*d,0,Math.sin(a)*d);o.scale.setScalar(hasard(.5,1.1));o.rotation.y=hasard(0,6.283);o.updateMatrix();herbe.setMatrixAt(i,o.matrix)}
-  herbe.receiveShadow=true;scene.add(herbe);
+  herbe.receiveShadow=true;herbe.frustumCulled=false;scene.add(herbe);
 }
 function roche(){const g=new THREE.IcosahedronGeometry(1,3),p=g.attributes.position,d=hasard(0,9);
   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.22*Math.sin(x*3+d)*Math.sin(y*4+d)+.12*Math.sin(z*7+x*5);p.setXYZ(i,x*k,y*k,z*k)}
@@ -360,12 +431,19 @@ const particules=[];
 function gerbe(x,y,z,c,n,force,taillePt){for(let i=0;i<n;i++){const s=halo(c,taillePt*hasard(.6,1.4));s.position.set(x,y,z);scene.add(s);particules.push({s,vx:hasard(-force,force),vy:hasard(0,force),vz:hasard(-force,force),t:hasard(.25,.5)})}}
 
 /* ---------- Décors des différentes zones ---------- */
-const ZONES={
-  foret:{nom:"La forêt abandonnée",court:"Forêt",brume:0xa9aea0,haut:[.30,.45,.62],bas:[.663,.682,.627],soleil:0xffd2a0,ciel:0xb9d0e6,terre:0x3a3424,roche:0xffffff},
-  desert:{nom:"Le désert toxique",court:"Désert toxique",brume:0xc4b36a,haut:[.42,.55,.30],bas:[.77,.70,.42],soleil:0xffe39a,ciel:0xe2e8a0,terre:0x8a6a30,roche:0xd89a62},
-  neige:{nom:"Les montagnes glacées",court:"Montagnes glacées",brume:0xc3d2e0,haut:[.36,.52,.74],bas:[.76,.83,.88],soleil:0xeaf2ff,ciel:0xdcecff,terre:0x8494aa,roche:0xb9cbe0}
-};
-const zone=()=>ZONES[s.zone]||ZONES.foret;
+const ZONES=[
+ {nom:"La forêt abandonnée",court:"Forêt",brume:0xa9aea0,haut:[.30,.45,.62],bas:[.663,.682,.627],soleil:0xffd2a0,ciel:0xb9d0e6,terre:0x3a3424,roche:0xffffff,sol:"foret",decor:"sapins",herbe:0xffffff,monstres:["loup","araignee","sanglier"],chef:"alpha"},
+ {nom:"Le désert toxique",court:"Désert toxique",brume:0xc4b36a,haut:[.42,.55,.30],bas:[.77,.70,.42],soleil:0xffe39a,ciel:0xe2e8a0,terre:0x8a6a30,roche:0xd89a62,sol:"sable",decor:"cactus",herbe:0xffd27a,flaque:0x8dff3a,bord:true,monstres:["hyene","scorpion","phacochere"],chef:"scorpionroi"},
+ {nom:"Les montagnes glacées",court:"Montagnes glacées",brume:0xc3d2e0,haut:[.36,.52,.74],bas:[.76,.83,.88],soleil:0xeaf2ff,ciel:0xdcecff,terre:0x8494aa,roche:0xb9cbe0,sol:"neige",decor:"sapins",meteo:[0xffffff,1.6,.12],bord:true,monstres:["loupneige","yeti","ours"],chef:"yetiroi"},
+ {nom:"Le marais maudit",court:"Marais maudit",brume:0x6f8268,haut:[.20,.30,.24],bas:[.44,.51,.40],soleil:0xc8e0a0,ciel:0x9ac09a,terre:0x26301c,roche:0x8aa080,sol:"boue",decor:"morts",herbe:0x9ab070,flaque:0x4a8a50,meteo:[0xb8ff70,-.35,.09],monstres:["croco","crapaudaraignee","noye"],chef:"crocotitan"},
+ {nom:"Les terres volcaniques",court:"Volcan",brume:0x6a3a2c,haut:[.16,.08,.09],bas:[.42,.22,.15],soleil:0xffa070,ciel:0xd08a70,terre:0x2a140e,roche:0x6a5450,sol:"cendre",decor:"cristaux",cristal:[0x241a18,0x5a1a04],flaque:0xff5a10,meteo:[0xff8a20,-1.1,.1],bord:true,monstres:["chienbraise","salamandre","golemlave"],chef:"volcan"},
+ {nom:"Les ruines oubliées",court:"Ruines",brume:0xb8a888,haut:[.34,.42,.55],bas:[.72,.66,.53],soleil:0xffdca0,ciel:0xe8dcc0,terre:0x6a5a40,roche:0xd8c8a0,sol:"pierre",decor:"colonnes",herbe:0xc8c080,bord:true,monstres:["chacal","scarabee","gardienpierre"],chef:"pharaon"},
+ {nom:"Les cavernes de cristal",court:"Cristal",brume:0x3a3060,haut:[.07,.05,.16],bas:[.23,.19,.38],soleil:0xc0b0ff,ciel:0xa090e0,terre:0x201838,roche:0x8878b8,sol:"pierre",decor:"cristaux",cristal:[0x9a6ae0,0x3a1a80],flaque:0x60e0ff,meteo:[0xc0a0ff,-.25,.08],bord:true,monstres:["aracristal","scorpcristal","golemcristal"],chef:"reine"},
+ {nom:"La ville fantôme",court:"Ville fantôme",brume:0x7a848c,haut:[.19,.23,.29],bas:[.48,.52,.55],soleil:0xc8d4e0,ciel:0xb0c0d0,terre:0x2a2e34,roche:0x9aa0a8,sol:"cendre",decor:"colonnes",herbe:0x8a9090,meteo:[0xd0d4d8,.5,.07],monstres:["goule","loupspectre","corbeau"],chef:"faucheur"},
+ {nom:"Les abysses",court:"Abysses",brume:0x241630,haut:[.03,.02,.08],bas:[.14,.09,.19],soleil:0xdcc0ff,ciel:0xa890d8,terre:0x2c1c38,roche:0x584868,sol:"cendre",decor:"morts",flaque:0xb030ff,meteo:[0xff3060,-.5,.09],bord:true,monstres:["demon","rodeur","bete"],chef:"leviathan"},
+ {nom:"La citadelle du dragon",court:"Citadelle",brume:0x5a2420,haut:[.12,.04,.06],bas:[.36,.14,.12],soleil:0xff8050,ciel:0xd06050,terre:0x240c0a,roche:0x78504c,sol:"pierre",decor:"colonnes",flaque:0xff3a10,meteo:[0xffb030,-.8,.1],bord:true,monstres:["drake","garde","cerbere"],chef:"dragon"}
+];
+const zone=()=>ZONES[s.ici]||ZONES[0];
 const txSable=texture(512,(g,t)=>{grain(g,t,"#b39552",["#a3853f","#c4a864","#8f7436","#cdb576","#998a3c"],9000,7,4)},38);
 const txNeige=texture(512,(g,t)=>{grain(g,t,"#e3eaf2",["#d4deea","#f4f8fc","#c6d3e2","#ffffff"],7000,9,7)},38);
 const txNeigeTassee=texture(512,(g,t)=>{grain(g,t,"#b9c4d0",["#a7b3c2","#ced8e2","#96a2b0","#dfe6ee"],6000,7,5)},5);
@@ -379,29 +457,52 @@ const decorDesert=new THREE.Group(),decorBord=new THREE.Group();scene.add(decorD
   const tronc=new THREE.CylinderGeometry(.3,.34,3.6,10);tronc.translate(0,1.8,0);const tete=new THREE.SphereGeometry(.3,10,8);tete.translate(0,3.6,0);
   const cactus=new THREE.InstancedMesh(fusion([tronc,tete,...bras(.8,1.6,1.2),...bras(-.7,2.2,.9)]),mat(0x5d7c3a,txTissu),150),o=new THREE.Object3D();
   places.slice(0,150).forEach(([x,z,h],i)=>{o.position.set(x,0,z);o.scale.setScalar(h);o.rotation.y=hasard(0,6.283);o.updateMatrix();cactus.setMatrixAt(i,o.matrix)});
-  cactus.castShadow=cactus.receiveShadow=true;decorDesert.add(cactus);
-  const poison=lueurMat(0x8dff3a),disqueP=new THREE.CircleGeometry(1,24);
-  for(let i=0;i<22;i++){const a=hasard(0,6.283),d=hasard(BASE+4,RAYON),m=new THREE.Mesh(disqueP,poison);m.rotation.x=-Math.PI/2;m.position.set(Math.cos(a)*d,.03+i*.0005,Math.sin(a)*d);m.scale.set(hasard(1,3),hasard(.7,2),1);decorDesert.add(m)}
+  cactus.castShadow=cactus.receiveShadow=true;cactus.frustumCulled=false;decorDesert.add(cactus);
   const bloc=roche();
   for(let i=0;i<46;i++){const a=i/46*6.283,m=piece(decorBord,bloc,mat(0xffffff,txRoche,.95),hasard(3,5),hasard(2,8),hasard(3,5),Math.cos(a)*(RAYON+5),0,Math.sin(a)*(RAYON+5));m.rotation.y=hasard(0,6)}
 }
-/* neige qui tombe autour du chasseur */
+/* flaques : poison, eau, lave… selon la zone */
+const matFlaque=new THREE.MeshBasicMaterial({color:0x8dff3a,toneMapped:false}),decorFlaques=new THREE.Group();scene.add(decorFlaques);
+{const disqueP=new THREE.CircleGeometry(1,24);
+ for(let i=0;i<22;i++){const a=hasard(0,6.283),d=hasard(BASE+4,RAYON),m=new THREE.Mesh(disqueP,matFlaque);m.rotation.x=-Math.PI/2;m.position.set(Math.cos(a)*d,.03+i*.0005,Math.sin(a)*d);m.scale.set(hasard(1,3),hasard(.7,2),1);decorFlaques.add(m)}}
+/* un objet répété là où la forêt a ses arbres : arbres morts, cristaux, colonnes */
+const matCristal=new THREE.MeshPhongMaterial({color:0xffffff,shininess:60,specular:0x666666,flatShading:true});
+function repeter(geo,m){
+  const im=new THREE.InstancedMesh(geo,m,150),o=new THREE.Object3D();
+  places.slice(0,150).forEach(([x,z,h],i)=>{o.position.set(x,0,z);o.scale.setScalar(h);o.rotation.y=hasard(0,6.283);o.updateMatrix();im.setMatrixAt(i,o.matrix)});
+  im.castShadow=im.receiveShadow=true;im.frustumCulled=false;scene.add(im);return im;
+}
+const branche=(x,y,z,l,r,ax,az)=>{const g=new THREE.CylinderGeometry(r*.4,r,l,7);g.translate(0,l/2,0);g.rotateX(ax);g.rotateZ(az);g.translate(x,y,z);return g};
+const eclat=(x,z,h,r,ax,az)=>{const g=new THREE.CylinderGeometry(0,r,h,6);g.translate(0,h/2,0);g.rotateZ(az);g.rotateX(ax);g.translate(x,0,z);return g};
+const decorMorts=repeter(fusion([branche(0,0,0,4.6,.34,0,0),branche(0,2.2,0,2.4,.13,0,.9),branche(0,3,0,2,.11,.8,-.6),branche(0,3.8,0,1.6,.09,-.7,-.2),branche(0,4.4,0,1.2,.08,.2,.5)]),mat(0x6a5a4c,txEcorce,1));
+const decorCristaux=repeter(fusion([eclat(0,0,3.6,.55,0,0),eclat(.5,.1,2,.34,.1,-.4),eclat(-.45,.2,2.4,.36,.2,.35),eclat(0,-.5,1.5,.3,-.45,0)]),matCristal);
+const decorColonnes=(()=>{const fut=new THREE.CylinderGeometry(.34,.38,3.8,10);fut.translate(0,1.9,0);const base=new THREE.BoxGeometry(1,.3,1);base.translate(0,.15,0);const haut=new THREE.BoxGeometry(.95,.3,.95);haut.translate(0,3.85,0);const casse=new THREE.BoxGeometry(.6,.45,.5);casse.rotateY(.6);casse.rotateZ(.3);casse.translate(.8,.2,.4);return repeter(fusion([base,fut,haut,casse]),mat(0xb8ac94,txRoche,.95))})();
+/* neige, braises, spores ou cendres autour du chasseur */
 const neige=(()=>{const n=900,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=hasard(-18,18);p[i*3+1]=hasard(0,12);p[i*3+2]=hasard(-18,18)}
   const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(p,3));
   const m=new THREE.Points(g,new THREE.PointsMaterial({map:txPoint,size:.12,transparent:true,depthWrite:false}));m.frustumCulled=false;scene.add(m);return m})();
 function tomberNeige(dt){
   if(!neige.visible)return;
-  const p=neige.geometry.attributes.position;
-  for(let i=0;i<p.count;i++){let y=p.getY(i)-dt*1.6;if(y<0)y+=12;p.setY(i,y)}
+  const p=neige.geometry.attributes.position,v=(zone().meteo||[0,1])[1];
+  for(let i=0;i<p.count;i++){let y=p.getY(i)-dt*v;if(y<0)y+=12;else if(y>12)y-=12;p.setY(i,y)}
   p.needsUpdate=true;neige.position.set(cam.position.x,0,cam.position.z);
 }
+const teinte=(tx,c)=>({map:tx,c});
+const txBoue=texture(512,(g,t)=>{grain(g,t,"#3a3d26",["#2a2c1a","#4a4d30","#55492e","#222616","#5a6236"],8000,8,6)},38);
+const txCendre=texture(512,(g,t)=>{grain(g,t,"#4a4644",["#332f2e","#5e5956","#6e655e","#242120","#565250"],9000,6,6)},38);
+const txPierre=texture(512,(g,t)=>{grain(g,t,"#8a8478",["#767064","#9e988a","#615c52","#aaa494"],5000,9,9);g.strokeStyle="#4a453c";g.lineWidth=3;for(let i=0;i<=t;i+=64){g.beginPath();g.moveTo(0,i);g.lineTo(t,i);g.stroke();for(let j=(i/64%2)*32;j<=t;j+=64){g.beginPath();g.moveTo(j,i);g.lineTo(j,i+64);g.stroke()}}},24);
+const SOLS={foret:txSol,sable:txSable,neige:txNeige,boue:txBoue,cendre:txCendre,pierre:txPierre};
 function appliquerZone(){
-  const z=zone(),k=s.zone||"foret";
-  solGrand.material.map=k==="desert"?txSable:k==="neige"?txNeige:txSol;
-  for(const d of solBase)d.material.map=k==="neige"?txNeigeTassee:txTerre;
-  decorForet.visible=k!=="desert";decorDesert.visible=k==="desert";decorBord.visible=k!=="foret";neige.visible=k==="neige";
-  mFeuillage.map=k==="neige"?txBrancheNeige:txBranche;
-  herbe.visible=k!=="neige";herbe.material.color.copy(lin(k==="desert"?0xffd27a:0xffffff));
+  const z=zone();
+  solGrand.material.map=SOLS[z.sol];
+  for(const d of solBase)d.material.map=z.sol==="neige"?txNeigeTassee:txTerre;
+  decorForet.visible=z.decor==="sapins";decorDesert.visible=z.decor==="cactus";decorMorts.visible=z.decor==="morts";
+  decorCristaux.visible=z.decor==="cristaux";decorColonnes.visible=z.decor==="colonnes";
+  decorBord.visible=!!z.bord;decorFlaques.visible=!!z.flaque;if(z.flaque)matFlaque.color.set(z.flaque);
+  if(z.cristal){matCristal.color.copy(lin(z.cristal[0]));matCristal.emissive.copy(lin(z.cristal[1]))}
+  neige.visible=!!z.meteo;if(z.meteo){neige.material.color.set(z.meteo[0]);neige.material.size=z.meteo[2]}
+  mFeuillage.map=z.sol==="neige"?txBrancheNeige:txBranche;
+  herbe.visible=!!z.herbe;if(z.herbe)herbe.material.color.copy(lin(z.herbe));
   mat(0xffffff,txRoche,.95).color.copy(lin(z.roche));
   ciel.material.uniforms.haut.value.set(...z.haut);ciel.material.uniforms.bas.value.set(...z.bas);
   hemi.color.copy(lin(z.ciel));hemi.groundColor.copy(lin(z.terre));
@@ -464,13 +565,14 @@ function compacter(racine,cle){
     }
   })(racine);
 }
+const membranes={};
 function modele(type){
-  const g=new THREE.Group(),c=new THREE.Group();g.add(c);const pattes=[];
-  const oeil=lueurMat(type==="alpha"?0xff2a10:0xffc830),ivoire=mat(0xe8dfc4,null,.4),noir=mat(0x141212,null,.4);
-  const yeux=(y,z,e,r)=>{for(const x of[-e,e])piece(c,gBoule,oeil,r,r,r,x,y,z)};
+  const e=TYPES[type],forme=e.forme,g=new THREE.Group(),c=new THREE.Group();g.add(c);const pattes=[],ailes=[];
+  const oeil=lueurMat(e.yeux||0xffc830),ivoire=mat(0xe8dfc4,null,.4),noir=mat(0x141212,null,.4);
+  const yeux=(y,z,ec,r)=>{for(const x of[-ec,ec])piece(c,gBoule,oeil,r,r,r,x,y,z)};
   const cone=(m,x,y,z,r,h,rx,rz)=>{const o=piece(c,gCone,m,r,h,r,x,y,z);o.rotation.set(rx||0,0,rz||0);return o};
-  if(type==="loup"||type==="alpha"){
-    const poil=mat(type==="alpha"?0x4a3c52:0x77726a,txPoil,1),sombre=mat(type==="alpha"?0x2a2032:0x45403a,txPoil,1);
+  const poil=mat(e.c1,txPoil,1),sombre=mat(e.c2,txPoil,1);
+  if(forme==="loup"){
     piece(c,gFourrure,poil,.36,.42,.55,0,1.02,.3);piece(c,gFourrure,poil,.3,.33,.55,0,1,-.3);piece(c,gFourrure,sombre,.25,.2,.7,0,1.28,0);
     const cou=piece(c,gFourrure,poil,.24,.26,.42,0,1.27,.75);cou.rotation.x=-.6;
     piece(c,gFourrure,poil,.24,.23,.28,0,1.48,1.04);piece(c,gBoule,poil,.13,.11,.3,0,1.43,1.34);piece(c,gBoule,sombre,.11,.06,.27,0,1.31,1.3);
@@ -479,10 +581,9 @@ function modele(type){
     yeux(1.54,1.27,.11,.035);
     for(const[y,z,l,a]of[[1.02,-.92,.26,-1.1],[.87,-1.22,.3,-.8]]){const q=piece(c,gFourrure,sombre,.12,.13,l,0,y,z);q.rotation.x=a*.6}
     for(const[x,z]of[[-.25,.55],[.25,.55],[-.23,-.55],[.23,-.55]])pattes.push(membre(c,poil,x,.95,z,.45,.45,.14));
-    for(let i=0;i<6;i++)cone(mat(type==="alpha"?0xb070ff:0x8a9a5a,null,.5),0,1.5-i*.02,.45-i*.22,.06,type==="alpha"?.42:.2,-.5);
-    if(type==="alpha")g.scale.setScalar(2.4);
-  }else if(type==="sanglier"){
-    const poil=mat(0x5c4334,txPoil,1),sombre=mat(0x2e211b,txPoil,1);
+    const crete=mat(e.crete||e.c2,null,.5);
+    for(let i=0;i<6;i++)cone(crete,0,1.5-i*.02,.45-i*.22,.06,e.boss?.42:.2,-.5);
+  }else if(forme==="sanglier"){
     piece(c,gFourrure,poil,.6,.62,.85,0,.98,-.05);piece(c,gFourrure,sombre,.5,.45,.55,0,1.24,.25);piece(c,gFourrure,poil,.38,.4,.45,0,.92,.8);
     piece(c,gBoule,poil,.22,.21,.35,0,.82,1.18);piece(c,gCyl,mat(0x8a6058,null,.6),.15,.08,.15,0,.79,1.52).rotation.x=Math.PI/2;
     for(const x of[-.06,.06])piece(c,gBoule,noir,.03,.04,.02,x,.8,1.57);
@@ -491,27 +592,87 @@ function modele(type){
     for(let i=0;i<22;i++)cone(sombre,hasard(-.08,.08),1.66-Math.abs(i-8)*.018,.75-i*.065,.03,hasard(.18,.32),-.45,hasard(-.3,.3));
     cone(sombre,0,.95,-.98,.05,.4,-2.4);
     for(const[x,z]of[[-.34,.5],[.34,.5],[-.34,-.55],[.34,-.55]])pattes.push(membre(c,sombre,x,.78,z,.36,.38,.17));
-    g.scale.setScalar(1.1);
-  }else{
-    const poil=mat(0x3a2a30,txPoil,.85),sombre=mat(0x1c1418,txPoil,.8);
-    piece(c,gFourrure,poil,.52,.46,.62,0,.78,-.45);piece(c,gFourrure,mat(0x7a2a22,txPoil),.12,.05,.34,0,1.22,-.45);
+  }else if(forme==="araignee"){
+    piece(c,gFourrure,poil,.52,.46,.62,0,.78,-.45);piece(c,gFourrure,mat(e.boss?0xd02a5a:0x7a2a22,txPoil),.12,.05,.34,0,1.22,-.45);
     piece(c,gFourrure,sombre,.34,.27,.38,0,.64,.28);
     yeux(.75,.62,.09,.045);yeux(.83,.56,.17,.03);
-    for(const x of[-.1,.1]){cone(noir,x,.48,.66,.05,.24,Math.PI-.3)}
-    for(const s of[-1,1])for(let i=0;i<4;i++){
-      const h=new THREE.Group();h.position.set(s*.22,.66,.45-i*.2);c.add(h);h.rotation.y=s*(-.75+i*.5);
-      segment(h,poil,P(0,0,0),P(s*.55,.42,0),.065);segment(h,sombre,P(s*.55,.42,0),P(s*1.02,-.64,0),.05);
+    for(const x of[-.1,.1])cone(noir,x,.48,.66,.05,.24,Math.PI-.3);
+    for(const cote of[-1,1])for(let i=0;i<4;i++){
+      const h=new THREE.Group();h.position.set(cote*.22,.66,.45-i*.2);c.add(h);h.rotation.y=cote*(-.75+i*.5);
+      segment(h,poil,P(0,0,0),P(cote*.55,.42,0),.065);segment(h,sombre,P(cote*.55,.42,0),P(cote*1.02,-.64,0),.05);
       pattes.push({araignee:h,base:h.rotation.y,i});
     }
+  }else if(forme==="scorpion"){
+    const carapace=mat(e.c1,txRoche,.5),ombre=mat(e.c2,txRoche,.5);
+    piece(c,gBoule,carapace,.5,.24,.6,0,.55,.1);piece(c,gBoule,ombre,.38,.22,.42,0,.58,-.45);piece(c,gBoule,carapace,.3,.18,.28,0,.55,.62);
+    yeux(.68,.84,.1,.045);
+    /* queue relevée par-dessus le dos, avec son dard */
+    [[.65,-.82,.2],[.92,-1,.18],[1.24,-1.02,.16],[1.52,-.84,.14],[1.66,-.55,.13]].forEach(([y,z,r],i)=>piece(c,gBoule,i%2?ombre:carapace,r,r,r*1.2,0,y,z));
+    cone(oeil,0,1.55,-.3,.07,.34,2.2);
+    for(const cote of[-1,1]){
+      segment(c,carapace,P(cote*.3,.55,.6),P(cote*.78,.62,.9),.11);segment(c,ombre,P(cote*.78,.62,.9),P(cote*.55,.55,1.35),.1);
+      piece(c,gBoule,carapace,.19,.13,.24,cote*.52,.55,1.45);
+      cone(ombre,cote*.62,.55,1.76,.07,.34,Math.PI/2,-cote*.2);cone(ombre,cote*.42,.55,1.76,.07,.34,Math.PI/2,cote*.2);
+      for(let i=0;i<4;i++){
+        const h=new THREE.Group();h.position.set(cote*.3,.5,.35-i*.24);c.add(h);h.rotation.y=cote*(-.6+i*.4);
+        segment(h,carapace,P(0,0,0),P(cote*.42,.2,0),.06);segment(h,ombre,P(cote*.42,.2,0),P(cote*.75,-.48,0),.045);
+        pattes.push({araignee:h,base:h.rotation.y,i:(cote<0?0:4)+i});
+      }
+    }
+  }else if(forme==="brute"){
+    const peauM=e.pierre?mat(e.c1,txRoche,.95):mat(e.c1,txPoil,1),lueur=e.pierre?lueurMat(e.c2):sombre;
+    piece(c,gFourrure,peauM,.56,.62,.42,0,1.7,0);piece(c,gFourrure,peauM,.38,.34,.3,0,1.15,0);
+    for(const x of[-.48,.48])piece(c,gFourrure,peauM,.27,.25,.27,x,2.05,0);
+    piece(c,gFourrure,peauM,.26,.27,.26,0,2.38,.18);piece(c,gBoule,sombre===lueur?sombre:peauM,.19,.14,.12,0,2.3,.4);
+    yeux(2.44,.45,.1,.045);
+    for(const x of[-.09,.09])cone(ivoire,x,2.24,.5,.03,.12,Math.PI);
+    for(const x of[-.2,.2])cone(e.pierre?lueur:ivoire,x,2.66,.08,.08,.36,-.2,-x*2);
+    if(e.pierre){for(const[x,y,l,a]of[[-.18,1.86,.42,.5],[.2,1.6,.36,-.7],[0,1.38,.3,.2],[.05,1.98,.26,-1.2]]){const f=piece(c,gBoite,lueur,.05,l,.04,x,y,.41);f.rotation.z=a}
+      for(const x of[-.5,0,.5])cone(lueur,x,x?2.34:2.3,-.22,.11,.45,-.6,-x*.8)}
+    else for(let i=0;i<10;i++)cone(sombre,hasard(-.3,.3),hasard(1.8,2.25),-.34,.07,.28,-1.9,hasard(-.3,.3));
+    for(const x of[-.25,.25])pattes.push(membre(c,peauM,x,1.08,0,.5,.52,.2));
+    for(const x of[-.66,.66])pattes.push(membre(c,peauM,x,2,.04,.66,.7,.17));
+  }else if(forme==="croco"){
+    const ecaille=mat(e.c1,txRoche,.7),dos=mat(e.c2,txRoche,.7);
+    piece(c,gFourrure,ecaille,.5,.3,.95,0,.55,0);piece(c,gBoule,ecaille,.32,.22,.4,0,.62,.95);
+    piece(c,gBoite,ecaille,.34,.13,.75,0,.66,1.5);piece(c,gBoite,dos,.3,.09,.7,0,.47,1.47);
+    for(let i=0;i<5;i++)for(const x of[-.15,.15])cone(ivoire,x,.56,1.2+i*.15,.025,.1,Math.PI);
+    for(const x of[-.16,.16])piece(c,gBoule,dos,.1,.09,.1,x,.82,1);
+    yeux(.86,1.07,.16,.045);
+    [[-1.05,.3,.21],[-1.45,.24,.16],[-1.82,.18,.11],[-2.12,.13,.07]].forEach(([z,r,h])=>piece(c,gFourrure,ecaille,r,h,.3,0,.5,z));
+    for(let i=0;i<12;i++)for(const x of[-.14,.14])cone(dos,x,.86-Math.max(0,i-8)*.07,.6-i*.22,.07,.2);
+    for(const[x,z]of[[-.45,.55],[.45,.55],[-.45,-.6],[.45,-.6]])pattes.push(membre(c,ecaille,x,.55,z,.26,.28,.15));
+  }else{
+    const cuirD=mat(e.c1,txRoche,.7),ventre=mat(e.c2,txPoil,1),corne=ivoire,
+      membrane=membranes[type]||(membranes[type]=new THREE.MeshPhongMaterial({color:lin(e.c2),side:THREE.DoubleSide,emissive:lin(e.c1),emissiveIntensity:.25,shininess:0}));
+    piece(c,gFourrure,cuirD,.48,.48,.85,0,1.25,0);piece(c,gFourrure,ventre,.36,.3,.7,0,1.06,.05);
+    segment(c,cuirD,P(0,1.4,.6),P(0,2.05,1.05),.26);piece(c,gFourrure,cuirD,.27,.24,.34,0,2.16,1.22);piece(c,gBoite,cuirD,.24,.14,.45,0,2.14,1.62);piece(c,gBoite,ventre,.2,.08,.4,0,1.99,1.56);
+    yeux(2.28,1.45,.16,.05);
+    for(const x of[-.14,.14]){cone(corne,x,2.45,1,.07,.5,-.9,-x);for(let i=0;i<3;i++)cone(corne,x*.7,2.06,1.5+i*.13,.025,.11,Math.PI)}
+    [[-.95,1.15,.25],[-1.35,1,.19],[-1.72,.9,.13],[-2.05,.86,.08]].forEach(([z,y,r])=>piece(c,gFourrure,cuirD,r,r,.3,0,y,z));
+    cone(corne,0,.86,-2.38,.1,.35,-Math.PI/2);
+    for(let i=0;i<9;i++)cone(corne,0,1.76-Math.max(0,i-4)*.1,.55-i*.24,.06,.26,-.4);
+    for(const cote of[-1,1]){
+      const a=new THREE.Group();a.position.set(cote*.34,1.6,.2);c.add(a);ailes.push({a,cote});
+      const pts=[[0,0,0],[1.1,.55,.2],[2.2,.35,-.1],[1.7,.05,-.7],[1.05,.12,-.55],[.6,-.05,-.95],[0,0,-.6]],pos=[];
+      for(let i=1;i<pts.length-1;i++)for(const q of[pts[0],pts[i],pts[i+1]])pos.push(q[0]*cote,q[1],q[2]);
+      const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));geo.setAttribute("uv",new THREE.Float32BufferAttribute(new Float32Array(pos.length/3*2),2));geo.computeVertexNormals();
+      const voile=new THREE.Mesh(geo,membrane);voile.castShadow=true;a.add(voile);
+      segment(a,cuirD,P(0,0,0),P(cote*1.1,.55,.2),.09);segment(a,cuirD,P(cote*1.1,.55,.2),P(cote*2.2,.35,-.1),.055);
+    }
+    for(const[x,z]of[[-.35,.5],[.35,.5],[-.35,-.5],[.35,-.5]])pattes.push(membre(c,cuirD,x,1,z,.48,.48,.16));
   }
+  g.scale.setScalar(e.ech*(forme==="sanglier"?1.1:1));
   if(type==="alpha"){const tete=new THREE.Group();tete.position.set(0,1.3,.7);
     for(const o of c.children.slice())if(o.isMesh&&o.position.z>.7&&o.position.y>1.2){o.position.sub(tete.position);tete.add(o)}
     c.add(tete);g.userData.tete=tete;g.userData.oeil=oeil}
-  compacter(g,type);g.userData.pattes=pattes;return g;
+  compacter(g,type);
+  g.userData.pattes=pattes;g.userData.ailes=ailes;return g;
 }
 function animer(m,vit){
   const k=vit?Math.min(1,vit/4):0;
   m.pas=(m.pas||0)+vit*m.dt*2.4;
+  for(const{a,cote}of m.g.userData.ailes)a.rotation.z=cote*(.15+Math.sin(m.anim*(vit?7:2.5))*(vit?.45:.15));
   m.g.userData.pattes.forEach((p,i)=>{
     const ph=m.pas+(i===1||i===2?Math.PI:0);
     if(p.araignee){p.araignee.rotation.y=p.base+Math.sin(m.pas*2+p.i*Math.PI+(i>3?1.6:0))*.22*k;p.araignee.rotation.z=Math.max(0,Math.sin(m.pas*2+i*1.6))*(i<4?-.15:.15)*k}
@@ -592,23 +753,33 @@ function animerMarchand(dt){
 }
 
 function ajouter(type,x,z){
-  const t=TYPES[type],boss=type==="alpha",k=boss?1:1+(s.niv-1)*.16;
+  const t=TYPES[type],boss=!!t.boss,z0=s.ici,L=Math.max(z0*10+1,Math.min(z0*10+10,s.niv)),rang=L-z0*10-1;
+  const kv=boss?PV_CHEF[z0]:z0?PV_ZONE[z0]*(1+rang*.05):1+rang*.16;
+  const kd=z0?1.6+z0*.55+(boss?0:rang*.03):boss?1:1+rang*.08;
   const g=modele(type);g.position.set(x,0,z);scene.add(g);
   const barre=new THREE.Group();
   piece(barre,gPlan,new THREE.MeshBasicMaterial({color:0x111111,fog:false,toneMapped:false}),1.04,.16,1,0,0,0);
   const jauge=piece(barre,gPlan,new THREE.MeshBasicMaterial({color:0xe8604c,fog:false,toneMapped:false}),1,.1,1,0,0,.01);
   if(boss)barre.scale.set(3.5,1.6,1);
   barre.visible=false;scene.add(barre);
-  const m={type,t,g,barre,jauge,x,z,pv:t.pv*k,max:t.pv*k,deg:t.deg*(boss?1:1+(s.niv-1)*.08),cible:null,attaque:0,anim:hasard(0,6),colere:false};
+  const m={type,t,boss,g,barre,jauge,x,z,pv:t.pv*kv,max:t.pv*kv,deg:t.deg*kd,cible:null,attaque:0,anim:hasard(0,6),colere:false};
   monstres.push(m);return m;
 }
+/* le chef apparaît dans la zone la plus avancée, au niveau 10, 20, 30… */
+const chefAttendu=()=>s.ici===s.chapitre&&s.chapitre<10&&s.niv>=niveauMax();
 function peupler(){
-  while(monstres.filter(m=>m.type!=="alpha").length<18){
+  const[a1,a2,a3]=zone().monstres;
+  while(monstres.filter(m=>!m.boss).length<18){
     const a=hasard(0,6.283),d=hasard(BASE+8,RAYON-4),x=Math.cos(a)*d,z=Math.sin(a)*d;
     if(Math.hypot(x-J.x,z-J.z)<22)continue;
-    const r=Math.random();ajouter(r<.45?"loup":r<.75?"araignee":"sanglier",x,z);
+    const r=Math.random();ajouter(r<.45?a1:r<.75?a2:a3,x,z);
   }
-  if(s.niv>=10&&!s.boss&&!alpha){alpha=ajouter("alpha",0,-45);dire("Le Loup alpha est apparu au nord !",4)}
+  if(chefAttendu()&&!alpha){alpha=ajouter(zone().chef,0,-45);dire(TYPES[zone().chef].nom+" est apparu au nord !",4)}
+}
+function voyager(i){
+  s.ici=i;monstres.slice().forEach(retirer);cadavres.forEach(c=>scene.remove(c.g));cadavres=[];butins.forEach(x=>scene.remove(x.m));butins=[];
+  Object.assign(J,{x:0,z:3,yaw:Math.PI,pitch:-.08,vie:vieMax(),end:endMax(),balles:arme().charg,rech:0});
+  appliquerZone();peupler();sauver();
 }
 function abattre(m){scene.remove(m.barre);monstres.splice(monstres.indexOf(m),1);if(m===alpha)alpha=null;cadavres.push({g:m.g,t:0,cote:Math.random()<.5?1:-1})}
 function retirer(m){scene.remove(m.g);scene.remove(m.barre);monstres.splice(monstres.indexOf(m),1);if(m===alpha)alpha=null}
@@ -623,19 +794,28 @@ function tirage(){
 }
 function lacherButin(i,x,z){const m=piece(scene,gBoule,lueurMat(RESS[i][4]),.16,.22,.16,x,.6,z);m.add(halo(RESS[i][4],4,true));butins.push({i,m,t:60})}
 function gagnerXp(n){
-  s.xp+=n;
-  while(s.niv<10&&s.xp>=xpRequise()){s.xp-=xpRequise();s.niv++;s.points+=3;J.vie=vieMax();son("niveau",.35,{echo:.5,varie:0});dire("Niveau "+s.niv+" ! +3 points de compétence",2.5)}
-  if(s.niv>=10)s.xp=Math.min(s.xp,xpRequise());
+  const max=niveauMax();s.xp+=n;
+  while(s.niv<max&&s.xp>=xpRequise()){s.xp-=xpRequise();s.niv++;s.points+=3;J.vie=vieMax();son("niveau",.35,{echo:.5,varie:0});dire("Niveau "+s.niv+" ! +3 points de compétence",2.5)}
+  if(s.niv>=max)s.xp=Math.min(s.xp,xpRequise());
 }
 function tuer(m){
-  const n=m.type==="alpha"?0:m.type==="sanglier"?2:1;
+  const n=m.boss?0:m.t.xp>=28?2:1;
   for(let i=0;i<n;i++)lacherButin(tirage(),m.x+hasard(-.6,.6),m.z+hasard(-.6,.6));
-  gagnerXp(m.t.xp);
-  if(m.type==="alpha"){
-    s.boss=true;for(let i=0;i<8;i++)lacherButin(3,m.x+hasard(-3,3),m.z+hasard(-3,3));
+  gagnerXp(m.boss?m.t.xp*(1+s.ici*2):Math.round(m.t.xp*(1+s.ici*1.2)));
+  if(m.boss){
+    const faite=zone();
+    for(let i=0;i<8;i++)lacherButin(3,m.x+hasard(-3,3),m.z+hasard(-3,3));
     for(let i=0;i<4;i++)lacherButin(4,m.x+hasard(-3,3),m.z+hasard(-3,3));
-    abattre(m);sauver();
-    ouvrir(`<h2>Le Loup alpha est vaincu</h2><p>La forêt abandonnée est libérée. Tu gagnes le <b>Croc de l'Alpha</b> : +20 % de dégâts pour toujours. Le désert toxique pourra être la prochaine zone à ajouter.</p><button class="go" data-a="fermer">Continuer à chasser</button>`);
+    abattre(m);
+    s.boss=true;s.chapitre=Math.min(10,s.chapitre+1);
+    /* l'expérience en réserve compte tout de suite : le niveau suivant est débloqué */
+    gagnerXp(0);sauver();
+    if(s.chapitre>=10){
+      ouvrir(`<h2>Tu as vaincu le Dragon mutant</h2><p>Les dix zones sont libérées. Tu es le plus grand chasseur du monde.</p><button class="go" data-a="fermer">Continuer à chasser</button>`);
+    }else{
+      const suite=ZONES[s.chapitre];
+      ouvrir(`<h2>${m.t.nom} est vaincu</h2><p>${faite.nom} : zone libérée. Nouvelle zone ouverte : <b style="color:var(--or)">${suite.nom}</b>. Tu peux monter jusqu'au niveau ${niveauMax()} et le marchand a une nouvelle arme.</p><button class="go" data-a="z:${s.chapitre}">Partir vers ${suite.court}</button><button data-a="fermer">Ramasser le butin d'abord</button>`);
+    }
     return;
   }
   abattre(m);sauver();
@@ -737,7 +917,10 @@ function son(nom,volume,o={}){
   s.start();
 }
 const hurlement=()=>son("hurlement",.32,{echo:1.4,varie:.02});
-const grondement=type=>son(type==="araignee"?"araignee":type==="sanglier"?"sanglier":"grognement",.4,{echo:.3,varie:.1});
+const CRIS={araignee:["araignee",1],scorpion:["araignee",.6],sanglier:["sanglier",1],loup:["grognement",1],brute:["grognement",.65],croco:["sanglier",.6],dragon:["grognement",.8]};
+const grondement=type=>{const[n,ton]=CRIS[TYPES[type].forme];son(n,.4,{echo:.3,varie:.1,ton})};
+/* le cri d'un chef : hurlement pour le Loup alpha, rugissement grave pour les autres */
+const criChef=type=>{if(TYPES[type].forme==="loup")hurlement();else son(TYPES[type].forme==="araignee"?"araignee":"grognement",.6,{echo:1.2,varie:.02,ton:.55})};
 
 /* ---------- Musique ---------- */
 /* corde pincée (harpe) */
@@ -796,7 +979,7 @@ function reglerAmbiance(){
   if(auMenu)ambianceSon="menu";
   else{
     let proche=false,boss=false;
-    for(const m of monstres){const d=Math.hypot(m.x-J.x,m.z-J.z);if(m.type==="alpha"&&d<30)boss=true;else if(d<15||(m.colere&&d<28))proche=true}
+    for(const m of monstres){const d=Math.hypot(m.x-J.x,m.z-J.z);if(m.boss&&d<30)boss=true;else if(d<15||(m.colere&&d<28))proche=true}
     ambianceSon=Math.hypot(J.x,J.z)<BASE?"calme":boss?"boss":proche?"combat":"calme";
   }
   const dFeu=auMenu?8:Math.hypot(J.x-4,J.z+3),f=Math.max(0,1-dFeu/14);
@@ -833,10 +1016,10 @@ function tirer(){
   if(J.rech>0||J.delai>0)return;
   if(J.balles<=0){recharger();return}
   const a=arme(),cible=cibleVisee(a.portee);
-  J.balles--;J.delai=a.cad;J.flash=.05;son(["pistolet","revolver","mitraillette","pompe","assaut"][s.arme],.5,{echo:.35});recul=a.plombs>1?.22:.08;
+  J.balles--;J.delai=a.cad;J.flash=.05;son(ARMES[s.arme].son,.5,{echo:.35});recul=a.plombs>1?.22:.08;
   const axe=cible?Math.atan2(cible.x-J.x,cible.z-J.z):J.yaw;
   for(let p=0;p<a.plombs;p++){
-    const ang=axe+(a.plombs>1?(p-2)*.06:hasard(-.012,.012)),dx=Math.sin(ang),dz=Math.cos(ang);
+    const ang=axe+(a.plombs>1?(p-(a.plombs-1)/2)*.06:hasard(-.012,.012)),dx=Math.sin(ang),dz=Math.cos(ang);
     let touche=null,dist=a.portee;
     for(const m of monstres){
       const rx=m.x-J.x,rz=m.z-J.z,t=rx*dx+rz*dz;
@@ -879,16 +1062,16 @@ let ignorerSouris=0;
 function fermer(){ignorerSouris=performance.now()+200;capturer();auMenu=false;$("jeu").classList.remove("au-menu");attente=null;dansReglages=false;enPause=false;panneau.hidden=true;J.balles=Math.min(J.balles,arme().charg)}
 const ligne=(titre,detail,bouton)=>`<div class="ligne"><span>${titre}<small>${detail}</small></span>${bouton}</div>`;
 const bouton=(a,texte,off,cls="")=>`<button type="button" class="${cls}" data-a="${a}" ${off?"disabled":""}>${texte}</button>`;
-const prixAm=(n)=>100*Math.pow(2,n)*(s.arme+1);
+const prixAm=(n)=>Math.round(Math.max(100*(s.arme+1),ARMES[s.arme].prix*.1))*Math.pow(2,n);
 function boutique(){
   let h=`<h2>Marchand</h2><p>Argent : <b style="color:var(--or)">${argent(s.argent)}</b></p><div class="onglets">`+
     [["vendre","Vendre"],["armes","Armes"],["amelio","Améliorations"]].map(([k,n])=>bouton("o:"+k,n,false,onglet===k?"actif":"")).join("")+`</div>`;
   if(onglet==="vendre"){
-    const total=s.sac.reduce((a,n,i)=>a+n*RESS[i][1],0);
-    h+=RESS.map((r,i)=>s.sac[i]?ligne(`${r[0]} × ${s.sac[i]}`,`${r[3]} · ${argent(r[1])} pièce`,bouton("v:"+i,argent(r[1]*s.sac[i]))):"").join("");
+    const total=s.sac.reduce((a,n,i)=>a+n*prixRess(i),0);
+    h+=RESS.map((r,i)=>s.sac[i]?ligne(`${r[0]} × ${s.sac[i]}`,`${r[3]} · ${argent(prixRess(i))} pièce`,bouton("v:"+i,argent(prixRess(i)*s.sac[i]))):"").join("");
     h+=total?bouton("tout","Tout vendre pour "+argent(total),false,"go"):`<p>Ton sac est vide. Va chasser dans la forêt.</p>`;
   }else if(onglet==="armes"){
-    h+=ARMES.map((a,i)=>{const a_=s.armes.includes(i);return ligne(a.nom,`${a.deg} dégâts${a.plombs>1?" (répartis en "+a.plombs+" plombs)":""} · chargeur ${a.charg}`,
+    h+=ARMES.map((a,i)=>{const a_=s.armes.includes(i);if((a.zone||1)>s.chapitre+1)return (a.zone||1)===s.chapitre+2?ligne("Nouvelle arme","Bats le chef de la zone pour la débloquer",bouton("","Verrouillée",true)):"";return ligne(a.nom,`${a.deg} dégâts${a.plombs>1?" (répartis en "+a.plombs+" plombs)":""} · chargeur ${a.charg}`,
       s.arme===i?bouton("","Équipée",true):a_?bouton("e:"+i,"Équiper"):bouton("a:"+i,argent(a.prix),s.argent<a.prix,"go"))}).join("");
   }else{
     h+=`<p>Pour l'arme équipée : ${ARMES[s.arme].nom}</p>`+Object.entries(AMELIOS).map(([k,[n,d]])=>{const niv=s.am[s.arme][k];return ligne(`${n} ${niv}/5`,d,niv>=5?bouton("","Max",true):bouton("u:"+k,argent(prixAm(niv)),s.argent<prixAm(niv)))}).join("");
@@ -898,7 +1081,7 @@ function boutique(){
 }
 function personnage(){
   ouvrir(`<h2>Personnage</h2><p>Niveau ${s.niv} · ${s.points} point${s.points>1?"s":""} à dépenser · dégâts de l'arme : ${Math.round(arme().deg)}</p>`+
-   Object.entries(STATS).map(([k,[n,d]])=>ligne(`${n} : ${s.stats[k]}/100`,d,bouton("s:"+k,"+1",!s.points||s.stats[k]>=100))).join("")+
+   Object.entries(STATS).map(([k,[n,d]])=>{const non=!s.points||s.stats[k]>=STAT_MAX[k];return ligne(`${n} : ${s.stats[k]}/${STAT_MAX[k]}`,d,`<span style="display:flex;gap:6px">${bouton("s:"+k,"+1",non)}<button type="button" data-a="s:${k}" data-n="10" ${non?"disabled":""}>+10</button></span>`)}).join("")+
    `<h3>Sac ${remplissage()}/${capacite()}</h3><p>${RESS.map((r,i)=>s.sac[i]?r[0]+" × "+s.sac[i]:"").filter(Boolean).join(" · ")||"Vide"}</p>`+bouton("fermer","Fermer",false,"go"));
 }
 function qualite(n){
@@ -984,20 +1167,21 @@ function ecranPrincipal(html){
 function accueil(){
   confirmeEffacer=false;
   const commence=s.niv>1||s.xp>0||s.argent>0||remplissage()>0;
-  const xp=s.niv>=10?100:s.xp/xpRequise()*100;
+  const xp=s.niv>=niveauMax()?100:s.xp/xpRequise()*100;
   ecranPrincipal(`<div class="logo"><h1><span>Hunter</span><b>Evolution</b></h1><p>${zone().nom}</p></div>
-  <nav>${bouton("jouer",commence?"Continuer":"Jouer",false,"principal-btn")}${commence?bouton("effacer","Nouvelle partie"):""}${bouton("zones","Changer de décor")}${bouton("reglages","Réglages")}${bouton("aide","Comment jouer")}</nav>
-  <div class="fiche"><div class="niveau"><small>Niv.</small>${s.niv}</div><div class="details"><strong>${s.boss?"Tueur d'Alpha":"Chasseur"}</strong><span>${ARMES[s.arme].nom} · ${argent(s.argent)}</span><div class="barre"><i style="width:${xp}%"></i></div></div></div>
+  <nav>${bouton("jouer",commence?"Continuer":"Jouer",false,"principal-btn")}${commence?bouton("effacer","Nouvelle partie"):""}${bouton("zones","Carte du monde")}${bouton("reglages","Réglages")}${bouton("aide","Comment jouer")}</nav>
+  <div class="fiche"><div class="niveau"><small>Niv.</small>${s.niv}</div><div class="details"><strong>${s.chapitre>=10?"Légende":s.boss?"Tueur d'Alpha":"Chasseur"}</strong><span>${ARMES[s.arme].nom} · ${argent(s.argent)}</span><div class="barre"><i style="width:${xp}%"></i></div></div></div>
   <div class="braises" aria-hidden="true">${Array.from({length:28},()=>`<i style="left:${hasard(35,100).toFixed(1)}%;animation-duration:${hasard(5,11).toFixed(1)}s;animation-delay:-${hasard(0,11).toFixed(1)}s;--d:${hasard(-60,60).toFixed(0)}px;--t:${hasard(2,4).toFixed(1)}px"></i>`).join("")}</div>`);
 }
 function decors(){
-  ecranPrincipal(`<h2>Choisis ton décor</h2><div class="cartes">${Object.entries(ZONES).map(([k,z])=>`<button type="button" class="z-${k}${(s.zone||"foret")===k?" actif":""}" data-a="z:${k}" aria-pressed="${(s.zone||"foret")===k}"><span>${z.court}</span></button>`).join("")}</div><div class="rang">${bouton("principal","Valider",false,"go")}</div>`);
+  ecranPrincipal(`<h2>Carte du monde</h2><div class="cartes">${ZONES.map((z,i)=>{const ferme=i>s.chapitre,c=a=>`rgb(${a.map(x=>x*255|0)})`;
+    return `<button type="button" class="${s.ici===i?"actif":""}" style="background:linear-gradient(${c(z.haut)},${c(z.bas)} 55%,#${z.terre.toString(16).padStart(6,"0")})" data-a="z:${i}" aria-pressed="${s.ici===i}" ${ferme?"disabled":""}><span><small>${i<s.chapitre?"✓ ":ferme?"🔒 ":""}Niv. ${i*10+1} à ${i*10+10}</small>${z.court}</span></button>`}).join("")}</div><div class="rang">${bouton("principal","Valider",false,"go")}</div>`);
   contenu.className="zones";panneau.classList.remove("principal");panneau.classList.add("choix-zone");
 }
 function aide(){
   const t=k=>R.touches[k][1];
   ecranPrincipal(`<div class="titre"><h2>Comment jouer</h2></div>
-  <p>Chasse les monstres, ramasse leur butin et vends-le au marchand de la base. Achète de meilleures armes et atteins le niveau 10 pour affronter le Loup alpha.</p>
+  <p>Chasse les monstres, ramasse leur butin et vends-le au marchand de la base. Achète de meilleures armes. Au niveau 10, 20, 30… le chef de la zone apparaît au nord : bats-le pour ouvrir la zone suivante. Il y a 10 zones et 100 niveaux.</p>
   <p><b>Clavier et souris :</b> ${["avant","gauche","arriere","droite"].map(t).join(" ")} pour bouger, souris pour regarder, clic gauche pour tirer, ${t("courir")} pour courir, ${t("recharger")} pour recharger, ${t("marchand")} pour le marchand, ${t("perso")} pour ton personnage, ${t("menu")} pour les réglages.</p>
   <p><b>Téléphone :</b> manette à gauche, glisse sur l'écran pour regarder, bouton rouge pour tirer.</p>
   <nav>${bouton("principal","Retour",false,"principal-btn")}</nav>`);
@@ -1013,8 +1197,7 @@ contenu.addEventListener("click",e=>{
   else if(a==="effacer"){
     initAudio();
     if(!confirmeEffacer){confirmeEffacer=true;b.textContent="Confirmer : tout effacer";return}
-    s=neuf();sauver();appliquerZone();monstres.slice().forEach(retirer);cadavres.forEach(c=>scene.remove(c.g));cadavres=[];butins.forEach(x=>scene.remove(x.m));butins=[];
-    Object.assign(J,{x:0,z:3,yaw:Math.PI,pitch:-.08,vie:vieMax(),end:endMax(),balles:arme().charg,rech:0});peupler();confirmeEffacer=false;fermer();
+    s=neuf();voyager(0);confirmeEffacer=false;fermer();
   }
   else if(a==="fermer")fermer();
   else if(a==="reglages"){reglages();return}
@@ -1022,19 +1205,22 @@ contenu.addEventListener("click",e=>{
   else if(a==="principal"){attente=null;accueil();return}
   else if(a==="aide"){aide();return}
   else if(a==="zones"){decors();return}
-  else if(a==="z"){s.zone=v;appliquerZone();sauver();decors();return}
+  else if(a==="z"){
+    if(+v>s.chapitre)return;
+    /* depuis la carte du menu on reste sur la carte ; après un chef, on part tout de suite */
+    const surCarte=auMenu;voyager(+v);if(surCarte)decors();else{fermer();dire(zone().nom,3)}return}
   else if(a==="t"){ongletR=v;attente=null;reglages();return}
   else if(a==="q"){choixQ=v;try{localStorage.setItem(CLE_Q,v)}catch(_){}qualite(v==="auto"?1:+v);reglages();return}
   else if(a==="k"){attente=v;reglages();return}
   else if(a==="defaut"){R=defauts();attente=null;sauverReglages();reglerVolumes();majLibelles();taille();reglages();return}
   else if(a==="o"){onglet=v;boutique()}
-  else if(a==="v"){s.argent+=s.sac[v]*RESS[v][1];s.sac[v]=0;son("vente",.3);boutique()}
-  else if(a==="tout"){s.argent+=s.sac.reduce((t,n,i)=>t+n*RESS[i][1],0);s.sac.fill(0);son("vente",.4);boutique()}
+  else if(a==="v"){s.argent+=s.sac[v]*prixRess(v);s.sac[v]=0;son("vente",.3);boutique()}
+  else if(a==="tout"){s.argent+=s.sac.reduce((t,n,i)=>t+n*prixRess(i),0);s.sac.fill(0);son("vente",.4);boutique()}
   else if(a==="a"){const p=ARMES[v].prix;if(s.argent>=p){s.argent-=p;s.armes.push(+v);s.arme=+v;J.balles=arme().charg;J.rech=0}boutique()}
   else if(a==="e"){s.arme=+v;J.balles=arme().charg;J.rech=0;boutique()}
   else if(a==="u"){const p=prixAm(s.am[s.arme][v]);if(s.argent>=p){s.argent-=p;s.am[s.arme][v]++}boutique()}
   else if(a==="sac"){const p=300*(s.grandSac+1);if(s.argent>=p){s.argent-=p;s.grandSac++}boutique()}
-  else if(a==="s"){if(s.points>0){s.points--;s.stats[v]++;if(v==="vie")J.vie+=8}personnage()}
+  else if(a==="s"){const n=Math.min(+b.dataset.n||1,s.points,STAT_MAX[v]-s.stats[v]);if(n>0){s.points-=n;s.stats[v]+=n;if(v==="vie")J.vie+=8*n}personnage()}
   sauver();
 });
 const presMarchand=()=>Math.hypot(J.x,J.z)<BASE;
@@ -1120,7 +1306,7 @@ function maj(dt){
   const v=7*(1+s.stats.vitesse*.015)*(court?1.55:1)*dt,sy=Math.sin(J.yaw),cy=Math.cos(J.yaw);
   deplacer(J,(sy*av-cy*cote)*v,(cy*av+sy*cote)*v,.5);
   const avantPas=Math.floor(J.marche/Math.PI);J.marche+=l*dt*10;
-  if(Math.floor(J.marche/Math.PI)!==avantPas)son(s.zone==="neige"?"pasNeige":s.zone==="desert"?"pasSable":"pasForet",court?.16:.11,{varie:.15});
+  if(Math.floor(J.marche/Math.PI)!==avantPas)son(zone().sol==="neige"?"pasNeige":zone().sol==="sable"||zone().sol==="cendre"?"pasSable":"pasForet",court?.16:.11,{varie:.15});
   J.delai-=dt;J.flash-=dt;J.invu-=dt;
   if(J.rech>0){J.rech-=dt;if(J.rech<=0)J.balles=arme().charg}
   if(feu||enfonce("tirer"))tirer();
@@ -1131,11 +1317,11 @@ function maj(dt){
     m.anim+=dt;m.attaque-=dt;m.dt=dt;
     const dx=J.x-m.x,dz=J.z-m.z,d=Math.hypot(dx,dz),chasse=!sauf&&(d<17||m.colere);
     let ang=m.g.rotation.y,vit=0;
-    if(chasse&&!m.alerte){if(m.type==="alpha")hurlement();else if(d<22)grondement(m.type)}m.alerte=chasse;
+    if(chasse&&!m.alerte){if(m.boss)criChef(m.type);else if(d<22)grondement(m.type)}m.alerte=chasse;
     if(chasse){ang=Math.atan2(dx,dz);vit=d>m.t.r+.7?m.t.vit:0}
     else{
       if(!m.cible||Math.hypot(m.cible.x-m.x,m.cible.z-m.z)<2)m.cible={x:m.x+hasard(-10,10),z:m.z+hasard(-10,10)};
-      ang=Math.atan2(m.cible.x-m.x,m.cible.z-m.z);vit=m.type==="alpha"?0:1.4;
+      ang=Math.atan2(m.cible.x-m.x,m.cible.z-m.z);vit=m.boss?0:1.4;
       if(Math.random()<dt*.15)m.cible=null;
     }
     deplacer(m,Math.sin(ang)*vit*dt,Math.cos(ang)*vit*dt,m.t.r*.6);
@@ -1143,9 +1329,9 @@ function maj(dt){
     for(const n of monstres.concat(J)){if(n===m)continue;const ex=m.x-n.x,ez=m.z-n.z,e=Math.hypot(ex,ez),min=(m.t.r+(n.t?n.t.r:.5))*.85;if(e<min&&e>0){const p=(min-e)*(n.t?.5:1);m.x+=ex/e*p;m.z+=ez/e*p}}
     const c=Math.hypot(m.x,m.z),lim=BASE+m.t.r;
     if(c<lim&&c>0){m.x*=lim/c;m.z*=lim/c;m.cible=null}
-    m.g.visible=d<QUALITES[niveauQ].vue||m.type==="alpha";if(!m.g.visible)m.barre.visible=false;else if(m.colere)m.barre.visible=true;
+    m.g.visible=d<QUALITES[niveauQ].vue||m.boss;if(!m.g.visible)m.barre.visible=false;else if(m.colere)m.barre.visible=true;
     m.g.rotation.y=ang;m.g.position.set(m.x,vit?Math.abs(Math.sin((m.pas||0)))*.06:Math.sin(m.anim*2)*.01,m.z);animer(m,vit);
-    m.barre.position.set(m.x,m.type==="alpha"?5.4:2.3,m.z);m.barre.quaternion.copy(cam.quaternion);
+    m.barre.position.set(m.x,m.t.haut+.5,m.z);m.barre.quaternion.copy(cam.quaternion);
     const f=Math.max(.001,m.pv/m.max);m.jauge.scale.x=f;m.jauge.position.x=(f-1)/2;
     if(chasse&&d<m.t.r+1&&m.attaque<=0&&J.invu<=0){
       m.attaque=1.1;J.invu=.35;J.vie-=m.deg*Math.max(.25,1-s.stats.resist*.015);degatsFlash=.6;son("blesse",.55);
@@ -1174,7 +1360,7 @@ function minicarte(){
   const rond=(x,z,r,c)=>{mini.fillStyle=c;mini.beginPath();mini.arc(x*k,z*k,r,0,6.283);mini.fill()};
   rond(0,0,BASE*k,"#8a7452");rond(MARCHAND.x,MARCHAND.z,6,"#f2c14e");
   for(const b of butins)rond(b.m.position.x,b.m.position.z,3,"#ffffff");
-  for(const m of monstres)rond(m.x,m.z,m.type==="alpha"?11:4,m.type==="alpha"?"#c58bff":"#e8604c");
+  for(const m of monstres)rond(m.x,m.z,m.boss?11:4,m.boss?"#c58bff":"#e8604c");
   rond(J.x,J.z,6,"#6cc6e8");
 }
 let gardien=null,modeNuit=null;
@@ -1222,7 +1408,7 @@ function dessiner(dt){
   const bas=J.rech>0?.14:0;
   arsenal.position.set(Math.min(.24,cam.aspect*.17)+Math.cos(J.marche*.5)*.012*J.amp,-.23+Math.abs(Math.sin(J.marche*.5))*.012*J.amp-bas,-.58+recul*.5);
   arsenal.rotation.x=recul*.6-bas*2;
-  canon.scale.z=.9+s.arme*.1;
+  canon.scale.z=.9+Math.min(s.arme,4)*.1;acier.color.copy(lin(ARMES[s.arme].teinte||0x6a727a));
   arsenal.visible=!auMenu;animerMarchand(dt);
   const choixZone=contenu.className==="zones";
   ambiance(auMenu&&!choixZone);tomberNeige(dt||(auMenu?.016:0));
@@ -1250,8 +1436,10 @@ function dessiner(dt){
   if(majInfos){dernierHud=performance.now();
   $("hNiv").textContent=s.niv;$("hVie").textContent=Math.max(0,Math.ceil(J.vie))+"/"+vieMax();
   $("bVie").style.width=Math.max(0,J.vie/vieMax()*100)+"%";
-  $("hXp").textContent=s.niv>=10?"max":Math.floor(s.xp)+"/"+xpRequise();
-  $("bXp").style.width=(s.niv>=10?100:s.xp/xpRequise()*100)+"%";
+  const plein=s.niv>=niveauMax();
+  $("hXp").textContent=plein?(chefAttendu()?"bats le chef !":s.niv>=100?"max":"va dans la zone "+(s.chapitre+1)):Math.floor(s.xp)+"/"+xpRequise();
+  $("bXp").style.width=(plein?100:s.xp/xpRequise()*100)+"%";
+  $("hZone").textContent="Zone "+(s.ici+1)+" · "+zone().court;
   $("bEnd").style.width=J.end/endMax()*100+"%";
   $("hArgent").textContent=argent(s.argent);$("hSac").textContent=remplissage()+"/"+capacite();
   $("munitions").textContent=a.nom+" · "+(J.rech>0?"recharge…":J.balles+"/"+a.charg);

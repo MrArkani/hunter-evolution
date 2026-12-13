@@ -1,9 +1,11 @@
 {
-  "version": 7,
-  "taille": 812575,
-  "sha256": "0e4d4436d820a8b34434adc80dfa3a1691ae4bf13e0ceaf462ebbcae773c175f",
+  "version": 8,
+  "taille": 831445,
+  "sha256": "184fb1581d54b04ffd9c79cf49cc52f5b9a5208b02b58c1058f2cda42512c3c1",
   "nouveautes": [
-    "Caméra : moins d'à-coups avec la souris"
+    "100 niveaux et 10 zones, avec une carte du monde",
+    "Nouveaux monstres, 10 chefs et 9 nouvelles armes",
+    "Corrigé : l'herbe et les cactus disparaissaient quand on tournait la caméra"
   ],
   "lanceur": {
     "taille": 225264,
