@@ -1,9 +1,9 @@
 {
-  "version": 13,
-  "taille": 2752737,
-  "sha256": "2999c9230f29e69083c78bf9082e47e6bf518ab43c590f580dbf380454152f75",
+  "version": 14,
+  "taille": 2759261,
+  "sha256": "8d8d431f4cc25d6f2ea3162b7dc0ec12e29bfda1890059c5e112156a462983fe",
   "nouveautes": [
-    "Espace pour sauter (tirer au clavier passe sur F)"
+    "Nouveau style dessin animé coloré : arbres, maisons, moulin, fleurs, ciel à nuages, eau et montagnes"
   ],
   "lanceur": {
     "taille": 225264,
