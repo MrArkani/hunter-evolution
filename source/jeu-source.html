@@ -237,7 +237,9 @@ try{const d=JSON.parse(localStorage.getItem(CLE));if(d&&d.niv){
 }}catch(e){}
 const niveauMax=()=>Math.min(100,(s.chapitre+1)*10);
 const prixRess=i=>Math.round(RESS[i][1]*VENTE[Math.min(9,s.chapitre)]);
-function sauver(){try{localStorage.setItem(CLE,JSON.stringify(s))}catch(e){}}
+/* mode test (F8) : tout est débloqué et rien n'est enregistré, la vraie partie ne bouge pas */
+let test=false;const battus=new Set();
+function sauver(){if(test)return;try{localStorage.setItem(CLE,JSON.stringify(s))}catch(e){}}
 
 const vieMax=()=>100+s.stats.vie*8;
 const endMax=()=>100+s.stats.endur*10;
@@ -1394,7 +1396,7 @@ function ajouter(type,x,z){
   monstres.push(m);return m;
 }
 /* le chef apparaît dans la zone la plus avancée, au niveau 10, 20, 30… */
-const chefAttendu=()=>s.ici===s.chapitre&&s.chapitre<10&&s.niv>=niveauMax();
+const chefAttendu=()=>test?!battus.has(s.ici):s.ici===s.chapitre&&s.chapitre<10&&s.niv>=niveauMax();
 function peupler(){
   const[a1,a2,a3]=zone().monstres;
   /* ceux qui sont très loin s'en vont, d'autres arrivent autour du chasseur */
@@ -1438,6 +1440,7 @@ function tuer(m){
     for(let i=0;i<8;i++)lacherButin(3,m.x+hasard(-3,3),m.z+hasard(-3,3));
     for(let i=0;i<4;i++)lacherButin(4,m.x+hasard(-3,3),m.z+hasard(-3,3));
     abattre(m);
+    if(test){battus.add(s.ici);dire(m.t.nom+" est vaincu (mode test)",4);return}
     s.boss=true;s.chapitre=Math.min(10,s.chapitre+1);
     /* l'expérience en réserve compte tout de suite : le niveau suivant est débloqué */
     gagnerXp(0);sauver();
@@ -1852,8 +1855,8 @@ function accueil(){
   const commence=s.niv>1||s.xp>0||s.argent>0||remplissage()>0;
   const xp=s.niv>=niveauMax()?100:s.xp/xpRequise()*100;
   ecranPrincipal(`<div class="logo"><h1><span>Hunter</span><b>Evolution</b></h1><p>${zone().nom}</p></div>
-  <nav>${bouton("jouer",commence?"Continuer":"Jouer",false,"principal-btn")}${commence?bouton("effacer","Nouvelle partie"):""}${bouton("zones","Carte du monde")}${bouton("reglages","Réglages")}${bouton("aide","Comment jouer")}</nav>
-  <div class="fiche"><div class="niveau"><small>Niv.</small>${s.niv}</div><div class="details"><strong>${s.chapitre>=10?"Légende":s.boss?"Tueur d'Alpha":"Chasseur"}</strong><span>${ARMES[s.arme].nom} · ${argent(s.argent)}</span><div class="barre"><i style="width:${xp}%"></i></div></div></div>
+  <nav>${bouton("jouer",commence?"Continuer":"Jouer",false,"principal-btn")}${commence&&!test?bouton("effacer","Nouvelle partie"):""}${bouton("zones","Carte du monde")}${bouton("reglages","Réglages")}${bouton("aide","Comment jouer")}</nav>
+  <div class="fiche"><div class="niveau"><small>Niv.</small>${s.niv}</div><div class="details"><strong>${test?"MODE TEST (F8 pour quitter)":s.chapitre>=10?"Légende":s.boss?"Tueur d'Alpha":"Chasseur"}</strong><span>${ARMES[s.arme].nom} · ${argent(s.argent)}</span><div class="barre"><i style="width:${xp}%"></i></div></div></div>
   <div class="braises" aria-hidden="true">${Array.from({length:28},()=>`<i style="left:${hasard(35,100).toFixed(1)}%;animation-duration:${hasard(5,11).toFixed(1)}s;animation-delay:-${hasard(0,11).toFixed(1)}s;--d:${hasard(-60,60).toFixed(0)}px;--t:${hasard(2,4).toFixed(1)}px"></i>`).join("")}</div>`);
 }
 function decors(){
@@ -1913,8 +1916,18 @@ const touches={};let feu=false,stickX=0,stickY=0,verrou=false;
 function lacher(){for(const k in touches)touches[k]=false;feu=false;stickX=stickY=0;$("stick").firstElementChild.style.transform=""}
 const enfonce=k=>touches[R.touches[k][0]];
 const est=(e,k)=>e.code===R.touches[k][0];
+let vraiePartie=null;
+function basculerTest(){
+  if(!test){
+    sauver();vraiePartie=JSON.stringify(s);test=true;battus.clear();
+    Object.assign(s,{chapitre:9,niv:100,xp:0,argent:999999999,points:0,boss:true,arme:ARMES.length-1,armes:ARMES.map((a,i)=>i),
+      stats:Object.fromEntries(Object.keys(STATS).map(k=>[k,STAT_MAX[k]]))});
+  }else{test=false;s=JSON.parse(vraiePartie)}
+  voyager(s.ici);accueil();dire(test?"Mode test : tout est débloqué":"Retour à ta vraie partie",3);
+}
 addEventListener("keydown",e=>{
   if(attente){e.preventDefault();if(!e.repeat)assigner(e);return}
+  if(e.code==="F8"){e.preventDefault();if(!e.repeat&&!dansReglages)basculerTest();return}
   if(dansReglages){if(e.code==="Escape"||e.code==="KeyP"||(est(e,"menu")&&!e.repeat))quitterReglages();return}
   if(est(e,"menu")){if(!e.repeat)reglages();return}
   if(auMenu)return;
