@@ -27,10 +27,20 @@ remplacer('else if(a==="aide"){aide();return}', 'else if(a==="aide"){aide();retu
 page = ('<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>\n'
         + h + "\n</body></html>\n").encode("utf-8")
 
+# le lanceur est aussi mis à jour : page autonome avec ses polices et son image de secours
+lanceur = (src / "lanceur-source.html").read_text(encoding="utf-8")
+polices = ""
+for famille, fichier, g in [("Chakra Petch", "chakra-petch", 600), ("Inter", "inter", 400), ("Teko", "teko", 500), ("Teko", "teko", 700)]:
+    d = base64.b64encode((src / "polices" / f"{fichier}-latin-{g}-normal.woff2").read_bytes()).decode()
+    polices += f'@font-face{{font-family:"{famille}";font-weight:{g};src:url(data:font/woff2;base64,{d})}}\n'
+fond = "data:image/jpeg;base64," + base64.b64encode((racine / "lanceur" / "fond.jpg").read_bytes()).decode()
+lanceur = lanceur.replace("FACES", polices).replace("url(FOND)", f"url({fond})").encode("utf-8")
+(racine / "lanceur.html").write_bytes(lanceur)
 fichier_version = racine / "version.json"
 ancienne = json.loads(fichier_version.read_text(encoding="utf-8"))["version"] if fichier_version.exists() else 0
 (racine / "jeu.html").write_bytes(page)
 infos = {"version": ancienne + 1, "taille": len(page), "sha256": hashlib.sha256(page).hexdigest(),
-         "nouveautes": sys.argv[1:] or ["Améliorations diverses"]}
+         "nouveautes": sys.argv[1:] or ["Améliorations diverses"],
+         "lanceur": {"taille": len(lanceur), "sha256": hashlib.sha256(lanceur).hexdigest()}}
 fichier_version.write_text(json.dumps(infos, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print("version", infos["version"], "-", len(page), "octets")

@@ -28,8 +28,9 @@ function preparer() {
   fs.mkdirSync(dossier(), { recursive: true });
   const local = lire(path.join(dossier(), 'version.json'));
   const livre = lire(path.join(embarque(), 'version.json'));
-  if (livre && (!local || livre.version > local.version || !fs.existsSync(path.join(dossier(), 'jeu.html')))) {
-    fs.writeFileSync(path.join(dossier(), 'jeu.html'), fs.readFileSync(path.join(embarque(), 'jeu.html')));
+  const manque = ['jeu.html', 'lanceur.html'].some((n) => !fs.existsSync(path.join(dossier(), n)));
+  if (livre && (!local || livre.version > local.version || manque)) {
+    for (const n of ['jeu.html', 'lanceur.html']) fs.writeFileSync(path.join(dossier(), n), fs.readFileSync(path.join(embarque(), n)));
     fs.writeFileSync(path.join(dossier(), 'version.json'), JSON.stringify(livre));
   }
   return lire(path.join(dossier(), 'version.json'));
@@ -48,6 +49,23 @@ async function telecharger(nom, total, suivi) {
   return Buffer.concat(morceaux);
 }
 
+function ecrire(nom, contenu) {
+  const provisoire = path.join(dossier(), nom + '.nouveau');
+  fs.writeFileSync(provisoire, contenu);
+  fs.renameSync(provisoire, path.join(dossier(), nom));
+}
+
+// Le lanceur se met à jour comme le jeu ; s'il a changé, sa fenêtre est rechargée.
+async function majLanceur(infos) {
+  if (!infos) return;
+  const fichier = path.join(dossier(), 'lanceur.html');
+  if (fs.existsSync(fichier) && empreinte(fs.readFileSync(fichier)) === infos.sha256) return;
+  const page = await telecharger('lanceur.html', infos.taille);
+  if (empreinte(page) !== infos.sha256) throw new Error('lanceur incomplet');
+  ecrire('lanceur.html', page);
+  lanceur.reload();
+}
+
 async function mettreAJour() {
   const local = preparer();
   publier({ phase: 'recherche', version: local?.version || 0, nouveautes: local?.nouveautes || [], message: 'Recherche de mises à jour…' });
@@ -57,14 +75,13 @@ async function mettreAJour() {
       publier({ phase: 'telechargement', progression: 0, message: `Téléchargement de la version ${distant.version}…` });
       const page = await telecharger('jeu.html', distant.taille, (p) => publier({ progression: p }));
       if (empreinte(page) !== distant.sha256) throw new Error('fichier incomplet');
-      const provisoire = path.join(dossier(), 'jeu.nouveau');
-      fs.writeFileSync(provisoire, page);
-      fs.renameSync(provisoire, path.join(dossier(), 'jeu.html'));
+      ecrire('jeu.html', page);
       fs.writeFileSync(path.join(dossier(), 'version.json'), JSON.stringify(distant));
       publier({ phase: 'pret', progression: 1, version: distant.version, nouveautes: distant.nouveautes, message: 'Mise à jour installée' });
     } else {
       publier({ phase: 'pret', progression: 1, message: 'Le jeu est à jour' });
     }
+    await majLanceur(distant.lanceur);
   } catch (e) {
     console.error(e);
     publier({ phase: 'pret', progression: 1, message: 'Mise à jour impossible pour le moment : tu joues avec la version installée' });
@@ -93,8 +110,12 @@ else {
       width: 1000, height: 600, resizable: false, useContentSize: true, backgroundColor: '#05090f',
       title: 'Hunter Evolution', webPreferences: { preload: path.join(__dirname, 'preload.js') },
     });
-    lanceur.loadFile(path.join(__dirname, 'lanceur.html'));
-    ipcMain.on('pret-a-recevoir', () => mettreAJour());
+    preparer();
+    lanceur.loadFile(path.join(dossier(), 'lanceur.html'));
+    lanceur.webContents.on('will-navigate', (e) => e.preventDefault());
+    lanceur.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    let verifie = false;
+    ipcMain.on('pret-a-recevoir', () => { if (verifie) return publier({}); verifie = true; mettreAJour(); });
     ipcMain.on('jouer', jouer);
     ipcMain.on('quitter', () => app.quit());
   });
