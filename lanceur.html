@@ -10,6 +10,7 @@ body{margin:0;width:100vw;height:100vh;overflow:hidden;background:#05090f url(da
 #scene{position:fixed;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:0;transition:opacity 1s}#scene.pret{opacity:1}
 #voile{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,#03070df2,#03070d99 36%,transparent 62%),linear-gradient(transparent 60%,#03070df5)}
 header,section,footer{position:relative}
+#son{position:fixed;top:16px;right:18px;z-index:2;font:600 13px "Chakra Petch",sans-serif;color:#dbe4ee;background:#05090fb3;border:1px solid #ffffff33;border-radius:6px;padding:7px 12px;cursor:pointer}#son:hover{border-color:var(--or)}
 .braises{position:fixed;inset:0;pointer-events:none;overflow:hidden}.braises i{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:#ffb04a;box-shadow:0 0 8px 2px #ff7a1a;animation:monte linear infinite}
 @keyframes monte{0%{transform:none;opacity:0}15%{opacity:1}100%{transform:translate(var(--d),-85vh);opacity:0}}
 #jouer:not(:disabled){animation:eclat 2.6s ease-in-out infinite}@keyframes eclat{50%{filter:brightness(1.18) drop-shadow(0 0 14px #ffab3d)}}
@@ -33,6 +34,7 @@ footer{display:flex;align-items:flex-end;gap:28px;padding:18px 40px 30px}
 #jouer:focus-visible{outline:3px solid #fff;outline-offset:-8px}
 </style></head><body>
 <iframe id="scene" src="jeu.html#lanceur" tabindex="-1" aria-hidden="true"></iframe><div id="voile"></div>
+<button id="son" type="button" aria-pressed="false">Son : oui</button>
 <header><h1>Hunter<b>Evolution</b></h1></header>
 <section><h2>Nouveautés</h2><ul id="liste"></ul></section>
 <footer>
@@ -41,7 +43,10 @@ footer{display:flex;align-items:flex-end;gap:28px;padding:18px 40px 30px}
 </footer>
 <script>
 const $=id=>document.getElementById(id);
-$("scene").onload=()=>setTimeout(()=>$("scene").classList.add("pret"),1200);
+let muet=false;try{muet=localStorage.getItem("hunter-lanceur-muet")==="1"}catch(e){}
+function direSon(){$("son").textContent=muet?"Son : non":"Son : oui";$("son").setAttribute("aria-pressed",muet);const f=$("scene");if(f&&f.contentWindow)f.contentWindow.postMessage({muet},"*")}
+$("son").onclick=()=>{muet=!muet;try{localStorage.setItem("hunter-lanceur-muet",muet?"1":"0")}catch(e){}direSon()};
+$("scene").onload=()=>{direSon();setTimeout(()=>$("scene").classList.add("pret"),1200)};
 {const d=document.createElement("div");d.className="braises";d.setAttribute("aria-hidden","true");
 for(let i=0;i<26;i++){const b=document.createElement("i");b.style.cssText=`left:${35+Math.random()*65}%;animation-duration:${5+Math.random()*6}s;animation-delay:-${Math.random()*11}s;--d:${Math.random()*120-60}px`;d.append(b)}
 document.body.insertBefore(d,document.querySelector("header"))}

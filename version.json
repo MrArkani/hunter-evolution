@@ -1,14 +1,14 @@
 {
-  "version": 3,
-  "taille": 799756,
-  "sha256": "b53a9284ac7260a5c2dfe882103193392b1f1ae87e925f0975f945a7f42a833e",
+  "version": 4,
+  "taille": 806917,
+  "sha256": "fea3d0055a61df7b2f9787d13cb983559795551ffaf129d5c9561b73ad55b3a0",
   "nouveautes": [
-    "Lanceur animé : le Loup alpha respire, hurle et gratte le sol",
-    "Le lanceur se met maintenant à jour tout seul",
-    "Nouveau marchand : Gaspard"
+    "Musique : menu, exploration, combat et boss",
+    "Bruitages beaucoup plus forts, vent, feu, pas et cris des monstres",
+    "Le Loup alpha hurle pour de vrai"
   ],
   "lanceur": {
-    "taille": 224549,
-    "sha256": "76d9ebbdf623af8fce96637e5095629ed66b22551955a4f975d1c525c278da13"
+    "taille": 225264,
+    "sha256": "fe80d8408a5bf073ce66c5b91769d109e9b4cf91647be5e8a8e83389b46b45dd"
   }
 }
