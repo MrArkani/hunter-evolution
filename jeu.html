@@ -356,12 +356,11 @@ function roche(){const g=new THREE.IcosahedronGeometry(1,3),p=g.attributes.posit
 /* Base : tente du marchand et feu de camp */
 const MARCHAND={x:-5,z:-4};
 {const g=new THREE.Group(),bois=mat(0x9a7a5c,txEcorce),toile=mat(0x8e3a2e,txTissu);
- const toit=piece(g,new THREE.ConeGeometry(1,1,4),toile,3,1.5,3,0,3.1,0);toit.rotation.y=Math.PI/4;
- for(const[x,z]of[[-1.9,-1.9],[1.9,-1.9],[-1.9,1.9],[1.9,1.9]])piece(g,gCyl,bois,.1,2.4,.1,x,1.2,z);
+ const toit=piece(g,new THREE.ConeGeometry(1,1,4),toile,3,1.4,3,0,3.95,0);toit.rotation.y=Math.PI/4;
+ for(const[x,z]of[[-1.9,-1.9],[1.9,-1.9],[-1.9,1.9],[1.9,1.9]])piece(g,gCyl,bois,.1,3.3,.1,x,1.65,z);
  piece(g,gBoite,bois,2.6,.12,.9,0,1,1.2);for(const x of[-1.15,1.15])piece(g,gBoite,bois,.15,1,.7,x,.5,1.2);
- for(const x of[-.8,.7])piece(g,gBoite,bois,.55,.45,.55,x,1.29,1.2);
- piece(g,gBoule,mat(0xf2c14e,null,.25),.14,.14,.14,0,1.2,1.3);
- piece(g,gCyl,mat(0x34506e,txTissu),.36,1.1,.36,0,1.1,0);piece(g,gBoule,mat(0xc68f6c),.25,.3,.25,0,1.95,0);piece(g,gBoule,mat(0x4a3424,txPoil),.27,.2,.27,0,2.14,-.02);piece(g,gBoule,mat(0x4a3424,txPoil),.2,.2,.12,0,1.82,.18);
+ piece(g,gBoite,bois,.36,.26,.36,-1.05,1.19,1.2);piece(g,gBoite,bois,.3,.2,.3,1.05,1.16,1.2);
+ for(let i=0;i<9;i++)piece(g,gCyl,mat(0xf2c14e,null,.25),.055,.018,.055,.45+(i%3)*.1,1.075+Math.floor(i/3)*.02,1.3+(i%2)*.07);
  g.position.set(MARCHAND.x,0,MARCHAND.z);g.rotation.y=.8;scene.add(g);obstacles.push({x:MARCHAND.x,z:MARCHAND.z,r:1.8})}
 for(let i=0;i<9;i++)piece(scene,gBoule,mat(0x6b6c66,txRoche),.28,.2,.25,4+Math.cos(i*.698)*.85,.1,-3+Math.sin(i*.698)*.85);
 for(let i=0;i<4;i++){const b=piece(scene,gCyl,mat(0x5a4330,txEcorce),.11,1.2,.11,4,.17,-3);b.rotation.set(Math.PI/2,0,i*.785,"ZXY");b.rotation.y=i*.785}
@@ -531,6 +530,78 @@ function animer(m,vit){
   });
 }
 const gPlan=new THREE.PlaneGeometry(1,1);
+/* ---------- Le marchand : Gaspard ---------- */
+const gaspard=new THREE.Group(),buste=new THREE.Group(),tete=new THREE.Group(),brasSalut=new THREE.Group();
+{
+  const chair=mat(0xc58a68,null,.6),chairR=mat(0xa9685a,null,.6),poilB=mat(0x8d8178,txPoil),sourcil=mat(0x5d5048,txPoil),
+    chemise=mat(0xb9a98a,txTissu),manteau=mat(0x3f5a4a,txTissu),cuirT=mat(0x6e4526,txEcorce,.8),cuirS=mat(0x33241a,txTissu),metal=mat(0xd9b25a,null,.25),
+    blanc=mat(0xeee9df,null,.4),iris=mat(0x2a1c10,null,.3);
+  const tour=(pts,m,parent,pz)=>{const o=new THREE.Mesh(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),28),m);o.scale.z=pz||1;o.castShadow=o.receiveShadow=true;parent.add(o);return o};
+  /* jambes et bottes */
+  for(const x of[-.17,.17]){segment(gaspard,cuirS,P(x,1,0),P(x*1.1,.5,.02),.15);segment(gaspard,cuirS,P(x*1.1,.5,.02),P(x*1.15,.12,0),.11);
+    piece(gaspard,gCyl,cuirT,.13,.32,.13,x*1.15,.28,0);piece(gaspard,gBoule,cuirT,.14,.11,.23,x*1.15,.11,.08)}
+  /* torse : manteau aux épaules larges, col, chemise */
+  tour([[.001,.9],[.34,.92],[.31,1.12],[.33,1.35],[.42,1.6],[.4,1.72],[.24,1.82],[.11,1.86],[.001,1.86]],manteau,buste,.72);
+  piece(buste,gBoule,chemise,.13,.3,.08,0,1.6,.245);
+  for(const x of[-1,1]){const revers=piece(buste,gBoite,manteau,.09,.46,.05,x*.14,1.62,.3);revers.rotation.z=x*.32;
+    piece(buste,gBoule,manteau,.17,.15,.17,x*.38,1.66,0);for(let i=0;i<3;i++)piece(buste,gBoule,metal,.025,.025,.02,x*.13,1.46-i*.13,.265)}
+  /* tablier de cuir, ceinture, boucle et sacoches */
+  piece(buste,gBoite,cuirT,.4,.62,.04,0,.94,.27);piece(buste,gBoite,cuirT,.3,.26,.04,0,1.36,.265);piece(buste,gBoite,cuirS,.18,.13,.05,0,.92,.3);
+  tour([[.345,1.12],[.36,1.15],[.36,1.21],[.34,1.24]],cuirS,buste,.76);piece(buste,gBoite,metal,.1,.09,.04,0,1.18,.29);
+  for(const x of[-.3,.3]){piece(buste,gBoule,cuirT,.11,.14,.08,x,1.05,.2);piece(buste,gBoite,cuirS,.14,.05,.1,x,1.15,.22)}
+  /* bras gauche posé vers le comptoir */
+  const main=(parent,x,y,z,sens)=>{piece(parent,gBoule,chair,.085,.05,.11,x,y,z);for(let i=0;i<4;i++)segment(parent,chair,P(x-.055+i*.037,y,z+.07),P(x-.06+i*.04,y-.025,z+.17),.021);segment(parent,chair,P(x+sens*.07,y,z),P(x+sens*.13,y-.02,z+.08),.026)};
+  segment(buste,manteau,P(-.42,1.66,0),P(-.55,1.3,.12),.13);segment(buste,manteau,P(-.55,1.3,.12),P(-.38,1.16,.5),.11);
+  piece(buste,gCyl,cuirT,.085,.09,.085,-.39,1.165,.48).rotation.x=1.2;main(buste,-.36,1.14,.58,1);
+  /* bras droit, qui salue : articulé à l'épaule */
+  brasSalut.position.set(.42,1.66,0);buste.add(brasSalut);
+  segment(brasSalut,manteau,P(0,0,0),P(.17,-.33,.12),.13);const avant=new THREE.Group();avant.position.set(.17,-.33,.12);brasSalut.add(avant);brasSalut.userData.avant=avant;
+  segment(avant,manteau,P(0,0,0),P(-.12,-.16,.36),.11);piece(avant,gBoule,cuirT,.085,.085,.085,-.11,-.15,.34);main(avant,-.14,-.18,.45,-1);
+  /* cou et visage */
+  tete.position.set(0,1.86,0);buste.add(tete);
+  piece(tete,gCyl,chair,.11,.16,.11,0,.03,0);piece(tete,gBoule,chair,.21,.25,.22,0,.27,.01);
+  for(const x of[-1,1]){piece(tete,gBoule,chair,.045,.07,.035,x*.205,.26,-.01);
+    piece(tete,gBoule,blanc,.042,.027,.02,x*.078,.31,.208);piece(tete,gBoule,iris,.018,.02,.01,x*.076,.31,.228);
+    const sc=piece(tete,gBoule,sourcil,.07,.022,.025,x*.082,.355,.212);sc.rotation.z=-x*.12;
+    piece(tete,gBoule,chairR,.05,.035,.02,x*.12,.245,.19);
+    const moust=piece(tete,gBoule,poilB,.1,.035,.045,x*.075,.165,.225);moust.rotation.z=-x*.35}
+  segment(tete,chair,P(0,.32,.205),P(0,.22,.262),.034);piece(tete,gBoule,chairR,.048,.04,.04,0,.215,.248);
+  piece(tete,gBoule,mat(0x6a2f28,null,.5),.055,.014,.015,0,.128,.222);
+  /* grande barbe et cheveux */
+  piece(tete,gFourrure,poilB,.18,.14,.11,0,.06,.14);piece(tete,gFourrure,poilB,.12,.14,.08,0,-.07,.17);
+  for(const x of[-1,1]){piece(tete,gFourrure,poilB,.06,.15,.09,x*.17,.16,.08);piece(tete,gFourrure,poilB,.08,.2,.1,x*.17,.25,-.1)}
+  piece(tete,gFourrure,poilB,.2,.21,.12,0,.24,-.13);
+  /* chapeau à larges bords avec sa plume */
+  tour([[.001,.5],[.14,.49],[.2,.45],[.23,.39],[.24,.385]],cuirT,tete);tour([[.22,.395],[.43,.37],[.45,.385],[.43,.4],[.23,.42]],cuirT,tete);
+  tour([[.236,.4],[.232,.44],[.222,.44]],cuirS,tete);
+  const plume=piece(tete,gBoule,mat(0xb5483a,txPoil),.03,.19,.07,.23,.55,-.04);plume.rotation.z=-.5;
+}
+gaspard.add(buste);
+{const clairs=new Map();gaspard.traverse(o=>{if(!o.isMesh)return;let m=clairs.get(o.material);
+  if(!m){m=o.material.clone();m.emissive.copy(m.color).multiplyScalar(.22);m.emissiveMap=m.map;clairs.set(o.material,m)}o.material=m})}
+gaspard.position.set(MARCHAND.x+Math.sin(.8)*.45,0,MARCHAND.z+Math.cos(.8)*.45);gaspard.rotation.y=.8;gaspard.scale.setScalar(1.08);scene.add(gaspard);
+/* marchandises autour de l'étal */
+{const g=new THREE.Group(),bois=mat(0x9a7a5c,txEcorce),fer=mat(0x454a4e,null,.3);
+ for(const[x,z]of[[-1.75,-.6],[-1.7,.35]]){piece(g,gCyl,bois,.36,.9,.36,x,.45,z);for(const y of[.2,.7])piece(g,gCyl,fer,.375,.05,.375,x,y,z)}
+ for(const[x,y,z,t]of[[1.7,.32,-.5,.64],[1.75,.86,-.5,.44],[1.65,.25,.4,.5]])piece(g,gBoite,bois,t,t,t,x,y,z).rotation.y=x+y;
+ piece(g,gBoite,fer,.02,.5,.02,1.9,3,1.9);piece(g,gBoule,lueurMat(0xffc860),.08,.12,.08,1.9,2.68,1.9);
+ g.position.set(MARCHAND.x,0,MARCHAND.z);g.rotation.y=.8;scene.add(g)}
+let salut=0,presDeGaspard=false;
+function animerMarchand(dt){
+  const t=performance.now()/1000,dx=J.x-gaspard.position.x,dz=J.z-gaspard.position.z,d=Math.hypot(dx,dz);
+  const pres=d<7&&!auMenu;
+  if(pres&&!presDeGaspard){salut=2.4;dire("Gaspard : « Salut, chasseur ! Montre-moi ton butin. »",3)}
+  presDeGaspard=d<(presDeGaspard?9:7)&&!auMenu;
+  /* il respire et suit le chasseur du regard */
+  buste.scale.z=1+Math.sin(t*2)*.012;buste.rotation.z=Math.sin(t*.7)*.012;
+  let a=Math.atan2(dx,dz)-gaspard.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));
+  const vise=d<10?Math.max(-1,Math.min(1,a)):Math.sin(t*.35)*.5;
+  tete.rotation.y+=(vise-tete.rotation.y)*Math.min(1,dt*4);
+  salut=Math.max(0,salut-dt);const lever=Math.min(1,salut*2,(2.4-salut)*3);
+  brasSalut.rotation.z=salut>0?lever*1.7:0;brasSalut.userData.avant.rotation.z=salut>0?lever*(.7+Math.sin(t*11)*.45):0;
+  brasSalut.userData.avant.rotation.x=salut>0?-lever*1.1:0;
+}
+
 function ajouter(type,x,z){
   const t=TYPES[type],boss=type==="alpha",k=boss?1:1+(s.niv-1)*.16;
   const g=modele(type);g.position.set(x,0,z);scene.add(g);
@@ -976,7 +1047,7 @@ function dessiner(dt){
   arsenal.position.set(Math.min(.24,cam.aspect*.17)+Math.cos(J.marche*.5)*.012*J.amp,-.23+Math.abs(Math.sin(J.marche*.5))*.012*J.amp-bas,-.58+recul*.5);
   arsenal.rotation.x=recul*.6-bas*2;
   canon.scale.z=.9+s.arme*.1;
-  arsenal.visible=!auMenu;
+  arsenal.visible=!auMenu;animerMarchand(dt);
   const choixZone=contenu.className==="zones";
   ambiance(auMenu&&!choixZone);tomberNeige(dt||(auMenu?.016:0));
   if(auMenu&&choixZone){cam.position.set(Math.sin(angleMenu)*12,3.6,Math.cos(angleMenu)*12);cam.lookAt(-Math.sin(angleMenu)*12,1.2,-Math.cos(angleMenu)*12)}
