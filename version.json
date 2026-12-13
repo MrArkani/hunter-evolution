@@ -1,9 +1,10 @@
 {
-  "version": 20,
-  "taille": 2773200,
-  "sha256": "30e4426f02efe9385e148b2011915ca11337aabb05548687fffa70b6c02d243b",
+  "version": 21,
+  "taille": 2778740,
+  "sha256": "26a4f80d901180fce6f30ebd3304903f7208a4c3caa16cc23d1689be7170f5c0",
   "nouveautes": [
-    "Mode visée avec le clic droit, lunette pour les armes à lunette"
+    "Les dragons volent et crachent du feu",
+    "Trois difficultés : facile, normal, difficile (au menu principal)"
   ],
   "lanceur": {
     "taille": 225264,
