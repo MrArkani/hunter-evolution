@@ -38,7 +38,8 @@ p{margin:0;color:var(--doux)}
 .ligne{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--carte);border-radius:6px;padding:7px 10px;font-variant-numeric:tabular-nums}
 .ligne>span{min-width:0}.ligne small{display:block;color:var(--doux)}
 .rang{display:flex;gap:8px;flex-wrap:wrap}
-.au-menu #etatJ,.au-menu #droite,.au-menu #actions,.au-menu #viseur,.au-menu #tactile,.au-menu #message{display:none}
+#lunette{position:absolute;inset:0;pointer-events:none;display:none;background:linear-gradient(#000,#000) 50% 50%/1px 76vmin no-repeat,linear-gradient(#000,#000) 50% 50%/76vmin 1px no-repeat,radial-gradient(circle,transparent 0 37vmin,#111 37.3vmin 39vmin,#000 39.5vmin)}
+.au-menu #lunette,.au-menu #etatJ,.au-menu #droite,.au-menu #actions,.au-menu #viseur,.au-menu #tactile,.au-menu #message{display:none}
 #panneau.principal{background:radial-gradient(ellipse at 70% 45%,transparent 35%,#02050acc 100%),linear-gradient(90deg,#03070df5 0,#03070dd0 30%,transparent 62%);padding:max(20px,4vh) max(24px,6vw);overflow-x:hidden}
 #contenu.accueil{margin:auto auto auto 0;width:min(460px,100%);gap:clamp(14px,3.5vh,30px);position:relative;z-index:1}
 .logo h1{display:flex;flex-direction:column;font-family:"Teko","Chakra Petch",sans-serif;text-transform:uppercase;line-height:.78}
@@ -108,7 +109,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 <div id="jeu">
 <div id="scene"></div>
 <div id="degats"></div>
-<div id="viseur"></div>
+<div id="lunette"></div><div id="viseur"></div>
 <div id="etatJ" class="boite">
   <div class="t">Chasseur niveau <span id="hNiv">1</span></div>
   <div id="hZone" style="color:var(--doux);font-size:12px"></div>
@@ -219,8 +220,8 @@ chef("dragon","dragon","Dragon mutant",0x6a1c20,0x24080a,2.8,3.4,7,600);
 const PV_ZONE=[1,12,26,48,80,130,210,330,520,800],PV_CHEF=[1,7,14,25,42,68,110,170,270,480],VENTE=[1,2.5,5,9,15,24,38,60,95,150];
 const CLE="hunter-evolution-v1";
 /* Réglages : chaque touche est [emplacement physique, nom affiché] ; les noms par défaut sont ceux d'un clavier AZERTY */
-const ACTIONS={avant:"Avancer",arriere:"Reculer",gauche:"Aller à gauche",droite:"Aller à droite",courir:"Courir",sauter:"Sauter",tirer:"Tirer (en plus du clic)",recharger:"Recharger",marchand:"Marchand",perso:"Personnage",carte:"Carte",menu:"Ouvrir les réglages"};
-const defauts=()=>({touches:{avant:["KeyW","Z"],arriere:["KeyS","S"],gauche:["KeyA","Q"],droite:["KeyD","D"],courir:["ShiftLeft","Maj"],sauter:["Space","Espace"],tirer:["KeyF","F"],recharger:["KeyR","R"],marchand:["KeyE","E"],perso:["KeyI","I"],carte:["KeyC","C"],menu:["Semicolon","M"]},sens:1,inverser:false,volume:.8,musique:.6,general:.8,champ:65,ips:false});
+const ACTIONS={avant:"Avancer",arriere:"Reculer",gauche:"Aller à gauche",droite:"Aller à droite",courir:"Courir",sauter:"Sauter",tirer:"Tirer (en plus du clic)",viser:"Viser (en plus du clic droit)",recharger:"Recharger",marchand:"Marchand",perso:"Personnage",carte:"Carte",menu:"Ouvrir les réglages"};
+const defauts=()=>({touches:{avant:["KeyW","Z"],arriere:["KeyS","S"],gauche:["KeyA","Q"],droite:["KeyD","D"],courir:["ShiftLeft","Maj"],sauter:["Space","Espace"],tirer:["KeyF","F"],viser:["KeyV","V"],recharger:["KeyR","R"],marchand:["KeyE","E"],perso:["KeyI","I"],carte:["KeyC","C"],menu:["Semicolon","M"]},sens:1,inverser:false,volume:.8,musique:.6,general:.8,champ:65,ips:false});
 const CLE_R="hunter-reglages";
 let R=defauts();
 try{const d=JSON.parse(localStorage.getItem(CLE_R));if(d&&d.touches){R={...R,...d,touches:{...R.touches,...d.touches}};
@@ -1710,7 +1711,7 @@ function tirer(){
   J.balles--;J.delai=a.cad;J.flash=.05;sonTir(s.arme);recul=a.plombs>1?.22:.08;
   const axe=cible?Math.atan2(cible.x-J.x,cible.z-J.z):J.yaw;
   for(let p=0;p<a.plombs;p++){
-    const ang=axe+(a.plombs>1?(p-(a.plombs-1)/2)*.06:hasard(-.012,.012)),dx=Math.sin(ang),dz=Math.cos(ang);
+    const ang=axe+(a.plombs>1?(p-(a.plombs-1)/2)*.06*(1-.35*(J.vise||0)):hasard(-.012,.012)*(1-.8*(J.vise||0))),dx=Math.sin(ang),dz=Math.cos(ang);
     let touche=null,dist=a.portee;
     for(const m of monstres){
       const rx=m.x-J.x,rz=m.z-J.z,t=rx*dx+rz*dz;
@@ -1754,7 +1755,7 @@ function verrouiller(el){
   if(screen.isExtended){simple();return}
   try{const p=el.requestPointerLock({unadjustedMovement:true});if(p&&p.catch)p.catch(simple)}catch(_){simple()}
 }
-let dernierMouv=0,dernierEchap=-1e9;
+let dernierMouv=0,dernierEchap=-1e9,clicDroit=false;
 let ignorerSouris=0;
 function fermer(){ignorerSouris=performance.now()+200;capturer();auMenu=false;$("jeu").classList.remove("au-menu");attente=null;dansReglages=false;enPause=false;panneau.hidden=true;J.balles=Math.min(J.balles,arme().charg)}
 const ligne=(titre,detail,bouton)=>`<div class="ligne"><span>${titre}<small>${detail}</small></span>${bouton}</div>`;
@@ -1821,7 +1822,7 @@ function surveiller(ecart){
 }
 let attente=null,dansReglages=false,origine="jeu",ongletR="commandes";
 const ONGLETS={commandes:"Commandes",souris:"Souris",image:"Image",son:"Son"};
-const GROUPES={"Déplacement":["avant","arriere","gauche","droite","courir","sauter"],"Combat":["tirer","recharger"],"Menus":["marchand","perso","carte","menu"]};
+const GROUPES={"Déplacement":["avant","arriere","gauche","droite","courir","sauter"],"Combat":["tirer","viser","recharger"],"Menus":["marchand","perso","carte","menu"]};
 function reglages(){
   if(!dansReglages)origine=auMenu?"accueil":enPause?"pause":"jeu";
   const option=(nom,detail,controle)=>`<div class="option"><span>${nom}<small>${detail}</small></span>${controle}</div>`;
@@ -1899,7 +1900,7 @@ function aide(){
   const t=k=>R.touches[k][1];
   ecranPrincipal(`<div class="titre"><h2>Comment jouer</h2></div>
   <p>Chasse les monstres, ramasse leur butin et vends-le au marchand de la base. Achète de meilleures armes. Au niveau 10, 20, 30… le chef de la zone apparaît au nord : bats-le pour ouvrir la zone suivante. Il y a 10 zones et 100 niveaux.</p>
-  <p><b>Clavier et souris :</b> ${["avant","gauche","arriere","droite"].map(t).join(" ")} pour bouger, souris pour regarder, clic gauche pour tirer, ${t("courir")} pour courir, ${t("sauter")} pour sauter, ${t("recharger")} pour recharger, ${t("carte")} pour la carte, ${t("marchand")} pour le marchand, ${t("perso")} pour ton personnage, ${t("menu")} pour les réglages.</p>
+  <p><b>Clavier et souris :</b> ${["avant","gauche","arriere","droite"].map(t).join(" ")} pour bouger, souris pour regarder, clic gauche pour tirer, ${t("courir")} pour courir, ${t("sauter")} pour sauter, clic droit pour viser, ${t("recharger")} pour recharger, ${t("carte")} pour la carte, ${t("marchand")} pour le marchand, ${t("perso")} pour ton personnage, ${t("menu")} pour les réglages.</p>
   <p><b>Téléphone :</b> manette à gauche, glisse sur l'écran pour regarder, bouton rouge pour tirer.</p>
   <nav>${bouton("principal","Retour",false,"principal-btn")}</nav>`);
 }
@@ -1944,7 +1945,7 @@ const presMarchand=()=>Math.hypot(J.x-MARCHAND.x,J.z-MARCHAND.z)<9;
 
 /* ---------- Commandes ---------- */
 const touches={};let feu=false,stickX=0,stickY=0,verrou=false;
-function lacher(){for(const k in touches)touches[k]=false;feu=false;stickX=stickY=0;$("stick").firstElementChild.style.transform=""}
+function lacher(){for(const k in touches)touches[k]=false;feu=false;clicDroit=false;stickX=stickY=0;$("stick").firstElementChild.style.transform=""}
 const enfonce=k=>touches[R.touches[k][0]];
 const est=(e,k)=>e.code===R.touches[k][0];
 let vraiePartie=null;
@@ -1995,9 +1996,12 @@ addEventListener("pointermove",e=>{
   const mouv=Math.hypot(e.movementX,e.movementY),saut=mouv>250&&dernierMouv<30;dernierMouv=mouv;
   if(saut)return;
   const incline=v=>J.pitch=Math.max(-.9,Math.min(.9,J.pitch-v));
-  if(document.pointerLockElement||e.pointerType==="mouse"){J.yaw-=e.movementX*.0026*R.sens;incline(e.movementY*.0022*R.sens*(R.inverser?-1:1))}
+  if(document.pointerLockElement||e.pointerType==="mouse"){const fin_=1/(1+((J.zoom||1)-1)*.8);J.yaw-=e.movementX*.0026*R.sens*fin_;incline(e.movementY*.0022*R.sens*fin_*(R.inverser?-1:1))}
   else if(glisse&&e.pointerId===glisse.id){J.yaw-=(e.clientX-glisse.x)*.006*R.sens;incline((e.clientY-glisse.y)*.004*R.sens*(R.inverser?-1:1));glisse.x=e.clientX;glisse.y=e.clientY}
 });
+toile.addEventListener("mousedown",e=>{if(enPause)return;if(e.button===2){clicDroit=true;e.preventDefault()}else if(e.button===0)feu=true});
+addEventListener("mouseup",e=>{if(e.button===2)clicDroit=false;else if(e.button===0)feu=false});
+addEventListener("contextmenu",e=>e.preventDefault());
 for(const t of["pointerup","pointercancel"])addEventListener(t,e=>{if(e.pointerType==="mouse")feu=false;if(glisse&&e.pointerId===glisse.id)glisse=null});
 document.addEventListener("pointerlockchange",()=>{if(document.pointerLockElement){verrou=true;ignorerSouris=performance.now()+300}else{if(verrou&&!enPause&&performance.now()-dernierEchap>800)reglages();verrou=false}});
 const stick=$("stick"),btnFeu=$("feu");let idStick=null;
@@ -2034,9 +2038,9 @@ function maj(dt){
   let av=(enfonce("avant")||fl("ArrowUp")?1:0)-(enfonce("arriere")||fl("ArrowDown")?1:0)-stickY;
   let cote=(enfonce("droite")?1:0)-(enfonce("gauche")?1:0)+stickX;
   const l=Math.hypot(av,cote);if(l>1){av/=l;cote/=l}
-  const court=(enfonce("courir")||(R.touches.courir[0]==="ShiftLeft"&&touches.ShiftRight))&&J.end>1&&l>0;
+  const court=(enfonce("courir")||(R.touches.courir[0]==="ShiftLeft"&&touches.ShiftRight))&&J.end>1&&l>0&&!(J.vise>.3);
   J.end=Math.max(0,Math.min(endMax(),J.end+(court?-28:16)*dt));
-  const dansEau=sol(J.x,J.z)<EAU,v=7*(1+s.stats.vitesse*.015)*(court?1.55:1)*(dansEau?.6:1)*dt,sy=Math.sin(J.yaw),cy=Math.cos(J.yaw);
+  const dansEau=sol(J.x,J.z)<EAU,v=7*(1+s.stats.vitesse*.015)*(court?1.55:1)*(dansEau?.6:1)*(1-.4*(J.vise||0))*dt,sy=Math.sin(J.yaw),cy=Math.cos(J.yaw);
   deplacer(J,(sy*av-cy*cote)*v,(cy*av+sy*cote)*v,.5);
   J.y=(J.y||0)+(sol(J.x,J.z)-(J.y||0))*Math.min(1,dt*14);
   /* le saut : on monte puis la pesanteur ramène au sol */
@@ -2150,6 +2154,29 @@ function surveillerSouris(){
   else if(t-libreDepuis>800){libreDepuis=t;dire("Souris libre : clique sur le jeu",1.2)}
 }
 const FOND_LANCEUR=location.hash==="#lanceur";
+/* mode visée : l'arme vient au centre et la vue se rapproche ; les armes à lunette zooment fort */
+const A_LUNETTE=[5,6,10,13];
+function hauteurArme(m){
+  if(m.haut===undefined){m.haut=0;m.g.traverse(o=>{if(!o.isMesh||o===m.ajout)return;o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone();for(let p=o;p&&p!==m.g;p=p.parent){p.updateMatrix();b.applyMatrix4(p.matrix)}m.haut=Math.max(m.haut,b.max.y)})}
+  return m.haut;
+}
+function viser(dt){
+  const veut=!auMenu&&!enPause&&J.rech<=0&&(clicDroit||enfonce("viser"))?1:0;
+  J.vise=(J.vise||0)+(veut-(J.vise||0))*Math.min(1,dt*14);
+  if(auMenu||J.vise<.002)J.vise=0;
+  const v=J.vise,lunette=A_LUNETTE.includes(s.arme);
+  J.lunette=lunette&&v>.8;
+  J.zoom=1+((lunette?3.2:1.4)-1)*(lunette&&!J.lunette?v*.3:v);
+  const base=$("jeu").clientWidth<$("jeu").clientHeight?R.champ+12:R.champ,champ=base/J.zoom;
+  if(Math.abs(cam.fov-champ)>.01){cam.fov=champ;cam.updateProjectionMatrix()}
+  if(v&&modeleArme){
+    arsenal.position.x*=1-v;
+    arsenal.position.y+=(-.62*hauteurArme(modeleArme)-.012-arsenal.position.y)*v;
+    arsenal.position.z+=(-.52+recul*.35-arsenal.position.z)*v;
+    arsenal.rotation.y*=1-v;arsenal.rotation.x*=1-v*.6;
+  }
+  $("lunette").style.display=J.lunette?"block":"none";
+}
 function dessiner(dt){
   surveillerSouris();
   const bouge=J.marche!==J.avant?1:0;J.avant=J.marche;
@@ -2166,7 +2193,8 @@ function dessiner(dt){
   arsenal.position.set(Math.min(.24,cam.aspect*.17)*(1-pose*.45)+Math.cos(J.marche*.5)*.012*J.amp,-.23+Math.abs(Math.sin(J.marche*.5))*.012*J.amp+pose*.12,-.58+recul*.5-pose*.1);
   arsenal.rotation.set(recul*.6+pose*.22,.075+pose*.35,-pose*.5);
   animerArme();
-  arsenal.visible=!auMenu;animerMarchand(dt);
+  viser(dt);
+  arsenal.visible=!auMenu&&!(J.lunette);animerMarchand(dt);
   const choixZone=contenu.className==="zones";
   ambiance(auMenu&&!choixZone);tomberNeige(dt||(auMenu?.016:0));
   if(auMenu&&choixZone){cam.position.set(Math.sin(angleMenu)*12,3.6,Math.cos(angleMenu)*12);cam.lookAt(-Math.sin(angleMenu)*12,1.2,-Math.cos(angleMenu)*12)}

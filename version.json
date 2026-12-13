@@ -1,9 +1,9 @@
 {
-  "version": 19,
-  "taille": 2771067,
-  "sha256": "81f634902ffd31ee3ac28dfa014a397d9fbea4356059320fb2227f4c34fde1b9",
+  "version": 20,
+  "taille": 2773200,
+  "sha256": "30e4426f02efe9385e148b2011915ca11337aabb05548687fffa70b6c02d243b",
   "nouveautes": [
-    "Échap ferme le marchand sans ouvrir les réglages"
+    "Mode visée avec le clic droit, lunette pour les armes à lunette"
   ],
   "lanceur": {
     "taille": 225264,
