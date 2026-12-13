@@ -1756,6 +1756,8 @@ function ouvrir(html){
 }
 /* la souris est capturée dès qu'on lance ou reprend la partie ; si le navigateur refuse, elle dirige quand même la vue */
 function capturer(){
+  /* jamais pendant Échap : le navigateur relâcherait aussitôt la souris et ouvrirait les réglages */
+  if(performance.now()-dernierEchap<100)return;
   if(matchMedia("(pointer:coarse)").matches||document.pointerLockElement)return;
   verrouiller(rendu.domElement);
 }
@@ -1766,7 +1768,7 @@ function verrouiller(el){
   if(screen.isExtended){simple();return}
   try{const p=el.requestPointerLock({unadjustedMovement:true});if(p&&p.catch)p.catch(simple)}catch(_){simple()}
 }
-let dernierMouv=0;
+let dernierMouv=0,dernierEchap=-1e9;
 let ignorerSouris=0;
 function fermer(){ignorerSouris=performance.now()+200;capturer();auMenu=false;$("jeu").classList.remove("au-menu");attente=null;dansReglages=false;enPause=false;panneau.hidden=true;J.balles=Math.min(J.balles,arme().charg)}
 const ligne=(titre,detail,bouton)=>`<div class="ligne"><span>${titre}<small>${detail}</small></span>${bouton}</div>`;
@@ -1970,6 +1972,7 @@ function basculerTest(){
   voyager(s.ici);accueil();dire(test?"Mode test : tout est débloqué":"Retour à ta vraie partie",3);
 }
 addEventListener("keydown",e=>{
+  if(e.code==="Escape")dernierEchap=performance.now();
   if(attente){e.preventDefault();if(!e.repeat)assigner(e);return}
   if(e.code==="F8"){e.preventDefault();if(!e.repeat&&!dansReglages)basculerTest();return}
   if(dansReglages){if(e.code==="Escape"||e.code==="KeyP"||(est(e,"menu")&&!e.repeat))quitterReglages();return}
@@ -2011,7 +2014,7 @@ addEventListener("pointermove",e=>{
   else if(glisse&&e.pointerId===glisse.id){J.yaw-=(e.clientX-glisse.x)*.006*R.sens;incline((e.clientY-glisse.y)*.004*R.sens*(R.inverser?-1:1));glisse.x=e.clientX;glisse.y=e.clientY}
 });
 for(const t of["pointerup","pointercancel"])addEventListener(t,e=>{if(e.pointerType==="mouse")feu=false;if(glisse&&e.pointerId===glisse.id)glisse=null});
-document.addEventListener("pointerlockchange",()=>{if(document.pointerLockElement){verrou=true;ignorerSouris=performance.now()+300}else{if(verrou&&!enPause)reglages();verrou=false}});
+document.addEventListener("pointerlockchange",()=>{if(document.pointerLockElement){verrou=true;ignorerSouris=performance.now()+300}else{if(verrou&&!enPause&&performance.now()-dernierEchap>800)reglages();verrou=false}});
 const stick=$("stick"),btnFeu=$("feu");let idStick=null;
 function bougerStick(e){const r=stick.getBoundingClientRect();let x=(e.clientX-r.left-55)/45,y=(e.clientY-r.top-55)/45;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}stickX=x;stickY=y;stick.firstElementChild.style.transform=`translate(${x*35}px,${y*35}px)`}
 stick.addEventListener("pointerdown",e=>{e.stopPropagation();idStick=e.pointerId;stick.setPointerCapture(idStick);bougerStick(e)});

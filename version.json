@@ -1,9 +1,9 @@
 {
-  "version": 18,
-  "taille": 2770804,
-  "sha256": "187e57bceb03cf08404f09a62e126d18b5da5c1a70e7ffb6abadfc64f332ed2f",
+  "version": 19,
+  "taille": 2771067,
+  "sha256": "81f634902ffd31ee3ac28dfa014a397d9fbea4356059320fb2227f4c34fde1b9",
   "nouveautes": [
-    "Deux écrans : la souris est mieux retenue dans le jeu, et un message prévient si elle est libre"
+    "Échap ferme le marchand sans ouvrir les réglages"
   ],
   "lanceur": {
     "taille": 225264,
