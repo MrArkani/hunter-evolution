@@ -1748,6 +1748,8 @@ function capturer(){
 /* mouvement brut de la souris : évite les à-coups de la vue sous Windows ; sinon, capture ordinaire */
 function verrouiller(el){
   const simple=()=>{try{const p=el.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(_){}};
+  /* avec deux écrans, le mouvement brut peut laisser filer le curseur : on prend la capture ordinaire, qui le retient au centre */
+  if(screen.isExtended){simple();return}
   try{const p=el.requestPointerLock({unadjustedMovement:true});if(p&&p.catch)p.catch(simple)}catch(_){simple()}
 }
 let dernierMouv=0;
@@ -2136,9 +2138,17 @@ function ambiance(n){
   scene.fog.color.copy(lin(n?0x1a2638:apparence().brume));
   hemi.intensity=n?.38:.7;soleil.intensity=n?.75:.95;soleil.color.copy(lin(n?0x8fb0ff:zone().soleil));
 }
-let dernierHud=0;
+let dernierHud=0,libreDepuis=0;
+/* prévient quand le jeu ne tient pas la souris : le curseur pourrait partir sur un autre écran */
+function surveillerSouris(){
+  const libre=!enPause&&!auMenu&&!MOBILE&&!document.pointerLockElement;
+  if(!libre){libreDepuis=0;return}
+  const t=performance.now();if(!libreDepuis)libreDepuis=t;
+  else if(t-libreDepuis>800){libreDepuis=t;dire("Souris libre : clique sur le jeu",1.2)}
+}
 const FOND_LANCEUR=location.hash==="#lanceur";
 function dessiner(dt){
+  surveillerSouris();
   const bouge=J.marche!==J.avant?1:0;J.avant=J.marche;
   J.amp=(J.amp||0)+(bouge-(J.amp||0))*Math.min(1,dt*10);
   eclair.visible=J.flash>0;eclairLum.intensity=J.flash>0?2.5:0;

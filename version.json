@@ -1,10 +1,9 @@
 {
-  "version": 17,
-  "taille": 2770207,
-  "sha256": "c9fb5a884a448fb4b9171a5aa7e7bad3cc34092d802f85e9f590b747827197cd",
+  "version": 18,
+  "taille": 2770804,
+  "sha256": "187e57bceb03cf08404f09a62e126d18b5da5c1a70e7ffb6abadfc64f332ed2f",
   "nouveautes": [
-    "Un bruit de tir différent pour chaque arme",
-    "Le Tueur de dragon crache le feu et rugit comme un dragon"
+    "Deux écrans : la souris est mieux retenue dans le jeu, et un message prévient si elle est libre"
   ],
   "lanceur": {
     "taille": 225264,
