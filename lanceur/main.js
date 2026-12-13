@@ -4,7 +4,20 @@ const path = require('path');
 const crypto = require('crypto');
 const { pathToFileURL } = require('url');
 
-const SOURCE = 'https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/';
+const DEPOT = 'MrArkani/hunter-evolution';
+let source = `https://raw.githubusercontent.com/${DEPOT}/main/`;
+
+// L'adresse « main » est gardée en cache quelques minutes par GitHub. On demande donc l'identifiant de la
+// dernière publication : son adresse est neuve, la mise à jour est visible tout de suite.
+async function viserDernierePublication() {
+  try {
+    const r = await fetch(`https://api.github.com/repos/${DEPOT}/commits/main`, {
+      headers: { Accept: 'application/vnd.github.sha', 'User-Agent': 'HunterEvolution' }, cache: 'no-store', signal: AbortSignal.timeout(8000),
+    });
+    const id = (await r.text()).trim();
+    if (r.ok && /^[0-9a-f]{40}$/.test(id)) source = `https://raw.githubusercontent.com/${DEPOT}/${id}/`;
+  } catch (e) { console.error(e); }
+}
 // Demande à Windows la carte graphique performante plutôt que la puce intégrée.
 app.commandLine.appendSwitch('force_high_performance_gpu');
 app.commandLine.appendSwitch('ignore-gpu-blocklist');
@@ -37,7 +50,7 @@ function preparer() {
 }
 
 async function telecharger(nom, total, suivi) {
-  const reponse = await fetch(SOURCE + nom + '?t=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(60000) });
+  const reponse = await fetch(source + nom + '?t=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(60000) });
   if (!reponse.ok) throw new Error('réponse ' + reponse.status);
   const morceaux = [];
   let recu = 0;
@@ -70,6 +83,7 @@ async function mettreAJour() {
   const local = preparer();
   publier({ phase: 'recherche', version: local?.version || 0, nouveautes: local?.nouveautes || [], message: 'Recherche de mises à jour…' });
   try {
+    await viserDernierePublication();
     const distant = JSON.parse((await telecharger('version.json')).toString('utf8'));
     if (!local || distant.version > local.version) {
       publier({ phase: 'telechargement', progression: 0, message: `Téléchargement de la version ${distant.version}…` });
