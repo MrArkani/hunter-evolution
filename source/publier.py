@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Fabrique jeu.html (tout inclus) et version.json à partir des sources.
+Usage : python3 source/publier.py "Nouveauté 1" "Nouveauté 2" ...
+Chaque publication augmente le numéro de version ; il suffit ensuite de commit et push."""
+import base64, hashlib, json, pathlib, sys
+racine = pathlib.Path(__file__).resolve().parent.parent
+src = racine / "source"
+h = (src / "jeu-source.html").read_text(encoding="utf-8")
+
+def remplacer(a, b):
+    global h
+    assert h.count(a) == 1, f"introuvable : {a[:60]}"
+    h = h.replace(a, b)
+
+i = h.index('<link rel="stylesheet" href="https://fonts.googleapis.com')
+faces = ""
+for famille, fichier, graisses in [("Chakra Petch", "chakra-petch", [600, 700]), ("Inter", "inter", [400, 600]), ("Teko", "teko", [500, 700])]:
+    for g in graisses:
+        d = base64.b64encode((src / "polices" / f"{fichier}-latin-{g}-normal.woff2").read_bytes()).decode()
+        faces += f'@font-face{{font-family:"{famille}";font-weight:{g};src:url(data:font/woff2;base64,{d}) format("woff2")}}\n'
+h = h[:i] + "<style>\n" + faces + "</style>" + h[h.index("\n", i):]
+three = (src / "three.min.js").read_text(encoding="utf-8")
+remplacer('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>', "<script>" + three + "</script>")
+# bouton « Quitter », propre à l'application
+remplacer('${bouton("aide","Comment jouer")}', '${bouton("aide","Comment jouer")}${bouton("quitter","Quitter le jeu")}')
+remplacer('else if(a==="aide"){aide();return}', 'else if(a==="aide"){aide();return}\n  else if(a==="quitter"){sauver();window.close();return}')
+page = ('<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>\n'
+        + h + "\n</body></html>\n").encode("utf-8")
+
+fichier_version = racine / "version.json"
+ancienne = json.loads(fichier_version.read_text(encoding="utf-8"))["version"] if fichier_version.exists() else 0
+(racine / "jeu.html").write_bytes(page)
+infos = {"version": ancienne + 1, "taille": len(page), "sha256": hashlib.sha256(page).hexdigest(),
+         "nouveautes": sys.argv[1:] or ["Améliorations diverses"]}
+fichier_version.write_text(json.dumps(infos, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+print("version", infos["version"], "-", len(page), "octets")
