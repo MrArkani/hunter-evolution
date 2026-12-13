@@ -525,23 +525,222 @@ function segment(parent,m,a,b,r){const v=new THREE.Vector3().subVectors(b,a),s=p
 const P=(x,y,z)=>new THREE.Vector3(x,y,z);
 segment(perso,cuir,P(.38,1.62,0),P(.5,1.3,.05),.11);segment(perso,cuir,P(.5,1.3,.05),P(.3,1.36,.42),.09);piece(perso,gBoule,peau,.08,.08,.09,.29,1.36,.45);
 segment(perso,cuir,P(-.38,1.62,0),P(-.3,1.3,.28),.11);segment(perso,cuir,P(-.3,1.3,.28),P(.18,1.37,.68),.09);piece(perso,gBoule,peau,.08,.08,.09,.22,1.38,.72);
-const canon=new THREE.Group();canon.position.set(.27,1.45,.62);perso.add(canon);
-const acier=new THREE.MeshStandardMaterial({color:lin(0x6a727a),metalness:.35,roughness:.4});
-piece(canon,gBoite,acier,.11,.15,.5,0,0,0);const tube=piece(canon,gCyl,acier,.04,.5,.04,0,.03,.45);tube.rotation.x=Math.PI/2;
-const crosse=piece(canon,gBoite,mat(0x4a3020,txEcorce,.6),.09,.2,.12,0,-.14,-.16);crosse.rotation.x=.3;
-piece(canon,gBoite,acier,.07,.2,.1,0,-.14,.1);
-const eclair=new THREE.Group();eclair.position.set(.27,1.48,1.45);perso.add(eclair);
+const eclair=new THREE.Group();perso.add(eclair);
 eclair.add(halo(0xffb040,.9,true),halo(0xffffff,.35,true));
 const eclairLum=new THREE.PointLight(lin(0xffb050),0,9,2);eclairLum.position.copy(eclair.position);perso.add(eclairLum);
 eclair.visible=false;
 /* Vue à la première personne : le chasseur est caché, son arme et ses mains suivent la caméra */
 perso.visible=false;scene.add(cam);
-const arsenal=new THREE.Group();arsenal.scale.setScalar(.62);cam.add(arsenal);arsenal.add(canon,eclair,eclairLum);
-canon.position.set(0,0,0);canon.rotation.y=Math.PI;
-segment(canon,cuir,P(-.2,-.45,-.45),P(-.02,-.13,.12),.085);piece(canon,gBoule,peau,.065,.065,.085,0,-.1,.14);
-segment(canon,cuir,P(.22,-.5,-.55),P(.02,-.2,-.12),.085);piece(canon,gBoule,peau,.065,.075,.065,0,-.17,-.1);
-canon.traverse(e=>{if(e.isMesh){e.castShadow=false;e.receiveShadow=false}});
-eclair.position.set(0,.03,-.8);eclair.scale.setScalar(.35);eclairLum.position.set(0,0,-1.2);
+/* géométries regroupées, partagées entre les armes et les monstres */
+const fusions={};
+const arsenal=new THREE.Group();arsenal.scale.setScalar(.62);cam.add(arsenal);
+/* ---------- Les armes : un vrai modèle pour chacune ----------
+   Repère : l'arme pointe vers +z, le haut est +y, la main droite tient la poignée vers z = -0,1. */
+const txReflet=(()=>{const c=document.createElement("canvas");c.width=512;c.height=256;const g=c.getContext("2d");
+  const d=g.createLinearGradient(0,0,0,256);[[0,"#6f86a8"],[.42,"#dfe6ea"],[.5,"#8a8676"],[.62,"#3a352a"],[1,"#181612"]].forEach(([p,k])=>d.addColorStop(p,k));g.fillStyle=d;g.fillRect(0,0,512,256);
+  for(const[x,y,r,k]of[[90,60,46,"#fff6e0"],[330,80,30,"#ffffff"],[440,40,60,"#bcd4ff"]]){const h=g.createRadialGradient(x,y,0,x,y,r);h.addColorStop(0,k);h.addColorStop(1,"#0000");g.fillStyle=h;g.fillRect(x-r,y-r,r*2,r*2)}
+  const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;t.encoding=THREE.sRGBEncoding;return t})();
+const txBois=texture(256,(g,t)=>{g.fillStyle="#8a5a32";g.fillRect(0,0,t,t);for(let i=0;i<260;i++){const y=Math.random()*t,a=hasard(2,9);g.strokeStyle=["#6a4022","#a06c3c","#4e2e18","#b47e48"][i%4];g.globalAlpha=hasard(.3,.8);g.lineWidth=hasard(.6,3);
+  g.beginPath();g.moveTo(0,y);g.bezierCurveTo(t*.3,y+a,t*.6,y-a,t,y+hasard(-3,3));g.stroke()}},3);
+const metalMats={};
+function metal(c,rug=.34,met=.85,tx){const k=c+"|"+rug+"|"+met+(tx?"t":"");
+  return metalMats[k]||(metalMats[k]=new THREE.MeshStandardMaterial({color:lin(c),roughness:rug,metalness:met,envMap:txReflet,envMapIntensity:1.7,map:tx||null}))}
+/* forme dessinée de profil (liste de points [z,y]) puis épaissie, avec les arêtes arrondies */
+function profil(parent,m,pts,larg,x=0,b=.008){
+  const f=new THREE.Shape();pts.forEach(([z,y],i)=>i?f.lineTo(z,y):f.moveTo(z,y));f.closePath();
+  const g=new THREE.ExtrudeGeometry(f,{depth:Math.max(.002,larg-2*b),bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelOffset:-b,bevelSegments:3,curveSegments:10});
+  g.rotateY(-Math.PI/2);g.translate(x+larg/2-b,0,0);
+  const o=new THREE.Mesh(g,m);parent.add(o);return o;
+}
+/* cylindre couché dans l'axe du canon */
+function tube(parent,m,r,long,x,y,z,r2,pans=18,ouvert=false){const g=new THREE.CylinderGeometry(r2===undefined?r:r2,r,long,pans,1,ouvert);g.rotateX(Math.PI/2);const o=new THREE.Mesh(g,m);o.position.set(x,y,z);parent.add(o);return o}
+function cube(parent,m,l,h,p,x,y,z,rx=0){const o=new THREE.Mesh(gBoite,m);o.scale.set(l,h,p);o.position.set(x,y,z);o.rotation.x=rx;parent.add(o);return o}
+function cercle(parent,m,r,ep,x,y,z,couche){const o=new THREE.Mesh(new THREE.TorusGeometry(r,ep,10,24),m);o.position.set(x,y,z);if(!couche)o.rotation.y=Math.PI/2;parent.add(o);return o}
+function gemme(parent,c,r,x,y,z,long=1){const o=new THREE.Mesh(new THREE.OctahedronGeometry(r),lueurMat(c));o.position.set(x,y,z);o.scale.z=long;parent.add(o);return o}
+
+function fabriquerArme(i){
+  const g=new THREE.Group(),mobile=new THREE.Group();g.add(mobile);
+  const acier=metal(0x848e9a),sombre=metal(0x464c55,.38,.8),noir=metal(0x303236,.55,.3),chrome=metal(0xc4ccd4,.18,1),laiton=metal(0xc9a24a,.28,1),bois=metal(0xffffff,.45,.05,txBois),boisFonce=metal(0x8a7a70,.4,.05,txBois);
+  const detente=(z=-.015,y=-.055)=>{cercle(g,sombre,.045,.008,0,y,z);cube(g,chrome,.012,.05,.012,0,y+.008,z-.008,.35)};
+  const poignee=(m=noir,larg=.06)=>profil(g,m,[[-.13,.0],[-.055,-.01],[-.075,-.09],[-.095,-.21],[-.185,-.215],[-.155,-.08]],larg);
+  const mires=(zArr,zAv,y)=>{cube(g,sombre,.055,.028,.022,0,y,zArr);cube(g,sombre,.012,.04,.018,0,y+.004,zAv);gemme(g,0xff5030,.006,0,y+.028,zAv)};
+  const lunette=(z,y,long,m=noir)=>{tube(g,m,.03,long,0,y,z);tube(g,m,.045,.09,0,y,z+long/2,.045);tube(g,m,.038,.07,0,y,z-long/2);gemme(g,0x4ab0ff,.026,0,y,z+long/2+.046,.1);
+    for(const d of[-long*.25,long*.25])cube(g,sombre,.022,.05,.022,0,y-.045,z+d);tube(g,chrome,.014,.022,0,y+.036,z).rotation.x=0};
+  let gauche=[-.1,-.19],bouche=[.6,.03];
+  if(i===0){ /* pistolet : culasse qui recule */
+    profil(mobile,acier,[[-.165,.008],[-.165,.088],[-.14,.098],[.19,.098],[.215,.075],[.215,.008]],.072);
+    for(let k=0;k<6;k++)cube(mobile,sombre,.078,.062,.007,0,.052,-.14+k*.018);
+    cube(mobile,sombre,.076,.018,.07,0,.082,.04);cube(mobile,sombre,.04,.016,.02,0,.108,-.14);cube(mobile,sombre,.012,.02,.02,0,.108,.18);
+    profil(g,noir,[[-.16,.012],[.205,.012],[.195,-.035],[.035,-.045],[-.05,-.05],[-.085,-.215],[-.09,-.235],[-.19,-.23],[-.15,-.07],[-.19,.0]],.066);
+    for(let k=0;k<3;k++)cube(g,sombre,.07,.01,.05,0,-.04,.08+k*.04);
+    tube(g,chrome,.017,.02,0,.05,.22);detente();bouche=[.23,.05];gauche=[-.09,-.2];
+  }else if(i===1){ /* revolver : barillet cannelé qui tourne */
+    tube(g,acier,.033,.36,0,.055,.26,.033,8);tube(g,sombre,.019,.012,0,.055,.445);profil(g,acier,[[.08,.035],[.43,.035],[.42,-.002],[.08,-.012]],.032);cube(g,acier,.018,.014,.36,0,.093,.26);
+    profil(g,acier,[[-.13,.1],[.085,.105],[.085,.075],[-.085,.075],[-.085,-.04],[.085,-.04],[.085,-.01],[.11,-.01],[.085,-.065],[-.08,-.065],[-.15,-.02]],.05);
+    const bar=mobile;mobile.position.set(0,.018,0);tube(bar,chrome,.062,.155,0,0,0);
+    for(let k=0;k<6;k++){const a=k/6*6.283+.5;tube(bar,sombre,.015,.1,Math.cos(a)*.058,Math.sin(a)*.058,.025);tube(bar,laiton,.013,.008,Math.cos(a+.52)*.04,Math.sin(a+.52)*.04,-.079)}
+    profil(g,sombre,[[-.14,.075],[-.175,.135],[-.195,.125],[-.165,.06]],.022);
+    profil(g,bois,[[-.1,-.035],[-.065,-.06],[-.09,-.15],[-.11,-.235],[-.14,-.26],[-.21,-.245],[-.185,-.17],[-.175,-.09],[-.19,-.02],[-.13,.03]],.07,0,.022);
+    for(const x of[-.036,.036])tube(g,laiton,.014,.006,x,-.13,-.135).rotation.set(0,Math.PI/2,0);
+    cube(g,sombre,.012,.032,.035,0,.11,.42);detente(-.02,-.08);bouche=[.45,.055];
+  }else if(i===2){ /* mitraillette */
+    profil(g,sombre,[[-.2,-.005],[-.2,.075],[-.16,.095],[.16,.095],[.16,-.005]],.082);
+    profil(g,noir,[[.13,-.055],[.34,-.045],[.37,.0],[.36,.04],[.13,.05]],.095,0,.02);for(let k=0;k<4;k++)cube(g,sombre,.098,.012,.022,0,.008,.17+k*.045);
+    tube(g,acier,.02,.56,0,.075,.12);tube(g,acier,.015,.12,0,.035,.41);tube(g,sombre,.026,.05,0,.035,.47);
+    profil(mobile,sombre,[[-.1,.085],[-.1,.105],[.03,.105],[.03,.085]],.03,.045);
+    profil(g,noir,[[-.14,-.005],[.11,-.005],[.11,-.06],[-.12,-.05]],.07);
+    profil(g,acier,[[.015,-.045],[.095,-.045],[.11,-.13],[.135,-.21],[.17,-.29],[.095,-.32],[.055,-.23],[.03,-.13]],.048);
+    for(const x of[-.032,.032])tube(g,chrome,.009,.3,x,.045,-.33);profil(g,noir,[[-.5,.085],[-.47,.085],[-.47,-.09],[-.52,-.08]],.075);
+    poignee();cercle(g,sombre,.032,.008,0,.135,.35,true);cube(g,sombre,.02,.04,.02,0,.1,.35);cercle(g,sombre,.02,.01,0,.125,-.15,true);detente();bouche=[.5,.035];gauche=[.24,-.075];
+  }else if(i===3){ /* fusil à pompe : la pompe coulisse après chaque tir */
+    tube(g,acier,.031,.66,0,.06,.38);tube(g,sombre,.022,.012,0,.06,.715);tube(g,acier,.027,.52,0,-.002,.31);tube(g,chrome,.031,.025,0,-.002,.575);
+    profil(g,sombre,[[-.15,-.04],[-.15,.075],[-.11,.095],[.1,.095],[.11,-.05],[-.04,-.055]],.082);cube(g,chrome,.085,.04,.09,0,.045,0);
+    profil(mobile,bois,[[.2,-.05],[.44,-.045],[.445,.02],[.195,.02]],.092,0,.028);for(let k=0;k<7;k++)cube(mobile,sombre,.095,.05,.006,0,-.015,.23+k*.03);
+    profil(g,bois,[[-.13,.065],[-.13,-.045],[-.19,-.1],[-.26,-.08],[-.56,-.18],[-.57,-.01],[-.3,.04],[-.2,.075]],.072,0,.025);profil(g,noir,[[-.565,-.185],[-.56,-.005],[-.59,-.005],[-.6,-.185]],.075);
+    gemme(g,0xffd080,.008,0,.1,.69);detente(-.02,-.07);bouche=[.73,.06];gauche=[.31,-.07];
+  }else if(i===4){ /* fusil d'assaut */
+    profil(g,sombre,[[-.17,.02],[-.17,.085],[.15,.085],[.15,.02]],.08);profil(g,acier,[[-.16,.025],[.13,.025],[.13,-.035],[.1,-.075],[.02,-.075],[-.02,-.04],[-.16,-.025]],.072);
+    profil(g,noir,[[.15,-.035],[.47,-.02],[.47,.075],[.15,.08]],.088,0,.02);for(let k=0;k<5;k++)for(const x of[-.046,.046])cube(g,sombre,.006,.022,.04,x,.025,.19+k*.058);
+    for(let k=0;k<17;k++)cube(g,sombre,.05,.016,.022,0,.096,-.15+k*.037);
+    tube(g,acier,.02,.22,0,.035,.57);tube(g,sombre,.03,.07,0,.035,.705);for(let k=0;k<3;k++)cube(g,noir,.066,.008,.012,0,.035,.685+k*.022);
+    profil(g,sombre,[[.02,-.07],[.1,-.07],[.115,-.16],[.15,-.25],[.19,-.31],[.11,-.345],[.065,-.27],[.035,-.17]],.05);
+    cube(g,chrome,.006,.02,.07,-.042,.05,.02);
+    profil(g,noir,[[-.17,.06],[-.3,.065],[-.33,.08],[-.52,.075],[-.53,-.12],[-.47,-.12],[-.37,-.04],[-.3,-.02],[-.17,.0]],.06,0,.018);
+    poignee();cercle(g,sombre,.026,.008,0,.135,-.1,true);mires(-.14,.43,.11);detente();bouche=[.74,.035];gauche=[.3,-.06];
+  }else if(i===5){ /* carabine de chasse à lunette */
+    profil(g,bois,[[.5,.015],[.48,-.03],[.12,-.065],[-.03,-.06],[-.09,-.11],[-.14,-.2],[-.21,-.21],[-.22,-.11],[-.56,-.19],[-.58,.0],[-.3,.03],[-.14,.03],[.5,.035]],.07,0,.024);
+    profil(g,noir,[[-.575,-.195],[-.57,.005],[-.6,.005],[-.61,-.195]],.072);
+    tube(g,acier,.024,.74,0,.06,.41,.018);tube(g,sombre,.024,.05,0,.06,.805);tube(g,acier,.036,.26,0,.055,-.03);
+    for(const z of[.22,.42])cube(g,laiton,.076,.05,.022,0,.02,z);
+    const levier=tube(mobile,chrome,.01,.09,-.06,.04,-.1);levier.rotation.set(0,Math.PI/2,.5);gemme(mobile,0x202024,.024,-.105,.018,-.1);
+    lunette(0,.145,.32);cube(g,sombre,.012,.03,.02,0,.09,.78);detente(-.02,-.085);bouche=[.83,.06];gauche=[.27,-.09];
+  }else if(i===6){ /* fusil à givre */
+    const coque=metal(0xd8e6f0,.3,.6),bleu=metal(0x2a6a9a,.3,.8);
+    profil(g,coque,[[-.2,-.02],[-.22,.07],[-.13,.11],[.2,.1],[.36,.06],[.36,-.03],[.1,-.06]],.092,0,.02);
+    profil(g,bleu,[[-.14,.02],[.2,.02],[.26,.05],[-.14,.055]],.098);
+    tube(g,chrome,.022,.34,0,.035,.5);for(let k=0;k<5;k++){cercle(g,bleu,.038,.009,0,.035,.41+k*.055,true);cercle(g,lueurMat(0x8fe8ff),.028,.004,0,.035,.437+k*.055,true)}
+    tube(g,lueurMat(0x6ad8ff),.042,.17,0,-.095,.14);for(const z of[.05,.23])tube(g,chrome,.048,.025,0,-.095,z);
+    for(const x of[-.05,.05])cube(g,lueurMat(0xb8f4ff),.004,.012,.2,x,.075,.05);
+    profil(g,coque,[[-.2,.06],[-.5,.07],[-.52,-.13],[-.46,-.13],[-.34,-.03],[-.19,-.01]],.064,0,.018);
+    for(const[x,z]of[[-.04,.66],[.04,.66]])gemme(g,0xbff4ff,.018,x,.05,z,3.5);
+    poignee(bleu);lunette(0,.165,.18,bleu);detente();bouche=[.7,.035];gauche=[.3,-.08];
+  }else if(i===7){ /* double canon toxique */
+    for(const x of[-.038,.038]){tube(g,sombre,.036,.6,x,.055,.35);tube(g,noir,.026,.014,x,.055,.652);cercle(g,laiton,.037,.006,x,.055,.63,true)}
+    cube(g,sombre,.02,.02,.56,0,.095,.33);for(const z of[.2,.46])cube(g,laiton,.16,.085,.03,0,.052,z);
+    profil(g,laiton,[[-.14,-.035],[-.14,.08],[-.1,.105],[.07,.095],[.09,-.045]],.11,0,.014);
+    for(const x of[-.04,.04])profil(g,sombre,[[-.1,.09],[-.13,.15],[-.15,.14],[-.12,.085]],.018,x);
+    profil(mobile,boisFonce,[[.09,-.045],[.38,-.02],[.38,.028],[.09,.02]],.1,0,.022);
+    profil(g,boisFonce,[[-.13,.07],[-.13,-.04],[-.19,-.1],[-.26,-.09],[-.52,-.18],[-.53,-.01],[-.24,.06]],.075,0,.025);
+    for(const x of[-.068,.068]){tube(g,lueurMat(0x8dff3a),.022,.12,x,.005,-.02);for(const z of[-.085,.045])tube(g,laiton,.027,.02,x,.005,z)}
+    gemme(g,0x8dff3a,.012,0,.118,.6);detente(-.02,-.07);bouche=[.67,.055];gauche=[.25,-.08];
+  }else if(i===8){ /* lance-braise */
+    const rouge=metal(0x9a3418,.4,.7);
+    profil(g,sombre,[[-.2,-.03],[-.2,.08],[.24,.09],[.3,.03],[.24,-.05]],.095,0,.018);
+    tube(g,rouge,.085,.3,0,-.115,.12);for(const z of[-.04,.28]){tube(g,laiton,.09,.03,0,-.115,z);tube(g,sombre,.045,.035,0,-.115,z+(z<0?-.025:.025))}
+    tube(g,acier,.032,.34,0,.045,.42);for(let k=0;k<6;k++)cercle(g,sombre,.048,.01,0,.045,.32+k*.045,true);
+    tube(g,laiton,.042,.14,0,.045,.64,.075,18,true);tube(g,lueurMat(0xff8a20),.03,.012,0,.045,.66);cercle(g,lueurMat(0xffd060),.052,.006,0,.045,.685,true);
+    const tuyau=new THREE.Mesh(new THREE.TorusGeometry(.11,.016,10,24,Math.PI*1.2),noir);tuyau.rotation.y=Math.PI/2;tuyau.position.set(.055,-.02,.22);g.add(tuyau);
+    for(let k=0;k<4;k++)cube(g,lueurMat(0xff6a1a),.099,.014,.02,0,.045,-.12+k*.04);
+    profil(g,rouge,[[-.2,.07],[-.46,.08],[-.48,-.11],[-.4,-.11],[-.3,-.02],[-.19,-.02]],.068,0,.018);
+    poignee();detente();bouche=[.7,.045];gauche=[.36,-.05];
+  }else if(i===9){ /* canon des ruines */
+    const bronze=metal(0x9a7a3a,.45,.9),orr=metal(0xe0b84a,.25,1),pierre=metal(0x8a8470,.85,.1,txBois);
+    tube(g,bronze,.062,.6,0,.055,.34,.05,8);tube(g,orr,.075,.06,0,.055,.65,.07,8);tube(g,noir,.04,.012,0,.055,.682,.04,8);
+    for(const z of[.1,.3,.5]){cercle(g,orr,.063,.012,0,.055,z,true);for(const x of[-.062,.062])gemme(g,0x50ffd0,.018,x,.055,z+.09,1.8)}
+    profil(g,pierre,[[-.19,-.04],[-.19,.11],[-.1,.14],[.06,.13],[.1,-.05]],.12,0,.02);gemme(g,0x50ffd0,.03,-.064,.05,-.05);gemme(g,0x50ffd0,.03,.064,.05,-.05);
+    profil(g,orr,[[-.14,.135],[-.08,.185],[.02,.135]],.03);
+    profil(g,boisFonce,[[-.18,.08],[-.18,-.03],[-.27,-.08],[-.55,-.17],[-.57,.01],[-.3,.08]],.085,0,.028);profil(g,orr,[[-.56,-.175],[-.555,.012],[-.585,.012],[-.595,-.175]],.09);
+    profil(g,boisFonce,[[.1,-.05],[.36,-.015],[.36,.02],[.1,.02]],.11,0,.022);
+    poignee(pierre,.07);detente();mires(-.14,.6,.16);bouche=[.69,.055];gauche=[.27,-.085];
+  }else if(i===10){ /* fusil de cristal */
+    const violet=metal(0x3a2a60,.22,.9),argentm=metal(0xc8c0e8,.15,1);
+    profil(g,violet,[[-.22,-.03],[-.24,.06],[-.1,.12],[.12,.1],[.16,.05],[.1,-.06]],.09,0,.02);
+    for(const y of[.108,-.028])profil(g,argentm,[[.1,y],[.55,y-(y>0?.012:-.012)],[.55,y+(y>0?-.028:.028)-0],[.1,y+(y>0?-.02:.02)]],.05);
+    const coeur=mobile;mobile.position.set(0,.04,.3);
+    gemme(coeur,0xe0a0ff,.04,0,0,0,3);for(const[x,y,z]of[[.03,.02,-.1],[-.03,-.018,.11],[.022,-.026,.04]])gemme(coeur,0x80e8ff,.016,x,y,z,2.2);
+    for(const z of[.16,.44])cercle(g,argentm,.062,.008,0,.04,z,true);
+    for(const[x,y]of[[0,.085],[-.04,.015],[.04,.015]]){gemme(g,0xc070ff,.016,x,y,.63,5)}tube(g,violet,.03,.1,0,.04,.53);
+    profil(g,violet,[[-.2,.07],[-.5,.1],[-.44,.02],[-.52,-.12],[-.34,-.04],[-.19,-.02]],.06,0,.016);
+    gemme(g,0x80e8ff,.024,-.048,.035,-.07,2);gemme(g,0x80e8ff,.024,.048,.035,-.07,2);
+    poignee(violet);lunette(-.04,.175,.16,violet);detente();bouche=[.7,.04];gauche=[.16,-.07];
+  }else if(i===11){ /* arquebuse fantôme au canon évasé */
+    const vert=metal(0x7a8a90,.5,.85),os=metal(0xc8c4b0,.6,.15);
+    tube(g,vert,.042,.5,0,.055,.3,.038,10);tube(g,vert,.042,.2,0,.055,.64,.11,18,true);cercle(g,os,.11,.012,0,.055,.74,true);tube(g,lueurMat(0x70ffc8),.028,.012,0,.055,.6);
+    for(const z of[.14,.34,.52])cercle(g,laiton,.046,.009,0,.055,z,true);
+    for(let k=0;k<6;k++){const a=k/6*6.283;gemme(g,0x70ffc8,.012,Math.cos(a)*.085,.055+Math.sin(a)*.085,.7,2)}
+    profil(g,boisFonce,[[.46,.02],[.42,-.03],[.05,-.06],[-.08,-.1],[-.13,-.2],[-.21,-.2],[-.24,-.11],[-.42,-.12],[-.55,-.22],[-.57,-.03],[-.36,.03],[-.14,.05],[.46,.035]],.082,0,.028);
+    profil(g,os,[[-.12,.05],[-.1,.14],[-.04,.11],[-.06,.16],[.02,.1],[.06,.05]],.035);
+    for(const x of[-.046,.046]){gemme(g,0x70ffc8,.024,x,.02,-.04);cercle(g,laiton,.032,.006,x,.02,-.04)}
+    detente(-.02,-.09);bouche=[.76,.055];gauche=[.27,-.09];
+  }else if(i===12){ /* fusil des abysses : angles vifs et fentes rouges */
+    const nuit=metal(0x241a38,.28,.9),lame=metal(0x5a4a80,.2,1),braise=lueurMat(0xff2a60);
+    profil(g,nuit,[[-.24,-.04],[-.2,.1],[-.02,.135],[.1,.09],[.4,.085],[.5,.04],[.44,-.045],[.1,-.07]],.105,0,.012);
+    for(let k=0;k<4;k++){for(const x of[-.054,.054])cube(g,braise,.004,.012,.07,x,.02,.12+k*.085,-.5);profil(g,lame,[[-.12+k*.14,.1],[-.14+k*.14,.19-k*.015],[-.04+k*.14,.095]],.016)}
+    for(const x of[-.028,.028])tube(g,sombre,.019,.28,x,.03,.6);for(const z of[.54,.7])cube(g,lame,.11,.055,.022,0,.03,z);
+    const tambour=mobile;mobile.position.set(0,-.15,.1);
+    tube(tambour,sombre,.09,.11,0,0,0).rotation.set(0,Math.PI/2,0);cercle(tambour,braise,.055,.006,-.059,0,0);cercle(tambour,braise,.055,.006,.059,0,0);for(const x of[-.06,.06])gemme(tambour,0xff2a60,.022,x,0,0,.4);
+    profil(g,lame,[[.44,-.05],[.66,-.01],[.5,-.015]],.03);
+    profil(g,nuit,[[-.22,.08],[-.54,.11],[-.46,.02],[-.55,-.13],[-.4,-.08],[-.33,-.02],[-.2,-.02]],.07,0,.01);
+    poignee(nuit);detente();mires(-.16,.42,.15);bouche=[.75,.03];gauche=[.3,-.08];
+  }else{ /* tueur de dragon : gueule de dragon au bout du canon */
+    const orr=metal(0xe8b83a,.22,1),ecaille=metal(0x5a1418,.3,.8),ivoire=metal(0xf0e6c8,.45,.1);
+    profil(g,ecaille,[[-.24,-.04],[-.22,.1],[-.12,.13],[.16,.11],[.3,.09],[.3,-.05],[.08,-.075]],.11,0,.022);
+    profil(g,orr,[[-.18,.0],[.26,.01],[.3,.045],[-.18,.05]],.118);
+    for(let k=0;k<6;k++){cube(g,ecaille,.1,.05,.05,0,.085,.32+k*.055,-.4);cube(g,orr,.104,.008,.05,0,.11,.32+k*.055,-.4)}
+    tube(g,sombre,.036,.38,0,.045,.48);tube(g,orr,.044,.3,0,-.012,.42,.032,8);
+    profil(g,orr,[[.62,.04],[.66,.12],[.76,.13],[.86,.095],[.86,.07],[.7,.065]],.105,0,.018);profil(g,orr,[[.62,.03],[.72,.0],[.83,-.03],[.8,-.055],[.66,-.035]],.09,0,.016);
+    tube(g,lueurMat(0xffa020),.028,.02,0,.045,.69);gemme(g,0xffd060,.03,0,.045,.72);
+    for(const x of[-.035,.035]){for(let k=0;k<3;k++){const h=new THREE.Mesh(gCone,ivoire);h.scale.set(.008,.032,.008);h.position.set(x,.058,.75+k*.035);h.rotation.x=Math.PI;g.add(h);const b=new THREE.Mesh(gCone,ivoire);b.scale.set(.008,.03,.008);b.position.set(x,-.012,.73+k*.033);g.add(b)}
+      gemme(g,0xff2010,.017,x*1.6,.11,.74);const c=new THREE.Mesh(gCone,ivoire);c.scale.set(.018,.13,.018);c.position.set(x,.165,.64);c.rotation.x=-1.1;g.add(c)}
+    profil(g,sombre,[[.02,-.07],[.11,-.07],[.14,-.2],[.19,-.28],[.1,-.31],[.04,-.18]],.06);
+    profil(g,ecaille,[[-.22,.08],[-.54,.11],[-.57,-.13],[-.48,-.14],[-.36,-.04],[-.21,-.02]],.075,0,.02);profil(g,orr,[[-.555,-.135],[-.54,.115],[-.575,.115],[-.595,-.135]],.08);
+    poignee(noir,.066);lunette(-.02,.2,.26,ecaille);detente();bouche=[.88,.045];gauche=[.34,-.07];
+  }
+  compacter(g,"arme"+i);
+  g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});
+  return{g,mobile:g.children.find(o=>!o.isMesh),gauche,bouche};
+}
+
+/* ---------- Les mains gantées ---------- */
+const gant=mat(0x2c2620,txTissu,.6),manche=mat(0x54402a,txTissu),couture=mat(0x6e5436,txTissu);
+function boudin(parent,m,a,b,r){const v=new THREE.Vector3().subVectors(b,a),o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,v.length(),10),m);o.position.copy(a).addScaledVector(v,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.clone().normalize());parent.add(o);
+  for(const p of[a,b]){const s=new THREE.Mesh(gBoule,m);s.scale.setScalar(r);s.position.copy(p);parent.add(s)}return o}
+/* cote = -1 : main droite (à l'écran), +1 : main gauche */
+function fabriquerMain(cote,soutien){
+  const h=new THREE.Group(),pm=new THREE.Mesh(gBoule,gant);pm.scale.set(.028,soutien?.035:.055,.055);pm.position.set(cote*.05,soutien?-.015:0,-.005);h.add(pm);
+  for(let i=0;i<4;i++){
+    if(soutien){const z=-.045+i*.03;boudin(h,gant,P(cote*.045,-.035,z),P(0,-.052,z),.015);boudin(h,gant,P(0,-.052,z),P(-cote*.052,-.012,z),.014)}
+    else{const y=.028-i*.028;boudin(h,gant,P(cote*.045,y,.02),P(cote*.022,y-.006,.05),.0145);boudin(h,gant,P(cote*.022,y-.006,.05),P(-cote*.036,y-.012,.034),.0135)}
+  }
+  boudin(h,gant,P(cote*.045,soutien?.0:.035,-.02),P(cote*.012,soutien?.035:.058,.045),.017);
+  boudin(h,gant,P(cote*.052,-.02,-.02),P(cote*.1,-.1,-.11),.042);boudin(h,couture,P(cote*.1,-.1,-.11),P(cote*.115,-.125,-.135),.054);
+  boudin(h,manche,P(cote*.115,-.125,-.135),P(cote*.29,-.44,-.46),.058);
+  compacter(h,"main"+cote+soutien);h.traverse(o=>{o.castShadow=o.receiveShadow=false});return h;
+}
+
+const canon=new THREE.Group(),modelesArmes=[];
+const mainDroite=fabriquerMain(-1,false),mainGauches=[fabriquerMain(1,false),fabriquerMain(1,true)];
+canon.add(mainDroite,...mainGauches);mainDroite.position.set(0,-.12,-.115);
+let armeAffichee=-1,modeleArme=null;
+/* affiche l'arme équipée et anime ses pièces (culasse, pompe, barillet) */
+function animerArme(){
+  if(armeAffichee!==s.arme){
+    if(modeleArme)canon.remove(modeleArme.g);
+    armeAffichee=s.arme;modeleArme=modelesArmes[s.arme]||(modelesArmes[s.arme]=fabriquerArme(s.arme));canon.add(modeleArme.g);
+    const[z,y]=modeleArme.gauche,sousArme=z>0;
+    mainGauches.forEach((h,i)=>{h.visible=i===(sousArme?1:0)});mainGauches[sousArme?1:0].position.set(sousArme?0:.012,sousArme?y:y+.045,sousArme?z:z-.004);
+    const[zb,yb]=modeleArme.bouche;eclair.position.set(0,yb,-(zb+.07));
+  }
+  const a=arme(),depuis=Math.max(0,a.cad-J.delai),mob=modeleArme.mobile;if(!mob)return;
+  const coup=J.delai>0&&depuis<.12?Math.sin(depuis/.12*Math.PI):0;
+  if(s.arme===0||s.arme===2||s.arme===5)mob.position.z=-coup*.055;
+  else if(s.arme===3){const t=(depuis-.2)/.3;mob.position.z=J.delai>0&&t>0&&t<1?-Math.sin(t*Math.PI)*.11:0;mainGauches[1].position.z=modeleArme.gauche[0]+mob.position.z}
+  else if(s.arme===1)mob.rotation.z=J.delai>0?Math.min(1,depuis/.2)*1.047:0;
+  else if(s.arme===10)mob.children.forEach(m=>m.rotation.z=performance.now()/900);
+}
+
+arsenal.add(canon,eclair,eclairLum);canon.rotation.y=Math.PI;
+eclair.scale.setScalar(.35);eclairLum.position.set(0,0,-1.2);
 
 const J={x:0,z:3,yaw:Math.PI,pitch:-.08,vie:vieMax(),end:endMax(),balles:arme().charg,rech:0,delai:0,marche:0,flash:0,invu:0};
 
@@ -551,7 +750,6 @@ function corpsBruite(k){const g=new THREE.SphereGeometry(1,24,18),p=g.attributes
   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),f=1+k*Math.sin(x*11)*Math.sin(y*13)*Math.sin(z*9);p.setXYZ(i,x*f,y*f,z*f)}
   g.computeVertexNormals();return g}
 const gFourrure=corpsBruite(.07);
-const fusions={};
 function compacter(racine,cle){
   let n=0;
   (function passe(o){
@@ -1181,6 +1379,26 @@ function fermer(){ignorerSouris=performance.now()+200;capturer();auMenu=false;$(
 const ligne=(titre,detail,bouton)=>`<div class="ligne"><span>${titre}<small>${detail}</small></span>${bouton}</div>`;
 const bouton=(a,texte,off,cls="")=>`<button type="button" class="${cls}" data-a="${a}" ${off?"disabled":""}>${texte}</button>`;
 const prixAm=(n)=>Math.round(Math.max(100*(s.arme+1),ARMES[s.arme].prix*.1))*Math.pow(2,n);
+/* la photo de chaque arme, pour la boutique */
+let studio=null;const photos={};
+function photo(i){
+  if(photos[i]!==undefined)return photos[i];
+  try{
+    if(!studio){
+      const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setSize(360,150);r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.25;
+      const sc=new THREE.Scene(),c=new THREE.OrthographicCamera(-1,1,.42,-.42,.1,10),l=new THREE.DirectionalLight(0xffffff,1.8);l.position.set(-2,2,1);sc.add(l,new THREE.HemisphereLight(0xdde6ff,0x40362a,.9));
+      studio={r,sc,c};
+    }
+    const m=modelesArmes[i]||(modelesArmes[i]=fabriquerArme(i)),copie=m.g.clone();studio.sc.add(copie);
+    const boite=new THREE.Box3().setFromObject(copie),centre=boite.getCenter(new THREE.Vector3()),taille_=boite.getSize(new THREE.Vector3());
+    const demi=Math.max(taille_.z*.54,taille_.y*1.3);Object.assign(studio.c,{left:-demi,right:demi,top:demi/2.4,bottom:-demi/2.4});studio.c.updateProjectionMatrix();
+    studio.c.position.set(centre.x-3,centre.y+.25,centre.z+.3);studio.c.lookAt(centre);
+    studio.r.render(studio.sc,studio.c);studio.sc.remove(copie);
+    photos[i]=studio.r.domElement.toDataURL();
+  }catch(e){photos[i]=""}
+  return photos[i];
+}
+const vignette=i=>photo(i)?`<img src="${photo(i)}" alt="" width="168" height="70" style="display:block">`:"";
 function boutique(){
   let h=`<h2>Marchand</h2><p>Argent : <b style="color:var(--or)">${argent(s.argent)}</b></p><div class="onglets">`+
     [["vendre","Vendre"],["armes","Armes"],["amelio","Améliorations"]].map(([k,n])=>bouton("o:"+k,n,false,onglet===k?"actif":"")).join("")+`</div>`;
@@ -1189,7 +1407,7 @@ function boutique(){
     h+=RESS.map((r,i)=>s.sac[i]?ligne(`${r[0]} × ${s.sac[i]}`,`${r[3]} · ${argent(prixRess(i))} pièce`,bouton("v:"+i,argent(prixRess(i)*s.sac[i]))):"").join("");
     h+=total?bouton("tout","Tout vendre pour "+argent(total),false,"go"):`<p>Ton sac est vide. Va chasser dans la forêt.</p>`;
   }else if(onglet==="armes"){
-    h+=ARMES.map((a,i)=>{const a_=s.armes.includes(i);if((a.zone||1)>s.chapitre+1)return (a.zone||1)===s.chapitre+2?ligne("Nouvelle arme","Bats le chef de la zone pour la débloquer",bouton("","Verrouillée",true)):"";return ligne(a.nom,`${a.deg} dégâts${a.plombs>1?" (répartis en "+a.plombs+" plombs)":""} · chargeur ${a.charg}`,
+    h+=ARMES.map((a,i)=>{const a_=s.armes.includes(i);if((a.zone||1)>s.chapitre+1)return (a.zone||1)===s.chapitre+2?ligne("Nouvelle arme","Bats le chef de la zone pour la débloquer",bouton("","Verrouillée",true)):"";return ligne(vignette(i)+a.nom,`${a.deg} dégâts${a.plombs>1?" (répartis en "+a.plombs+" plombs)":""} · chargeur ${a.charg}`,
       s.arme===i?bouton("","Équipée",true):a_?bouton("e:"+i,"Équiper"):bouton("a:"+i,argent(a.prix),s.argent<a.prix,"go"))}).join("");
   }else{
     h+=`<p>Pour l'arme équipée : ${ARMES[s.arme].nom}</p>`+Object.entries(AMELIOS).map(([k,[n,d]])=>{const niv=s.am[s.arme][k];return ligne(`${n} ${niv}/5`,d,niv>=5?bouton("","Max",true):bouton("u:"+k,argent(prixAm(niv)),s.argent<prixAm(niv)))}).join("");
@@ -1532,8 +1750,8 @@ function dessiner(dt){
   /* sur un écran étroit, l'arme se rapproche du centre ; elle baisse pendant le rechargement */
   const bas=J.rech>0?.14:0;
   arsenal.position.set(Math.min(.24,cam.aspect*.17)+Math.cos(J.marche*.5)*.012*J.amp,-.23+Math.abs(Math.sin(J.marche*.5))*.012*J.amp-bas,-.58+recul*.5);
-  arsenal.rotation.x=recul*.6-bas*2;
-  canon.scale.z=.9+Math.min(s.arme,4)*.1;acier.color.copy(lin(ARMES[s.arme].teinte||0x6a727a));
+  arsenal.rotation.x=recul*.6-bas*2;arsenal.rotation.y=.075;
+  animerArme();
   arsenal.visible=!auMenu;animerMarchand(dt);
   const choixZone=contenu.className==="zones";
   ambiance(auMenu&&!choixZone);tomberNeige(dt||(auMenu?.016:0));
