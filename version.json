@@ -1,11 +1,10 @@
 {
-  "version": 8,
-  "taille": 831445,
-  "sha256": "184fb1581d54b04ffd9c79cf49cc52f5b9a5208b02b58c1058f2cda42512c3c1",
+  "version": 9,
+  "taille": 2713930,
+  "sha256": "658398d85ad31074ff6720645b089a0edbcec8fbeeebbe865bc7105c04c28dde",
   "nouveautes": [
-    "100 niveaux et 10 zones, avec une carte du monde",
-    "Nouveaux monstres, 10 chefs et 9 nouvelles armes",
-    "Corrigé : l'herbe et les cactus disparaissaient quand on tournait la caméra"
+    "Vrais cris d'animaux : loups, sangliers, ours, crocodiles, araignées, dragons…",
+    "Nouveaux mouvements : marche, course, attaques, réactions aux tirs et morts"
   ],
   "lanceur": {
     "taille": 225264,

@@ -21,6 +21,11 @@ for famille, fichier, graisses in [("Chakra Petch", "chakra-petch", [600, 700]),
 h = h[:i] + "<style>\n" + faces + "</style>" + h[h.index("\n", i):]
 three = (src / "three.min.js").read_text(encoding="utf-8")
 remplacer('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>', "<script>" + three + "</script>")
+# les cris des animaux sont rangés dans la page
+cris = {}
+for f in sorted((src / "sons").glob("*.mp3")):
+    cris.setdefault(f.stem.rsplit("-", 1)[0], []).append(base64.b64encode(f.read_bytes()).decode())
+remplacer("const ENREGISTREMENTS={}", "const ENREGISTREMENTS=" + json.dumps(cris, separators=(",", ":")))
 # bouton « Quitter », propre à l'application
 remplacer('${bouton("aide","Comment jouer")}', '${bouton("aide","Comment jouer")}${bouton("quitter","Quitter le jeu")}')
 remplacer('else if(a==="aide"){aide();return}', 'else if(a==="aide"){aide();return}\n  else if(a==="quitter"){sauver();window.close();return}')

@@ -663,21 +663,118 @@ function modele(type){
     for(const[x,z]of[[-.35,.5],[.35,.5],[-.35,-.5],[.35,-.5]])pattes.push(membre(c,cuirD,x,1,z,.48,.48,.16));
   }
   g.scale.setScalar(e.ech*(forme==="sanglier"?1.1:1));
-  if(type==="alpha"){const tete=new THREE.Group();tete.position.set(0,1.3,.7);
-    for(const o of c.children.slice())if(o.isMesh&&o.position.z>.7&&o.position.y>1.2){o.position.sub(tete.position);tete.add(o)}
-    c.add(tete);g.userData.tete=tete;g.userData.oeil=oeil}
+  /* on détache la tête et la queue du corps pour pouvoir les animer seules */
+  const articuler=(nom,px,py,pz,choisir)=>{const a=new THREE.Group();a.position.set(px,py,pz);
+    for(const o of c.children.slice())if(o.isMesh&&choisir(o.position)){o.position.sub(a.position);a.add(o)}
+    c.add(a);g.userData[nom]=a};
+  if(forme==="loup"){articuler("tete",0,1.3,.7,q=>q.z>.7&&q.y>1.2);articuler("queue",0,1.08,-.75,q=>q.z<-.8)}
+  else if(forme==="sanglier"){articuler("tete",0,1,.7,q=>q.z>.76);articuler("queue",0,1.05,-.85,q=>q.z<-.9)}
+  else if(forme==="brute")articuler("tete",0,2.2,.1,q=>q.y>2.2&&q.z>.05&&Math.abs(q.x)<.3);
+  else if(forme==="scorpion")articuler("queue",0,.6,-.75,q=>Math.abs(q.x)<.01&&q.y>.6&&q.z<-.25);
+  else if(forme==="croco"){articuler("tete",0,.62,.75,q=>q.z>.85);articuler("queue",0,.52,-.85,q=>q.z<-1&&q.y<.7)}
+  else if(forme==="dragon"){articuler("tete",0,2.05,1.05,q=>q.z>1&&q.y>1.9);articuler("queue",0,1.15,-.8,q=>q.z<-.9&&q.y<1.3)}
+  g.userData.oeil=oeil;
   compacter(g,type);
   g.userData.pattes=pattes;g.userData.ailes=ailes;return g;
 }
+const lisse=(a,b,k)=>a+(b-a)*k;
+/* courbe d'une attaque : on prend son élan (négatif), on frappe (1), on revient */
+function elan(t){return t<0?0:t<.3?-Math.sin(t/.3*Math.PI/2):t<.45?-1+2*(t-.3)/.15:t<.8?Math.cos((t-.45)/.35*Math.PI/2):0}
 function animer(m,vit){
-  const k=vit?Math.min(1,vit/4):0;
-  m.pas=(m.pas||0)+vit*m.dt*2.4;
-  for(const{a,cote}of m.g.userData.ailes)a.rotation.z=cote*(.15+Math.sin(m.anim*(vit?7:2.5))*(vit?.45:.15));
-  m.g.userData.pattes.forEach((p,i)=>{
-    const ph=m.pas+(i===1||i===2?Math.PI:0);
-    if(p.araignee){p.araignee.rotation.y=p.base+Math.sin(m.pas*2+p.i*Math.PI+(i>3?1.6:0))*.22*k;p.araignee.rotation.z=Math.max(0,Math.sin(m.pas*2+i*1.6))*(i<4?-.15:.15)*k}
-    else{p.h.rotation.x=Math.sin(ph)*.65*k;p.g.rotation.x=(i<2?1:-1)*Math.max(0,Math.cos(ph))*.7*k}
-  });
+  const dt=m.dt,u=m.g.userData,corps=m.g.children[0],forme=m.t.forme,pattes=u.pattes;
+  /* passage en douceur entre l'arrêt, la marche et la course */
+  m.allure=lisse(m.allure||0,Math.min(1,vit/1.8),Math.min(1,dt*8));
+  m.course=lisse(m.course||0,vit>2.5?1:0,Math.min(1,dt*6));
+  const k=m.allure,r=m.course;
+  m.pas=(m.pas||0)+vit*dt*(2.4-r*.7);
+  m.frappe=m.frappe>=0?m.frappe+dt:-1;if(m.frappe>.8)m.frappe=-1;
+  m.choc=Math.max(0,(m.choc||0)-dt*5);m.cri=Math.max(0,(m.cri||0)-dt);
+  const a=m.frappe>=0?elan(m.frappe):0,avantA=Math.max(0,a),reculA=Math.max(0,-a),crie=m.cri>0?Math.min(1,m.cri*2,(m.duree-m.cri)*4):0;
+  const souffle=Math.sin(m.anim*(2+r*5));
+  corps.position.set(0,0,0);corps.rotation.set(0,0,0);corps.scale.set(1+souffle*.012,1+souffle*.02,1);
+  const tete=u.tete,queue=u.queue;
+  if(tete)tete.rotation.set(0,0,0);if(queue)queue.rotation.set(0,0,0);
+  for(const{a:aile,cote}of u.ailes)aile.rotation.z=cote*(.12+Math.sin(m.anim*(vit?8:2.5))*(.14+k*.34)+crie*.6+reculA*.5);
+
+  if(forme==="araignee"||forme==="scorpion"){
+    pattes.forEach((p,i)=>{
+      const ph=m.pas*2.4+p.i*Math.PI+(p.i>3?Math.PI:0);
+      p.araignee.rotation.y=p.base+Math.sin(ph)*.3*k+(1-k)*Math.sin(m.anim*1.7+i)*.02;
+      p.araignee.rotation.z=Math.max(0,Math.cos(ph))*(i<4?-.28:.28)*k;
+      /* les pattes avant se lèvent pour menacer et frapper */
+      if(p.i%4===0&&forme==="araignee")p.araignee.rotation.z+=(i<4?-1:1)*(reculA*.9+avantA*.3+crie*.8);
+    });
+    corps.position.y=Math.abs(Math.sin(m.pas*4.8))*.04*k;corps.rotation.z=Math.sin(m.pas*2.4)*.05*k;
+    if(forme==="araignee"){corps.rotation.x=-(reculA*.45+crie*.35)+avantA*.2;corps.position.z=avantA*.55-reculA*.2}
+    else{corps.position.z=avantA*.25;corps.rotation.x=avantA*.1}
+    if(queue){queue.rotation.x=Math.sin(m.anim*2.2)*.09-reculA*.45+avantA*1.05;queue.rotation.z=Math.sin(m.anim*1.3)*.12}
+  }else if(forme==="brute"){
+    const ph=m.pas*1.15,s=Math.sin(ph);
+    pattes[0].h.rotation.x=s*(.5+r*.3)*k;pattes[1].h.rotation.x=-s*(.5+r*.3)*k;
+    pattes[0].g.rotation.x=Math.max(0,-Math.cos(ph))*.9*k;pattes[1].g.rotation.x=Math.max(0,Math.cos(ph))*.9*k;
+    /* bras qui balancent, puis s'élèvent au-dessus de la tête et s'abattent */
+    for(const[j,sens]of[[2,-1],[3,1]]){
+      const bras=pattes[j],frappe=m.frappe>=0?(m.frappe<.3?-2.7*reculA:m.frappe<.45?lisse(-2.7,-.55,(m.frappe-.3)/.15):-.55*avantA):0;
+      bras.h.rotation.x=sens*s*.55*k+frappe-r*.25-crie*.5;bras.h.rotation.z=(j===2?-1:1)*(.08+crie*1.1+souffle*.03);
+      bras.g.rotation.x=-(.25+r*.5*k+reculA*.5+crie*.7);
+    }
+    corps.rotation.x=r*.2+avantA*.5-reculA*.22-crie*.18;corps.rotation.y=s*.09*k;corps.rotation.z=Math.cos(ph)*.06*k;
+    corps.position.y=Math.abs(Math.cos(ph))*.09*k;corps.position.z=avantA*.45;
+    if(tete){tete.rotation.y=Math.sin(m.anim*.7)*.45*(1-k);tete.rotation.x=-crie*.6+reculA*.2}
+  }else{
+    const court=forme==="croco"?0:r,ph=m.pas*(forme==="croco"?1.6:1);
+    pattes.forEach((p,i)=>{
+      const avantP=i<2;
+      /* au pas, les diagonales ensemble ; au galop, les deux pattes avant puis les deux arrière */
+      const marche=ph+(i===1||i===2?Math.PI:0),galop=ph+(avantP?0:Math.PI*.9)+(i%2?.35:0);
+      const sm=Math.sin(marche),sg=Math.sin(galop);
+      p.h.rotation.x=(sm*.55*(1-court)+sg*.85*court)*k;
+      p.g.rotation.x=(avantP?1:-1)*(Math.max(0,Math.cos(marche))*.75*(1-court)+Math.max(0,Math.cos(galop))*1.1*court)*k;
+      /* coup de patte avant pendant l'attaque */
+      if(avantP){p.h.rotation.x+=reculA*.45-avantA*(i?1.1:.7);p.g.rotation.x+=reculA*.5}
+      else p.h.rotation.x+=avantA*.45;
+    });
+    const bond=Math.sin(ph*2)*(1-court)*.025+Math.abs(Math.sin(ph))*court*.17;
+    corps.position.y=bond*k-reculA*.13;corps.rotation.x=Math.sin(ph+.6)*.11*court*k-avantA*.16+reculA*.1-crie*.12;
+    corps.position.z=avantA*.75-reculA*.25;
+    if(forme==="croco"){corps.rotation.y=Math.sin(ph)*.11*k;
+      if(tete){tete.rotation.y=-Math.sin(ph)*.12*k+Math.sin(m.anim*.6)*.2*(1-k);tete.rotation.x=-(reculA*.6+crie*.45)+avantA*.15}
+      if(queue)queue.rotation.y=Math.sin(ph-1)*.4*k+Math.sin(m.anim*1.1)*.18+avantA*.5;
+    }else{
+      if(tete){
+        /* à l'arrêt il renifle et regarde autour de lui ; en chasse il baisse la tête ; il la lève pour hurler */
+        const renifle=Math.max(0,Math.sin(m.anim*.45))**3;
+        tete.rotation.x=renifle*.55*(1-k)+r*.22*k-reculA*.35+avantA*.5-crie*(forme==="sanglier"?.45:.85)+Math.sin(ph*2)*.05*k;
+        tete.rotation.y=Math.sin(m.anim*.8)*.45*(1-k)*(1-crie);
+      }
+      if(queue){queue.rotation.y=Math.sin(m.anim*(3+r*5))*(.22+k*.12);queue.rotation.x=r*.55+crie*.4-reculA*.3}
+    }
+  }
+  /* quand une balle le touche, il encaisse */
+  if(m.choc>0){corps.position.z-=m.choc*.16;corps.rotation.x-=m.choc*.12;corps.rotation.z+=m.choc*.07*m.sensChoc}
+}
+/* la mort : il s'écroule différemment selon son corps, puis s'enfonce */
+function animerMort(c,dt){
+  c.t+=dt;const u=c.g.userData,corps=c.g.children[0],k=Math.min(1,c.t*1.7),q=k*k,rebond=c.t>.6&&c.t<.85?Math.sin((c.t-.6)/.25*Math.PI)*.05:0;
+  corps.scale.set(1,1,1);
+  if(c.forme==="brute"){
+    const genoux=Math.min(1,c.t*3),tombe=Math.max(0,Math.min(1,(c.t-.3)*1.8))**2;
+    for(const i of[0,1]){u.pattes[i].h.rotation.x=-genoux*.9*(1-tombe);u.pattes[i].g.rotation.x=genoux*1.6*(1-tombe)}
+    for(const i of[2,3]){u.pattes[i].h.rotation.x=-tombe*2.4;u.pattes[i].g.rotation.x=-.3}
+    corps.position.set(0,-genoux*.4*(1-tombe)+tombe*.3,0);corps.rotation.set(tombe*1.52-rebond,0,c.cote*tombe*.15);
+  }else if(c.forme==="araignee"||c.forme==="scorpion"){
+    corps.rotation.set(0,0,c.cote*q*Math.PI);corps.position.set(0,q*(c.forme==="araignee"?1.15:.85)+Math.sin(k*Math.PI)*.5,0);
+    const spasme=Math.sin(c.t*22)*Math.max(0,1.4-c.t)*.2;
+    u.pattes.forEach((p,i)=>{if(p.araignee)p.araignee.rotation.z=(i<4?1:-1)*(q*.85+spasme)});
+    if(u.queue)u.queue.rotation.x=q*.8;
+  }else{
+    corps.rotation.set(0,0,c.cote*(q*1.48-rebond));corps.position.set(0,q*(c.forme==="croco"?.45:.38),0);
+    u.pattes.forEach((p,i)=>{p.h.rotation.x=(i<2?-.5:.6)*k;p.g.rotation.x=(i<2?.7:-.6)*k});
+    if(u.tete)u.tete.rotation.set(k*.45,0,-c.cote*k*.25);
+    if(u.queue)u.queue.rotation.x=-k*.35;
+    for(const{a,cote}of u.ailes)a.rotation.z=cote*(.12-k*.9);
+  }
+  if(c.t>4)c.g.position.y=-(c.t-4)*.7;
 }
 const gPlan=new THREE.PlaneGeometry(1,1);
 /* ---------- Le marchand : Gaspard ---------- */
@@ -781,7 +878,7 @@ function voyager(i){
   Object.assign(J,{x:0,z:3,yaw:Math.PI,pitch:-.08,vie:vieMax(),end:endMax(),balles:arme().charg,rech:0});
   appliquerZone();peupler();sauver();
 }
-function abattre(m){scene.remove(m.barre);monstres.splice(monstres.indexOf(m),1);if(m===alpha)alpha=null;cadavres.push({g:m.g,t:0,cote:Math.random()<.5?1:-1})}
+function abattre(m){scene.remove(m.barre);monstres.splice(monstres.indexOf(m),1);if(m===alpha)alpha=null;cri(m,"death",.9);cadavres.push({g:m.g,t:0,cote:Math.random()<.5?1:-1,forme:m.t.forme})}
 function retirer(m){scene.remove(m.g);scene.remove(m.barre);monstres.splice(monstres.indexOf(m),1);if(m===alpha)alpha=null}
 
 /* ---------- Butin, progression ---------- */
@@ -837,8 +934,7 @@ function initAudio(){
       gMusique=ac.createGain();gEffets=ac.createGain();gMusique.connect(limite);gEffets.connect(limite);
       echoFx=echo(gEffets,1.7,.55);echoMus=echo(gMusique,2.8,.7);
       reglerVolumes();boucleVent();
-      /* les cris sont longs à calculer : on les prépare à l'avance pour éviter un à-coup en jeu */
-      ["hurlement","grognement","sanglier","araignee"].forEach((n,i)=>setTimeout(()=>tampon(n,...SONS[n]),400+i*250));
+      chargerCris();
       prochain=ac.currentTime+.1;setInterval(jouerMusique,80);
     }
     if(ac.state==="suspended"&&!document.hidden)ac.resume();
@@ -877,15 +973,6 @@ const tir=(d,corps,grave)=>()=>{const bas=passeBas(corps),mec=resonance(2600,4);
 const declic=(f,quand)=>()=>{const r=resonance(f,9);return t=>t>quand?r(bruit())*fin(t-quand,.018):0};
 /* pas : grains qui craquent (feuilles, sable ou neige) */
 const pasSol=(f,q)=>()=>{const r=resonance(f,q),b=passeBas(260);let g=0;return t=>{if(Math.random()<.012)g=Math.random();g*=.994;return r(bruit())*g*fin(t,.05)*2+b(bruit())*fin(t,.03)*1.5}};
-/* voix : une source riche (cordes vocales + souffle) passée dans les résonances d'une gorge */
-function voix(hauteur,formants,rugosite,souffleur){
-  const rs=formants.map(([f,q,g])=>[resonance(f,q),g]),doux=passeBas(2400);let ph=0;
-  return(t,env)=>{const f=hauteur(t)*(1+bruit()*rugosite*.04);ph=(ph+f/ac.sampleRate)%1;
-    let src=0;for(let h=1;h<=9;h++)src+=Math.sin(6.283*ph*h)/Math.pow(h,1.25);
-    src+=bruit()*souffleur;
-    let y=src*.18;for(const[r,g]of rs)y+=r(src)*g;return doux(y)*env};
-}
-const courbe=pts=>t=>{if(t<=pts[0][0])return pts[0][1];for(let i=1;i<pts.length;i++)if(t<=pts[i][0]){const[a,va]=pts[i-1],[b,vb]=pts[i];return va+(vb-va)*(.5-.5*Math.cos(Math.PI*(t-a)/(b-a)))}return pts[pts.length-1][1]};
 const SONS={
   pistolet:[.45,tir(.14,2800,150)],revolver:[.6,tir(.22,2200,190)],mitraillette:[.3,tir(.09,3200,120)],
   pompe:[.85,tir(.34,1400,210)],assaut:[.35,tir(.11,2600,170)],
@@ -896,31 +983,60 @@ const SONS={
   butin:[.5,()=>t=>(Math.sin(6.283*1318*t)+(t>.07?Math.sin(6.283*1976*(t-.07))*.8:0))*fin(t,.12)],
   vente:[.7,()=>{const coups=[0,.06,.11,.19,.24].map((q,i)=>[q,2600+i*370+Math.random()*200]);return t=>coups.reduce((y,[q,f])=>t>q?y+(Math.sin(6.283*f*(t-q))+.6*Math.sin(6.283*f*1.48*(t-q)))*fin(t-q,.07):y,0)}],
   niveau:[1.4,()=>{const n=[523,659,784,1047];return t=>n.reduce((y,f,i)=>{const q=t-i*.11;return q>0?y+(Math.sin(6.283*f*q)+.3*Math.sin(12.566*f*q))*fin(q,.35)*Math.min(1,q*90):y},0)}],
-  /* hurlement : la note monte, se tient en tremblant, puis retombe ; la gorge s'ouvre en « aou » */
-  hurlement:[3.6,()=>{const h=courbe([[0,190],[.55,455],[1.1,490],[2.2,465],[2.9,380],[3.6,260]]);
-    const v=voix(t=>h(t)*(1+.014*Math.sin(6.283*5.2*t)*Math.min(1,t)),[[520,4,1.6],[940,6,1.1],[1750,7,.25]],.25,.12),env=courbe([[0,0],[.45,1],[2.3,.85],[3.6,0]]);
-    return t=>v(t,env(t))}],
-  grognement:[.95,()=>{const h=courbe([[0,72],[.3,98],[.95,62]]),v=voix(h,[[320,3,1.8],[780,4,1],[1500,3,.4]],2.5,.9),env=courbe([[0,0],[.08,1],[.6,.8],[.95,0]]);return t=>Math.tanh(v(t,env(t)*(.62+.38*Math.sin(6.283*27*t)))*2.5)}],
-  sanglier:[.75,()=>{const h=courbe([[0,130],[.2,210],[.75,90]]),v=voix(h,[[430,3,1.6],[1100,4,.9]],3,2.2),env=courbe([[0,0],[.04,1],[.2,.2],[.3,1],[.75,0]]);return t=>Math.tanh(v(t,env(t))*2.2)}],
-  araignee:[.6,()=>{const r=resonance(3200,6),r2=resonance(1900,8);let g=0,suivant=0;return t=>{if(t>suivant){g=1;suivant=t+.022+Math.random()*.035}g*=.985;const n=bruit()*g;return(r(n)+r2(n))*fin(t,.3)}}]
+
 };
-/* un cri à la fois : jamais deux fois la même voix par-dessus elle-même */
-const PAUSES={hurlement:9,grognement:2.5,sanglier:2.5,araignee:2},libreA={};
 function son(nom,volume,o={}){
   if(!ac||ac.state!=="running"||muet||!R.general||!R.volume)return;
-  if(ac.currentTime<(libreA[nom]||0))return;
   const[d,f]=SONS[nom],s=ac.createBufferSource(),g=ac.createGain();
   s.buffer=tampon(nom,d,f);s.playbackRate.value=(o.ton||1)*(1+bruit()*(o.varie??.05));g.gain.value=volume;
   s.connect(g).connect(gEffets);
   if(o.echo){const e=ac.createGain();e.gain.value=o.echo;g.connect(e).connect(echoFx)}
-  if(PAUSES[nom])libreA[nom]=ac.currentTime+PAUSES[nom];
   s.start();
 }
-const hurlement=()=>son("hurlement",.32,{echo:1.4,varie:.02});
-const CRIS={araignee:["araignee",1],scorpion:["araignee",.6],sanglier:["sanglier",1],loup:["grognement",1],brute:["grognement",.65],croco:["sanglier",.6],dragon:["grognement",.8]};
-const grondement=type=>{const[n,ton]=CRIS[TYPES[type].forme];son(n,.4,{echo:.3,varie:.1,ton})};
-/* le cri d'un chef : hurlement pour le Loup alpha, rugissement grave pour les autres */
-const criChef=type=>{if(TYPES[type].forme==="loup")hurlement();else son(TYPES[type].forme==="araignee"?"araignee":"grognement",.6,{echo:1.2,varie:.02,ton:.55})};
+/* ---------- Les animaux : de vrais enregistrements (voir source/sons/CREDITS.md) ---------- */
+const ENREGISTREMENTS={},cris={},libreA={};
+function chargerCris(){
+  for(const[nom,liste]of Object.entries(ENREGISTREMENTS)){
+    cris[nom]=[];
+    for(const texte of liste){const octets=Uint8Array.from(atob(texte),c=>c.charCodeAt(0));
+      ac.decodeAudioData(octets.buffer,b=>cris[nom].push(b),()=>{})}
+  }
+}
+/* quelle voix pour quel animal, et à quelle vitesse (plus lent = plus gros et plus grave) */
+const VOIX={loup:["wolf",1],hyene:["wolf",1.18],loupneige:["wolf",.95],chienbraise:["wolf",.85],chacal:["wolf",1.25],loupspectre:["wolf",.7],cerbere:["wolf",.66],alpha:["wolf",.82],
+ sanglier:["boar",1],phacochere:["boar",1.1],ours:["bear",1],bete:["boar",.6],
+ yeti:["bear",1.2],yetiroi:["bear",.7],noye:["wight",1],goule:["wight",1.2],faucheur:["ghost",.7],
+ araignee:["spider",1],crapaudaraignee:["spider",.85],aracristal:["spider",1.35],reine:["spider",.6],scorpion:["spider",.75],scorpionroi:["spider",.5],scarabee:["spider",.7],scorpcristal:["spider",1.2],rodeur:["spider",.55],
+ croco:["croc",1],salamandre:["croc",1.3],crocotitan:["croc",.68],leviathan:["croc",.5],
+ golemlave:["troll",.85],gardienpierre:["troll",.95],golemcristal:["troll",1.15],volcan:["troll",.62],pharaon:["troll",.72],demon:["troll",.75],garde:["troll",1.05],
+ corbeau:["bats",.7],drake:["dragon",1.15],dragon:["dragon",.72]};
+const GENRES={call:["call",2.6],attack:["attack",.9],hurt:["hurt",.55],death:["death",.3]};
+/* joue un enregistrement depuis l'endroit où se trouve l'animal : plus faible au loin, à gauche ou à droite */
+function jouerCri(nom,x,z,volume,vitesse,resonne){
+  const liste=cris[nom];if(!liste||!liste.length||!ac||ac.state!=="running"||muet||!R.general||!R.volume)return 0;
+  const b=liste[Math.random()*liste.length|0],src=ac.createBufferSource(),g=ac.createGain();
+  src.buffer=b;src.playbackRate.value=vitesse*(1+bruit()*.05);
+  const d=Math.hypot(x-J.x,z-J.z);g.gain.value=volume*Math.max(.1,1-d/42);
+  let fin_=g;
+  if(ac.createStereoPanner){const p=ac.createStereoPanner(),angle=Math.atan2(x-J.x,z-J.z)-J.yaw;p.pan.value=d<.5?0:-Math.sin(angle)*.75;g.connect(p);fin_=p}
+  src.connect(g);fin_.connect(gEffets);
+  if(resonne){const e=ac.createGain();e.gain.value=resonne;fin_.connect(e).connect(echoFx)}
+  src.start();return b.duration/src.playbackRate.value;
+}
+function cri(m,genre,volume){
+  if(!ac)return 0;
+  const[famille,vitesse]=VOIX[m.type]||["wolf",1],cle=m.type+genre;
+  /* jamais une avalanche des mêmes cris en même temps */
+  if(ac.currentTime<(libreA[cle]||0))return 0;
+  libreA[cle]=ac.currentTime+GENRES[genre][1];
+  const duree=jouerCri(famille+"-"+genre,m.x,m.z,volume*(m.boss?1.35:1),vitesse,m.boss?.9:genre==="call"?.35:.1);
+  if(genre==="death"){const f=m.t.forme;jouerCri("death-thud-"+(m.boss?"big":f==="araignee"||f==="scorpion"||f==="loup"?"small":"mid"),m.x,m.z,.5,1,.1)}
+  return duree;
+}
+/* l'appel : l'animal prend la pose (tête levée, pattes dressées) pendant qu'on l'entend */
+function crier(m){const d=cri(m,"call",.85);if(d){m.duree=Math.min(2.6,d);m.cri=m.duree}}
+/* le hurlement du Loup alpha au menu : un vrai loup */
+const hurlement=()=>{jouerCri("wolf-call",J.x,J.z,.55,.95,1)};
 
 /* ---------- Musique ---------- */
 /* corde pincée (harpe) */
@@ -1032,6 +1148,8 @@ function tirer(){
     if(touche){
       const crit=Math.random()<a.crit;
       touche.pv-=a.deg/a.plombs*(crit?2:1);touche.colere=true;touche.barre.visible=true;
+      if(!(touche.choc>.5))touche.sensChoc=Math.random()<.5?-1:1;touche.choc=touche.boss?.45:1;
+      if(touche.pv>0)cri(touche,"hurt",.7);
       son("impact",.3,{varie:.2});
       gerbe(J.x+dx*dist,Math.min(touche.t.haut,Math.max(.4,1.65+Math.tan(J.pitch)*dist)),J.z+dz*dist,0x5a0d0a,crit?10:5,2.5,.22);
       if(crit)dire("Coup critique !",.5);
@@ -1317,25 +1435,32 @@ function maj(dt){
     m.anim+=dt;m.attaque-=dt;m.dt=dt;
     const dx=J.x-m.x,dz=J.z-m.z,d=Math.hypot(dx,dz),chasse=!sauf&&(d<17||m.colere);
     let ang=m.g.rotation.y,vit=0;
-    if(chasse&&!m.alerte){if(m.boss)criChef(m.type);else if(d<22)grondement(m.type)}m.alerte=chasse;
+    if(chasse&&!m.alerte&&d<32){crier(m)}m.alerte=chasse;
+    /* de temps en temps un animal tranquille se fait entendre au loin */
+    if(!chasse&&d<34&&Math.random()<dt*.012)crier(m);
     if(chasse){ang=Math.atan2(dx,dz);vit=d>m.t.r+.7?m.t.vit:0}
     else{
       if(!m.cible||Math.hypot(m.cible.x-m.x,m.cible.z-m.z)<2)m.cible={x:m.x+hasard(-10,10),z:m.z+hasard(-10,10)};
       ang=Math.atan2(m.cible.x-m.x,m.cible.z-m.z);vit=m.boss?0:1.4;
       if(Math.random()<dt*.15)m.cible=null;
     }
+    /* il tourne progressivement, et ralentit pendant qu'il frappe */
+    const ecartA=Math.atan2(Math.sin(ang-m.g.rotation.y),Math.cos(ang-m.g.rotation.y));
+    ang=m.g.rotation.y+ecartA*Math.min(1,dt*(m.boss?4:8));
+    if(m.frappe>=0)vit*=.15;
     deplacer(m,Math.sin(ang)*vit*dt,Math.cos(ang)*vit*dt,m.t.r*.6);
     /* les monstres ne se traversent pas, ni entre eux ni avec le chasseur */
     for(const n of monstres.concat(J)){if(n===m)continue;const ex=m.x-n.x,ez=m.z-n.z,e=Math.hypot(ex,ez),min=(m.t.r+(n.t?n.t.r:.5))*.85;if(e<min&&e>0){const p=(min-e)*(n.t?.5:1);m.x+=ex/e*p;m.z+=ez/e*p}}
     const c=Math.hypot(m.x,m.z),lim=BASE+m.t.r;
     if(c<lim&&c>0){m.x*=lim/c;m.z*=lim/c;m.cible=null}
     m.g.visible=d<QUALITES[niveauQ].vue||m.boss;if(!m.g.visible)m.barre.visible=false;else if(m.colere)m.barre.visible=true;
-    m.g.rotation.y=ang;m.g.position.set(m.x,vit?Math.abs(Math.sin((m.pas||0)))*.06:Math.sin(m.anim*2)*.01,m.z);animer(m,vit);
+    m.g.rotation.y=ang;m.g.position.set(m.x,0,m.z);animer(m,vit);
     m.barre.position.set(m.x,m.t.haut+.5,m.z);m.barre.quaternion.copy(cam.quaternion);
     const f=Math.max(.001,m.pv/m.max);m.jauge.scale.x=f;m.jauge.position.x=(f-1)/2;
-    if(chasse&&d<m.t.r+1&&m.attaque<=0&&J.invu<=0){
-      m.attaque=1.1;J.invu=.35;J.vie-=m.deg*Math.max(.25,1-s.stats.resist*.015);degatsFlash=.6;son("blesse",.55);
-    }
+    /* il prend son élan, puis le coup porte : on a le temps de reculer */
+    if(chasse&&d<m.t.r+1.15&&m.attaque<=0){m.attaque=1.3;m.frappe=0;m.porte=false;cri(m,"attack",.8)}
+    if(m.frappe>=.4&&!m.porte){m.porte=true;
+      if(!sauf&&d<m.t.r+1.5&&J.invu<=0){J.invu=.35;J.vie-=m.deg*Math.max(.25,1-s.stats.resist*.015);degatsFlash=.6;son("blesse",.55)}}
   }
   sacPlein-=dt;
   for(let i=butins.length-1;i>=0;i--){
@@ -1427,7 +1552,7 @@ function dessiner(dt){
   lueur.intensity=2.2+Math.sin(temps*11)*.25+Math.sin(temps*23)*.15;
   for(const f of flammes){const p=(temps*.9+f.userData.p)%1,a=f.userData.p*40;f.position.set(4+Math.sin(a+temps*3)*.22*(1-p),.25+p*1.5,-3+Math.cos(a*1.7+temps*2)*.22*(1-p));f.scale.setScalar(.75*(1-p)+.08);f.material.opacity=1-p}
   for(let i=particules.length-1;i>=0;i--){const p=particules[i];p.t-=dt;p.vy-=9*dt;p.s.position.x+=p.vx*dt;p.s.position.y+=p.vy*dt;p.s.position.z+=p.vz*dt;if(p.t<=0){scene.remove(p.s);p.s.material.dispose();particules.splice(i,1)}}
-  for(let i=cadavres.length-1;i>=0;i--){const c=cadavres[i];c.t+=dt;c.g.rotation.z=c.cote*Math.min(1,c.t*c.t*6)*1.5;c.g.position.y=c.t<4?Math.min(.35,c.t):.35-(c.t-4)*.8;if(c.t>6){scene.remove(c.g);cadavres.splice(i,1)}}
+  for(let i=cadavres.length-1;i>=0;i--){const c=cadavres[i];animerMort(c,dt);if(c.t>6.5){scene.remove(c.g);cadavres.splice(i,1)}}
   for(let i=traces.length-1;i>=0;i--){const t=traces[i];t.t-=dt;if(t.t<=0){scene.remove(t.m);traces.splice(i,1)}}
   const vis=$("viseur");
   const a=arme();vis.classList.toggle("cible",!!cibleVisee(a.portee));
