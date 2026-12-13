@@ -1,9 +1,9 @@
 {
-  "version": 12,
-  "taille": 2752180,
-  "sha256": "38278d1d1ca921f85ae1580b0cc2e29e12a30dd6fd9c58a4e73bb8494a087ce1",
+  "version": 13,
+  "taille": 2752737,
+  "sha256": "2999c9230f29e69083c78bf9082e47e6bf518ab43c590f580dbf380454152f75",
   "nouveautes": [
-    "Deux écrans : la souris est reprise dès que tu appuies sur une touche"
+    "Espace pour sauter (tirer au clavier passe sur F)"
   ],
   "lanceur": {
     "taille": 225264,
