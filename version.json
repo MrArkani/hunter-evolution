@@ -1,11 +1,11 @@
 {
-  "version": 4,
-  "taille": 806917,
-  "sha256": "fea3d0055a61df7b2f9787d13cb983559795551ffaf129d5c9561b73ad55b3a0",
+  "version": 5,
+  "taille": 811676,
+  "sha256": "ff0d5caf65445cecb4e7e0e30261cf4a90bc6fc6ce0e1facd5d855c3650f2a31",
   "nouveautes": [
-    "Musique : menu, exploration, combat et boss",
-    "Bruitages beaucoup plus forts, vent, feu, pas et cris des monstres",
-    "Le Loup alpha hurle pour de vrai"
+    "Tous les sons refaits : tirs, pas, monstres, harpe et tambours",
+    "Nouveau hurlement du loup",
+    "Volume corrigé, avec un curseur général : à 0, silence complet"
   ],
   "lanceur": {
     "taille": 225264,
