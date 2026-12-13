@@ -1,11 +1,9 @@
 {
-  "version": 5,
-  "taille": 811676,
-  "sha256": "ff0d5caf65445cecb4e7e0e30261cf4a90bc6fc6ce0e1facd5d855c3650f2a31",
+  "version": 6,
+  "taille": 812158,
+  "sha256": "1809dae1cb0719cfacb73fc0a43203a6b65521fd178e8638283a42b132dfb5db",
   "nouveautes": [
-    "Tous les sons refaits : tirs, pas, monstres, harpe et tambours",
-    "Nouveau hurlement du loup",
-    "Volume corrigé, avec un curseur général : à 0, silence complet"
+    "Les cris des monstres ne se superposent plus"
   ],
   "lanceur": {
     "taille": 225264,

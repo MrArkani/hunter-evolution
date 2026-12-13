@@ -657,6 +657,8 @@ function initAudio(){
       gMusique=ac.createGain();gEffets=ac.createGain();gMusique.connect(limite);gEffets.connect(limite);
       echoFx=echo(gEffets,1.7,.55);echoMus=echo(gMusique,2.8,.7);
       reglerVolumes();boucleVent();
+      /* les cris sont longs à calculer : on les prépare à l'avance pour éviter un à-coup en jeu */
+      ["hurlement","grognement","sanglier","araignee"].forEach((n,i)=>setTimeout(()=>tampon(n,...SONS[n]),400+i*250));
       prochain=ac.currentTime+.1;setInterval(jouerMusique,80);
     }
     if(ac.state==="suspended"&&!document.hidden)ac.resume();
@@ -722,12 +724,16 @@ const SONS={
   sanglier:[.75,()=>{const h=courbe([[0,130],[.2,210],[.75,90]]),v=voix(h,[[430,3,1.6],[1100,4,.9]],3,2.2),env=courbe([[0,0],[.04,1],[.2,.2],[.3,1],[.75,0]]);return t=>Math.tanh(v(t,env(t))*2.2)}],
   araignee:[.6,()=>{const r=resonance(3200,6),r2=resonance(1900,8);let g=0,suivant=0;return t=>{if(t>suivant){g=1;suivant=t+.022+Math.random()*.035}g*=.985;const n=bruit()*g;return(r(n)+r2(n))*fin(t,.3)}}]
 };
+/* un cri à la fois : jamais deux fois la même voix par-dessus elle-même */
+const PAUSES={hurlement:9,grognement:2.5,sanglier:2.5,araignee:2},libreA={};
 function son(nom,volume,o={}){
   if(!ac||ac.state!=="running"||muet||!R.general||!R.volume)return;
+  if(ac.currentTime<(libreA[nom]||0))return;
   const[d,f]=SONS[nom],s=ac.createBufferSource(),g=ac.createGain();
   s.buffer=tampon(nom,d,f);s.playbackRate.value=(o.ton||1)*(1+bruit()*(o.varie??.05));g.gain.value=volume;
   s.connect(g).connect(gEffets);
   if(o.echo){const e=ac.createGain();e.gain.value=o.echo;g.connect(e).connect(echoFx)}
+  if(PAUSES[nom])libreA[nom]=ac.currentTime+PAUSES[nom];
   s.start();
 }
 const hurlement=()=>son("hurlement",.32,{echo:1.4,varie:.02});
