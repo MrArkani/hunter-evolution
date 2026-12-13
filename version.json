@@ -1,10 +1,11 @@
 {
-  "version": 10,
-  "taille": 2735239,
-  "sha256": "8c8a3616ab9ed03f6be51f45f3ab35f94049f8c8c87b6ef62b1f307edf62ad9e",
+  "version": 11,
+  "taille": 2752046,
+  "sha256": "01ea0e9b08ef530087ec42395476886ad4aeea44c32dcc98bfbbf2bcce62ae47",
   "nouveautes": [
-    "Les 14 armes redessinées : vraies formes, métal, bois, mains gantées",
-    "Photos des armes chez le marchand"
+    "Grande carte à explorer : village, rivière et ponts, lac, montagnes, grotte et ruines",
+    "8 coffres cachés",
+    "Carte en plein écran avec la touche C"
   ],
   "lanceur": {
     "taille": 225264,
