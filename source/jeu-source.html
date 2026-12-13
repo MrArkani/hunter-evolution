@@ -1765,6 +1765,8 @@ addEventListener("keydown",e=>{
   if(est(e,"carte")){if(!e.repeat){if(enPause)fermer();else ouvrirCarte()}return}
   if(est(e,"marchand")&&!e.repeat){if(enPause)fermer();else if(presMarchand())boutique();else dire("Retourne voir Gaspard au village");return}
   if(enPause)return;
+  /* si la souris s'est libérée (fréquent avec deux écrans), la première touche la reprend */
+  if(e.code!=="Escape")capturer();
   touches[e.code]=true;
   if(est(e,"tirer")||e.code==="Space"||e.code.startsWith("Arrow")||e.code==="Tab"||e.code.startsWith("Alt"))e.preventDefault();
   if(est(e,"recharger"))recharger();

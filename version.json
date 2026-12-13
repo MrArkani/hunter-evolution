@@ -1,11 +1,9 @@
 {
-  "version": 11,
-  "taille": 2752046,
-  "sha256": "01ea0e9b08ef530087ec42395476886ad4aeea44c32dcc98bfbbf2bcce62ae47",
+  "version": 12,
+  "taille": 2752180,
+  "sha256": "38278d1d1ca921f85ae1580b0cc2e29e12a30dd6fd9c58a4e73bb8494a087ce1",
   "nouveautes": [
-    "Grande carte à explorer : village, rivière et ponts, lac, montagnes, grotte et ruines",
-    "8 coffres cachés",
-    "Carte en plein écran avec la touche C"
+    "Deux écrans : la souris est reprise dès que tu appuies sur une touche"
   ],
   "lanceur": {
     "taille": 225264,
