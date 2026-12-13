@@ -1,9 +1,9 @@
 {
-  "version": 14,
-  "taille": 2759261,
-  "sha256": "8d8d431f4cc25d6f2ea3162b7dc0ec12e29bfda1890059c5e112156a462983fe",
+  "version": 15,
+  "taille": 2765420,
+  "sha256": "051c12bc6835c0dba04158b7f8e8afd7d058bba3eb21e569e097ffc43a67cbf5",
   "nouveautes": [
-    "Nouveau style dessin animé coloré : arbres, maisons, moulin, fleurs, ciel à nuages, eau et montagnes"
+    "Vraie animation de rechargement pour chaque arme, avec les bruits"
   ],
   "lanceur": {
     "taille": 225264,

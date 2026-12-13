@@ -812,7 +812,7 @@ function cercle(parent,m,r,ep,x,y,z,couche){const o=new THREE.Mesh(new THREE.Tor
 function gemme(parent,c,r,x,y,z,long=1){const o=new THREE.Mesh(new THREE.OctahedronGeometry(r),lueurMat(c));o.position.set(x,y,z);o.scale.z=long;parent.add(o);return o}
 
 function fabriquerArme(i){
-  const g=new THREE.Group(),mobile=new THREE.Group();g.add(mobile);
+  const g=new THREE.Group(),mobile=new THREE.Group(),chargeur=new THREE.Group();g.add(mobile,chargeur);chargeur.name="chargeur";
   const acier=metal(0x848e9a),sombre=metal(0x464c55,.38,.8),noir=metal(0x303236,.55,.3),chrome=metal(0xc4ccd4,.18,1),laiton=metal(0xc9a24a,.28,1),bois=metal(0xffffff,.45,.05,txBois),boisFonce=metal(0x8a7a70,.4,.05,txBois);
   const detente=(z=-.015,y=-.055)=>{cercle(g,sombre,.045,.008,0,y,z);cube(g,chrome,.012,.05,.012,0,y+.008,z-.008,.35)};
   const poignee=(m=noir,larg=.06)=>profil(g,m,[[-.13,.0],[-.055,-.01],[-.075,-.09],[-.095,-.21],[-.185,-.215],[-.155,-.08]],larg);
@@ -842,7 +842,7 @@ function fabriquerArme(i){
     tube(g,acier,.02,.56,0,.075,.12);tube(g,acier,.015,.12,0,.035,.41);tube(g,sombre,.026,.05,0,.035,.47);
     profil(mobile,sombre,[[-.1,.085],[-.1,.105],[.03,.105],[.03,.085]],.03,.045);
     profil(g,noir,[[-.14,-.005],[.11,-.005],[.11,-.06],[-.12,-.05]],.07);
-    profil(g,acier,[[.015,-.045],[.095,-.045],[.11,-.13],[.135,-.21],[.17,-.29],[.095,-.32],[.055,-.23],[.03,-.13]],.048);
+    profil(chargeur,acier,[[.015,-.045],[.095,-.045],[.11,-.13],[.135,-.21],[.17,-.29],[.095,-.32],[.055,-.23],[.03,-.13]],.048);
     for(const x of[-.032,.032])tube(g,chrome,.009,.3,x,.045,-.33);profil(g,noir,[[-.5,.085],[-.47,.085],[-.47,-.09],[-.52,-.08]],.075);
     poignee();cercle(g,sombre,.032,.008,0,.135,.35,true);cube(g,sombre,.02,.04,.02,0,.1,.35);cercle(g,sombre,.02,.01,0,.125,-.15,true);detente();bouche=[.5,.035];gauche=[.24,-.075];
   }else if(i===3){ /* fusil à pompe : la pompe coulisse après chaque tir */
@@ -856,7 +856,7 @@ function fabriquerArme(i){
     profil(g,noir,[[.15,-.035],[.47,-.02],[.47,.075],[.15,.08]],.088,0,.02);for(let k=0;k<5;k++)for(const x of[-.046,.046])cube(g,sombre,.006,.022,.04,x,.025,.19+k*.058);
     for(let k=0;k<17;k++)cube(g,sombre,.05,.016,.022,0,.096,-.15+k*.037);
     tube(g,acier,.02,.22,0,.035,.57);tube(g,sombre,.03,.07,0,.035,.705);for(let k=0;k<3;k++)cube(g,noir,.066,.008,.012,0,.035,.685+k*.022);
-    profil(g,sombre,[[.02,-.07],[.1,-.07],[.115,-.16],[.15,-.25],[.19,-.31],[.11,-.345],[.065,-.27],[.035,-.17]],.05);
+    profil(chargeur,sombre,[[.02,-.07],[.1,-.07],[.115,-.16],[.15,-.25],[.19,-.31],[.11,-.345],[.065,-.27],[.035,-.17]],.05);
     cube(g,chrome,.006,.02,.07,-.042,.05,.02);
     profil(g,noir,[[-.17,.06],[-.3,.065],[-.33,.08],[-.52,.075],[-.53,-.12],[-.47,-.12],[-.37,-.04],[-.3,-.02],[-.17,.0]],.06,0,.018);
     poignee();cercle(g,sombre,.026,.008,0,.135,-.1,true);mires(-.14,.43,.11);detente();bouche=[.74,.035];gauche=[.3,-.06];
@@ -951,7 +951,8 @@ function fabriquerArme(i){
   }
   compacter(g,"arme"+i);
   g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});
-  return{g,mobile:g.children.find(o=>!o.isMesh),gauche,bouche};
+  const propre=chargeur.children.length>0;
+  return{g,mobile,chargeur,propre,base:mobile.position.clone(),gauche,bouche};
 }
 
 /* ---------- Les mains gantées ---------- */
@@ -983,14 +984,93 @@ function animerArme(){
     const[z,y]=modeleArme.gauche,sousArme=z>0;
     mainGauches.forEach((h,i)=>{h.visible=i===(sousArme?1:0)});mainGauches[sousArme?1:0].position.set(sousArme?0:.012,sousArme?y:y+.045,sousArme?z:z-.004);
     const[zb,yb]=modeleArme.bouche;eclair.position.set(0,yb,-(zb+.07));
+    if(!modeleArme.propre&&!modeleArme.ajout){modeleArme.ajout=fabriquerChargeur(s.arme);modeleArme.chargeur.add(modeleArme.ajout)}
   }
-  const a=arme(),depuis=Math.max(0,a.cad-J.delai),mob=modeleArme.mobile;if(!mob)return;
+  const a=arme(),depuis=Math.max(0,a.cad-J.delai),mob=modeleArme.mobile;
+  /* tout revient à sa place, puis le tir ou le rechargement déplace les pièces */
+  const m=modeleArme,main=mainGauches.find(h=>h.visible),sousArme=m.gauche[0]>0;
+  main.position.set(sousArme?0:.012,sousArme?m.gauche[1]:m.gauche[1]+.045,sousArme?m.gauche[0]:m.gauche[0]-.004);
+  mob.position.copy(m.base);if(s.arme!==10)mob.rotation.z=0;
+  m.chargeur.position.set(0,0,0);m.chargeur.rotation.set(0,0,0);if(m.ajout)m.ajout.visible=false;
+  chute.visible=nouveau.visible=false;canon.position.y=0;
   const coup=J.delai>0&&depuis<.12?Math.sin(depuis/.12*Math.PI):0;
   if(s.arme===0||s.arme===2||s.arme===5)mob.position.z=-coup*.055;
-  else if(s.arme===3){const t=(depuis-.2)/.3;mob.position.z=J.delai>0&&t>0&&t<1?-Math.sin(t*Math.PI)*.11:0;mainGauches[1].position.z=modeleArme.gauche[0]+mob.position.z}
+  else if(s.arme===3){const t=(depuis-.2)/.3;mob.position.z=J.delai>0&&t>0&&t<1?-Math.sin(t*Math.PI)*.11:0;main.position.z+=mob.position.z}
   else if(s.arme===1)mob.rotation.z=J.delai>0?Math.min(1,depuis/.2)*1.047:0;
   else if(s.arme===10)mob.children.forEach(m=>m.rotation.z=performance.now()/900);
+  if(J.rech>0)animerRechargement(Math.min(1,Math.max(0,1-J.rech/a.rech)),m,main);
+  else etapeRech=-1;
 }
+/* ---------- Le rechargement, étape par étape ---------- */
+const entre=(a,b,v)=>doux(a,b,v);
+/* où le chargeur entre dans chaque arme : [avant, hauteur] */
+const PUITS={0:[-.135,-.17],2:[.1,-.17],4:[.09,-.17],5:[.07,-.11],6:[.1,-.13],8:[.1,-.2],9:[0,-.11],10:[.06,-.1],12:[.1,-.2],13:[.07,-.11]};
+const laitonR=metal(0xd9aa48,.3,1),corpsR=metal(0x353a42,.4,.8),rougeR=metal(0xb8342a,.5,.3);
+const douille=(parent,x,y,z,m=laitonR,r=.014,l=.07)=>{const o=new THREE.Mesh(gCyl,m);o.scale.set(r,l,r);o.rotation.x=Math.PI/2;o.position.set(x,y,z);parent.add(o);return o};
+function fabriquerChargeur(i){
+  const g=new THREE.Group(),[z,y]=PUITS[i]||[.06,-.11];
+  if(ARMES[i].plombs>1||i===1)return g;
+  cube(g,corpsR,.046,.19,.075,0,y,z,i===0?.28:-.12);cube(g,corpsR,.056,.025,.088,0,y-.1,z-(i===0?.028:-.012),i===0?.28:-.12);
+  const teinte=ARMES[i].teinte;if(i>5&&teinte)for(const x of[-.025,.025])cube(g,lueurMat(teinte),.004,.11,.022,x,y,z);
+  douille(g,0,y+.103,z+(i===0?-.028:.012),laitonR,.012,.055);return g;
+}
+const chute=new THREE.Group(),nouveau=new THREE.Group();canon.add(chute,nouveau);
+{for(let k=0;k<6;k++){const a=k/6*6.283;douille(chute,Math.cos(a)*.04,Math.sin(a)*.04,0)}}
+const balleR=douille(nouveau,0,0,0,rougeR,.022,.085),culotR=douille(nouveau,0,0,-.045,laitonR,.024,.022),barillet=new THREE.Group();
+{for(let k=0;k<6;k++){const a=k/6*6.283;douille(barillet,Math.cos(a)*.04,Math.sin(a)*.04,0)}douille(barillet,0,0,-.05,corpsR,.062,.03);nouveau.add(barillet)}
+let etapeRech=-1;
+/* un bruit au moment précis de chaque geste */
+function cran(n,nom){if(etapeRech<n){etapeRech=n;son(nom,.45)}}
+function animerRechargement(t,m,main){
+  const i=s.arme,repos=main.position.clone(),bas=new THREE.Vector3(.14,-.55,-.12);
+  if(i===1){
+    /* revolver : le barillet bascule, les douilles tombent, on glisse six balles d'un coup */
+    const ouvert=entre(.08,.2,t)*(1-entre(.76,.86,t));
+    m.mobile.position.x=m.base.x+ouvert*.13;m.mobile.position.y=m.base.y-ouvert*.02;
+    m.mobile.rotation.z=entre(.78,.98,t)*6.283*2;
+    if(t>.08)cran(0,"culasse");
+    if(t>.22&&t<.48){const k=(t-.22)/.26;chute.visible=true;chute.position.set(.13,0-k*k*.7,-.1-k*.18);chute.rotation.set(k*3,0,k*2)}
+    if(t>.22)cran(1,"douilles");
+    const vient=entre(.36,.55,t),part=entre(.68,.78,t),cible=new THREE.Vector3(.13,0,-.13);
+    main.position.lerpVectors(repos,bas,entre(.2,.36,t));if(t>.36)main.position.lerpVectors(bas,new THREE.Vector3(.14,-.03,-.19),vient);if(t>.68)main.position.lerpVectors(new THREE.Vector3(.14,-.03,-.19),repos,part);
+    if(t>.36&&t<.68){nouveau.visible=true;barillet.visible=true;balleR.visible=culotR.visible=false;nouveau.position.lerpVectors(bas,cible,vient);nouveau.position.z+=entre(.55,.64,t)*.05}
+    if(t>.62)cran(2,"chargeurEntre");if(t>.82)cran(3,"culasse");
+    return;
+  }
+  if(ARMES[i].plombs>1){
+    /* armes à cartouches : on les glisse une par une, puis on arme */
+    const cible=new THREE.Vector3(.03,-.1,.02),N=4,q=Math.min(N-.001,Math.max(0,(t-.1)/.62*N)),n=Math.floor(q),k=q-n;
+    const aller=entre(.05,.14,t),retour=entre(.72,.8,t);
+    const main1=bas.clone().lerp(cible,.25+.75*Math.sin(Math.min(1,k*1.15)*Math.PI));
+    main.position.copy(repos).lerp(main1,aller*(1-retour));
+    if(t>.1&&t<.72){nouveau.visible=balleR.visible=culotR.visible=k<.62;barillet.visible=false;nouveau.position.copy(main.position);nouveau.position.y+=.06;nouveau.position.x-=.01;if(k>.5)cran(n,"cartouche")}
+    const pompe=t>.8&&t<.96?Math.sin((t-.8)/.16*Math.PI):0;
+    m.mobile.position.z=m.base.z-pompe*.12;main.position.z+=m.mobile.position.z-m.base.z;
+    if(t>.84)cran(8,"culasse");
+    return;
+  }
+  /* armes à chargeur : l'ancien tombe, la main apporte le neuf, puis on tire la culasse */
+  const[z,y]=PUITS[i]||[.06,-.11],prise=new THREE.Vector3(.02,y-.06,z),objet=m.chargeur;
+  if(m.ajout)m.ajout.visible=true;
+  const sort=entre(.12,.34,t),revient=entre(.4,.62,t);
+  if(t<.4){objet.position.set(sort*.05,-sort*sort*.75,-sort*.08);objet.rotation.x=sort*1.1}
+  else{const v=1-revient;objet.position.set(v*.13,-v*.45-Math.sin(Math.min(1,revient)*Math.PI)*.02,-v*.06);objet.rotation.z=-v*.5}
+  if(t>.12)cran(0,"chargeurSort");if(t>.62)cran(1,"chargeurEntre");
+  /* la main gauche */
+  if(t<.4)main.position.lerpVectors(repos,bas,entre(.08,.34,t));
+  else if(t<.66)main.position.copy(prise).add(objet.position);
+  else{
+    const haut=new THREE.Vector3(.04,.09,i===0?-.14:-.12);
+    main.position.lerpVectors(prise,haut,entre(.66,.76,t));
+    const tire=t>.77&&t<.92?Math.sin((t-.77)/.15*Math.PI):0;
+    main.position.z-=tire*.09;m.mobile.position.z=m.base.z-tire*(i===0||i===2?.07:.04);
+    if(t>.9)main.position.lerpVectors(haut,repos,entre(.9,1,t));
+    if(t>.8)cran(2,"culasse");
+  }
+  /* petit à-coup quand le chargeur s'enclenche */
+  const choc=t>.6&&t<.68?Math.sin((t-.6)/.08*Math.PI):0;canon.position.y=choc*.018;
+}
+
 
 arsenal.add(canon,eclair,eclairLum);canon.rotation.y=Math.PI;
 eclair.scale.setScalar(.35);eclairLum.position.set(0,0,-1.2);
@@ -1428,6 +1508,11 @@ const declic=(f,quand)=>()=>{const r=resonance(f,9);return t=>t>quand?r(bruit())
 /* pas : grains qui craquent (feuilles, sable ou neige) */
 const pasSol=(f,q)=>()=>{const r=resonance(f,q),b=passeBas(260);let g=0;return t=>{if(Math.random()<.012)g=Math.random();g*=.994;return r(bruit())*g*fin(t,.05)*2+b(bruit())*fin(t,.03)*1.5}};
 const SONS={
+  chargeurSort:[.18,declic(700,0)],
+  chargeurEntre:[.3,()=>{const a=declic(1100,0)(),b=declic(500,.05)();return t=>a(t)+b(t)}],
+  culasse:[.3,()=>{const a=declic(1800,0)(),b=declic(1200,.11)();return t=>a(t)*.8+b(t)}],
+  cartouche:[.14,declic(1400,0)],
+  douilles:[.5,()=>{const a=declic(3200,.04)(),b=declic(2700,.13)(),c=declic(3600,.24)();return t=>(a(t)+b(t)+c(t))*.6}],
   pistolet:[.45,tir(.14,2800,150)],revolver:[.6,tir(.22,2200,190)],mitraillette:[.3,tir(.09,3200,120)],
   pompe:[.85,tir(.34,1400,210)],assaut:[.35,tir(.11,2600,170)],
   recharge:[.55,()=>{const a=declic(1500,0)(),b=declic(2300,.22)(),c=declic(900,.34)();return t=>a(t)+b(t)*.8+c(t)}],
@@ -1587,7 +1672,7 @@ function cibleVisee(portee){
   }
   return best;
 }
-function recharger(){const a=arme();if(J.rech>0||J.balles>=a.charg)return;J.rech=a.rech;son("recharge",.35)}
+function recharger(){const a=arme();if(J.rech>0||J.balles>=a.charg)return;J.rech=a.rech}
 function tirer(){
   if(J.rech>0||J.delai>0)return;
   if(J.balles<=0){recharger();return}
@@ -2024,9 +2109,9 @@ function dessiner(dt){
   cam.position.set(J.x,(J.y||0)+(J.h||0)+1.65+Math.abs(Math.cos(J.marche))*.05*J.amp,J.z);
   cam.lookAt(J.x+sy*ct,cam.position.y+Math.sin(tang),J.z+cy*ct);
   /* sur un écran étroit, l'arme se rapproche du centre ; elle baisse pendant le rechargement */
-  const bas=J.rech>0?.14:0;
-  arsenal.position.set(Math.min(.24,cam.aspect*.17)+Math.cos(J.marche*.5)*.012*J.amp,-.23+Math.abs(Math.sin(J.marche*.5))*.012*J.amp-bas,-.58+recul*.5);
-  arsenal.rotation.x=recul*.6-bas*2;arsenal.rotation.y=.075;
+  const avance=J.rech>0?Math.max(0,1-J.rech/arme().rech):0,pose=J.rech>0?doux(0,.14,avance)*(1-doux(.86,1,avance)):0;
+  arsenal.position.set(Math.min(.24,cam.aspect*.17)*(1-pose*.45)+Math.cos(J.marche*.5)*.012*J.amp,-.23+Math.abs(Math.sin(J.marche*.5))*.012*J.amp+pose*.12,-.58+recul*.5-pose*.1);
+  arsenal.rotation.set(recul*.6+pose*.22,.075+pose*.35,-pose*.5);
   animerArme();
   arsenal.visible=!auMenu;animerMarchand(dt);
   const choixZone=contenu.className==="zones";
