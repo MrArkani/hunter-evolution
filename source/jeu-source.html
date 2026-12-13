@@ -1527,6 +1527,33 @@ const SONS={
   niveau:[1.4,()=>{const n=[523,659,784,1047];return t=>n.reduce((y,f,i)=>{const q=t-i*.11;return q>0?y+(Math.sin(6.283*f*q)+.3*Math.sin(12.566*f*q))*fin(q,.35)*Math.min(1,q*90):y},0)}],
 
 };
+/* ---------- Un bruit de tir par arme, en trois variantes pour ne pas entendre deux fois le même ---------- */
+const sinus=()=>{let ph=0;return f=>Math.sin(ph+=6.283*f/ac.sampleRate)};
+const TIRS=[
+  /* pistolet : claquement sec */ [.35,v=>tir(.09,3600+v*300,120+v*10)],
+  /* revolver : gros coup et métal qui résonne */ [.75,v=>()=>{const c=tir(.24,1500+v*150,250)(),a=sinus(),b=sinus();return t=>c(t)+(a(880+v*40)*.35+b(1330+v*55)*.2)*fin(t,.16)}],
+  /* mitraillette : bref et nerveux */ [.2,v=>()=>{const h=resonance(1900+v*260,2.5),a=sinus();return t=>Math.tanh(3*(h(bruit())*fin(t,.022)*3+a(160-400*t)*fin(t,.018)))}],
+  /* fusil à pompe : détonation grave puis la pompe */ [1,v=>()=>{const c=tir(.42,900+v*120,280)(),x=declic(800,.42)(),y=declic(1250,.58)();return t=>c(t)+x(t)*2.2+y(t)*2.2}],
+  /* fusil d'assaut : puissant, avec du corps */ [.45,v=>()=>{const b=passeBas(1900+v*200),h=resonance(700+v*60,1.5),a=sinus();return t=>Math.tanh(2.6*(bruit()*fin(t,.003)+b(bruit())*fin(t,.04)*2+h(bruit())*fin(t,.09)*1.6+a(95-60*t)*fin(t,.07)))}],
+  /* carabine : claquement qui roule au loin */ [1.1,v=>()=>{const h=resonance(3200+v*200,1.2),b=passeBas(600),a=sinus();return t=>Math.tanh(2*(h(bruit())*fin(t,.012)*4+b(bruit())*(fin(t,.28)*.9+(t>.19?fin(t-.19,.2)*.6:0))*2+a(70)*fin(t,.09)))}],
+  /* fusil à givre : cristaux de glace et souffle */ [.55,v=>()=>{const h=resonance(5200+v*400,3),a=sinus(),b=sinus(),c=sinus();return t=>h(bruit())*fin(t,.09)*2.5+(a(2600+v*180-1800*t)+b(3900+v*120-2400*t)*.6)*fin(t,.07)*.6+c(1568+v*90)*fin(t,.2)*.25}],
+  /* double canon toxique : deux coups et des bulles */ [.9,v=>()=>{const x=tir(.2,1100,230)(),y=tir(.24,800+v*90,200)(),a=sinus();return t=>x(t)+(t>.075?y(t-.075):0)+(t>.12?a(220+v*25+170*Math.sin(t*(70+v*9)))*fin(t-.12,.2)*.7:0)}],
+  /* lance-braise : souffle de feu qui crépite */ [.45,v=>()=>{const b=passeBas(1300+v*200),h=resonance(2800,2);let g=0;return t=>{if(Math.random()<.004)g=1;g*=.99;return b(bruit())*Math.min(1,t/.03)*fin(t,.14)*3+h(bruit())*g*fin(t,.2)*2.5}}],
+  /* canon des ruines : coup sourd et pierres qui grondent */ [1.3,v=>()=>{const b=passeBas(260+v*30),c=passeBas(1200),a=sinus();return t=>Math.tanh(2.2*(a(42+v*4+90*fin(t,.05))*fin(t,.35)*1.3+b(bruit())*fin(t,.4)*5*(1+.5*Math.sin(t*38))+c(bruit())*fin(t,.015)*2))}],
+  /* fusil de cristal : rayon qui tinte */ [.6,v=>()=>{const a=sinus(),m=sinus(),b=sinus(),c=sinus();return t=>a(700+v*90+1900*fin(t,.04)+m(310)*420*fin(t,.08))*fin(t,.09)+(b(2093+v*130)*.4+c(3136+v*95)*.25)*fin(t,.17)}],
+  /* arquebuse fantôme : plainte d'outre-tombe */ [1.2,v=>()=>{const c=tir(.18,700,160)(),h=resonance(620+v*70,6),a=sinus(),b=sinus();return t=>c(t)*.7+(a(430+v*35-200*t+22*Math.sin(t*34))+b(652+v*40-290*t)*.6+h(bruit())*3)*Math.min(1,t/.09)*fin(t,.3)*.8}],
+  /* fusil des abysses : décharge grave et déformée */ [.4,v=>()=>{let ph=0;const a=sinus(),b=passeBas(2400);return t=>{ph+=(90+v*14+900*fin(t,.035))/ac.sampleRate;return Math.tanh(4*((ph%1*2-1)*fin(t,.07)+a(48)*fin(t,.11)+b(bruit())*fin(t,.012)))}}],
+  /* tueur de dragon : le feu et le grondement du dragon */ [.9,v=>()=>{const b=passeBas(900+v*150),g=resonance(340+v*40,2),a=sinus();let ph=0;return t=>{ph+=(62+v*7+18*Math.sin(t*23))/ac.sampleRate;const gorge=g((ph%1*2-1)+bruit()*.6);return Math.tanh(2.5*(gorge*Math.min(1,t/.04)*fin(t,.25)*4+b(bruit())*Math.min(1,t/.02)*fin(t,.2)*2+a(55)*fin(t,.14)))}}]
+];
+TIRS.forEach(([d,f],i)=>{for(let v=0;v<3;v++)SONS["arme"+i+"_"+v]=[d,()=>f(v-1)()]});
+let dernierTir=-1,rugit=0;
+function sonTir(i){
+  if(!ac||ac.state!=="running")return;
+  dernierTir=(dernierTir+1+(Math.random()*2|0))%3;
+  son("arme"+i+"_"+dernierTir,.5,{echo:.35,varie:.07});
+  /* la dernière arme fait aussi rugir un vrai dragon, sans empiler les rugissements */
+  if(i===ARMES.length-1&&ac.currentTime>=rugit){const d=jouerCri("dragon-attack",J.x,J.z,.75,hasard(.78,1.05),.6);if(d)rugit=ac.currentTime+Math.max(1.1,d*.75)}
+}
 function son(nom,volume,o={}){
   if(!ac||ac.state!=="running"||muet||!R.general||!R.volume)return;
   const[d,f]=SONS[nom],s=ac.createBufferSource(),g=ac.createGain();
@@ -1680,7 +1707,7 @@ function tirer(){
   if(J.rech>0||J.delai>0)return;
   if(J.balles<=0){recharger();return}
   const a=arme(),cible=cibleVisee(a.portee);
-  J.balles--;J.delai=a.cad;J.flash=.05;son(ARMES[s.arme].son,.5,{echo:.35});recul=a.plombs>1?.22:.08;
+  J.balles--;J.delai=a.cad;J.flash=.05;sonTir(s.arme);recul=a.plombs>1?.22:.08;
   const axe=cible?Math.atan2(cible.x-J.x,cible.z-J.z):J.yaw;
   for(let p=0;p<a.plombs;p++){
     const ang=axe+(a.plombs>1?(p-(a.plombs-1)/2)*.06:hasard(-.012,.012)),dx=Math.sin(ang),dz=Math.cos(ang);
