@@ -1,9 +1,9 @@
 {
-  "version": 6,
-  "taille": 812158,
-  "sha256": "1809dae1cb0719cfacb73fc0a43203a6b65521fd178e8638283a42b132dfb5db",
+  "version": 7,
+  "taille": 812575,
+  "sha256": "0e4d4436d820a8b34434adc80dfa3a1691ae4bf13e0ceaf462ebbcae773c175f",
   "nouveautes": [
-    "Les cris des monstres ne se superposent plus"
+    "Caméra : moins d'à-coups avec la souris"
   ],
   "lanceur": {
     "taille": 225264,

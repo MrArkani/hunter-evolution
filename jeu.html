@@ -881,8 +881,14 @@ function ouvrir(html){
 /* la souris est capturée dès qu'on lance ou reprend la partie ; si le navigateur refuse, elle dirige quand même la vue */
 function capturer(){
   if(matchMedia("(pointer:coarse)").matches||document.pointerLockElement)return;
-  try{const p=rendu.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(_){}
+  verrouiller(rendu.domElement);
 }
+/* mouvement brut de la souris : évite les à-coups de la vue sous Windows ; sinon, capture ordinaire */
+function verrouiller(el){
+  const simple=()=>{try{const p=el.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(_){}};
+  try{const p=el.requestPointerLock({unadjustedMovement:true});if(p&&p.catch)p.catch(simple)}catch(_){simple()}
+}
+let dernierMouv=0;
 let ignorerSouris=0;
 function fermer(){ignorerSouris=performance.now()+200;capturer();auMenu=false;$("jeu").classList.remove("au-menu");attente=null;dansReglages=false;enPause=false;panneau.hidden=true;J.balles=Math.min(J.balles,arme().charg)}
 const ligne=(titre,detail,bouton)=>`<div class="ligne"><span>${titre}<small>${detail}</small></span>${bouton}</div>`;
@@ -1073,7 +1079,7 @@ document.addEventListener("visibilitychange",()=>{if(ac){if(document.hidden)ac.s
 const toile=rendu.domElement;let glisse=null;
 toile.addEventListener("pointerdown",e=>{
   if(e.pointerType==="mouse"){
-    if(!document.pointerLockElement&&toile.requestPointerLock){try{const p=toile.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(_){}}
+    if(!document.pointerLockElement&&toile.requestPointerLock)verrouiller(toile);
     if(e.button===0)feu=true;
   }
   glisse={id:e.pointerId,x:e.clientX,y:e.clientY};
@@ -1081,7 +1087,10 @@ toile.addEventListener("pointerdown",e=>{
 });
 addEventListener("pointermove",e=>{
   /* la capture de la souris peut envoyer un saut brusque au départ : on l'ignore */
-  if(enPause||performance.now()<ignorerSouris||Math.abs(e.movementX)>300||Math.abs(e.movementY)>200)return;
+  if(enPause||performance.now()<ignorerSouris)return;
+  /* un saut isolé et énorme est une erreur de la souris ; un grand geste rapide, lui, dure plusieurs images */
+  const mouv=Math.hypot(e.movementX,e.movementY),saut=mouv>250&&dernierMouv<30;dernierMouv=mouv;
+  if(saut)return;
   const incline=v=>J.pitch=Math.max(-.6,Math.min(.5,J.pitch-v));
   if(document.pointerLockElement||e.pointerType==="mouse"){J.yaw-=e.movementX*.0026*R.sens;incline(e.movementY*.0022*R.sens*(R.inverser?-1:1))}
   else if(glisse&&e.pointerId===glisse.id){J.yaw-=(e.clientX-glisse.x)*.006*R.sens;incline((e.clientY-glisse.y)*.004*R.sens*(R.inverser?-1:1));glisse.x=e.clientX;glisse.y=e.clientY}
