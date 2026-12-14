@@ -44,6 +44,18 @@ button{font:700 17px system-ui,sans-serif;background:#f2c14e;border:0;border-rad
   const attente=ms=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
   let cache=null;try{cache=await caches.open("hunter-evolution")}catch(e){}
   const garde="https://hunter.invalid/jeu";
+  async function empreinte(tout){
+    return [...new Uint8Array(await crypto.subtle.digest("SHA-256",tout))].map(x=>x.toString(16).padStart(2,"0")).join("");
+  }
+  async function copie(){
+    try{
+      const r=cache&&await cache.match(garde);
+      if(!r)return;
+      const tout=await r.arrayBuffer(),sha=await empreinte(tout);
+      if(sha===r.headers.get("x-empreinte"))return {sha,version:Number(r.headers.get("x-version")),tout};
+    }catch(e){console.warn(e)}
+  }
+  const locale=await copie();
   async function dernier(){
     let base=`https://raw.githubusercontent.com/${DEPOT}/main/`;
     try{
@@ -53,22 +65,22 @@ button{font:700 17px system-ui,sans-serif;background:#f2c14e;border:0;border-rad
     }catch(e){}
     const v=await fetch(base+"version.json?t="+Date.now(),{cache:"no-store",signal:attente(12000)});
     if(!v.ok)throw new Error(v.status);
-    const infos=await v.json(),deja=cache&&await cache.match(garde);
-    if(deja&&deja.headers.get("x-empreinte")===infos.sha256)return await deja.text();
+    const infos=await v.json();
+    if(locale&&(locale.sha===infos.sha256||locale.version>infos.version))return new TextDecoder().decode(locale.tout);
     etat("Téléchargement de la version "+infos.version+"…");
-    const r=await fetch(base+"jeu.html?t="+Date.now(),{cache:"no-store"});
+    const r=await fetch(base+"jeu.html?t="+Date.now(),{cache:"no-store",signal:attente(120000)});
     if(!r.ok)throw new Error(r.status);
     const lecteur=r.body.getReader(),morceaux=[];let recu=0;
     for(;;){const{done,value}=await lecteur.read();if(done)break;morceaux.push(value);recu+=value.length;barre(Math.min(1,recu/infos.taille))}
     const tout=await new Blob(morceaux).arrayBuffer();
-    const emp=[...new Uint8Array(await crypto.subtle.digest("SHA-256",tout))].map(x=>x.toString(16).padStart(2,"0")).join("");
+    const emp=await empreinte(tout);
     if(emp!==infos.sha256)throw new Error("fichier incomplet");
-    try{await cache.put(garde,new Response(tout,{headers:{"content-type":"text/html; charset=utf-8","x-empreinte":emp}}))}catch(e){}
+    try{await cache.put(garde,new Response(tout,{headers:{"content-type":"text/html; charset=utf-8","x-empreinte":emp,"x-version":String(infos.version)}}))}catch(e){}
     return new TextDecoder().decode(tout);
   }
   let page=null;
   try{page=await dernier()}
-  catch(e){const deja=cache&&await cache.match(garde);if(deja)page=await deja.text()}
+  catch(e){if(locale)page=new TextDecoder().decode(locale.tout)}
   if(!page){
     etat("Impossible de télécharger le jeu. Vérifie ta connexion.");
     const b=document.getElementById("encore");b.hidden=false;b.onclick=()=>location.reload();return;
