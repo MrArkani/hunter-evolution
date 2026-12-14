@@ -9,6 +9,7 @@ with sync_playwright() as pw:
         JSON.stringify({niv:10,boss:true,stats:{vie:2},eclats:[10],nom:"Test",arrive:1}))""")
     page.add_init_script('try{localStorage.setItem("hunter-intro","1")}catch(e){}')
     page.route('**/*', lambda r: r.fulfill(path='jeu.html') if r.request.url=='https://test.invalid/' else r.abort())
+    page.route('**/acces.json*',lambda r:r.fulfill(json={'ouvert':True},headers={'access-control-allow-origin':'*'}))
     page.goto('https://test.invalid/')
     assert not erreurs, erreurs
     assert page.evaluate('s.chapitre===1 && s.stats.force===0 && s.eclats.length===3')
@@ -68,6 +69,7 @@ with sync_playwright() as pw:
         else:
             route.abort()
     mobile.route('**/*', serveur)
+    mobile.route('**/acces.json*',lambda r:r.fulfill(json={'ouvert':True},headers={'access-control-allow-origin':'*'}))
     mobile.goto('https://test.invalid/')
     def verifier():
         mobile.frame_locator('#cadre').get_by_text('V50').wait_for(timeout=5000)

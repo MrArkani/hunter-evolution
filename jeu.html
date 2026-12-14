@@ -388,6 +388,14 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 #jeu.presente #etatJ,#jeu.presente #droite,#jeu.presente #actions,#jeu.presente #viseur,#jeu.presente #lunette,#jeu.presente #tactile,#jeu.presente #message{display:none}
 @media(prefers-reduced-motion:reduce){#contenu.rencontre{animation:none}}
 /* la bande-annonce du premier lancement */
+#barriere{position:absolute;inset:0;z-index:100;background:radial-gradient(ellipse at 50% 30%,#2a0f14,#05070d 75%);overflow:auto;display:flex;text-align:center;color:#fff}
+#barriere>div{margin:auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 14px max(16px,env(safe-area-inset-left,0px));max-width:460px}
+#barriere #champNom,#barriere #champSoc{box-sizing:border-box;font:600 18px inherit;text-align:center;color:#fff;background:#172b28;border:2px solid var(--trait);border-radius:8px;padding:8px}
+.clavier-ouvert #barriere{bottom:var(--clavier)}
+#barriere img{width:min(22vh,220px);mask-image:radial-gradient(ellipse,#000 58%,transparent 73%)}
+#barriere h2{margin:4px 0;font:700 34px "Teko",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--or)}
+#barriere p{margin:6px 0;color:#dbe4ee}#barriere .idB b{font:700 20px "Chakra Petch",sans-serif;color:#c8b6ff;letter-spacing:.08em;user-select:text}#barriere .aideB{font-size:13px;color:#aab8c9}
+#barriere .rangB{display:flex;gap:8px;justify-content:center;margin:10px 0}#barriere input{flex:1;min-width:0;margin:0}#barriere button{width:auto;margin:0;flex:none}
 #intro{position:absolute;inset:0;z-index:20;background:#000;text-align:center;color:#fff;font-family:"Teko","Chakra Petch",sans-serif;text-transform:uppercase;overflow:hidden}
 #iToile{position:absolute;inset:0;width:100%;height:100%;display:block}#intro.final>:not(canvas){position:relative;z-index:2}
 #intro .bande{position:absolute;left:0;right:0;background:#000;z-index:2}#intro .haut{top:0;height:8%;min-height:30px}
@@ -7200,7 +7208,85 @@ $("demarrage").remove();
 if(FOND_LANCEUR){choixQ="1";qualite(1);panneau.hidden=true;contenu.className="lanceur"}
 requestAnimationFrame(boucle);
 /* la toute première fois, la bande-annonce passe avant le menu */
-{let vue=false;try{vue=localStorage.getItem(CLE_INTRO)==="1"}catch(e){}if(!vue&&!FOND_LANCEUR)ouvrirIntro()}
+/* ---------- La bêta fermée ----------
+   acces.json, sur GitHub, dit si le jeu est ouvert : « ouvert », les ID « invites » (entrent même fermé) et « bloques ».
+   L'éditeur entre toujours avec sa clé, dont seule l'empreinte est écrite ici. */
+const ACCES_URL="https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/acces.json",CLE_EDITEUR="hunter-editeur",
+  EDITEUR="bfed29c451b0f51f0e8f78ae892611c96056b3aaaf3140fd0bb7652ed903f6bd";
+const cleNette=t=>String(t).toUpperCase().replace(/[^A-Z0-9]/g,"");
+async function empreinteCle(t){const h=await crypto.subtle.digest("SHA-256",octets("hunter|"+cleNette(t)));return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function estEditeur(){try{const c=localStorage.getItem(CLE_EDITEUR);return!!c&&await empreinteCle(c)===EDITEUR}catch(e){return false}}
+async function lireAcces(){
+  const c=new AbortController(),m=setTimeout(()=>c.abort(),8000);
+  try{const r=await fetch(ACCES_URL+"?t="+Date.now(),{cache:"no-store",signal:c.signal});return r.ok?await r.json():null}
+  catch(e){return null}finally{clearTimeout(m)}
+}
+async function monID(){try{return(await identite()).code}catch(e){return""}}
+async function verifierAcces(){
+  const id=await monID();
+  if(await estEditeur())return{ok:true,editeur:true,id};
+  const a=await lireAcces(),dans=l=>!!id&&Array.isArray(l)&&l.some(x=>cleNette(x)===id);
+  return{id,ouvert:!!a&&a.ouvert===true,ok:!!a&&!dans(a.bloques)&&(a.ouvert===true||dans(a.invites)),
+    message:!a?"Impossible de vérifier l'accès. Vérifie ta connexion internet.":dans(a.bloques)?"Ton accès au jeu a été retiré.":a.message||"La bêta n'est pas encore ouverte. Reviens bientôt !"};
+}
+let barriere=null,apresOuverture=null;
+function montrerBarriere(){
+  if(barriere)return;
+  barriere=document.createElement("div");barriere.id="barriere";barriere.setAttribute("role","dialog");barriere.setAttribute("aria-modal","true");
+  barriere.innerHTML=`<div><img src="${logoJeu}" alt="Hunter Evolution"><h2 id="bTitre">Vérification…</h2><p id="bMessage"></p>
+    <div id="bCorps" hidden>
+      <div class="rangB"><input id="champNom" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Ton nom de chasseur" aria-label="Ton nom de chasseur"><button type="button" data-b="nom">Valider</button></div>
+      <p class="idB">Ton ID : <b id="bID"></b> <button type="button" data-b="copier">Copier</button></p>
+      <p class="aideB">Envoie ton ID au créateur pour être invité.</p>
+      <div class="rangB"><button type="button" class="go" data-b="encore">Réessayer</button><button type="button" data-b="editeur">Je suis l'éditeur</button></div>
+      <div class="rangB" id="bEditeur" hidden><input id="champSoc" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Ta clé éditeur" aria-label="Clé éditeur"><button type="button" data-b="cle">Entrer</button></div>
+    </div></div>`;
+  $("jeu").appendChild(barriere);
+  barriere.addEventListener("click",async e=>{
+    const b=e.target.closest("[data-b]");if(!b)return;const a=b.dataset.b;initAudio();
+    if(a==="nom"){const n=$("champNom").value.trim().slice(0,16);if(n){s.nom=n;sauver();b.textContent="Enregistré"}}
+    else if(a==="copier"){try{navigator.clipboard.writeText($("bID").textContent).then(()=>b.textContent="Copié",()=>{})}catch(_){}}
+    else if(a==="editeur"){$("bEditeur").hidden=false;$("champSoc").focus()}
+    else if(a==="encore")controlerAcces(true);
+    else if(a==="cle"){
+      const c=$("champSoc").value;
+      if(await empreinteCle(c)===EDITEUR){try{localStorage.setItem(CLE_EDITEUR,c)}catch(_){}controlerAcces()}
+      else{$("champSoc").value="";$("champSoc").placeholder="Clé incorrecte"}
+    }
+  });
+}
+async function controlerAcces(voulu){
+  if(voulu&&barriere){$("bTitre").textContent="Vérification…";$("bMessage").textContent=""}
+  const r=await verifierAcces();
+  if(r.ok){
+    if(barriere){barriere.remove();barriere=null}
+    if(apresOuverture){const f=apresOuverture;apresOuverture=null;f()}
+    return;
+  }
+  if(!barriere){ /* la bêta vient de fermer pendant qu'on jouait */
+    montrerBarriere();sauver();taire();
+    if(!auMenu){if(document.exitPointerLock)document.exitPointerLock();setTimeout(accueil,100)}
+  }
+  $("bTitre").textContent="Bêta fermée";$("bMessage").textContent=r.message;$("bID").textContent=r.id?joli(r.id):"—";
+  if($("bCorps").hidden){$("bCorps").hidden=false;$("champNom").value=s.nom||""}
+}
+/* derrière la barrière, le jeu n'entend pas le clavier */
+addEventListener("keydown",e=>{
+  if(!barriere)return;e.stopImmediatePropagation();
+  if(!barriere.contains(e.target))e.preventDefault();
+  else if(e.key==="Enter"&&e.target.matches("input"))e.target.nextElementSibling.click();
+},true);
+/* le lanceur montre le nom, l'ID et l'état de la bêta */
+async function direAuLanceur(){
+  const id=await monID(),editeur=await estEditeur(),a=await lireAcces();
+  parent.postMessage({acces:{id:id?joli(id):"",nom:s.nom||"",editeur,ouvert:!!a&&a.ouvert===true}},"*");
+}
+if(FOND_LANCEUR)direAuLanceur();
+else{
+  apresOuverture=()=>{let vue=false;try{vue=localStorage.getItem(CLE_INTRO)==="1"}catch(e){}if(!vue)ouvrirIntro()};
+  montrerBarriere();controlerAcces();
+  setInterval(()=>{if(!intro&&!document.hidden)controlerAcces()},90000);
+}
 /* dans le lanceur et l'application, la musique démarre sans attendre un clic */
 initAudio();
 </script>

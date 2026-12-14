@@ -9,6 +9,7 @@ with sync_playwright() as pw:
         errors=[]
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.route('**/*',lambda r:r.fulfill(path='jeu.html') if r.request.url=='https://test.invalid/' else r.abort())
+        page.route('**/acces.json*',lambda r:r.fulfill(json={'ouvert':True},headers={'access-control-allow-origin':'*'}))
         page.add_init_script('window.requestAnimationFrame=()=>0')
         page.add_init_script('try{localStorage.setItem("hunter-intro","1")}catch(e){}')
         page.goto('https://test.invalid/')

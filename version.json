@@ -1,14 +1,14 @@
 {
-  "version": 61,
-  "taille": 18306143,
-  "sha256": "6e621879cbc50059847badddf90c4ebe0d94ce615b7edd92504fb2cd24c826b5",
+  "version": 62,
+  "taille": 18312496,
+  "sha256": "fc5dbe60286330e63984776f642952c9c7d1270658c071b61df27ec6d0ed2473",
   "nouveautes": [
-    "Nouveau : quand tu cliques sur Jouer, le Passeur, un mystérieux conducteur encapuchonné, t'emmène au village en voiture.",
-    "Première mission : abats 3 monstres puis va voir Gaspard pour toucher ta prime.",
-    "Gaspard, Marcel, Brunhild et Mireille sont maintenant les personnages du dessin animé, dans le jeu aussi."
+    "Bêta fermée : chaque joueur a un nom et un ID. Le jeu s'ouvre quand le créateur ouvre la bêta.",
+    "Le lanceur affiche ton nom, ton ID et l'état de la bêta.",
+    "Le créateur entre toujours avec sa clé éditeur."
   ],
   "lanceur": {
-    "taille": 554315,
-    "sha256": "0d7d2c73610996efeda0bb7e0e779c6277b5fae01647fccabef535dabf1ec62e"
+    "taille": 555058,
+    "sha256": "6c97869e658b0cd502dde34aa05c138e8c14dad3e993dfbd7fb5bb2df65fa79d"
   }
 }
