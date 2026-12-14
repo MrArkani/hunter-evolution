@@ -30,6 +30,8 @@ button{font:700 17px system-ui,sans-serif;background:#f2c14e;border:0;border-rad
 /* Le clavier iOS conserve l'orientation physique. Pendant la rotation CSS,
    utiliser un clavier dans le cadre et déléguer la validation au jeu. */
 function clavierPaysage(d){
+  /* la dernière touche rend la main au clavier du téléphone */
+  const autre=/iPhone|iPad|Macintosh/.test(navigator.userAgent)?"iOS":"Android";
   const selecteur="#champNom,#champDial,#champSoc";
   const panneau=d.createElement("section");
   panneau.id="clavierHunter";
@@ -93,7 +95,7 @@ function clavierPaysage(d){
     const lignes=symboles?["1234567890","éèàçùâêîôû","ëïüœ@#&+()"]:["azertyuiop","qsdfghjklm","wxcvbn'-_."];
     for(const ligne of [...lignes,null]){
       const r=d.createElement("div");r.className="rangee";touches.append(r);
-      const boutons=ligne?[...(maj?ligne.toUpperCase():ligne)]:[symboles?"ABC":"123",maj?"⇧ ON":"⇧","Espace","⌫","iOS"];
+      const boutons=ligne?[...(maj?ligne.toUpperCase():ligne)]:[symboles?"ABC":"123",maj?"⇧ ON":"⇧","Espace","⌫",autre];
       for(const lettre of boutons){
         const b=d.createElement("button");b.type="button";b.textContent=lettre;
         if(!ligne)b.className="outil"+(lettre==="Espace"?" espace":"");
@@ -123,9 +125,9 @@ function clavierPaysage(d){
     }
     const k=b.textContent;
     if(b.dataset.action==="fermer"){fermer();return}
-    if(b.dataset.action==="ok"||k==="iOS"){
+    if(b.dataset.action==="ok"||k===autre){
       fermer();c.value=texte;c.dispatchEvent(new Event("input",{bubbles:true}));
-      if(k==="iOS"){
+      if(k===autre){
         natif=c;c.readOnly=false;c.inputMode="text";c.focus();
         c.addEventListener("blur",()=>{natif=null;preparer(c)},{once:true});
       }else c.nextElementSibling?.click();
