@@ -2408,9 +2408,138 @@ function volerFeu(dt,sauf){
     eteindre(i);
   }
 }
+/* ---------- Gaspard en volume, fidèle à son dessin : aplats à deux tons et contour à l'encre ----------
+   Les cotes sont celles du dessin (hauteur au-dessus du sol), ramenées en mètres par METRE. */
+const ENCRE3D=new THREE.MeshBasicMaterial({color:new THREE.Color(0x1c1016).convertSRGBToLinear(),side:THREE.BackSide,toneMapped:false});
+const APLAT=new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false,side:THREE.DoubleSide});
+function contour(geo,e){
+  /* on écarte chaque sommet selon la moyenne des faces qui le touchent : pas de fente aux arêtes */
+  const g=geo.clone(),P=g.attributes.position,N=g.attributes.normal,somme={},cle=i=>(P.getX(i)*10|0)+","+(P.getY(i)*10|0)+","+(P.getZ(i)*10|0);
+  for(let i=0;i<P.count;i++){const v=somme[cle(i)]||(somme[cle(i)]=new THREE.Vector3());v.x+=N.getX(i);v.y+=N.getY(i);v.z+=N.getZ(i)}
+  for(let i=0;i<P.count;i++){const v=somme[cle(i)],l=v.length()||1;P.setXYZ(i,P.getX(i)+v.x/l*e,P.getY(i)+v.y/l*e,P.getZ(i)+v.z/l*e)}
+  return new THREE.Mesh(g,ENCRE3D);
+}
+function aplat(parent,geo,couleur,o={}){
+  if(!geo.attributes.normal)geo.computeVertexNormals();
+  const clair=new THREE.Color(couleur).convertSRGBToLinear(),ombre=new THREE.Color(couleur).multiplyScalar(.7).convertSRGBToLinear();
+  const N=geo.attributes.normal,t=new Float32Array(N.count*3);
+  for(let i=0;i<N.count;i++){const c=N.getX(i)*-.55+N.getY(i)*.5+N.getZ(i)*.67>.12?clair:ombre;t.set([c.r,c.g,c.b],i*3)}
+  geo.setAttribute("color",new THREE.BufferAttribute(t,3));
+  const m=new THREE.Mesh(geo,APLAT);parent.add(m);
+  if(o.trait!==0)m.add(contour(geo,o.trait||3.2));
+  return m;
+}
+/* un membre : un cône arrondi d'un point à l'autre */
+function os3D(parent,a,b,r1,r2,couleur){
+  const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),l=d.length();
+  const pts=[];for(let i=0;i<=6;i++){const k=i/6*Math.PI/2;pts.push(new THREE.Vector2(Math.sin(k)*r1,-Math.cos(k)*r1))}
+  for(let i=6;i>=0;i--){const k=i/6*Math.PI/2;pts.push(new THREE.Vector2(Math.sin(k)*r2,l+Math.cos(k)*r2))}
+  const geo=new THREE.LatheGeometry(pts,18);geo.computeVertexNormals();
+  geo.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())));geo.translate(A.x,A.y,A.z);
+  return aplat(parent,geo,couleur);
+}
+const boule3D=(parent,x,y,z,rx,ry,rz,couleur,o)=>{const g=new THREE.SphereGeometry(1,24,18);g.scale(rx,ry,rz);g.translate(x,y,z);return aplat(parent,g,couleur,o)};
+/* une forme découpée dans le dessin, épaissie et légèrement cintrée */
+function relief3D(parent,points,z,epais,couleur,cintre=0,o){
+  const s=new THREE.Shape(points.map(p=>new THREE.Vector2(p[0],p[1])));
+  const g=new THREE.ExtrudeGeometry(s,{depth:epais,bevelEnabled:true,bevelThickness:4,bevelSize:3,bevelSegments:2,curveSegments:8});
+  const P=g.attributes.position;
+  for(let i=0;i<P.count;i++){const x=P.getX(i);P.setZ(i,P.getZ(i)+z-cintre*(x/60)*(x/60))}
+  g.computeVertexNormals();return aplat(parent,g,couleur,o);
+}
+const tour3D=(profil,n=28)=>{const g=new THREE.LatheGeometry(profil.map(p=>new THREE.Vector2(p[0],p[1])),n);g.computeVertexNormals();return g};
+function gaspard3D(){
+  const d={peau:0xf0b98f,cheveux:0x8a7560,habit:0x3f7a58,habitO:0x2a5640,bas:0x5a4030,botte:0x33231a,chapeau:0x5c4432,bord:0x4a3628,rouge:0xc8402f,cuir:0x7a4a28,ceinture:0x3a2416};
+  const tout=new THREE.Group(),corps=new THREE.Group(),tete=new THREE.Group();
+  /* jambes et bottes */
+  for(const s of[-1,1]){
+    os3D(tout,[s*31,170,0],[s*38,88,2],25,17,d.bas);os3D(tout,[s*38,88,2],[s*43,26,0],17,13,d.bas);
+    os3D(tout,[s*43,40,0],[s*43,16,0],18,19,d.botte);boule3D(tout,s*45,13,12,20,14,31,d.botte);
+  }
+  /* torse, chemise, col, tablier, ceinture */
+  const torse=tour3D([[0,156],[66,160],[62,190],[55,228],[60,262],[68,288],[54,306],[22,316],[0,318]]);torse.scale(1,1,.66);aplat(corps,torse,d.habit);
+  relief3D(corps,[[-19,312],[19,312],[0,252]],40,5,0xcbb592,0,{trait:2});
+  for(const s of[-1,1])relief3D(corps,[[s*7,310],[s*46,298],[s*19,268]],42,6,d.habitO,5,{trait:2});
+  relief3D(corps,[[-33,242],[33,242],[38,146],[-38,146]],37,5,d.cuir,8);
+  const ceint=tour3D([[62,168],[66,170],[66,186],[62,188]]);ceint.scale(1,1,.83);aplat(corps,ceint,d.ceinture);
+  relief3D(corps,[[-11,188],[11,188],[11,169],[-11,169]],56,4,0xf2c14e,0,{trait:2});
+  /* cou */
+  os3D(corps,[0,300,0],[0,330,2],16,15,d.peau);
+  /* bras, mains sur le tablier ; chacun pivote à l'épaule pour saluer et parler */
+  const bras=[];
+  for(const s of[-1,1]){
+    const b=new THREE.Group();b.position.set(s*60,284,0);corps.add(b);
+    const coude=[s*44,-50,-4],main=[s*-14,-74,52];
+    os3D(b,[0,0,0],coude,21,17,d.habit);os3D(b,coude,main,16,12,d.habit);
+    const po=k=>coude.map((v,i)=>v+(main[i]-v)*k);
+    os3D(b,po(.72),po(.9),14,14,d.ceinture);boule3D(b,main[0]-s*7,main[1],main[2]+5,13,14,13,d.peau);
+    bras.push(b);
+  }
+  /* la tête */
+  tete.position.set(0,362,0);corps.add(tete);
+  boule3D(tete,0,2,0,50,57,46,d.peau);
+  for(const s of[-1,1]){boule3D(tete,s*49,-4,-2,10,15,8,d.peau);
+    relief3D(tete,[[s*40,38],[s*58,14],[s*56,-12],[s*48,-22],[s*42,4]],8,14,d.cheveux)}
+  boule3D(tete,0,4,-10,54,56,44,d.cheveux,{trait:2.6});
+  /* les yeux, les sourcils et le nez sont dessinés sur une toile posée sur le visage */
+  const toile=document.createElement("canvas");toile.width=toile.height=256;
+  const tex=new THREE.CanvasTexture(toile);tex.encoding=THREE.sRGBEncoding;tex.minFilter=THREE.LinearFilter;tex.generateMipmaps=false;
+  const masque=new THREE.SphereGeometry(1,36,26,Math.PI*.14,Math.PI*.72,Math.PI*.2,Math.PI*.6);masque.scale(50.8,57.8,46.8);masque.translate(0,2,0);
+  const P=masque.attributes.position,U=masque.attributes.uv;for(let i=0;i<P.count;i++)U.setXY(i,(P.getX(i)+50)/100,(P.getY(i)+50)/100);
+  tete.add(new THREE.Mesh(masque,new THREE.MeshBasicMaterial({map:tex,transparent:true,toneMapped:false,depthWrite:false})));
+  /* barbe en pointes, moustache, bouche */
+  relief3D(tete,[[-50,-4],[-60,-34],[-56,-52],[-34,-68],[-16,-62],[0,-86],[17,-62],[35,-69],[58,-50],[60,-32],[50,-4],[38,-30],[0,-30],[-38,-30]],32,20,d.cheveux,24);
+  const bouche=boule3D(tete,0,-36,55,11,7,5,0x5a1620,{trait:2});
+  relief3D(tete,[[0,-19],[-18,-22],[-40,-42],[-18,-40],[0,-34],[18,-40],[40,-42],[18,-22]],55,7,d.cheveux,9,{trait:2.4});
+  boule3D(tete,0,-14,48,7,9,9,d.peau,{trait:1.8});
+  /* le chapeau à plume */
+  const chapeau=new THREE.Group();chapeau.position.set(0,42,0);chapeau.rotation.set(-.06,0,-.05);tete.add(chapeau);
+  const bord=tour3D([[0,-6],[80,-6],[87,-1],[82,4],[0,6]],36);bord.scale(1,1,.84);aplat(chapeau,bord,d.bord);
+  aplat(chapeau,tour3D([[50,2],[49,28],[43,54],[30,70],[14,77],[0,78]]),d.chapeau);
+  aplat(chapeau,tour3D([[51,5],[50.5,19],[49,19]]),d.rouge,{trait:1.8});
+  const plume=relief3D(chapeau,[[28,12],[42,50],[62,78],[86,90],[106,84],[86,66],[66,44],[50,10]],-4,6,d.rouge,0,{trait:2.4});plume.position.z=6;
+  tout.add(corps);tout.scale.setScalar(METRE);
+  /* le visage : clignements et regard */
+  let ferme=null;
+  const visage=clos=>{
+    if(clos===ferme)return;ferme=clos;
+    const c=toile.getContext("2d");c.setTransform(2.56,0,0,2.56,128,128);c.clearRect(-50,-50,100,100);c.lineCap=c.lineJoin="round";c.strokeStyle="#1c1016";
+    for(const s of[-1,1]){const x=s*21,y=2;
+      if(clos){c.lineWidth=4;c.beginPath();c.moveTo(x-13,y);c.quadraticCurveTo(x,y+9,x+13,y);c.stroke()}
+      else{c.beginPath();c.moveTo(x-14,y-5);c.quadraticCurveTo(x,y-17,x+14,y-5);c.quadraticCurveTo(x+12,y+13,x,y+13);c.quadraticCurveTo(x-12,y+13,x-14,y-5);c.fillStyle="#fff";c.fill();c.lineWidth=2;c.stroke();
+        c.save();c.clip();c.fillStyle="#5b3a1e";c.beginPath();c.ellipse(x,y+1,9,12,0,0,7);c.fill();c.fillStyle="#1c1016";c.beginPath();c.ellipse(x,y+2,4.5,6.5,0,0,7);c.fill();
+        c.fillStyle="#fff";c.beginPath();c.ellipse(x-3.5,y-4,3.4,4,0,0,7);c.fill();c.restore();
+        c.lineWidth=5;c.beginPath();c.moveTo(x-15,y-5);c.quadraticCurveTo(x,y-18,x+15,y-5);c.stroke()}
+      c.fillStyle="#66543f";c.lineWidth=2.6;c.beginPath();c.moveTo(x-s*13,-22);c.quadraticCurveTo(x,-30,x+s*17,-21);c.lineTo(x+s*16,-15);c.quadraticCurveTo(x,-21,x-s*13,-15);c.closePath();c.fill();c.stroke();
+    }
+    tex.needsUpdate=true;
+  };
+  visage(false);
+  return{tout,corps,tete,bras,bouche,visage};
+}
+function habitant3D(nom){
+  const g=new THREE.Group(),m=gaspard3D();g.add(m.tout);
+  g.userData={nom,modele:m,cap:0};return g;
+}
+function animerHabitant(g,camera){
+  const u=g.userData,m=u.modele,t=performance.now()/1000;
+  /* il se tourne doucement vers le chasseur */
+  const cap=Math.atan2(camera.position.x-g.position.x,camera.position.z-g.position.z)-g.rotation.y;
+  u.cap+=Math.atan2(Math.sin(cap-u.cap),Math.cos(cap-u.cap))*.12;m.tout.rotation.y=u.cap;
+  const souffle=Math.sin(t*2.4),parle=parleDepuis(u.nom)>=0,salue=performance.now()<(signes[u.nom]||0),voix=parle||salue?bouche(u.nom):0;
+  m.corps.position.y=souffle*1.6;
+  m.tete.rotation.set(Math.sin(t*1.1)*.02+(voix>.05?Math.sin(t*8)*.05:0),Math.sin(t*.55)*.09,Math.sin(t*1.3)*.025);
+  m.bras.forEach((b,i)=>{const s=i?1:-1;
+    if(salue&&s>0)b.rotation.set(0,0,2.1+Math.sin(t*11)*.32);
+    else if(parle)b.rotation.set(-.25+Math.sin(t*3.5+i*2)*.22,0,s*(.18+Math.sin(t*5+i)*.1));
+    else b.rotation.set(0,0,s*souffle*.02)});
+  m.bouche.scale.y=1;m.bouche.visible=voix>.06;
+  m.visage(t%3.7<.13);
+}
 /* ---------- Les habitants : les mêmes dessins animés que dans l'histoire, toujours tournés vers le chasseur ---------- */
 const TOILE={l:560,h:600,pied:40},METRE=2.2/460,signes={};
 function habitant(nom,pose,tenir){
+  if(nom==="gaspard")return habitant3D(nom);
   const toile=document.createElement("canvas");toile.width=TOILE.l;toile.height=TOILE.h;
   const tex=new THREE.CanvasTexture(toile);tex.encoding=THREE.sRGBEncoding;tex.minFilter=THREE.LinearFilter;tex.generateMipmaps=false;
   const image=new THREE.Mesh(new THREE.PlaneGeometry(TOILE.l*METRE,TOILE.h*METRE),new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.06,toneMapped:false,side:THREE.DoubleSide}));
@@ -2419,6 +2548,7 @@ function habitant(nom,pose,tenir){
   g.userData={nom,pose,tenir,image,tex,toile,dessin:0};return g;
 }
 function dessinerHabitant(g,camera){
+  if(g.userData.modele){animerHabitant(g,camera);return}
   const u=g.userData,p=g.position;
   u.image.rotation.y=Math.atan2(camera.position.x-p.x,camera.position.z-p.z)-g.rotation.y;
   if(typeof Anime==="undefined")return;

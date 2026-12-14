@@ -1,12 +1,9 @@
 {
-  "version": 72,
-  "taille": 21442415,
-  "sha256": "3bd2e578ce3645bfcbc43deef4fe72d5f3ff5e95c99a9902f6c6164d56c7aab8",
+  "version": 73,
+  "taille": 21451876,
+  "sha256": "48acfd3708c40a3915d5fb4b62072ce99fb0911185ca17fd5629d00eb2bfe30d",
   "nouveautes": [
-    "Le jeu existe en espagnol",
-    "La langue change tout de suite",
-    "Le loup et le nom du jeu s'affichent chez tout le monde",
-    "Numéros spéciaux à 4 chiffres"
+    "Gaspard est maintenant en 3D, comme dans son dessin"
   ],
   "lanceur": {
     "taille": 639803,
