@@ -1112,12 +1112,12 @@ const membranes={};
 /* les dragons volants : de vrais modèles 3D (source/dragons/), avec des os pour les ailes, le cou, la queue et les pattes */
 const MODELES={};
 const DRAGONS={
-  wyvern:{k:.85,penche:.95,centre:[0,2.6,1.1],gueule:[0,4.3,2.7],deplie:[.15,.95],ailes:[.1,.68,0,.5],
-    os:[[0,-.55,3.13,1.65],[1,-1.31,3.79,2.1],[0,.55,3.13,1.6],[3,1.31,3.79,1.75],[0,0,2.9,1.65],[5,0,3.7,1.75],[6,0,4.45,1.85],[0,-.1,1.5,.55],[8,0,.5,-.75],[9,.9,.45,-1.85],[0,0,1.6,1.3],[0,0,1.6,1.3]],
-    cou:[[-.35,0],[-.3,0],[-.2,0]],queue:[[-.45,.35],[0,.2],[.1,0]],pattes:[.25,.25]},
-  rouge:{k:1.15,penche:.12,centre:[-.1,1.7,0],gueule:[.85,2.35,1.2],deplie:[0,0],ailes:[-.5,.6,-.3,.45],
-    os:[[0,-.57,1.95,.35],[1,-1.07,3.45,.8],[0,.37,1.95,.45],[3,.87,3.45,.5],[0,-.1,1.9,.8],[5,-.1,2.35,.95],[6,-.05,2.8,1.05],[0,-.07,1.2,-.85],[8,.5,.6,-1.75],[9,1.35,.7,-2.25],[0,-.1,1.3,-.75],[0,-.1,1.25,.5]],
-    cou:[[.05,-.25],[0,-.3],[.05,-.5]],queue:[[.1,.6],[0,.3],[0,0]],pattes:[.9,.75]}
+  wyvern:{k:.85,centre:[0,2.6,1.1],gueule:[0,4.3,2.7],croisiere:1.15,debout:.35,pique:1.45,regle:.95,cadence:1.5,
+    os:[[0,0,2.9,1.65],[9,0,3.7,1.75],[10,0,4.45,1.85],[0,-.1,1.5,.55],[12,0,.5,-.75],[13,.9,.45,-1.85],[0,0,1.6,1.3],[0,0,1.6,1.3]],
+    cou:[[-.35,0],[-.3,0],[-.2,0]],queue:[[-.45,.35],[0,.2],[.1,0]]},
+  rouge:{k:1.15,centre:[-.1,1.7,0],gueule:[.85,2.35,1.2],croisiere:.2,debout:-.45,pique:.6,regle:.12,cadence:.85,
+    os:[[0,-.1,1.9,.8],[9,-.1,2.35,.95],[10,-.05,2.8,1.05],[0,-.07,1.2,-.85],[12,.5,.6,-1.75],[13,1.35,.7,-2.25],[0,-.1,1.3,-.75],[0,-.1,1.25,.5]],
+    cou:[[.05,-.25],[0,-.3],[.05,-.5]],queue:[[.1,.6],[0,.3],[0,0]]}
 };
 const prets={};
 function dragonPret(nom){
@@ -1144,49 +1144,95 @@ function dragonPret(nom){
 }
 function fabriquerDragonVolant(g,c,e,type){
   const nom=e.modele,D=DRAGONS[nom],{g:geo,m}=dragonPret(nom),corps=new THREE.SkinnedMesh(geo,m);
-  const racine=new THREE.Bone(),os=[racine],lieux=[[0,0,0]];
-  for(const[parent,x,y,z]of D.os){const b=new THREE.Bone(),q=lieux[parent];b.position.set(x-q[0],y-q[1],z-q[2]);os[parent].add(b);os.push(b);lieux.push([x,y,z])}
+  const racine=new THREE.Bone(),os=[racine],lieux=[[0,0,0]],ailes=MODELES[nom].ailes;
+  const ajoute=(parent,x,y,z)=>{const b=new THREE.Bone(),q=lieux[parent];b.position.set(x-q[0],y-q[1],z-q[2]);os[parent].add(b);os.push(b);lieux.push([x,y,z])};
+  /* quatre os par aile (épaule, coude, poignet, bout des doigts), puis le cou, la queue et les pattes */
+  for(const aile of ailes)aile.os.forEach((q,i)=>ajoute(i?os.length-1:0,...q));
+  for(const q of D.os)ajoute(...q);
   corps.add(racine);corps.updateMatrixWorld(true);corps.bind(new THREE.Skeleton(os));
   corps.castShadow=true;
   /* la gueule, au bout de la tête : le feu part d'ici */
-  const gueule=new THREE.Group();gueule.position.set(D.gueule[0]-lieux[7][0],D.gueule[1]-lieux[7][1],D.gueule[2]-lieux[7][2]);os[7].add(gueule);
-  const braise=new THREE.Mesh(gBoule,lueurMat(0xffa020));braise.scale.setScalar(.14);gueule.add(braise);braise.visible=false;
+  const gueule=new THREE.Group();gueule.position.set(D.gueule[0]-lieux[11][0],D.gueule[1]-lieux[11][1],D.gueule[2]-lieux[11][2]);os[11].add(gueule);
+  const braise=halo(0xff8a20,.5,true);gueule.add(braise);braise.visible=false;
   /* le dragon pivote autour de son milieu, qui est à mi-hauteur de la zone touchée par les balles */
-  const pivot=new THREE.Group(),dedans=new THREE.Group();pivot.position.y=e.haut*.5/e.ech;pivot.rotation.x=D.penche;
+  const pivot=new THREE.Group(),dedans=new THREE.Group();pivot.position.y=e.haut*.5/e.ech;pivot.rotation.x=D.croisiere;
   dedans.scale.setScalar(D.k);dedans.position.set(-D.centre[0]*D.k,-D.centre[1]*D.k,-D.centre[2]*D.k);dedans.add(corps);pivot.add(dedans);c.add(pivot);
-  g.userData.dragon={D,os,pivot,gueule,braise,avant:new THREE.Vector3(0,Math.sin(D.penche),Math.cos(D.penche))};
+  /* le repère de chaque morceau d'aile au repos, pour le poser ensuite dans n'importe quelle direction */
+  const repos=ailes.map(a=>a.seg.map(([d_,c_])=>repere(new THREE.Vector3(...d_),new THREE.Vector3(...c_)).invert()));
+  g.userData.dragon={D,os,pivot,gueule,braise,repos};
 }
 const qa=new THREE.Quaternion(),ex_=new THREE.Vector3(1,0,0),ey_=new THREE.Vector3(0,1,0),ez_=new THREE.Vector3(0,0,1);
-/* lève les ailes (autour de l'axe tête-queue), après les avoir dépliées */
-function ailesDragon(d,haut,bout,plie){
-  for(const[i,cote]of[[1,-1],[3,1]]){
-    d.os[i].quaternion.setFromAxisAngle(d.avant,cote*haut).multiply(qa.setFromAxisAngle(ez_,cote*d.D.deplie[0]));
-    d.os[i+1].quaternion.setFromAxisAngle(d.avant,cote*bout).multiply(qa.setFromAxisAngle(ez_,cote*d.D.deplie[1])).multiply(qa.setFromAxisAngle(ey_,cote*plie));
+/* repère fait d'un axe et du côté où pend la toile de l'aile */
+function repere(d,c){
+  d.normalize();c.addScaledVector(d,-c.dot(d)).normalize();
+  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(d,c,new THREE.Vector3().crossVectors(d,c)));
+}
+/* les positions d'aile, pour les quatre morceaux : hauteur puis recul vers l'arrière, en radians */
+const PLANE={h:[.22,.16,.1,.18],r:[-.15,0,.3,.55]},REPLIE={h:[.75,.35,.05,-.1],r:[.35,.9,1.35,1.55]};
+/* un battement : la descente, forte et ailes tendues (55 %), puis la remontée, plus vive et repliée */
+const descente=u=>{u=((u%1)+1)%1;return u<.55?doux(0,.55,u):1-doux(.55,1,u)};
+function poseAiles(u,amp){
+  const v=((u%1)+1)%1,plie=(v>.55?Math.sin((v-.55)/.45*Math.PI):0)*amp,h=[],r=[];
+  for(let i=0;i<4;i++){
+    /* le mouvement part de l'épaule et arrive avec un temps de retard au bout : l'aile fouette */
+    const k=descente(u-i*.065);
+    h[i]=(1-2*k)*[.78,.82,.9,1.02][i]*amp+[.16,.1,.02,0][i]-plie*[0,.05,.35,.55][i];
+    r[i]=[-.25,.05,.32,.55][i]+plie*[-.1,.25,.8,1.05][i]-(1-plie)*(v<.55?Math.sin(v/.55*Math.PI)*.18*amp:0);
   }
+  return{h,r};
+}
+const melange=(a,b,k)=>({h:a.h.map((x,i)=>x+(b.h[i]-x)*k),r:a.r.map((x,i)=>x+(b.r[i]-x)*k)});
+const va=new THREE.Vector3(),vb=new THREE.Vector3(),qp=new THREE.Quaternion(),qb=new THREE.Quaternion();
+function ailesDragon(d,pose){
+  const pivot=d.pivot.rotation.x;
+  [-1,1].forEach((cote,n)=>{
+    qp.identity();
+    for(let i=0;i<4;i++){
+      const h=pose.h[i],r=pose.r[i];
+      va.set(cote*Math.cos(h)*Math.cos(r),Math.sin(h),-Math.cos(h)*Math.sin(r)).applyAxisAngle(ex_,-pivot);
+      vb.set(0,0,-1).applyAxisAngle(ex_,-pivot);
+      const q=repere(va,vb).multiply(d.repos[n][i]);
+      d.os[1+n*4+i].quaternion.copy(qp).invert().multiply(q);qp.copy(q);
+    }
+  });
 }
 const tourner=(o,x,y)=>o.quaternion.setFromAxisAngle(ey_,y).multiply(qa.setFromAxisAngle(ex_,x));
-/* le vol : battements avec l'aile qui se replie en remontant, planés, queue qui ondule, cou qui frappe pour cracher */
+/* le corps : couché quand il file, redressé sur place, nez en bas en piqué ; les ailes battent, le cou vise, la queue suit */
 function animerDragon(m,dt,virage){
-  const d=m.g.userData.dragon,D=d.D,corps=m.g.children[0];
-  m.frappe=m.frappe>=0?m.frappe+dt:-1;if(m.frappe>.8)m.frappe=-1;
+  const d=m.g.userData.dragon,D=d.D,corps=m.g.children[0],doucement=(v,but,f)=>lisse(v===undefined?but:v,but,Math.min(1,dt*f));
   m.choc=Math.max(0,(m.choc||0)-dt*5);m.cri=Math.max(0,(m.cri||0)-dt);
-  const f=m.frappe,recul_=f>=0?doux(0,.26,f)*(1-doux(.26,.36,f)):0,jet=f>=0?doux(.26,.36,f)*(1-doux(.55,.8,f)):0,crie=m.cri>0?Math.min(1,m.cri*2):0;
-  /* de temps en temps il plane */
-  const plane=f<0&&Math.sin(m.anim*.55+m.sens)>.72?1:0;
-  m.plane=lisse(m.plane||0,plane,Math.min(1,dt*3));
-  m.battement=(m.battement||0)+dt*(m.boss?3.6:5)*(1-m.plane*.75);
-  const t=m.battement,amp=1-m.plane*.85,onde=Math.sin(t),[a0,a1,b0,b1]=D.ailes;
-  ailesDragon(d,a0+onde*a1*amp+m.plane*.2,b0+Math.sin(t-1.15)*b1*amp,Math.max(0,Math.cos(t))*.35*amp);
-  m.roulis=lisse(m.roulis||0,Math.max(-.45,Math.min(.45,-virage*.55)),Math.min(1,dt*3));
-  corps.position.set(0,-onde*.22*amp,jet*.2-recul_*.25);
-  corps.rotation.set(onde*.06*amp-recul_*.18+jet*.1+m.plane*.1,0,m.roulis+(m.choc?Math.sin(m.choc*9)*.12:0));
+  const etat=m.etat||"tourne",surPlace=etat==="vise"||etat==="souffle",pique=etat==="pique",replie=pique&&m.avance<.52?1:0;
+  m.sur=doucement(m.sur,surPlace?1:0,3);m.fonce=doucement(m.fonce,pique?1:0,4);m.ferme=doucement(m.ferme,replie,6);
+  /* quelques battements, puis il plane */
+  const plane=etat==="tourne"&&Math.sin(m.anim*.8+m.sens*2)>.45?1:0;
+  m.plane=doucement(m.plane,plane,2.5);
+  m.battement=(m.battement||0)+dt*D.cadence*(1+m.sur*.25+(etat==="monte"?.3:0))*(1-m.plane*.8)*(1-m.ferme*.7);
+  const u=m.battement,k=descente(u),vol=1-Math.max(m.plane,m.ferme);
+  let pose=poseAiles(u,.92+m.sur*.08);
+  pose=melange(pose,PLANE,m.plane);pose=melange(pose,REPLIE,m.ferme);
+  /* dans les virages, l'aile intérieure se ferme un peu */
+  m.roulis=doucement(m.roulis,Math.max(-.6,Math.min(.6,-virage*.6))*(1-m.sur),3);
+  let penche=D.croisiere+(D.debout-D.croisiere)*m.sur;
+  if(pique)penche=m.avance<.5?D.pique:D.debout+.15;
+  m.penche=doucement(m.penche,penche,3.5);
+  d.pivot.rotation.x=m.penche;
+  ailesDragon(d,pose);
+  /* le corps monte quand les ailes poussent vers le bas, et retombe quand elles remontent */
+  corps.position.set(0,-Math.cos(k*Math.PI)*(.2+m.sur*.14)*vol,0);
+  corps.rotation.set(Math.sin(u*6.283)*.07*vol,0,m.roulis+(m.choc?Math.sin(m.choc*9)*.12:0));
   corps.scale.set(1,1,1);
-  /* le cou suit la proie : il se cambre, puis se détend vers elle */
-  const hauteurTete=m.y+2.3*(m.t.ech||1),loin=Math.hypot(J.x-m.x,J.z-m.z),plonge=m.colere||m.alerte?Math.max(-.2,Math.min(.55,Math.atan2(hauteurTete-(J.y||0)-1.3,loin))):0;
-  D.cou.forEach(([x,y],i)=>tourner(d.os[5+i],x+[-.25,-.15,-.1][i]*recul_+[.25,.15,.05][i]*jet-crie*.15+Math.sin(t-i*.7)*.05*amp+(i===2?plonge*.7:plonge*.15),y+Math.sin(m.anim*1.1-i*.5)*.07*(1-jet)));
-  D.queue.forEach(([x,y],i)=>tourner(d.os[8+i],x+Math.sin(t-1.4-i*.8)*.14*amp,y+Math.sin(m.anim*2.3-i*.9)*.2-m.roulis*.2));
-  D.pattes.forEach((x,i)=>tourner(d.os[11+i],x+Math.sin(t-2+i)*.09*amp-jet*.2*i,0));
-  d.braise.visible=recul_>.2||jet>.1;
+  /* la tête reste stable et regarde sa proie ; avant de cracher, il la ramène en arrière */
+  const inspire=etat==="vise"?doux(0,.75,m.temps):0,jet=etat==="souffle"?doux(0,.18,m.temps):0;
+  const redresse=(D.regle-m.penche)/3,bas=(surPlace||pique)?m.regard||0:0;
+  D.cou.forEach(([x,y],i)=>tourner(d.os[9+i],x+redresse+[-.4,-.25,-.05][i]*inspire+[.12,.1,.05][i]*jet+bas*[.2,.25,.4][i]-Math.sin((u-i*.08)*6.283)*.05*vol+(m.cri>0?-.12*Math.min(1,m.cri*2):0),
+    y*(1-jet*.3)+Math.sin(m.anim*1.1-i*.6)*.06*(1-jet)-m.roulis*.15));
+  D.queue.forEach(([x,y],i)=>tourner(d.os[12+i],x-(m.penche-D.regle)*[.6,.1,0][i]+Math.sin((u-.2-i*.14)*6.283)*.24*vol,y*(1-m.sur*.5)+Math.sin(m.anim*2-i*1.1)*.16+m.roulis*.3));
+  /* les pattes : repliées en arrière en vol, pendantes sur place, les griffes en avant à la fin du piqué */
+  let pattes=1.25+(.15-1.25)*m.sur;if(pique&&m.avance>.3&&m.avance<.75)pattes=-.7;
+  m.pattes=doucement(m.pattes,pattes,6);
+  d.os[15].quaternion.setFromAxisAngle(ex_,m.pattes-m.penche+Math.sin((u-.25)*6.283)*.1*vol);
+  d.os[16].quaternion.setFromAxisAngle(ex_,m.pattes-m.penche-.15+Math.sin((u-.35)*6.283)*.1*vol);
+  d.braise.visible=inspire>.3||jet>0;d.braise.scale.setScalar((.3+.7*Math.max(inspire,jet))*(1+Math.sin(m.anim*40)*.12));
 }
 function modele(type){
   const e=TYPES[type],forme=e.forme,g=new THREE.Group(),c=new THREE.Group();g.add(c);const pattes=[],ailes=[];
@@ -1382,16 +1428,18 @@ function animerMort(c,dt){
   c.t+=dt;const u=c.g.userData,corps=c.g.children[0],k=Math.min(1,c.t*1.7),q=k*k,rebond=c.t>.6&&c.t<.85?Math.sin((c.t-.6)/.25*Math.PI)*.05:0;
   corps.scale.set(1,1,1);
   if(u.dragon){
-    /* touché en plein vol : les ailes se relèvent pendant la chute, puis retombent au sol */
-    const d=u.dragon,tombe=c.air>0?1:0,agite=Math.sin(c.t*18)*Math.max(0,1-c.t)*.3,k_=Math.min(1,dt*5);
-    c.aile=lisse(c.aile===undefined?d.D.ailes[0]:c.aile,tombe?1:-.55,k_);
-    ailesDragon(d,c.aile+agite,tombe?.35:-.2,tombe?.5:.2);
-    [5,6,7].forEach((n,i)=>d.os[n].quaternion.slerp(qa.setFromAxisAngle(ex_,tombe?-.15:[.45,.35,.1][i]),k_));
-    [8,9,10].forEach(n=>d.os[n].quaternion.slerp(qa.setFromAxisAngle(ex_,tombe?.25:0),k_));
-    d.pivot.rotation.x+=((tombe?d.D.penche*.5:0)-d.pivot.rotation.x)*k_;
+    /* abattu en plein vol : les ailes battent en désordre et se relèvent pendant la chute, puis s'étalent au sol */
+    const d=u.dragon,tombe=c.air>0?1:0,k_=Math.min(1,dt*5);
+    c.sol=lisse(c.sol||0,tombe?0:1,k_);
+    const agite=Math.sin(c.t*16)*Math.max(0,1-c.t*.6)*.35,
+      chute={h:[1.2,1.15,1,.9].map((v,i)=>v+agite*(i%2?-1:1)),r:[0,.2,.4,.6]},etale={h:[.12,-.2,-.3,-.25],r:[.2,.4,.8,1]};
+    d.pivot.rotation.x+=((tombe?d.D.debout*.5:d.D.regle*.3)-d.pivot.rotation.x)*k_;
+    ailesDragon(d,melange(chute,etale,c.sol));
+    [9,10,11].forEach((n,i)=>d.os[n].quaternion.slerp(qa.setFromAxisAngle(ex_,tombe?-.2:[.45,.4,.15][i]),k_));
+    [12,13,14].forEach(n=>d.os[n].quaternion.slerp(qa.setFromAxisAngle(ex_,tombe?.3:0),k_));
     d.braise.visible=false;
-    corps.rotation.z+=(c.cote*(tombe?.7:1)-corps.rotation.z)*.07;corps.rotation.x+=((tombe?.35:0)-corps.rotation.x)*.08;
-    corps.position.y+=((tombe?0:-.6)-corps.position.y)*.1;
+    corps.rotation.z+=(c.cote*(tombe?.8:.55)-corps.rotation.z)*.07;corps.rotation.x+=((tombe?.35:0)-corps.rotation.x)*.08;
+    corps.position.y+=((tombe?0:-.55)-corps.position.y)*.1;
   }else if(c.forme==="brute"){
     const genoux=Math.min(1,c.t*3),tombe=Math.max(0,Math.min(1,(c.t-.3)*1.8))**2;
     for(const i of[0,1]){u.pattes[i].h.rotation.x=-genoux*.9*(1-tombe);u.pattes[i].g.rotation.x=genoux*1.6*(1-tombe)}
@@ -1416,48 +1464,121 @@ const gPlan=new THREE.PlaneGeometry(1,1);
 /* ---------- Les dragons : toujours en l'air, ils tournent autour du chasseur et crachent du feu ---------- */
 const boules=[];
 const coeurFeu=lueurMat(0xffd040);
+const angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function passer(m,etat){m.etat=etat;m.temps=0;m.avance=0}
 function volerDragon(m,dt,d,chasse,sauf){
-  if(!m.centre){m.centre={x:m.x,z:m.z};m.sens=Math.random()<.5?1:-1;m.angle=hasard(0,6.283);m.feu=hasard(1,2.5);m.rafale=0}
-  if(chasse&&!m.alerte&&d<40)crier(m);m.alerte=chasse;
-  /* il décrit des cercles : autour du chasseur quand il l'attaque, sinon autour de chez lui */
-  const centre=chasse?J:m.centre,rayon=chasse?(m.boss?15:11):9;
-  m.angle+=m.sens*dt*(m.boss?.42:.6)*difficulte().vit;
-  const but={x:centre.x+Math.sin(m.angle)*rayon,z:centre.z+Math.cos(m.angle)*rayon},ex=but.x-m.x,ez=but.z-m.z,e=Math.hypot(ex,ez);
-  const vit=Math.min(e,m.t.vit*1.7*difficulte().vit*dt);
-  if(e>.01){m.x+=ex/e*vit;m.z+=ez/e*vit}
-  const c=Math.hypot(m.x,m.z),lim=BASE+m.t.r;if(c<lim&&c>0){m.x*=lim/c;m.z*=lim/c}
-  if(c>RAYON){m.x*=RAYON/c;m.z*=RAYON/c}
-  /* il regarde sa proie quand il chasse, sinon droit devant */
-  const vise=chasse?Math.atan2(J.x-m.x,J.z-m.z):Math.atan2(ex,ez),ecart=Math.atan2(Math.sin(vise-m.g.rotation.y),Math.cos(vise-m.g.rotation.y));
-  const tourne=ecart*Math.min(1,dt*5);m.g.rotation.y+=tourne;
-  const haut=sol(m.x,m.z)+m.t.vole+Math.sin(m.anim*2.4)*.45;
-  m.y=m.y===undefined||Math.abs(haut-m.y)>25?haut:m.y+(haut-m.y)*Math.min(1,dt*3);
+  if(!m.centre){m.centre={x:m.x,z:m.z};m.sens=Math.random()<.5?1:-1;m.angle=hasard(0,6.283);m.cap=m.angle+m.sens*1.57;m.v=0;m.attente=hasard(1.5,3);passer(m,"tourne")}
+  if(chasse&&!m.alerte&&d<40)crier(m);m.alerte=chasse;m.temps+=dt;
+  const rapide=difficulte().vit,pointe=m.t.vit*(m.boss?2:2.1)*rapide,braque=(m.boss?1.3:1.9)*rapide,avant=m.g.rotation.y;
+  let hauteur=m.t.vole,nx=m.x,nz=m.z;
+  if(!chasse&&m.etat!=="tourne"&&m.etat!=="monte")passer(m,"monte");
+  if(m.etat==="tourne"||m.etat==="monte"){
+    /* il avance toujours dans le sens où il regarde, en grands cercles, et penche dans ses virages */
+    const centre=chasse?J:m.centre,rayon=chasse?(m.boss?19:13):9,dx=m.x-centre.x,dz=m.z-centre.z,loin=Math.hypot(dx,dz)||1;
+    const a=Math.atan2(dx,dz)+m.sens*.75,tx=centre.x+Math.sin(a)*rayon,tz=centre.z+Math.cos(a)*rayon,veut=Math.atan2(tx-m.x,tz-m.z);
+    m.cap+=Math.max(-braque*dt,Math.min(braque*dt,angle(veut-m.cap)));
+    m.v=lisse(m.v,pointe*(chasse?1:.6),Math.min(1,dt*1.6));
+    nx+=Math.sin(m.cap)*m.v*dt;nz+=Math.cos(m.cap)*m.v*dt;
+    if(m.etat==="monte"&&m.temps>1.2)passer(m,"tourne");
+    if(chasse&&!sauf&&m.etat==="tourne"){
+      m.attente-=dt*rapide;
+      if(m.attente<=0&&d<32){
+        if(Math.random()<.35){passer(m,"pique");m.touche=false;m.duree=Math.max(1.6,Math.min(2.8,d*2/pointe));
+          const vx=(J.x-m.x)/(d||1),vz=(J.z-m.z)/(d||1);m.p0={x:m.x,y:m.y,z:m.z};m.p2={x:J.x+vx*13,z:J.z+vz*13};cri(m,"attack",.9)}
+        else passer(m,"vise");
+      }
+    }
+  }else if(m.etat==="vise"||m.etat==="souffle"){
+    /* il freine, se redresse face à sa proie, inspire, puis crache */
+    m.v=lisse(m.v,0,Math.min(1,dt*2.5));
+    nx+=Math.sin(m.cap)*m.v*dt;nz+=Math.cos(m.cap)*m.v*dt;
+    m.cap+=angle(Math.atan2(J.x-m.x,J.z-m.z)-m.cap)*Math.min(1,dt*(m.etat==="vise"?3.5:1.4));
+    if(m.etat==="vise"&&m.temps>.95){
+      passer(m,"souffle");cri(m,"attack",1);
+      m.boulet=m.boss&&Math.random()<.4;m.rafale=m.boulet?3:0;m.delaiBoule=.1;m.brule=0;m.bruit=0;
+      const vx=(J.x-m.x)/(d||1),vz=(J.z-m.z)/(d||1);m.mire=new THREE.Vector3(J.x-vx*4,(J.y||0)+.3,J.z-vz*4);
+    }else if(m.etat==="souffle"){
+      if(m.boulet){m.delaiBoule-=dt;if(m.rafale>0&&m.delaiBoule<=0){m.rafale--;m.delaiBoule=.3;cracher(m)}}
+      else cracherFlammes(m,dt,sauf);
+      if(m.temps>(m.boulet?1.2:m.boss?2.4:1.6)){passer(m,"monte");m.attente=hasard(2.5,4.5)*(m.boss?.7:1);if(Math.random()<.4)m.sens=-m.sens}
+    }
+  }else if(m.etat==="pique"){
+    /* il fond sur sa proie, griffes en avant, puis redresse */
+    m.avance=Math.min(1,m.temps/m.duree);const q=m.avance,r=1-q,bas=sol(J.x,J.z)+(m.boss?2.2:1.2);
+    /* la courbe passe par le chasseur à mi-chemin */
+    const cx=2*J.x-(m.p0.x+m.p2.x)/2,cz=2*J.z-(m.p0.z+m.p2.z)/2,haut2=sol(m.p2.x,m.p2.z)+m.t.vole,cy=2*bas-(m.p0.y+haut2)/2;
+    nx=r*r*m.p0.x+2*r*q*cx+q*q*m.p2.x;nz=r*r*m.p0.z+2*r*q*cz+q*q*m.p2.z;
+    hauteur=r*r*m.p0.y+2*r*q*cy+q*q*haut2;
+    if(Math.hypot(nx-m.x,nz-m.z)>.01)m.cap=Math.atan2(nx-m.x,nz-m.z);
+    m.v=Math.hypot(nx-m.x,nz-m.z)/Math.max(dt,.001);
+    if(!m.touche&&!sauf&&Math.hypot(nx-J.x,nz-J.z)<m.t.r+1.1&&Math.abs(hauteur-(J.y||0)-(J.h||0)-1)<2.4&&J.invu<=0){
+      m.touche=true;J.invu=.5;J.vie-=m.deg*Math.max(.25,1-s.stats.resist*.015);degatsFlash=.8;son("blesse",.7)}
+    if(q>=1){passer(m,"monte");m.attente=hasard(2,4);m.v=pointe}
+  }
+  const c=Math.hypot(nx,nz),lim=BASE+m.t.r;if(c<lim&&c>0){nx*=lim/c;nz*=lim/c}
+  if(c>RAYON){nx*=RAYON/c;nz*=RAYON/c}
+  m.x=nx;m.z=nz;
+  if(m.etat==="pique")m.y=Math.max(hauteur,sol(m.x,m.z)+1);
+  else{const haut=sol(m.x,m.z)+hauteur+Math.sin(m.anim*1.3)*.35;m.y=m.y===undefined||Math.abs(haut-m.y)>25?haut:m.y+(haut-m.y)*Math.min(1,dt*1.8)}
+  m.g.rotation.y=m.cap;
+  m.regard=Math.max(-.25,Math.min(.8,Math.atan2(m.y+m.t.haut*.7-(J.y||0)-1.3,Math.hypot(J.x-m.x,J.z-m.z))));
   m.g.position.set(m.x,m.y,m.z);
   m.g.visible=d<QUALITES[niveauQ].vue+25||m.boss;
-  animerDragon(m,dt,chasse?m.sens*(m.boss?.42:.6):tourne/Math.max(dt,.001));
+  animerDragon(m,dt,angle(m.cap-avant)/Math.max(dt,.001));
   m.barre.visible=m.g.visible&&m.colere;
   m.barre.position.set(m.x,m.y+m.t.haut+.5,m.z);m.barre.quaternion.copy(cam.quaternion);
   const f=Math.max(.001,m.pv/m.max);m.jauge.scale.x=f;m.jauge.position.x=(f-1)/2;
-  /* le souffle de feu : une boule, trois pour le Dragon mutant */
-  m.feu-=dt;
-  if(chasse&&!sauf&&d<34&&m.feu<=0){
-    m.frappe=0;m.rafale=m.boss?3:1;m.delaiBoule=.3;m.feu=(m.boss?2.4:3.2)/difficulte().vit;cri(m,"attack",.9);
+}
+/* le jet de flammes : il part de la gueule et court après le chasseur, on l'évite en se déplaçant */
+/* une langue de feu : des volutes irrégulières, pas un rond */
+const txFlamme=texture(128,g=>{for(let i=0;i<42;i++){const a=Math.random()*6.283,d=Math.pow(Math.random(),.7)*40,x=64+Math.cos(a)*d,y=64+Math.sin(a)*d,r=hasard(8,24)*(1-d/90);
+  const f=g.createRadialGradient(x,y,0,x,y,r);f.addColorStop(0,"rgba(255,255,255,.75)");f.addColorStop(.55,"rgba(255,255,255,.32)");f.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=f;g.fillRect(0,0,128,128)}});
+const jets=[],reserve=[],JAUNE=new THREE.Color(0xfff0a0),ORANGE=new THREE.Color(0xff6a00),ROUGE=new THREE.Color(0x9a1800),FUMEE=new THREE.Color(0x2a2220);
+function cracherFlammes(m,dt,sauf){
+  m.g.updateMatrixWorld(true);
+  const bouche=m.g.userData.dragon.gueule.getWorldPosition(new THREE.Vector3()),but=new THREE.Vector3(J.x,(J.y||0)+(J.h||0)+.6,J.z);
+  const ecart=but.sub(m.mire),l=ecart.length();if(l>0)m.mire.addScaledVector(ecart,Math.min(1,(m.boss?6:4.5)*difficulte().vit*dt/l));
+  const dir=m.mire.clone().sub(bouche),portee=Math.min(36,dir.length()+4),gros=m.boss?1.8:1,vite=26;dir.normalize();
+  const n=Math.min(9,Math.ceil(dt*130));
+  for(let i=0;i<n;i++){
+    /* un cœur lumineux près de la gueule, puis des volutes qui virent au rouge et à la fumée */
+    const coeur=i%2===0,s_=reserve.pop()||halo(0xff7a10,1,false);s_.material.map=txFlamme;s_.material.blending=coeur?THREE.AdditiveBlending:THREE.NormalBlending;
+    s_.material.rotation=hasard(0,6.283);s_.scale.setScalar(.01);s_.position.copy(bouche).addScaledVector(dir,i/n*vite*dt);scene.add(s_);
+    const v=dir.clone().multiplyScalar(vite*hasard(.82,1.12)),ouvre=gros*(coeur?.6:1.7);v.x+=hasard(-ouvre,ouvre);v.y+=hasard(-ouvre*.7,ouvre);v.z+=hasard(-ouvre,ouvre);
+    jets.push({s:s_,v,age:0,vie:portee/vite*hasard(coeur?.55:.85,coeur?.9:1.2),gros,coeur,taille:hasard(.7,1.3),tourne:hasard(-5,5)});
   }
-  if(m.rafale>0){
-    m.delaiBoule-=dt;
-    if(m.delaiBoule<=0){m.rafale--;m.delaiBoule=.25;cracher(m)}
+  m.bruit-=dt;if(m.bruit<=0&&ac){m.bruit=.22;son("arme8_0",Math.max(.08,.55-bouche.distanceTo(cam.position)/70),{ton:.5,varie:.2})}
+  /* brûlure : quand le chasseur est dans le jet */
+  m.brule-=dt;
+  const px=J.x-bouche.x,py=(J.y||0)+(J.h||0)+1.1-bouche.y,pz=J.z-bouche.z,t=px*dir.x+py*dir.y+pz*dir.z;
+  if(!sauf&&m.brule<=0&&t>0&&t<Math.min(portee,m.temps*vite)&&Math.hypot(px-dir.x*t,py-dir.y*t,pz-dir.z*t)<gros*(.6+t*.05)){
+    m.brule=.28;J.vie-=m.deg*.3*Math.max(.25,1-s.stats.resist*.015);degatsFlash=.6;son("blesse",.45)}
+}
+function animerJets(dt){
+  for(let i=jets.length-1;i>=0;i--){
+    const j=jets[i];j.age+=dt;const q=j.age/j.vie,s_=j.s;
+    if(q>=1){scene.remove(s_);reserve.push(s_);jets.splice(i,1);continue}
+    s_.position.addScaledVector(j.v,dt);
+    const y=sol(s_.position.x,s_.position.z)+.25;if(s_.position.y<y){s_.position.y=y;j.v.y=Math.abs(j.v.y)*.15}
+    s_.scale.setScalar((.3+q*(j.coeur?1.1:2.1))*j.gros*j.taille);s_.material.rotation+=j.tourne*dt;j.v.y+=q*q*9*dt;
+    if(j.coeur)s_.material.color.copy(JAUNE).lerp(ORANGE,q);
+    else if(q<.75)s_.material.color.copy(ORANGE).lerp(ROUGE,q*q*1.7);else s_.material.color.copy(ROUGE).lerp(FUMEE,(q-.75)*4);
+    /* tout près des yeux, on voit à travers */
+    s_.material.opacity=(1-q*q*q*q)*Math.max(.4,Math.min(1,s_.position.distanceTo(cam.position)/9));
   }
 }
 function cracher(m){
   m.g.updateMatrixWorld(true);const{x,y,z}=m.g.userData.dragon.gueule.getWorldPosition(new THREE.Vector3());
   const v=new THREE.Vector3(J.x-x,(J.y||0)+(J.h||0)+1.1-y,J.z-z).normalize().multiplyScalar(m.boss?17:14);
   const g=new THREE.Group();g.position.set(x,y,z);
-  const c=new THREE.Mesh(gBoule,coeurFeu);c.scale.setScalar(m.boss?.38:.24);g.add(c,halo(0xff6a10,m.boss?1.9:1.2,true),halo(0xff2a00,m.boss?2.6:1.7,true));
+  const c=new THREE.Mesh(gBoule,coeurFeu);c.scale.setScalar(m.boss?.38:.24);const h1=halo(0xff6a10,m.boss?1.6:1.1,true),h2=halo(0xff3000,m.boss?2.3:1.6,false);
+  h1.material.map=h2.material.map=txFlamme;h2.material.rotation=hasard(0,6);g.add(h2,c,h1);
   scene.add(g);boules.push({g,v,deg:m.deg,t:4,fumee:0,gros:m.boss});
   if(ac)son("arme8_0",Math.max(.1,.6-Math.hypot(x-J.x,z-J.z)/60),{ton:.65});
 }
 function eteindre(i){const b=boules[i];scene.remove(b.g);b.g.children.forEach(o=>{if(o.isSprite)o.material.dispose()});boules.splice(i,1)}
 function volerFeu(dt,sauf){
+  animerJets(dt);
   for(let i=boules.length-1;i>=0;i--){
     const b=boules[i],p=b.g.position;b.t-=dt;p.addScaledVector(b.v,dt);
     b.fumee-=dt;if(b.fumee<=0){b.fumee=.05;gerbe(p.x,p.y,p.z,0xff8a20,1,.6,b.gros?.7:.45)}
@@ -1573,7 +1694,7 @@ function peupler(){
   if(chefAttendu()&&!alpha){alpha=ajouter(zone().chef,ARENE.x,ARENE.z);alpha.y=sol(ARENE.x,ARENE.z);alpha.g.position.y=alpha.y;dire(TYPES[zone().chef].nom+" est apparu dans son arène, au nord !",4)}
 }
 function voyager(i){
-  s.ici=i;while(boules.length)eteindre(0);monstres.slice().forEach(retirer);cadavres.forEach(c=>scene.remove(c.g));cadavres=[];butins.forEach(x=>scene.remove(x.m));butins=[];
+  s.ici=i;while(boules.length)eteindre(0);jets.splice(0).forEach(j=>{scene.remove(j.s);reserve.push(j.s)});monstres.slice().forEach(retirer);cadavres.forEach(c=>scene.remove(c.g));cadavres=[];butins.forEach(x=>scene.remove(x.m));butins=[];
   Object.assign(J,{x:0,z:3,yaw:Math.PI,pitch:-.08,vie:vieMax(),end:endMax(),balles:arme().charg,rech:0});
   appliquerZone();peupler();sauver();
 }
@@ -2192,7 +2313,7 @@ function deplacer(o,dx,dz,r){
 function mourir(){
   s.sac=s.sac.map(n=>Math.floor(n/2));sauver();
   Object.assign(J,{x:0,z:3,yaw:Math.PI,vie:vieMax(),balles:arme().charg,rech:0});
-  while(boules.length)eteindre(0);
+  while(boules.length)eteindre(0);jets.splice(0).forEach(j=>{scene.remove(j.s);reserve.push(j.s)});
   for(const m of monstres){m.colere=false;if(m===alpha){m.pv=m.max}}
   ouvrir(`<h2>Tu es tombé</h2><p>Tu te réveilles à la base. La moitié de ton sac est perdue.</p>${bouton("fermer","Repartir",false,"go")}`);
 }

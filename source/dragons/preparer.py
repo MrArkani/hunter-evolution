@@ -100,28 +100,43 @@ for n,o in O.items():
         if x>D[u]:continue
         for v,w in adj[u].items():
             if x+w<D[v]:D[v]=x+w;heapq.heappush(h,(x+w,v))
+    cx=o['cx'];EPAULE={};POIGNET={};LOIN={}
+    for side,l in((-1,'aileG'),(1,'aileD')):
+        EPAULE[side]=o['sh'];POIGNET[side]=o['el']
+        dxs=sorted(abs(p[0]-cx) for p,l_ in pts if l_==l);LOIN[side]=dxs[int(len(dxs)*.99)]
     W=[]
     for i,(p,l) in enumerate(pts):
         x,y,z=p;a,b,w=0,0,0
         if l!='corps':
-            g=1 if l=='aileG' else 3;dx=abs(x-o['cx'])
-            e=doux(o['el'][0]-.3,o['el'][0]+.3,dx)*(1-doux(o['el'][1]-.3,o['el'][1],y) if n=='rouge' else 1);f=doux(0,.45,D[i])
-            W.append({0:1-f,g:f*(1-e),g+1:f*e});continue
+            g=1 if l=='aileG' else 5;side=-1 if l=='aileG' else 1
+            sh,wr,far=EPAULE[side],POIGNET[side],LOIN[side];dx=abs(x-o['cx'])
+            if dx<=wr[0]:
+                ab=(wr[0]-sh[0],wr[1]-sh[1])
+                t=max(0,min(1,((dx-sh[0])*ab[0]+(y-sh[1])*ab[1])/(ab[0]**2+ab[1]**2)));u=2*t
+                u+=doux(wr[0]-.3,wr[0],dx)*(2-u)
+            else:u=2+2*min(1,(dx-wr[0])/(far-wr[0]))
+            f=doux(0,.45,D[i]);q={0:1-f}
+            k=min(3,int(u))
+            e=[doux(.65,1.35,u),doux(1.65,2.35,u),doux(2.65,3.35,u)]
+            parts=[1-e[0],e[0]*(1-e[1]),e[0]*e[1]*(1-e[2]),e[0]*e[1]*e[2]]
+            for j in range(4):
+                if parts[j]>0:q[g+j]=f*parts[j]
+            W.append(q);continue
         else:
             dq,s,L=lelong(p,o['queue'])
             if o['estqueue'](x,y,z) and dq<.75:
                 u=s/L*3
-                if u<.45:a,b,w=0,8,doux(0,.45,u)
-                elif u<1.3:a,b,w=8,9,doux(.8,1.3,u)
-                else:a,b,w=9,10,doux(1.7,2.3,u)
-            elif o['tete'](x,y,z):a,b,w=7,7,0
+                if u<.45:a,b,w=0,12,doux(0,.45,u)
+                elif u<1.3:a,b,w=12,13,doux(.8,1.3,u)
+                else:a,b,w=13,14,doux(1.7,2.3,u)
+            elif o['tete'](x,y,z):a,b,w=11,11,0
             elif z>o['zcou'] and y>o['ycou']-.25 and abs(x-o['cx'])<1:
                 c=o['cou']
-                if y<c[1][1]-.15:a,b,w=0,5,doux(c[0][1]-.25,c[0][1]+.25,y)
-                elif y<c[2][1]-.35:a,b,w=5,6,doux(c[1][1]-.15,c[1][1]+.15,y)
-                else:a,b,w=6,7,doux(c[2][1]-.35,c[2][1],y)
+                if y<c[1][1]-.15:a,b,w=0,9,doux(c[0][1]-.25,c[0][1]+.25,y)
+                elif y<c[2][1]-.35:a,b,w=9,10,doux(c[1][1]-.15,c[1][1]+.15,y)
+                else:a,b,w=10,11,doux(c[2][1]-.35,c[2][1],y)
             elif y<o['yp']+.15 and o['patte'](x,y,z):
-                os_=12 if n=='rouge' and z>0 else 11
+                os_=16 if n=='rouge' and z>0 else 15
                 a,b,w=0,os_,doux(0,.45,o['yp']+.15-y)
         q={a:1-w};q[b]=q.get(b,0)+w;W.append(q)
     principal=morceaux[0]
@@ -141,13 +156,36 @@ for n,o in O.items():
         t=sorted(q.items(),key=lambda kv:-kv[1])[:2]
         if len(t)<2:t.append((t[0][0],0))
         W[i]=(t[0][0],t[1][0],round(t[1][1]/max(1e-9,t[0][1]+t[1][1])*255))
-    U=d['uv'];print(n,N,len(I)//3,'uv',min(U),max(U),{k:sum(1 for r in rep if W[r][1]==k) for k in range(13)})
+    U=d['uv'];print(n,N,len(I)//3,'uv',min(U),max(U),{k:sum(1 for r in rep if W[r][1]==k) for k in range(17)})
     buf=struct.pack('<II',N,len(I))
     buf+=struct.pack('<%dh'%(3*N),*[round(v*5000) for v in P])
     buf+=struct.pack('<%dH'%(2*N),*[round(max(0,min(1,v))*65535) for v in U])
     buf+=struct.pack('<%dH'%len(I),*I)
     buf+=bytes(v for r in rep for v in W[r])
     open(n+'.bin','wb').write(buf)
-    C=[(.6,.6,.6),(1,.2,.2),(1,.7,.2),(.2,.4,1),(.2,.9,1),(1,1,.2),(.2,.8,.2),(1,.3,1),(.5,.1,.6),(.9,.9,.9),(.1,.1,.1),(.6,.4,.2),(0,.4,.3)]
+    import numpy as np
+    rig={}
+    for side,l,g in((-1,'aileG',1),(1,'aileD',5)):
+        V=np.array([p for p,l_ in pts if l_==l]);n_=np.linalg.svd(V-V.mean(0))[2][2]
+        def prof(x,y):
+            near=V[(abs(V[:,0]-x)<.2)&(abs(V[:,1]-y)<.2)]
+            return float(np.median(near[:,2])) if len(near) else float(V[:,2].mean())
+        sx,sy=cx+side*o['sh'][0],o['sh'][1];wx,wy=cx+side*o['el'][0],o['el'][1]
+        far=V[np.argsort(-abs(V[:,0]-cx))[:max(8,len(V)//40)]].mean(0)
+        P0=np.array([sx,sy,prof(sx,sy)]);P2=np.array([wx,wy,prof(wx,wy)]);J_=[P0,(P0+P2)/2,P2,(P2+far)/2,far]
+        segs=[]
+        for k in range(4):
+            d_=J_[k+1]-J_[k];d_/=np.linalg.norm(d_)
+            S=np.array([pts[i][0] for i in range(len(pts)) if pts[i][1]==l and (W[i][0]==g+k)])
+            m_=(S.mean(0) if len(S) else V.mean(0))-(J_[k]+J_[k+1])/2
+            c=np.cross(n_,d_);c/=np.linalg.norm(c)
+            if k==3:
+                if np.dot(c,segs[2][1])<0:c=-c
+            elif np.dot(c,m_)<0:c=-c
+            segs.append([[round(float(v),3) for v in d_],[round(float(v),3) for v in c]])
+        rig[side]={'os':[[round(float(v),3) for v in q] for q in J_[:4]],'seg':segs}
+        print(n,l,rig[side])
+    json.dump([rig[-1],rig[1]],open(n+'.ailes.json','w'),separators=(',',':'))
+    C=[(.6,.6,.6),(1,0,0),(1,.6,0),(1,1,0),(0,1,0),(0,1,1),(0,.4,1),(.6,0,1),(1,0,1),(.5,.1,.1),(.1,.5,.1),(.1,.1,.5),(.9,.9,.9),(.3,.3,.3),(0,0,0),(.6,.4,.2),(0,.4,.3)]
     d['col']=[c for r in rep for c in [tuple(C[W[r][0]][j]*(1-W[r][2]/255)+C[W[r][1]][j]*W[r][2]/255 for j in range(3))] for c in c]
     json.dump(d,open(n+'_seg.json','w'))

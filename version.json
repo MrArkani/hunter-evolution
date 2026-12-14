@@ -1,10 +1,10 @@
 {
-  "version": 23,
-  "taille": 4510109,
-  "sha256": "0bf1d1861db9dba3fae191a74ca5106dbe90a62ec28bf6ead23a09f4ffe23b67",
+  "version": 24,
+  "taille": 4519970,
+  "sha256": "76957a54a3b08d8d028f0f7dc0ba7ae65181ae09278a0d2559d66ae0b0be5e87",
   "nouveautes": [
-    "Deux nouveaux dragons en 3D, beaucoup plus réalistes : le Dragon mutant rouge et le Drake bleu",
-    "Ils battent des ailes, planent, crachent le feu et tombent quand tu les bats"
+    "Dragons animés comme dans un vrai jeu : ailes qui se plient, virages penchés",
+    "Ils s'arrêtent pour cracher un jet de flammes (bouge pour l'éviter) et attaquent en piqué"
   ],
   "lanceur": {
     "taille": 225264,
