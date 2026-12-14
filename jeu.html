@@ -4561,7 +4561,7 @@ async function codeDe(sig,dh){
   return[...h.slice(0,10)].map(x=>ALPHABET[x%ALPHABET.length]).join("");
 }
 /* numéros spéciaux : un surnom affiché à la place du vrai code, qui reste celui qui sert aux messages et à l'invitation */
-const SPECIAUX={HRFKYTF7AY:"0000000001",MY4ZAYXKVS:"0000000002"};
+const SPECIAUX={"48EENS5TGY":"0000000000",HRFKYTF7AY:"0000000001",MY4ZAYXKVS:"0000000002"};
 const joli=c=>{c=SPECIAUX[c]||c;return c.slice(0,5)+"-"+c.slice(5)};
 const SIGN={name:"ECDSA",namedCurve:"P-256"},ECH={name:"ECDH",namedCurve:"P-256"},H={name:"ECDSA",hash:"SHA-256"};
 async function identite(){
