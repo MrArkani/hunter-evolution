@@ -290,6 +290,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
   .tel .eclat i{width:18px;height:30px}.tel .eclat{padding:6px;gap:2px}.tel .chances{font-size:10px;line-height:1.3;min-height:40px}
   .tel .accueil nav button{font-size:18px;padding:4px 10px 2px 0}.tel .accueil nav .principal-btn{font-size:26px;padding:5px 30px 2px 16px}
 }
+.signature{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 </style>
 <div id="jeu">
 <div id="scene"></div>
@@ -2951,7 +2952,7 @@ function accueil(){
   ecranPrincipal(`<div class="logo"><h1><span>Hunter</span><b>Evolution</b></h1><div class="signature">Un jeu créé par <strong>MrArkani</strong></div><p>${zone().nom}</p></div>
   <nav>${bouton("jouer",commence?"Continuer":"Jouer",false,"principal-btn")}${commence&&!test?bouton("effacer","Nouvelle partie"):""}${bouton("grimoire","Grimoire")}${bouton("collection","Invocations")}${bouton("profil","Profil et inventaire")}${bouton("zones","Carte du monde")}${bouton("reglages","Réglages")}${bouton("aide","Comment jouer")}${MOBILE?"":bouton("quitter","Quitter le jeu")}</nav>
   <div class="difficulte" role="group" aria-label="Difficulté">${Object.entries(MODES).map(([k,m])=>`<button type="button" class="${difficulte()===m?"actif":""}" data-a="d:${k}" aria-pressed="${difficulte()===m}">${m.nom}</button>`).join("")}<small>${difficulte().detail}</small></div>
-  <div class="fiche"><div class="niveau"><small>Niv.</small>${s.niv}</div><div class="details"><strong>${test?"MODE TEST (F8 pour quitter)":s.nom?propre(s.nom):s.chapitre>=10?"Légende":s.boss?"Tueur d'Alpha":"Chasseur"}</strong><span>${ARMES[s.arme].nom} · ${argent(s.argent)}</span><div class="barre"><i style="width:${xp}%"></i></div></div></div>
+  <div class="fiche"><div class="niveau"><small>Niv.</small>${s.niv}</div><div class="details"><strong>${test?(MOBILE?"MODE TEST (rien n'est enregistré)":"MODE TEST (F8 pour quitter)"):s.nom?propre(s.nom):s.chapitre>=10?"Légende":s.boss?"Tueur d'Alpha":"Chasseur"}</strong><span>${ARMES[s.arme].nom} · ${argent(s.argent)}</span><div class="barre"><i style="width:${xp}%"></i></div></div></div>
   <div class="braises" aria-hidden="true">${Array.from({length:28},()=>`<i style="left:${hasard(35,100).toFixed(1)}%;animation-duration:${hasard(5,11).toFixed(1)}s;animation-delay:-${hasard(0,11).toFixed(1)}s;--d:${hasard(-60,60).toFixed(0)}px;--t:${hasard(2,4).toFixed(1)}px"></i>`).join("")}</div>`);
 }
 function decors(){
@@ -2973,6 +2974,13 @@ function pause(){
   contenu.className="pause";
 }
 let confirmeEffacer=false;
+/* sans clavier, le mode test (F8 sur PC) s'ouvre en touchant cinq fois de suite « Un jeu créé par MrArkani » */
+let secrets=[];
+contenu.addEventListener("click",e=>{
+  if(!e.target.closest(".signature"))return;
+  const t=e.timeStamp;if(t-(secrets[secrets.length-1]||0)>4000)secrets=[];secrets.push(t);
+  if(secrets.length>=5){secrets=[];initAudio();basculerTest();son("niveau",.35,{echo:.5,varie:0})}
+});
 contenu.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   const[a,v]=(b.dataset.a||"").split(":");
