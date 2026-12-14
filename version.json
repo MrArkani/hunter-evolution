@@ -1,11 +1,9 @@
 {
-  "version": 63,
-  "taille": 18313086,
-  "sha256": "3be059f36914f40ebf4174212f756d7188abb85375627cb12582e7b0ff146d34",
+  "version": 64,
+  "taille": 18313264,
+  "sha256": "a9d9df1379c6037e8ca1b2ba8e8049cd24718547837f7a624ab2d6c48fdff56c",
   "nouveautes": [
-    "L'entrée de l'éditeur ne se voit plus sur l'écran de bêta.",
-    "Le bouton du lanceur indique « Bêta fermée » quand on n'a pas accès.",
-    "Les bulles ne surgissent plus pendant qu'on marche : elles restent quelques secondes, seulement quand on voit le personnage."
+    "Alt+F4 ferme de nouveau le jeu, même sur l'écran de la bêta et pendant l'intro"
   ],
   "lanceur": {
     "taille": 555227,

@@ -3346,6 +3346,8 @@ function basculerTest(){
   }else{test=false;s=JSON.parse(vraiePartie)}
   voyager(s.ici);accueil();dire(test?"Mode test : tout est débloqué":"Retour à ta vraie partie",3);
 }
+/* Alt+F4 doit toujours fermer le jeu : aucun écran (intro, barrière de la bêta…) ne doit le retenir */
+addEventListener("keydown",e=>{if(e.altKey&&e.code==="F4")e.stopImmediatePropagation()},true);
 addEventListener("keydown",e=>{
   if(e.code==="Escape")dernierEchap=performance.now();
   if(attente){e.preventDefault();if(!e.repeat)assigner(e);return}
@@ -3380,7 +3382,7 @@ addEventListener("keydown",e=>{
   /* si la souris s'est libérée (fréquent avec deux écrans), la première touche la reprend */
   if(e.code!=="Escape")capturer();
   touches[e.code]=true;
-  if(est(e,"tirer")||est(e,"sauter")||e.code==="Space"||e.code.startsWith("Arrow")||e.code==="Tab"||e.code.startsWith("Alt"))e.preventDefault();
+  if(est(e,"tirer")||est(e,"sauter")||e.code==="Space"||e.code.startsWith("Arrow")||e.code==="Tab")e.preventDefault();
   if(dedans)return;
   if(est(e,"recharger"))recharger();
   if(est(e,"sauter")&&!e.repeat)sauter();
