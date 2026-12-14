@@ -1,11 +1,9 @@
 {
-  "version": 32,
-  "taille": 13278316,
-  "sha256": "a524096ea27925344876269f5c4683be96f15f2d846015a668d3b86484682ebd",
+  "version": 33,
+  "taille": 13278335,
+  "sha256": "6e9db716f19dc5eb0b97768be777b9befb135a78a1d1df7db015309bbe38b3c9",
   "nouveautes": [
-    "Des pouvoirs tous différents : cube maudit, téléportation, monde à l'envers, trou noir…",
-    "Aussi : séisme, météores, rapetissement, désarmement, apesanteur, et bien d'autres",
-    "Le Grimoire les explique tous"
+    "Grimoire : histoires mises à jour avec les nouveaux pouvoirs"
   ],
   "lanceur": {
     "taille": 128601,
