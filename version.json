@@ -1,11 +1,9 @@
 {
-  "version": 58,
-  "taille": 17176174,
-  "sha256": "fa89ad98f456f2a9b9b4feec0f11f19e524cb4293bc294d7a184bc88c0a60afe",
+  "version": 59,
+  "taille": 17176322,
+  "sha256": "a9d2acf8d1475f43f708f616687821e73c3d4be1446a0b6cd1c22f64bcd6dbac",
   "nouveautes": [
-    "Nouvelle histoire d'introduction : la nuit de la météorite",
-    "Des voix différentes et plus naturelles pour chaque personnage",
-    "Les bulles des personnages restent affichées tant que tu es près d'eux"
+    "« Nouvelle partie » toujours visible dans les réglages, et elle relance l'histoire du début"
   ],
   "lanceur": {
     "taille": 554315,

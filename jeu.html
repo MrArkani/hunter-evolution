@@ -3046,7 +3046,7 @@ function reglages(){
   ouvrir(`<header><h2>Réglages</h2><span>${origine==="accueil"?"":"Partie en pause"}</span></header>
     <div class="milieu"><nav>${Object.entries(ONGLETS).map(([k,n])=>`<button type="button" data-a="t:${k}" class="${ongletR===k?"actif":""}">${n}</button>`).join("")}</nav>
     <div id="corps" data-o="${ongletR}">${corps}</div></div>
-    <footer>${origine!=="jeu"&&!test&&(s.niv>1||s.xp>0||s.argent>0||remplissage()>0)?bouton("effacer","Nouvelle partie"):""}${bouton("defaut","Réglages par défaut")}${bouton("principal","Menu principal")}${bouton("retour",origine==="jeu"?"Reprendre la partie":"Retour",false,"go")}</footer>`);
+    <footer>${origine!=="jeu"&&!test?bouton("effacer","Nouvelle partie"):""}${bouton("defaut","Réglages par défaut")}${bouton("principal","Menu principal")}${bouton("retour",origine==="jeu"?"Reprendre la partie":"Retour",false,"go")}</footer>`);
   dansReglages=true;contenu.className="menu";panneau.classList.add("flou");
   if(memeOnglet)$("corps").scrollTop=defile;
 }
@@ -3299,7 +3299,10 @@ contenu.addEventListener("click",e=>{
   else if(a==="effacer"){
     initAudio();
     if(!confirmeEffacer){confirmeEffacer=true;b.textContent="Confirmer : tout effacer";return}
-    s=neuf();voyager(0);J.vie=vieMax();confirmeEffacer=false;demanderNom("jouer");
+    s=neuf();voyager(0);J.vie=vieMax();confirmeEffacer=false;sauver();
+    /* une nouvelle partie repart de zéro : histoire, présentations et discussions */
+    for(const k in fils)delete fils[k];parole=null;try{localStorage.removeItem(CLE_INTRO)}catch(e){}
+    ouvrirIntro();
   }
   else if(a==="fermer")fermer();
   else if(a==="d"){chroniques.effacer();R.mode=v;sauverReglages();monstres.slice().forEach(retirer);peupler();accueil()}
