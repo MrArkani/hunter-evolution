@@ -44,7 +44,7 @@ p{margin:0;color:var(--doux)}
 .onglets{display:flex;gap:6px;flex-wrap:wrap}
 .onglets .actif{border-color:var(--or);color:var(--or)}
 .ligne{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--carte);border-radius:6px;padding:7px 10px;font-variant-numeric:tabular-nums}
-.ligne>span{min-width:0}.ligne small{display:block;color:var(--doux)}
+.ligne>span{min-width:0}.ligne>span+span,.ligne>button{flex:none}.ligne small{display:block;color:var(--doux)}
 #champNom{font:600 24px Inter,sans-serif;padding:12px 14px;border-radius:8px;border:2px solid var(--or);background:var(--carte);color:var(--texte);text-align:center}
 .mannequin{display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-template-areas:"casque casque" "torse bras" "jambes jambes"}
 .piece{background:var(--carte);border:2px solid var(--trait);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center}
@@ -331,6 +331,35 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
   .tel .eclat i{width:18px;height:30px}.tel .eclat{padding:6px;gap:2px}.tel .chances{font-size:10px;line-height:1.3;min-height:40px}
   .tel .accueil nav button{font-size:18px;padding:4px 10px 2px 0}.tel .accueil nav .principal-btn{font-size:26px;padding:5px 30px 2px 16px}
 }
+.niveaux{display:flex;flex-direction:column;gap:6px;background:#ffffff0d;border-radius:12px;padding:8px 14px;text-align:left;margin-bottom:6px}
+.niveaux>div:first-child{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.niveaux small{font-size:12px;color:var(--doux)}
+.capacites{width:100%;border-collapse:collapse;font-size:12px}.capacites td{padding:2px 0;border-bottom:1px solid #ffffff14}.capacites td+td{text-align:right;padding-left:8px}.capacites b{color:#8dff9a}
+.entrainer{display:flex;gap:6px}.entrainer button{margin:0;padding:8px;flex:1}.bestioles small.niv{color:var(--or);font-size:10px}
+.forge .ligne b{color:#8dff9a}.forge .ligne b.casse{color:#ff6a5a}
+.articles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.article{display:flex;flex-direction:column;align-items:center;gap:3px;background:#0a0f16cc;border:1px solid color-mix(in srgb,var(--r) 55%,transparent);border-radius:12px;padding:8px}
+.article img{width:100%;aspect-ratio:4/3}.article img[hidden]{display:block!important;visibility:hidden}.article strong{font-size:14px;color:var(--r)}.article em{font-style:normal;font-size:12px}.article small{font-size:11px;color:var(--doux)}.article button{margin:auto 0 0;padding:8px}
+#contenu.armurerie,#contenu.forge{width:min(860px,100%)}
+#contenu.dialogue{width:min(620px,100%);height:100%;display:flex;flex-direction:column;gap:8px;min-height:0}
+.armurerie header,.forge header,.dialogue header{display:flex;align-items:center;justify-content:space-between;gap:10px}.armurerie header h2,.forge header h2,.dialogue header h2{margin:0}
+.armurerie header button,.forge header button,.dialogue header button{width:auto;margin:0;padding:8px 18px}
+.dialogue h2 small{font-size:13px;color:var(--doux);font-weight:400}
+.saisie{display:flex;gap:8px}.saisie input{flex:1;min-width:0;margin:0;font-size:16px}.saisie button{width:auto;margin:0;padding:8px 16px}
+.puces{display:flex;flex-wrap:wrap;gap:6px}.puces button{width:auto;margin:0;padding:6px 12px;font-size:13px}
+#corpsDial{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:6px}#corpsDial>*{flex:none}
+.bulle{max-width:90%;padding:8px 12px;border-radius:14px;font-size:14px;line-height:1.4;text-align:left;overflow-wrap:anywhere}
+.bulle.elle{align-self:flex-start;background:#ffffff14}.bulle.moi{align-self:flex-end;background:#3a5a8a88}.bulle b{color:var(--or);margin-right:4px}
+.casse{color:#ff6a5a}
+#jeu.tel.dedans #actions{padding-inline:180px 16px}
+.invitation{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}.invitation svg{width:min(190px,44vh);height:auto;border-radius:10px}
+.invitation div{display:flex;flex-direction:column;gap:8px;max-width:280px}.invitation code{user-select:text;-webkit-user-select:text;background:#0006;padding:8px;border-radius:8px;font-size:14px;overflow-wrap:anywhere}
+.invitation button{margin:0}.bouton-discord{display:block;text-align:center;background:#5865f2;color:#fff;text-decoration:none;font-weight:700;padding:12px;border-radius:10px}
+#actions button[hidden]{display:none}
+#jeu.dedans #viseur,#jeu.dedans #lunette,#jeu.dedans #etatJ,#jeu.dedans #droite>canvas,#jeu.dedans #bCarte,#jeu.dedans #feu,#jeu.dedans #bSaut,#jeu.dedans #bViser,#jeu.dedans #bRech,#jeu.dedans #munitions,#jeu.dedans #maux,#jeu.dedans #alerte,#jeu.dedans #voileMal,#jeu.dedans #degats,#jeu.dedans #bPerso{display:none}
+@media(max-height:500px){
+  .tel .articles{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}.tel .article img{width:80%}.tel #contenu.dialogue{gap:5px}.tel .bulle{font-size:13px;padding:6px 10px}.tel .puces button{padding:5px 9px;font-size:12px}
+  .tel #contenu.discord h2{margin:0}.tel .invitation svg{width:150px}
+}
 .signature{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 </style>
 <div id="jeu">
@@ -354,6 +383,10 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
   <div id="munitions" class="boite"></div>
   <button id="bPerso" type="button">Profil (I)</button>
   <button id="bMarchand" type="button" class="go">Marchand (E)</button>
+  <button id="bParler" type="button" hidden>Parler</button>
+  <button id="bEntrer" type="button" class="go" hidden>Entrer</button>
+  <button id="bService" type="button" class="go" hidden>Voir</button>
+  <button id="bSortir" type="button" hidden>Sortir</button>
 </div>
 <div id="panneau"><div id="contenu"></div></div>
 </div>
@@ -502,6 +535,44 @@ const RARETES=[
 const PIECES={casque:{nom:"Casque",icone:"⛑",bonus:"crit",par:.0075,texte:"coups critiques"},torse:{nom:"Torse",icone:"🦺",bonus:"pv",par:.05,texte:"points de vie"},
   bras:{nom:"Bras",icone:"💪",bonus:"deg",par:.03,texte:"dégâts"},jambes:{nom:"Jambes",icone:"🦵",bonus:"vit",par:.01,texte:"vitesse"}};
 const PROTECTION=.005,SAC_ARMURES=40;
+/* ---------- Plus de 200 armures ----------
+   56 familles × 4 pièces = 224 armures. Chaque famille a ses couleurs, sa forme et un petit bonus en plus ;
+   porter les quatre pièces d'une même famille double ce petit bonus. */
+const EMPLACEMENTS={casque:"Casque",torse:"Plastron",bras:"Gantelets",jambes:"Jambières"};
+const FAMILLES=[];
+[ /* par rareté, de Novice à Divin */
+ "du Bûcheron|du Trappeur|du Berger|du Pêcheur|du Fermier|du Guetteur|de l'Apprenti|du Voyageur|de la Clairière|du Sentier",
+ "du Sanglier|du Renard|de la Garnison|du Mineur|du Forestier|de la Rivière|du Corbeau|de la Milice|du Nomade",
+ "du Loup|du Faucon|de la Sentinelle|du Givre|des Sables|du Marais|du Lynx|de la Lune",
+ "du Lion|de l'Ours|du Soleil|de la Garde royale|de la Tempête|du Scorpion|des Ruines",
+ "du Glacier|de la Vipère|du Paladin|des Cristaux|de l'Aurore|du Cerf blanc",
+ "de l'Océan|du Volcan|de la Foudre|de l'Ombre|du Griffon|des Étoiles",
+ "du Titan|de la Wyverne|du Spectre|de l'Éclipse",
+ "de l'Alpha|du Kraken|de la Comète|du Néant",
+ "du Dragon ancien|du Phénix"
+].forEach((liste,r)=>liste.split("|").forEach(nom=>{
+  const n=FAMILLES.length,teinte=(n*137.5)%360,sombre=r>=6&&n%2===0;
+  const c1=new THREE.Color().setHSL(teinte/360,r<2?.25:.55,sombre?.22:r<2?.36:.46),c2=new THREE.Color().setHSL(((teinte+[30,180,200,150][n%4])%360)/360,r<2?.2:.65,sombre?.55:.68);
+  FAMILLES.push({nom,r,c1:c1.getHex(),c2:c2.getHex(),bonus:["crit","pv","deg","vit"][(n+r)%4],forme:n%6});
+}));
+const PAR_BONUS={crit:.0075,pv:.05,deg:.03,vit:.01},TEXTE_BONUS={crit:"coups critiques",pv:"points de vie",deg:"dégâts",vit:"vitesse"};
+/* chaque pièce monte du niveau 1 au niveau 10 (à la forge) : plus solide, plus protectrice, plus forte */
+const NIVEAU_PIECE=10;
+const nivP=p=>p.n||1;
+const solideDe=(p,n=nivP(p))=>Math.round(RARETES[p.r].solide*(1+.2*(n-1)));
+const protectionDe=(p,n=nivP(p))=>PROTECTION*RARETES[p.r].m*(1+.05*(n-1));
+const forceDe=(p,n=nivP(p))=>RARETES[p.r].m*(1+.1*(n-1));
+const PAR_NIVEAU=.005;/* dégâts et points de vie en plus, par niveau et par pièce */
+const prixNiveau=p=>Math.round(RARETES[p.r].prix*.3*nivP(p));
+const cassee=p=>!!RARETES[p.r].solide&&p.u>=solideDe(p);
+const abimee=p=>!!RARETES[p.r].solide&&p.u>0;
+const prixReparation=p=>abimee(p)?Math.max(10,Math.ceil(RARETES[p.r].prix*.5*Math.min(1,p.u/solideDe(p)))):0;
+const prixRevente=p=>Math.round(RARETES[p.r].prix*(cassee(p)?.5:1)+RARETES[p.r].prix*.15*nivP(p)*(nivP(p)-1)/2);
+/* la famille dont on porte les quatre pièces, ou -1 */
+const ensemble=()=>{const l=equipees();return l.length===4&&l[0][1].m!==undefined&&l.every(([,p])=>p.m===l[0][1].m)?l[0][1].m:-1};
+const bonusFamille=quoi=>{const t=equipees().reduce((t,[,p])=>t+(p.m!==undefined&&FAMILLES[p.m].bonus===quoi?PAR_BONUS[quoi]*.4*forceDe(p):0),0),e=ensemble();return e>=0&&FAMILLES[e].bonus===quoi?t*2:t};
+const texteFamille=p=>p.m===undefined?"":` · famille : ${pc(PAR_BONUS[FAMILLES[p.m].bonus]*.4*forceDe(p))} ${TEXTE_BONUS[FAMILLES[p.m].bonus]}`;
+
 const neuf=()=>({nom:"",inv:[],equip:{casque:null,torse:null,bras:null,jambes:null},niv:1,xp:0,argent:0,points:0,stats:Object.fromEntries(Object.keys(STATS).map(k=>[k,0])),armes:[0],arme:0,am:ARMES.map(()=>({deg:0,cad:0,rech:0,charg:0,crit:0})),sac:RESS.map(()=>0),grandSac:0,boss:false,chapitre:0,ici:0,invoc:{},allie:"",eclats:[0,0,0]});
 let s=neuf();
 try{const d=JSON.parse(localStorage.getItem(CLE));if(d&&d.niv){
@@ -524,9 +595,10 @@ function sauver(){if(test)return;try{localStorage.setItem(CLE,JSON.stringify(s))
 
 /* 100 PV au niveau 1, 100 000 au niveau 100 */
 const pvNiveau=n=>Math.round(100*Math.pow(1000,(n-1)/99));
-const equipees=()=>Object.entries(s.equip).filter(([,p])=>p);
-const bonusArmure=quoi=>equipees().reduce((t,[k,p])=>t+(PIECES[k].bonus===quoi?PIECES[k].par*RARETES[p.r].m:0),0);
-const protection=()=>Math.min(.85,equipees().reduce((t,[,p])=>t+PROTECTION*RARETES[p.r].m,0));
+/* les pièces portées qui protègent encore : une pièce cassée reste sur toi mais ne sert plus à rien avant réparation */
+const equipees=()=>Object.entries(s.equip).filter(([,p])=>p&&!cassee(p));
+const bonusArmure=quoi=>equipees().reduce((t,[k,p])=>t+(PIECES[k].bonus===quoi?PIECES[k].par*forceDe(p):0)+(quoi==="deg"||quoi==="pv"?PAR_NIVEAU*(nivP(p)-1):0),0)+bonusFamille(quoi);
+const protection=()=>Math.min(.85,equipees().reduce((t,[,p])=>t+protectionDe(p),0));
 const vieMax=()=>Math.round(pvNiveau(s.niv)*(1+s.stats.vie*.01)*(1+bonusArmure("pv")));
 const nombre=n=>Math.ceil(n).toLocaleString("fr-FR");
 const endMax=()=>100+s.stats.endur*10;
@@ -2278,18 +2350,18 @@ function blesser(degats,usure){
   for(const[k,p]of equipees()){
     const r=RARETES[p.r];if(!r.solide)continue;
     p.u+=usure;
-    if(p.u>=r.solide){s.equip[k]=null;J.vie=Math.min(J.vie,vieMax());son("douilles",.6);dire("Ton équipement "+PIECES[k].nom.toLowerCase()+" "+r.nom+" s'est brisé !",2.5);sauver()}
+    if(p.u>=solideDe(p)){p.u=solideDe(p);J.vie=Math.min(J.vie,vieMax());son("douilles",.6);dire(nomPiece(k,p)+" est cassé ! La forgeronne Brunhild peut le réparer.",3);sauver()}
   }
 }
 function tirerRarete(){let x=Math.random()*100;for(let i=0;i<RARETES.length;i++){x-=RARETES[i].chance;if(x<=0)return i}return 0}
-const nomPiece=(k,p)=>PIECES[k].nom+" "+RARETES[p.r].nom;
+const nomPiece=(k,p)=>(p.m===undefined?PIECES[k].nom+" "+RARETES[p.r].nom:EMPLACEMENTS[k]+" "+FAMILLES[p.m].nom)+(p.n>1?" niv. "+p.n:"");
 function recevoirPiece(k,r){
   const p={k,r,u:0};
   if(!s.equip[k]){s.equip[k]=p;J.vie=Math.min(vieMax(),J.vie+(PIECES[k].bonus==="pv"?pvNiveau(s.niv)*PIECES[k].par*RARETES[r].m:0));return" (équipé)"}
   s.inv.push(p);
   if(s.inv.length>SAC_ARMURES){
     /* sac plein : la pièce la moins rare est vendue */
-    const i=s.inv.reduce((m,q,i)=>q.r<s.inv[m].r?i:m,0),v=s.inv.splice(i,1)[0];s.argent+=RARETES[v.r].prix;return" (sac plein : "+nomPiece(v.k,v)+" vendu)";
+    const i=s.inv.reduce((m,q,i)=>q.r*100+nivP(q)<s.inv[m].r*100+nivP(s.inv[m])?i:m,0),v=s.inv.splice(i,1)[0];s.argent+=prixRevente(v);return" (sac plein : "+nomPiece(v.k,v)+" vendu)";
   }
   return" (rangé dans l'inventaire)";
 }
@@ -2343,7 +2415,9 @@ function gagnerXp(n){
 function tuer(m){
   const n=m.boss?0:m.t.xp>=28?2:1;
   for(let i=0;i<n;i++)lacherButin(tirage(),m.x+hasard(-.6,.6),m.z+hasard(-.6,.6));
-  gagnerXp(Math.round((m.boss?m.t.xp*(1+s.ici*2):m.t.xp*(1+s.ici*1.2))*difficulte().xp));
+  const gain=Math.round((m.boss?m.t.xp*(1+s.ici*2):m.t.xp*(1+s.ici*1.2))*difficulte().xp);
+  gagnerXp(gain);
+  if(compagnon&&compagnon.ko<=0&&gagnerXpCreature(compagnon.a.id,gain)){const c=compagnon;gerbe(c.x,c.y+1.2,c.z,RANGS[c.a.rang].c,24,3,.3);dire(c.a.nom+" passe niveau "+nivC(c.a.id)+" !",2.5)}
   if(m.boss){
     const faite=zone();
     for(let i=0;i<8;i++)lacherButin(3,m.x+hasard(-3,3),m.z+hasard(-3,3));
@@ -2712,7 +2786,7 @@ function boutique(){
     h+=`<p>Pour l'arme équipée : ${ARMES[s.arme].nom}</p>`+Object.entries(AMELIOS).map(([k,[n,d]])=>{const niv=s.am[s.arme][k];return ligne(`${n} ${niv}/5`,d,niv>=5?bouton("","Max",true):bouton("u:"+k,argent(prixAm(niv)),s.argent<prixAm(niv)))}).join("");
     const p=300*(s.grandSac+1);h+=ligne(`Sac plus grand ${s.grandSac}/5`,"+10 places",s.grandSac>=5?bouton("","Max",true):bouton("sac",argent(p),s.argent<p));
   }
-  ouvrir(h+bouton("fermer","Retourner chasser",false));
+  ouvrir(h+bouton("dl:parler","Parler à Gaspard")+bouton("fermer","Retourner chasser",false));
 }
 const propre=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const nomJoueur=()=>s.nom||"Chasseur";
@@ -2729,9 +2803,9 @@ function cartePiece(k){
   if(!p)return`<div class="piece vide ${k}"><b>${P.icone} ${P.nom}</b><small>Vide : cherche un coffre violet</small></div>`;
   const r=RARETES[p.r];
   return`<div class="piece ${k}" style="border-color:${r.c}"><b style="color:${r.c}">${P.icone} ${nomPiece(k,p)}</b>
-    <small>${pc(PROTECTION*r.m)} protection · ${pc(P.par*r.m)} ${P.texte}</small>
-    <small>${r.solide?`Solidité ${Math.ceil(r.solide-p.u)}/${r.solide}`:"Incassable"}</small>
-    ${r.solide?`<div class="barre"><i style="width:${Math.max(0,100-p.u/r.solide*100)}%;background:${r.c}"></i></div>`:""}
+    <small>${r.nom} · niveau ${nivP(p)}/${NIVEAU_PIECE} · ${pc(protectionDe(p))} protection · ${pc(P.par*forceDe(p))} ${P.texte}${texteFamille(p)}</small>
+    <small>${cassee(p)?"<b class=casse>CASSÉE : va à la forge</b>":r.solide?`Solidité ${Math.ceil(solideDe(p)-p.u)}/${solideDe(p)}`:"Incassable"}</small>
+    ${r.solide?`<div class="barre"><i style="width:${Math.max(0,100-p.u/solideDe(p)*100)}%;background:${r.c}"></i></div>`:""}
     ${bouton("oter:"+k,"Retirer")}</div>`;
 }
 function personnage(){
@@ -2750,8 +2824,8 @@ function personnage(){
     h+=`<div class="mannequin">${Object.keys(PIECES).map(cartePiece).join("")}</div>
       <h3>Pièces rangées ${s.inv.length}/${SAC_ARMURES}</h3>`+
       (tri.map(([p,i])=>{const r=RARETES[p.r],P=PIECES[p.k];return ligne(`<span style="color:${r.c}">${P.icone} ${nomPiece(p.k,p)}</span>`,
-        `${pc(PROTECTION*r.m)} protection · ${pc(P.par*r.m)} ${P.texte}${r.solide?` · solidité ${Math.ceil(r.solide-p.u)}/${r.solide}`:" · incassable"}`,
-        `<span style="display:flex;gap:6px">${bouton("mettre:"+i,"Équiper",false,"go")}${bouton("vendre:"+i,argent(r.prix))}</span>`)}).join("")||"<p>Aucune pièce pour l'instant. Les coffres violets (losanges sur la carte) en contiennent.</p>")+
+        `${r.nom} · niveau ${nivP(p)} · ${pc(protectionDe(p))} protection · ${pc(P.par*forceDe(p))} ${P.texte}${texteFamille(p)}${cassee(p)?" · <b class=casse>CASSÉE</b>":r.solide?` · solidité ${Math.ceil(solideDe(p)-p.u)}/${solideDe(p)}`:" · incassable"}`,
+        `<span style="display:flex;gap:6px">${bouton("mettre:"+i,"Équiper",false,"go")}${bouton("vendre:"+i,argent(prixRevente(p)))}</span>`)}).join("")||"<p>Aucune pièce pour l'instant. Les coffres violets (losanges sur la carte) en contiennent.</p>")+
       `<h3>Chances dans un coffre d'armure</h3><p class="raretes">${RARETES.map(r=>`<span style="color:${r.c}">${r.nom} ${String(r.chance).replace(".",",")} %</span>`).join(" · ")}</p>`;
   }else{
     h+=`<p>${s.points} point${s.points>1?"s":""} à dépenser</p>`+
@@ -2836,7 +2910,7 @@ function assigner(e){
   }
   reglages();
 }
-function majLibelles(){$("ips").hidden=!R.ips;$("bReglages").textContent=`Réglages (${R.touches.menu[1]})`;$("bPerso").textContent=`Profil (${R.touches.perso[1]})`;$("bMarchand").textContent=`Marchand (${R.touches.marchand[1]})`;$("bCarte").textContent=`Carte (${R.touches.carte[1]})`}
+function majLibelles(){$("ips").hidden=!R.ips;$("bReglages").textContent=`Réglages (${R.touches.menu[1]})`;$("bPerso").textContent=`Profil (${R.touches.perso[1]})`;$("bMarchand").textContent=MOBILE?"Marchand":`Marchand (${R.touches.marchand[1]})`;$("bCarte").textContent=`Carte (${R.touches.carte[1]})`}
 contenu.addEventListener("input",e=>{
   const i=e.target;
   if(i.type==="range")i.style.setProperty("--p",(i.value-i.min)/(i.max-i.min)*100+"%");
@@ -2956,7 +3030,7 @@ function pageEnsemble(i){
 }
 function pageEquipement(){
   const portees=Object.entries(PIECES).map(([k,P])=>{const q=s.equip[k],R_=q&&RARETES[q.r];
-    return`<div class="relique">${dessinPiece(k,q?R_.c:"#a89470",q?q.r:0)}<div><strong>${q?nomPiece(k,q):P.nom+" : vide"}</strong><small>${q?`${pc(PROTECTION*R_.m)} protection · ${pc(P.par*R_.m)} ${P.texte}`:"Cherche un coffre violet"}</small>${q?`<small>${R_.solide?`Solidité ${Math.ceil(R_.solide-q.u)}/${R_.solide}`:"Incassable"}</small>`:""}</div></div>`}).join("");
+    return`<div class="relique">${dessinPiece(k,q?R_.c:"#a89470",q?q.r:0)}<div><strong>${q?nomPiece(k,q):P.nom+" : vide"}</strong><small>${q?`${pc(protectionDe(q))} protection · ${pc(P.par*forceDe(q))} ${P.texte}`:"Cherche un coffre violet"}</small>${q?`<small>${cassee(q)?"Cassée : va à la forge":R_.solide?`Solidité ${Math.ceil(solideDe(q)-q.u)}/${solideDe(q)}`:"Incassable"}</small>`:""}</div></div>`}).join("");
   const a=arme();
   return[`<div class="surtitre">Armurerie</div><h3>Ce que tu portes</h3>${portees}<div class="sommaire"><h4>Les panoplies</h4><div>${RARETES.map((R_,i)=>bouton("g:"+(i+1),R_.nom)).join("")}</div></div>`,
     `<h4>Tous tes bonus</h4><table class="releve">
@@ -2995,7 +3069,7 @@ function accueil(){
   const commence=s.niv>1||s.xp>0||s.argent>0||remplissage()>0;
   const xp=s.niv>=niveauMax()?100:s.xp/xpRequise()*100;
   ecranPrincipal(`<div class="logo"><h1><span>Hunter</span><b>Evolution</b></h1><div class="signature">Un jeu créé par <strong>MrArkani</strong></div><p>${zone().nom}</p></div>
-  <nav>${bouton("jouer",commence?"Continuer":"Jouer",false,"principal-btn")}${commence&&!test?bouton("effacer","Nouvelle partie"):""}${bouton("grimoire","Grimoire")}${bouton("collection","Invocations")}${bouton("profil","Profil et inventaire")}${bouton("soc:ouvrir",texteAmis())}${bouton("zones","Carte du monde")}${bouton("reglages","Réglages")}${bouton("aide","Comment jouer")}${MOBILE?"":bouton("quitter","Quitter le jeu")}</nav>
+  <nav>${bouton("jouer",commence?"Continuer":"Jouer",false,"principal-btn")}${commence&&!test?bouton("effacer","Nouvelle partie"):""}${bouton("grimoire","Grimoire")}${bouton("collection","Invocations")}${bouton("profil","Profil et inventaire")}${bouton("soc:ouvrir",texteAmis())}${bouton("zones","Carte du monde")}${bouton("reglages","Réglages")}${bouton("aide","Comment jouer")}${MOBILE?"":bouton("quitter","Quitter le jeu")}${bouton("discord","Discord")}</nav>
   <div class="difficulte" role="group" aria-label="Difficulté">${Object.entries(MODES).map(([k,m])=>`<button type="button" class="${difficulte()===m?"actif":""}" data-a="d:${k}" aria-pressed="${difficulte()===m}">${m.nom}</button>`).join("")}<small>${difficulte().detail}</small></div>
   <div class="fiche"><div class="niveau"><small>Niv.</small>${s.niv}</div><div class="details"><strong>${test?(MOBILE?"MODE TEST (rien n'est enregistré)":"MODE TEST (F8 pour quitter)"):s.nom?propre(s.nom):s.chapitre>=10?"Légende":s.boss?"Tueur d'Alpha":"Chasseur"}</strong><span>${ARMES[s.arme].nom} · ${argent(s.argent)}</span><div class="barre"><i style="width:${xp}%"></i></div></div></div>
   <div class="braises" aria-hidden="true">${Array.from({length:28},()=>`<i style="left:${hasard(35,100).toFixed(1)}%;animation-duration:${hasard(5,11).toFixed(1)}s;animation-delay:-${hasard(0,11).toFixed(1)}s;--d:${hasard(-60,60).toFixed(0)}px;--t:${hasard(2,4).toFixed(1)}px"></i>`).join("")}</div>`);
@@ -3010,12 +3084,13 @@ function aide(){
   ecranPrincipal(`<div class="titre"><h2>Comment jouer</h2></div>
   <p>Chasse les monstres, ramasse leur butin et vends-le au marchand de la base. Achète de meilleures armes. Au niveau 10, 20, 30… le chef de la zone apparaît au nord : bats-le pour ouvrir la zone suivante. Il y a 10 zones et 100 niveaux.</p>
   <p><b>Pouvoirs des monstres :</b> chaque monstre a une attaque spéciale, annoncée à l'écran. Bouge sur le côté pour éviter les projectiles et les charges, sors des cercles, saute par-dessus les ondes de choc. Le village soigne tous les effets. Le Grimoire, dans le menu, décrit chaque monstre.</p>
-  <p><b>Invocations :</b> achète des éclats chez le marchand, puis ouvre-les dans ton sac (menu Invocations), un par un ou par dix. La créature te suit et combat avec toi ; si elle tombe, elle revient un peu après. Choisis-la dans Invocations. Un doublon la rend plus forte, jusqu'à 5 étoiles.</p>
+  <p><b>Invocations :</b> achète des éclats chez le marchand, puis ouvre-les dans ton sac (menu Invocations), un par un ou par dix. La créature te suit et combat avec toi ; si elle tombe, elle revient un peu après. Choisis-la dans Invocations. Un doublon la rend plus forte, jusqu'à 5 étoiles. Elle monte jusqu'au niveau 50 en combattant avec toi, ou à l'entraînement.</p>
+  <p><b>Le village :</b> à l'armurerie de Mireille, douze armures différentes chaque jour (il en existe 224). À la forge de Brunhild, répare une armure cassée et monte chaque pièce jusqu'au niveau 10. Entre par la porte, et parle aux habitants en leur écrivant ${MOBILE?"(bouton Parler)":"(touche T)"}.</p>
   ${MOBILE?"<p><b>Au doigt :</b> la manette à gauche pour bouger (pousse à fond pour courir), glisse sur l'écran ou sur le bouton Tirer pour regarder. Boutons : Tirer, Sauter, Viser et Recharger. Touche la minicarte pour la grande carte, Pause pour le profil et les réglages. Pour le marchand, approche-toi de Gaspard et touche Marchand.</p>":`<p><b>Clavier et souris :</b> ${["avant","gauche","arriere","droite"].map(t).join(" ")} pour bouger, souris pour regarder, clic gauche pour tirer, ${t("courir")} pour courir, ${t("sauter")} pour sauter, clic droit pour viser, ${t("recharger")} pour recharger, ${t("carte")} pour la carte, ${t("marchand")} pour le marchand, ${t("perso")} pour ton personnage, ${t("menu")} pour les réglages.</p>`}
   <nav>${bouton("principal","Retour",false,"principal-btn")}</nav>`);
 }
 function pause(){
-  ouvrir(`<h2>Pause</h2>${bouton("fermer","Reprendre",false,"go")}${bouton("profil","Profil et inventaire")}${bouton("carte","Carte")}${bouton("collection","Invocations")}${bouton("grimoire","Grimoire")}${bouton("soc:ouvrir",texteAmis())}${bouton("reglages","Réglages")}${bouton("principal","Menu principal")}`);
+  ouvrir(`<h2>Pause</h2>${bouton("fermer","Reprendre",false,"go")}${bouton("profil","Profil et inventaire")}${bouton("carte","Carte")}${bouton("collection","Invocations")}${bouton("grimoire","Grimoire")}${bouton("soc:ouvrir",texteAmis())}${bouton("reglages","Réglages")}${bouton("discord","Discord")}${bouton("principal","Menu principal")}`);
   contenu.className="pause";
 }
 let confirmeEffacer=false;
@@ -3030,6 +3105,14 @@ contenu.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   const[a,v]=(b.dataset.a||"").split(":");
   if(a==="soc"){social(v,b.dataset.a.split(":")[2],b);return}
+  if(a==="dl"){initAudio();if(v==="parler")parler(b.dataset.a.split(":")[2]||"gaspard");else dialogue(v,b.dataset.a.split(":")[2]);sauver();return}
+  if(a==="ar"){acheterArmure(v,b.dataset.a.split(":")[2]);sauver();return}
+  if(a==="fo"){reparer(v,b.dataset.a.split(":")[2]);sauver();return}
+  if(a==="am"){ameliorerPiece(v,b.dataset.a.split(":")[2]);sauver();return}
+  if(a==="ongletF"){ongletF=v;forge();return}
+  if(a==="entrainer"){entrainer(v,+b.dataset.a.split(":")[2]);sauver();return}
+  if(a==="discord"){pageDiscord();return}
+  if(a==="copierDiscord"){copierDiscord(b);return}
   if(a==="jouer"){initAudio();if(!s.nom){demanderNom("jouer");return}fermer()}
   else if(a==="nom"){
     s.nom=$("champNom").value.trim().slice(0,16)||"Chasseur";$("champNom").blur();sauver();
@@ -3044,7 +3127,7 @@ contenu.addEventListener("click",e=>{
   else if(a==="p"){ongletP=v;personnage();return}
   else if(a==="mettre"){const q=s.inv.splice(+v,1)[0];if(s.equip[q.k])s.inv.push(s.equip[q.k]);s.equip[q.k]=q;J.vie=Math.min(J.vie,vieMax());son("chargeurEntre",.5);personnage()}
   else if(a==="oter"){s.inv.push(s.equip[v]);s.equip[v]=null;J.vie=Math.min(J.vie,vieMax());personnage()}
-  else if(a==="vendre"){const q=s.inv.splice(+v,1)[0];s.argent+=RARETES[q.r].prix;son("vente",.3);personnage()}
+  else if(a==="vendre"){const q=s.inv.splice(+v,1)[0];s.argent+=prixRevente(q);son("vente",.3);personnage()}
   else if(a==="effacer"){
     initAudio();
     if(!confirmeEffacer){confirmeEffacer=true;b.textContent="Confirmer : tout effacer";return}
@@ -3113,6 +3196,13 @@ addEventListener("keydown",e=>{
   if(e.target&&e.target.id==="champSoc"){if(e.key==="Enter"){e.preventDefault();if(!e.repeat)envoiSaisie()}else if(e.key==="Escape"){e.preventDefault();fermerAmis()}return}
   if(enPause&&contenu.classList.contains("amis")){if(e.code==="Escape"){e.preventDefault();fermerAmis()}return}
   if(e.code==="Enter"&&!enPause){e.preventDefault();if(!e.repeat)ouvrirAmis();return}
+  if(e.target&&e.target.id==="champDial"){if(e.key==="Enter"){e.preventDefault();if(!e.repeat)dire_(e.target.value)}else if(e.key==="Escape"){e.preventDefault();fermer()}return}
+  if(enPause&&["dialogue","armurerie","forge","discord"].includes(contenu.className)){if(e.code==="Escape"){e.preventDefault();if(auMenu)accueil();else fermer()}return}
+  if(e.code==="KeyT"&&!enPause&&!auMenu&&!e.repeat&&!Object.values(R.touches).some(t=>t[0]==="KeyT")&&voisin()){e.preventDefault();parler(voisin());return}
+  if(dedans&&!enPause){
+    if(e.code==="Escape"){e.preventDefault();sortir();return}
+    if(est(e,"marchand")){e.preventDefault();if(!e.repeat)actionLieu();return}
+  }
   if(e.target&&e.target.id==="champNom"){if(e.key==="Enter"){e.preventDefault();contenu.querySelector('[data-a^="nom:"]').click()}return}
   if($("grandeVue")){e.preventDefault();if(!e.repeat&&(e.code==="Escape"||e.code==="Enter"||e.code==="Space"))fermerGrand();return}
   if(invocation){e.preventDefault();if(!e.repeat&&(e.code==="Escape"||e.code==="Enter"||e.code==="Space")){if(invocation.fini&&e.code==="Escape"){ongletColl="sac";collection()}else passerInvocation()}return}
@@ -3129,12 +3219,13 @@ addEventListener("keydown",e=>{
   if(e.code==="KeyP"){if(enPause)fermer();else pause();return}
   if(est(e,"perso")){if(enPause)fermer();else personnage();return}
   if(est(e,"carte")){if(!e.repeat){if(enPause)fermer();else ouvrirCarte()}return}
-  if(est(e,"marchand")&&!e.repeat){if(enPause)fermer();else if(presMarchand())boutique();else dire("Retourne voir Gaspard au village");return}
+  if(est(e,"marchand")&&!e.repeat){if(enPause)fermer();else if(actionLieu()){}else if(presMarchand())boutique();else if(presMarcel())parler("marcel");else dire("Retourne voir Gaspard au village");return}
   if(enPause)return;
   /* si la souris s'est libérée (fréquent avec deux écrans), la première touche la reprend */
   if(e.code!=="Escape")capturer();
   touches[e.code]=true;
   if(est(e,"tirer")||est(e,"sauter")||e.code==="Space"||e.code.startsWith("Arrow")||e.code==="Tab"||e.code.startsWith("Alt"))e.preventDefault();
+  if(dedans)return;
   if(est(e,"recharger"))recharger();
   if(est(e,"sauter")&&!e.repeat)sauter();
 });
@@ -3591,9 +3682,55 @@ const etoiles=id=>Math.min(5,s.invoc[id]||0);
 const bonusEtoiles=id=>1+.1*(etoiles(id)-1);
 const aRole=r=>compagnon&&compagnon.a.roles.includes(r);
 /* sa force suit toujours ton arme, pour rester utile sans remplacer le chasseur dans aucune zone */
-const degatsAllie=()=>{const w=arme();return w.deg/w.cad*RANGS[compagnon.a.rang].force*bonusEtoiles(compagnon.a.id)};
-const vieAllie=a=>vieMax()*RANGS[a.rang].vie*(a.roles.includes("garde")?1.6:1);
-const reductionGardien=()=>compagnon&&compagnon.ko<=0&&aRole("garde")?RANGS[compagnon.a.rang].garde:1;
+/* Chaque créature commence au niveau 1 et monte jusqu'au niveau 50, en combattant avec toi ou à l'entraînement */
+const NIVEAU_CREATURE=50;
+const dressage=id=>(s.dresse||(s.dresse={}))[id]||(s.dresse[id]={n:1,xp:0});
+const nivC=id=>s.dresse&&s.dresse[id]?s.dresse[id].n:1;
+const xpCreature=n=>60+30*n;
+/* tout ce que le niveau change, pour une créature donnée */
+function statsAllie(id,n=nivC(id)){
+  const a=ALLIES[id],r=RANGS[a.rang],k=n-1,distant=a.roles.includes("tir")||a.roles.includes("soin")||(a.roles.includes("gel")&&a.plan!=="insecte");
+  return{distant,vie:r.vie*(a.roles.includes("garde")?1.6:1)*(1+.04*k),force:r.force*(1+.03*k),
+    cadence:(distant?.9:a.roles.includes("zone")?1.6:.8)*(1-.008*k),soin:r.soin*(1+.015*k),delaiSoin:5*(1-.01*k),
+    retour:r.retour*(1-.012*k),garde:r.garde-.003*k,rayon:4+r.force*4+.06*k,gel:2+.05*k,taille:r.ech*(1+.003*k)};
+}
+const degatsAllie=()=>{const w=arme();return w.deg/w.cad*statsAllie(compagnon.a.id).force*bonusEtoiles(compagnon.a.id)};
+const vieAllie=a=>vieMax()*statsAllie(a.id).vie;
+function gagnerXpCreature(id,xp){
+  const d=dressage(id);if(d.n>=NIVEAU_CREATURE)return 0;
+  d.xp+=xp;let montes=0;
+  while(d.n<NIVEAU_CREATURE&&d.xp>=xpCreature(d.n)){d.xp-=xpCreature(d.n);d.n++;montes++}
+  if(d.n>=NIVEAU_CREATURE)d.xp=0;
+  if(montes&&compagnon&&compagnon.a.id===id){compagnon.g.scale.setScalar(statsAllie(id).taille);compagnon.pv=vieAllie(compagnon.a)}
+  return montes;
+}
+/* l'entraînement payant : ce qui reste à apprendre pour le niveau suivant */
+const prixEntrainement=(id,niveaux=1)=>{const d=dressage(id);let t=0;for(let i=0,n=d.n;i<niveaux&&n<NIVEAU_CREATURE;i++,n++)t+=(100+20*n*n)*(ALLIES[id].rang+1)*(i?1:1-d.xp/xpCreature(n));return Math.ceil(t)};
+function entrainer(id,niveaux){
+  if(!s.invoc[id])return;const d=dressage(id),vise=Math.min(NIVEAU_CREATURE,d.n+niveaux),prix=prixEntrainement(id,niveaux);
+  if(vise===d.n||s.argent<prix)return;
+  s.argent-=prix;gagnerXpCreature(id,Array.from({length:vise-d.n},(_,i)=>xpCreature(d.n+i)).reduce((a,b)=>a+b,0)-d.xp);
+  d.xp=0;son("niveau",.35,{echo:.5,varie:0});collection();
+}
+const secondes=x=>(Math.round(x*100)/100).toLocaleString("fr-FR")+" s";
+/* le tableau des capacités : valeur actuelle, et au niveau suivant */
+function capacites(id){
+  const a=ALLIES[id],n=nivC(id),max=n>=NIVEAU_CREATURE,u=statsAllie(id),v=statsAllie(id,max?n:n+1);
+  const l=[["Points de vie",x=>nombre(vieMax()*x.vie)],["Force",x=>Math.round(x.force*bonusEtoiles(id)*100)+" % de ton arme"],["Recharge de l'attaque",x=>secondes(x.cadence)],["Retour après un K.O.",x=>secondes(x.retour)]];
+  if(a.roles.includes("soin"))l.push(["Soin",x=>Math.round(x.soin*bonusEtoiles(id)*1000)/10+" % toutes les "+secondes(x.delaiSoin)]);
+  if(a.roles.includes("garde"))l.push(["Dégâts que tu évites",x=>Math.round((1-x.garde)*100)+" %"]);
+  if(a.roles.includes("zone"))l.push(["Portée de la zone",x=>(Math.round(x.rayon*10)/10).toLocaleString("fr-FR")+" m"]);
+  if(a.roles.includes("gel"))l.push(["Durée du gel",x=>secondes(x.gel)]);
+  return`<table class="capacites">${l.map(([nom,f])=>`<tr><td>${nom}</td><td>${f(u)}${max||f(u)===f(v)?"":` <b>→ ${f(v)}</b>`}</td></tr>`).join("")}</table>`;
+}
+function ficheNiveau(id){
+  const d=dressage(id),max=d.n>=NIVEAU_CREATURE,prix=prixEntrainement(id),cinq=prixEntrainement(id,5);
+  return`<div class="niveaux"><div><strong>Niveau ${d.n}/${NIVEAU_CREATURE}</strong><small>${max?"Niveau maximum":`Expérience ${nombre(d.xp)}/${nombre(xpCreature(d.n))}`}</small></div>
+    <div class="barre"><i style="width:${max?100:d.xp/xpCreature(d.n)*100}%;background:${RANGS[ALLIES[id].rang].css}"></i></div>
+    ${capacites(id)}
+    ${max?"":`<div class="entrainer">${bouton("entrainer:"+id+":1","Entraîner +1 · "+argent(prix),s.argent<prix,"go")}${bouton("entrainer:"+id+":5","+5 · "+argent(cinq),s.argent<cinq)}</div>`}</div>`;
+}
+const reductionGardien=()=>compagnon&&compagnon.ko<=0&&aRole("garde")?statsAllie(compagnon.a.id).garde:1;
 function renvoyerCompagnon(){
   if(!compagnon)return;scene.remove(compagnon.g);compagnon=null;tirsAllies.splice(0).forEach(t=>scene.remove(t.s));
 }
@@ -3606,7 +3743,7 @@ function preparerCompagnon(){
   const id=s.invoc[s.allie]?s.allie:"";
   if(compagnon&&compagnon.a.id!==id)renvoyerCompagnon();
   if(id&&!compagnon){
-    const a=ALLIES[id],g=fabriquerAllie(id);g.scale.setScalar(RANGS[a.rang].ech);scene.add(g);
+    const a=ALLIES[id],g=fabriquerAllie(id);g.scale.setScalar(statsAllie(id).taille);scene.add(g);
     compagnon={a,g,pv:vieAllie(a),ko:0,attente:1,soin:4,temps:0,coup:0,x:0,z:0,y:0,bloque:0,detour:0,cote:1,essais:0,gene:0,mieux:1e9};faireVenir(compagnon);
   }
 }
@@ -3614,14 +3751,14 @@ function frapperMonstre(m,degats){
   if(!monstres.includes(m))return;
   m.pv-=degats;m.colere=true;m.barre.visible=true;
   if(!(m.choc>.5)){m.sensChoc=Math.random()<.5?-1:1;m.choc=m.boss?.3:.6}
-  if(aRole("gel"))m.lent=2;
+  if(aRole("gel"))m.lent=statsAllie(compagnon.a.id).gel;
   if(m.pv<=0)tuer(m);
 }
 function toucher(m,degats){
   const r=RANGS[compagnon.a.rang],y=(m.y||0)+m.t.haut*.6;
   gerbe(m.x,y,m.z,compagnon.a.lu,aRole("zone")?22:9,aRole("zone")?5:2.5,.26);
   son("impact",.14,{ton:1.4,varie:.2});
-  if(aRole("zone")){for(const n of monstres.filter(n=>n!==m&&Math.hypot(n.x-m.x,n.z-m.z)<4+r.force*4))frapperMonstre(n,degats*.6)}
+  if(aRole("zone")){for(const n of monstres.filter(n=>n!==m&&Math.hypot(n.x-m.x,n.z-m.z)<statsAllie(compagnon.a.id).rayon))frapperMonstre(n,degats*.6)}
   frapperMonstre(m,degats);
 }
 function majCompagnon(dt,sauf){
@@ -3634,7 +3771,7 @@ function majCompagnon(dt,sauf){
     else t.s.position.addScaledVector(v,28*dt/d);
   }
   const c=compagnon;if(!c)return;
-  const a=c.a,r=RANGS[a.rang],max=vieAllie(a);
+  const a=c.a,r=RANGS[a.rang],max=vieAllie(a),st=statsAllie(a.id);
   c.temps+=dt;c.attente-=dt;c.coup=Math.max(0,c.coup-dt*2.6);
   if(c.ko>0){
     c.ko-=dt;c.g.visible=false;
@@ -3671,7 +3808,7 @@ function majCompagnon(dt,sauf){
   const regard=cible?Math.atan2(cible.x-c.x,cible.z-c.z):vit>.5?Math.atan2(dx,dz):J.yaw;
   c.g.rotation.y+=Math.atan2(Math.sin(regard-c.g.rotation.y),Math.cos(regard-c.g.rotation.y))*Math.min(1,dt*8);
   if(cible&&c.attente<=0){
-    const dm=Math.hypot(cible.x-c.x,cible.z-c.z),zone_=a.roles.includes("zone"),cad=distant?.9:zone_?1.6:.8;
+    const dm=Math.hypot(cible.x-c.x,cible.z-c.z),cad=st.cadence;
     if(distant?dm<24:dm<cible.t.r+1.8){
       c.attente=cad;c.coup=1;
       const degats=degatsAllie()*cad*(a.roles.includes("soin")&&a.roles.length<2?.5:a.roles.includes("garde")?.7:1);
@@ -3681,12 +3818,12 @@ function majCompagnon(dt,sauf){
   }
   if(a.roles.includes("soin")){
     c.soin-=dt;
-    if(c.soin<=0){c.soin=5;if(J.vie<vieMax()*.98){J.vie=Math.min(vieMax(),J.vie+vieMax()*r.soin*bonusEtoiles(a.id));gerbe(J.x+sy*1.6,sol(J.x,J.z)+.7,J.z+cy*1.6,0x80ff90,12,1.5,.2);son("butin",.12,{ton:.7});c.coup=1}}
+    if(c.soin<=0){c.soin=st.delaiSoin;if(J.vie<vieMax()*.98){J.vie=Math.min(vieMax(),J.vie+vieMax()*st.soin*bonusEtoiles(a.id));gerbe(J.x+sy*1.6,sol(J.x,J.z)+.7,J.z+cy*1.6,0x80ff90,12,1.5,.2);son("butin",.12,{ton:.7});c.coup=1}}
   }
   /* les monstres qui l'entourent le blessent ; au calme, il récupère */
   let subi=0;for(const m of monstres)if(m.colere&&!m.t.vole&&Math.hypot(m.x-c.x,m.z-c.z)<m.t.r+1.6)subi+=m.deg*.35;
   c.pv=subi?c.pv-subi*dt:Math.min(max,c.pv+max*.08*dt);
-  if(c.pv<=0){c.ko=r.retour;c.g.visible=false;gerbe(c.x,c.y+1,c.z,r.c,22,3,.3);dire(a.nom+" est tombé ! Il revient dans "+r.retour+" s",2.5);return}
+  if(c.pv<=0){c.ko=st.retour;c.g.visible=false;gerbe(c.x,c.y+1,c.z,r.c,22,3,.3);dire(a.nom+" est tombé ! Il revient dans "+Math.ceil(st.retour)+" s",2.5);return}
   c.y+=(sol(c.x,c.z)-c.y)*Math.min(1,dt*12);c.g.position.set(c.x,c.y,c.z);
   animerAllie(c.g,c.temps,vit,c.coup);
 }
@@ -4008,10 +4145,15 @@ let vueAllie="",retourCollection="menu",ongletColl="creatures";
 const vignettes={};let fileAllies=Promise.resolve();
 /* la photo d'une créature, à la taille voulue */
 function portraitAllie(id,w,h){
+  const g=fabriquerAllie(id);animerAllie(g,.4,0,0);if(g.userData.aura)g.userData.aura.visible=false;
+  return photoObjet(g,w,h);
+}
+/* n'importe quel modèle, cadré au plus près */
+function photoObjet(g,w,h){
   if(!atelier){const rn=new THREE.WebGLRenderer({antialias:true,alpha:true});rn.setSize(520,390);rn.outputEncoding=THREE.sRGBEncoding;atelier=rn}
-  const sc=new THREE.Scene(),g=fabriquerAllie(id);
+  const sc=new THREE.Scene();
   sc.add(new THREE.HemisphereLight(0xfff6e0,0x4a3a58,1));const l=new THREE.DirectionalLight(0xffffff,.8);l.position.set(3,5,4);sc.add(l,g);
-  animerAllie(g,.4,0,0);if(g.userData.aura)g.userData.aura.visible=false;g.updateMatrixWorld(true);
+  g.updateMatrixWorld(true);
   const boite=new THREE.Box3(),v=new THREE.Vector3();g.traverse(o=>{if(o.isMesh)boite.expandByObject(o)});
   const c=boite.getCenter(v.clone()),dir=new THREE.Vector3(.62,.3,1).normalize(),cam_=new THREE.PerspectiveCamera(30,4/3,.05,100);
   let d=boite.getSize(v.clone()).length();
@@ -4050,10 +4192,10 @@ function collection(){
     :`<p>Tu n'as pas encore de créature. Achète un éclat chez le marchand, puis ouvre-le dans ton sac.</p>`;
   const rangs=[2,1,0].map(r=>{const l=LISTE_ALLIES.filter(i=>ALLIES[i].rang===r);
     return`<h4 style="color:${RANGS[r].css}">${RANGS[r].pluriel} · ${l.filter(i=>s.invoc[i]).length} / ${l.length}</h4><div class="bestioles">${l.map(i=>s.invoc[i]
-      ?`<button type="button" data-a="voir:${i}" class="${i===vueAllie?"actif":""}" style="--r:${RANGS[r].css}">${imageAllie(i)}<small>${s.allie===i?"✔ ":""}${ALLIES[i].nom}</small></button>`
+      ?`<button type="button" data-a="voir:${i}" class="${i===vueAllie?"actif":""}" style="--r:${RANGS[r].css}">${imageAllie(i)}<small>${s.allie===i?"✔ ":""}${ALLIES[i].nom}</small><small class="niv">Niv. ${nivC(i)}</small></button>`
       :`<button type="button" disabled style="--r:${RANGS[r].css}"><i>?</i><small>Inconnu</small></button>`).join("")}</div>`}).join("");
   const haut=contenu.className==="collection"&&$("listeAllies")?$("corpsInvo").scrollTop:0;
-  ouvrir(`${entete()}${fiche}<div id="corpsInvo"><div id="listeAllies"><p>${n} / ${LISTE_ALLIES.length} trouvées${n?" · "+appuiLongTexte():""}</p>${rangs}</div></div>`);
+  ouvrir(`${entete()}${fiche}<div id="corpsInvo">${a?ficheNiveau(a.id):""}<div id="listeAllies"><p>${n} / ${LISTE_ALLIES.length} trouvées${n?" · "+appuiLongTexte():""}</p>${rangs}</div></div>`);
   contenu.className="collection";panneau.classList.add("flou");$("corpsInvo").scrollTop=haut;
 }
 function fermerCollection(){
@@ -4068,7 +4210,7 @@ function voirEnGrand(id){
   const a=ALLIES[id];if(!a)return;const r=RANGS[a.rang];fermerGrand();
   if(!grands[id])try{grands[id]=portraitAllie(id,800,600)}catch(e){console.warn("portrait",id,e)}
   const g=document.createElement("div");g.id="grandeVue";g.style.setProperty("--r",r.css);
-  g.innerHTML=`<div class="grande-carte"><img alt="" draggable="false" src="${grands[id]||vignettes[id]||""}"><div><em>${"✦".repeat(a.rang+1)} ${r.nom} ${"★".repeat(etoiles(id))}</em><strong>${a.nom}</strong><p>${HISTOIRES[id]||""}</p><span>${a.roles.map(k=>`<b>${ROLES[k][0]}</b> : ${ROLES[k][1]}`).join("<br>")}</span><nav><button type="button" data-g="prendre" ${s.allie===id?"disabled":'class="go"'}>${s.allie===id?"Ton compagnon":"Prendre avec moi"}</button><button type="button" data-g="fermer">Fermer</button></nav></div></div>`;
+  g.innerHTML=`<div class="grande-carte"><img alt="" draggable="false" src="${grands[id]||vignettes[id]||""}"><div><em>${"✦".repeat(a.rang+1)} ${r.nom} ${"★".repeat(etoiles(id))}${s.invoc[id]?" · Niv. "+nivC(id):""}</em><strong>${a.nom}</strong><p>${HISTOIRES[id]||""}</p><span>${a.roles.map(k=>`<b>${ROLES[k][0]}</b> : ${ROLES[k][1]}`).join("<br>")}</span><nav><button type="button" data-g="prendre" ${s.allie===id?"disabled":'class="go"'}>${s.allie===id?"Ton compagnon":"Prendre avec moi"}</button><button type="button" data-g="fermer">Fermer</button></nav></div></div>`;
   g.addEventListener("click",e=>{
     e.stopPropagation();const b=e.target.closest("button");
     if(!b){if(e.target===g)fermerGrand();return}
@@ -4412,6 +4554,444 @@ function social(action,v,b){
 addEventListener("pagehide",()=>{for(const l of liens)l.publier(RACINE+"p/"+moi.code,"",true)});
 $("bChat").onclick=e=>{e.target.blur();ouvrirAmis()};
 connecterSocial();
+
+/* l'armure en trois dimensions, pour la photo et les mannequins */
+function fabriquerArmure(k,m){
+  const F=FAMILLES[m],g=new THREE.Group(),a=mat(F.c1,null,.35),b=mat(F.c2,null,.3),j=lueurMat(RARETES[F.r].hex),noir=mat(0x141014);
+  const p=(geo,mt,sx,sy,sz,x,y,z,rx=0,ry=0,rz=0)=>{const o=piece(g,geo,mt,sx,sy,sz,x,y,z);o.rotation.set(rx,ry,rz);return o};
+  const f=F.forme;
+  if(k==="casque"){
+    p(gBoule,a,.5,.5,.52,0,0,0);p(gAnneau,b,.5,.5,1.6,0,-.14,0,Math.PI/2);p(gBoite,noir,.56,.1,.1,0,-.02,.47);p(gBoite,b,.1,.34,.1,0,-.12,.5);p(gCristal,j,.09,.11,.07,0,.24,.46);
+    for(const x of[-1,1]){
+      if(f===0)p(gCone,b,.12,.55,.12,x*.5,.34,0,0,0,-x*.75);
+      if(f===1)for(let i=0;i<4;i++)p(gCone,b,.05,.4-i*.06,.14,x*(.52+i*.03),.16-i*.04,-.1-i*.1,-.6,0,-x*1.1);
+      if(f===4)p(gAnneau,b,.24,.24,1.2,x*.52,.04,0,0,Math.PI/2);
+    }
+    if(f===2)for(let i=0;i<7;i++){const an=-.9+i*.36;p(gCone,i%2?j:b,.07,.34,.1,0,Math.cos(an)*.56,Math.sin(an)*.5,an)}
+    if(f===3)for(let i=0;i<5;i++)p(gBoule,b,.09,.16,.2,0,.56+i*.03,.12-i*.17,.5);
+    if(f===5)for(let i=-2;i<=2;i++)p(gCone,i?b:j,.08,.36-Math.abs(i)*.06,.08,i*.19,.55-Math.abs(i)*.07,.12,0,0,-i*.3);
+  }else if(k==="torse"){
+    p(gCyl,a,.46,.5,.3,0,.12,0);p(gCyl,a,.36,.42,.26,0,-.3,0);p(gCyl,b,.38,.11,.28,0,-.52,0);p(gCyl,b,.2,.08,.18,0,.4,0);p(gCristal,j,.13,.17,.09,0,.14,.3);
+    for(const x of[-1,1]){p(gBoule,b,.25,.19,.27,x*.54,.28,0,0,0,-x*.35);
+      if(f%3===0)p(gCone,a,.08,.3,.08,x*.62,.48,0,0,0,-x*.5);if(f%3===1)p(gAnneau,j,.18,.18,.8,x*.56,.3,0,Math.PI/2);
+      if(f>=3)p(gBoite,b,.07,.5,.06,x*.19,.02,.29,0,0,x*.45);
+      if(f===2||f===5)p(gBoite,a,.2,.34,.08,x*.2,-.72,.12,-.15)}
+    if(f===1||f===4)p(gBoite,b,.62,.08,.08,0,-.08,.29);
+  }else{
+    const bras=k==="bras";
+    for(const x of[-.36,.36]){
+      p(gCyl,a,bras?.15:.21,bras?.5:.82,bras?.15:.21,x,bras?.06:0,0);if(bras)p(gCone,b,.27,.3,.27,x,.32,0,Math.PI);p(gCyl,b,.23,.09,.23,x,bras?.3:.4,0);p(gCyl,b,bras?.21:.23,.08,bras?.21:.23,x,bras?-.14:-.2,0);
+      if(bras){p(gBoule,b,.25,.22,.22,x,-.34,.02);for(let i=0;i<4;i++)p(gBoite,a,.075,.3,.09,x-.135+i*.09,-.62,.06);p(gBoite,a,.09,.2,.09,x+(x>0?-.25:.25),-.42,.08,0,0,x>0?-.7:.7)}
+      else{p(gBoule,a,.23,.14,.36,x,-.46,.14);p(gBoule,b,.14,.16,.1,x,.3,.2)}
+      p(gCristal,j,.07,.1,.06,x,.08,bras?.2:.22);
+      if(f%2===0)for(let i=0;i<3;i++)p(gCone,b,.05,.2,.05,x+(x>0?.22:-.22),.18-i*.18,0,0,0,x>0?-1.5:1.5);
+      if(f===3||f===5)p(gAnneau,j,.22,.22,.6,x,-.04,0,Math.PI/2);
+    }
+  }
+  return g;
+}
+const photosArmures={};let fileArmures=Promise.resolve();
+function vignetteArmure(k,m){
+  const cle=k+m;
+  if(photosArmures[cle]===undefined){
+    photosArmures[cle]=null;
+    fileArmures=fileArmures.then(async()=>{
+      await new Promise(f=>setTimeout(f,10));
+      try{const g=fabriquerArmure(k,m);g.rotation.y=-.25;photosArmures[cle]=photoObjet(g,200,150)}catch(e){console.warn("vignette armure",cle,e);photosArmures[cle]=""}
+      for(const img of contenu.querySelectorAll(`img[data-arm="${cle}"]`))if(photosArmures[cle]){img.src=photosArmures[cle];img.hidden=false}
+    });
+  }
+  return`<img data-arm="${cle}" alt="" ${photosArmures[cle]?`src="${photosArmures[cle]}"`:"hidden"}>`;
+}
+
+/* ---------- La boutique du jour : douze armures, qui changent chaque nuit à minuit ---------- */
+const jourDe=(t=Date.now())=>Math.floor((t-new Date(t).getTimezoneOffset()*60000)/86400000);
+function resteAujourdhui(){const d=new Date(),m=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1),n=Math.max(1,Math.ceil((m-d)/60000));return Math.floor(n/60)+" h "+String(n%60).padStart(2,"0")}
+function hasardDe(graine){return()=>{graine=graine+0x6D2B79F5|0;let t=Math.imul(graine^graine>>>15,1|graine);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+/* pour chaque emplacement : une armure abordable, une moyenne, une rare */
+function offres(jour=jourDe()){
+  const h=hasardDe(jour*7919+13),liste=[];
+  for(const k of Object.keys(PIECES))for(const[bas,haut]of[[0,2],[3,5],[6,8]]){
+    const poids=[...FAMILLES.keys()].filter(m=>FAMILLES[m].r>=bas&&FAMILLES[m].r<=haut);
+    /* les raretés les plus hautes sortent moins souvent */
+    let tot=0;const w=poids.map(m=>{const v=1/(1+(FAMILLES[m].r-bas)*1.6);tot+=v;return v});let x=h()*tot,i=0;while(x>w[i]&&i<w.length-1)x-=w[i++];
+    liste.push({k,m:poids[i]});
+  }
+  return liste;
+}
+const prixArmure=m=>RARETES[FAMILLES[m].r].prix*3;
+function achats(){const j=jourDe();if(!s.achats||s.achats.jour!==j)s.achats={jour:j,l:[]};return s.achats.l}
+let jourAffiche=0;
+function armurerie(){
+  jourAffiche=jourDe();
+  const carte=({k,m})=>{const F=FAMILLES[m],r=RARETES[F.r],pris=achats().includes(k+m),prix=prixArmure(m),P=PIECES[k];
+    return`<div class="article" style="--r:${r.c}">${vignetteArmure(k,m)}<strong>${EMPLACEMENTS[k]} ${F.nom}</strong><em>${r.nom}</em>
+      <small>${pc(PROTECTION*r.m)} protection<br>${pc(P.par*r.m)} ${P.texte}${texteFamille({m,r:F.r}).replace(" · ","<br>")}<br>${r.solide?"Solidité "+r.solide:"Incassable"}</small>
+      ${bouton("ar:"+k+":"+m,pris?"Acheté ✔":argent(prix),pris||s.argent<prix,pris?"":"go")}</div>`};
+  ouvrir(`<header><h2>Armurerie de Mireille</h2>${bouton("fermer","Fermer")}</header>
+    <p>Argent : <b style="color:var(--or)">${argent(s.argent)}</b> · Nouvelles armures dans <b id="resteJour">${resteAujourdhui()}</b></p>
+    <div class="articles">${offres().map(carte).join("")}</div>
+    <p>${FAMILLES.length*4} armures existent : il y en a douze différentes chaque jour. Les quatre pièces d'une même famille doublent son petit bonus.</p>${bouton("dl:parler:mireille","Parler à Mireille")}`);
+  contenu.className="armurerie";
+}
+function acheterArmure(k,m){
+  if(jourDe()!==jourAffiche){armurerie();return}
+  m=+m;const prix=prixArmure(m);
+  if(!offres().some(o=>o.k===k&&o.m===m)||achats().includes(k+m)||s.argent<prix)return;
+  const p={k,r:FAMILLES[m].r,u:0,m};
+  s.argent-=prix;achats().push(k+m);son("vente",.35);
+  /* un emplacement vide est rempli tout de suite, sinon la pièce va dans l'inventaire */
+  if(!s.equip[k]){s.equip[k]=p;J.vie=Math.min(J.vie,vieMax())}
+  else{s.inv.push(p);if(s.inv.length>SAC_ARMURES){const i=s.inv.reduce((n,q,i)=>q.r<s.inv[n].r?i:n,0),v=s.inv.splice(i,1)[0];s.argent+=prixRevente(v)}}
+  armurerie();
+}
+
+/* ---------- La forge : Brunhild répare les armures abîmées ou cassées ---------- */
+const aReparer=()=>[...Object.entries(s.equip).filter(([,p])=>p&&abimee(p)).map(([k,p])=>({p,cle:"e:"+k,porte:true})),...s.inv.map((p,i)=>({p,cle:"i:"+i})).filter(x=>abimee(x.p))];
+const toutesPieces=()=>[...Object.entries(s.equip).filter(([,p])=>p).map(([k,p])=>({p,cle:"e:"+k,porte:true})),...s.inv.map((p,i)=>({p,cle:"i:"+i,porte:false})).sort((a,b)=>b.p.r-a.p.r||nivP(b.p)-nivP(a.p))];
+let ongletF="reparer";
+function forge(){
+  const l=aReparer().sort((a,b)=>cassee(b.p)-cassee(a.p)),total=l.reduce((t,x)=>t+prixReparation(x.p),0);
+  let corps;
+  if(ongletF==="reparer"){
+    corps=l.length?l.map(({p,cle,porte})=>{const r=RARETES[p.r];return ligne(`<span style="color:${r.c}">${nomPiece(p.k,p)}</span>`,`${cassee(p)?"<b class=casse>CASSÉE</b>":"Solidité "+Math.ceil(solideDe(p)-p.u)+"/"+solideDe(p)}${porte?" · portée":" · rangée"}`,bouton("fo:"+cle,"Réparer · "+argent(prixReparation(p)),s.argent<prixReparation(p),"go"))}).join("")+(l.length>1?bouton("fo:tout","Tout réparer · "+argent(total),s.argent<total,"go"):"")
+      :"<p>Toutes tes armures sont en parfait état. Reviens quand un monstre aura cogné dessus.</p>";
+  }else{
+    corps=`<p>Jusqu'au niveau ${NIVEAU_PIECE}. Chaque niveau : plus de solidité, de protection et de bonus, +0,5 % de dégâts et de vie. La pièce ressort réparée.</p>`+
+      (toutesPieces().map(({p,cle,porte})=>{const r=RARETES[p.r],P=PIECES[p.k],n=nivP(p),max=n>=NIVEAU_PIECE,v=max?n:n+1;
+        const fleche=(a,b)=>max||a===b?a:a+" → <b>"+b+"</b>";
+        return ligne(`<span style="color:${r.c}">${nomPiece(p.k,p)}</span>`,
+          `Niveau ${fleche(n,v)}/${NIVEAU_PIECE}${porte?" · portée":" · rangée"}<br>Protection ${fleche(pc(protectionDe(p,n)),pc(protectionDe(p,v)))} · ${P.texte} ${fleche(pc(P.par*forceDe(p,n)),pc(P.par*forceDe(p,v)))} · ${r.solide?"solidité "+fleche(solideDe(p,n),solideDe(p,v)):"incassable"}`,
+          max?bouton("","Max",true):bouton("am:"+cle,"Améliorer · "+argent(prixNiveau(p)),s.argent<prixNiveau(p),"go"))}).join("")||"<p>Tu n'as pas encore de pièce d'armure.</p>");
+  }
+  const haut=contenu.className==="forge"?panneau.scrollTop+"/"+contenu.scrollTop:"";
+  ouvrir(`<header><h2>Forge de Brunhild</h2>${bouton("fermer","Fermer")}</header><p>Argent : <b style="color:var(--or)">${argent(s.argent)}</b></p>
+    <div class="onglets">${bouton("ongletF:reparer","Réparer"+(l.length?" ("+l.length+")":""),false,ongletF==="reparer"?"actif":"")}${bouton("ongletF:ameliorer","Améliorer",false,ongletF==="ameliorer"?"actif":"")}</div>`+
+    corps+bouton("dl:parler:brunhild","Parler à Brunhild"));
+  contenu.className="forge";
+  if(haut){const[a,b]=haut.split("/");panneau.scrollTop=+a;contenu.scrollTop=+b}
+}
+function ameliorerPiece(ou,x){
+  const p=ou==="e"?s.equip[x]:s.inv[+x];if(!p||nivP(p)>=NIVEAU_PIECE)return;
+  const prix=prixNiveau(p);if(s.argent<prix)return;
+  s.argent-=prix;p.n=nivP(p)+1;p.u=0;J.vie=Math.min(J.vie,vieMax());son("chargeurEntre",.6);son("niveau",.25,{echo:.4,varie:0});forge();
+}
+function reparer(ou,x){
+  const l=ou==="tout"?aReparer().map(a=>a.p):[ou==="e"?s.equip[x]:s.inv[+x]];
+  const prix=l.reduce((t,p)=>t+(p?prixReparation(p):0),0);if(!prix||s.argent<prix)return;
+  s.argent-=prix;for(const p of l)if(p)p.u=0;J.vie=Math.min(J.vie,vieMax());son("chargeurEntre",.6);son("douilles",.4);forge();
+}
+
+/* ---------- Les bâtiments où l'on entre ---------- */
+const LIEUX={
+  forge:{x:-17,z:-13,p:5,pnj:"brunhild",titre:"Forge",couleur:"#ff8a3a",ouvrir:()=>forge(),action:"Réparer"},
+  armurerie:{x:13,z:20,p:4.6,pnj:"mireille",titre:"Armurerie",couleur:"#7fc4ff",ouvrir:()=>armurerie(),action:"Voir les armures"}
+};
+for(const id in LIEUX){
+  const L=LIEUX[id],ry=Math.atan2(-L.x,-L.z),sx=Math.sin(ry),cz=Math.cos(ry);
+  L.porte={x:L.x+sx*(L.p/2+.2),z:L.z+cz*(L.p/2+.2)};L.ry=ry;
+  /* l'enseigne au-dessus de la porte */
+  const tx=texture(256,(g,t)=>{g.fillStyle="#5a3a22";g.fillRect(0,0,t,t);g.strokeStyle=L.couleur;g.lineWidth=14;g.strokeRect(8,8,t-16,t-16);
+    g.fillStyle="#fff3d8";g.textAlign="center";g.textBaseline="middle";g.save();g.translate(t/2,t/2);g.scale(1,3.2);g.font="bold "+(id==="forge"?62:40)+"px sans-serif";g.fillText(L.titre.toUpperCase(),0,0);g.restore()},1);
+  const e=new THREE.Mesh(gPlan,new THREE.MeshBasicMaterial({map:tx,toneMapped:false}));e.scale.set(2.7,.85,1);e.position.set(L.x+sx*(L.p/2+.62),2.78,L.z+cz*(L.p/2+.62));e.rotation.y=ry;scene.add(e);
+  const h=halo(new THREE.Color(L.couleur).getHex(),.55,true);h.position.set(L.porte.x+cz*1.45+sx*.2,2.15,L.porte.z-sx*1.45+cz*.2);scene.add(h);
+}
+
+/* une personne : bottes, tunique, tablier, visage, cheveux */
+function personne(o){
+  const g=new THREE.Group(),peau=mat(o.peau),habit=mat(o.habit),tablier=mat(o.tablier),poil=mat(o.cheveux),noir=mat(0x2a1c10),blanc=mat(0xf4efe6),botte=mat(0x3a2618);
+  const p=(parent,geo,m,sx,sy,sz,x,y,z,rx=0,ry=0,rz=0)=>{const q=piece(parent,geo,m,sx,sy,sz,x,y,z);q.rotation.set(rx,ry,rz);return q};
+  for(const x of[-.14,.14]){p(g,gMembre,botte,.12,.85,.12,x,.88,0);p(g,gBoule,botte,.13,.09,.2,x,.08,.05)}
+  const buste=new THREE.Group();g.add(buste);
+  p(buste,gBoule,habit,.34,.46,.24,0,1.24,0);p(buste,gCyl,habit,.3,.3,.21,0,.92,0);p(buste,gBoite,tablier,.34,.6,.03,0,.98,.215);p(buste,gCyl,noir,.315,.07,.225,0,1.06,0);
+  for(const x of[-1,1]){p(buste,gMembre,habit,.11,.34,.11,x*.36,1.52,0,0,0,x*.35);p(buste,gMembre,peau,.085,.36,.085,x*.48,1.2,.04,-1,0,-x*.15);p(buste,gBoule,peau,.09,.08,.1,x*.44,1.02,.36)}
+  const tete=new THREE.Group();tete.position.set(0,1.8,0);buste.add(tete);
+  p(tete,gCyl,peau,.1,.14,.1,0,-.06,0);p(tete,gBoule,peau,.21,.24,.21,0,.17,0);
+  for(const x of[-1,1]){p(tete,gBoule,blanc,.045,.032,.022,x*.075,.21,.195);p(tete,gBoule,noir,.022,.024,.012,x*.075,.21,.216);p(tete,gBoite,poil,.085,.022,.025,x*.08,.27,.2,0,0,-x*.1);p(tete,gBoule,peau,.04,.065,.035,x*.21,.17,0)}
+  p(tete,gBoule,peau,.04,.05,.05,0,.14,.21);p(tete,gBoite,mat(0x8a3a32),.09,.018,.02,0,.06,.198);
+  p(tete,gBoule,poil,.235,.17,.235,0,.3,-.04);p(tete,gBoule,poil,.23,.22,.16,0,.18,-.11);
+  if(o.tresse)for(let i=0;i<6;i++)p(tete,gBoule,poil,.085-i*.007,.09,.085-i*.007,.2+i*.012,.04-i*.12,-.02+i*.022);
+  if(o.chignon){p(tete,gBoule,poil,.13,.13,.13,0,.46,-.1);p(tete,gCyl,mat(o.tablier),.015,.34,.015,0,.48,-.1,0,0,1.2)}
+  g.userData={tete,buste};return g;
+}
+
+/* --- l'intérieur : une petite salle à part, avec son comptoir et son personnage --- */
+const salles={};let dedans=null,pieds={x:0,z:2.6},dehorsAvant=null;
+function fabriquerSalle(id){
+  const sc=new THREE.Scene();sc.background=new THREE.Color(0x0c0908);
+  const feu=id==="forge",bois=mat(0x7a4c2c),boisS=mat(0x4e301c),mur=mat(feu?0x8a7a6c:0xd8c8a8),pierre=mat(0x6a6660),fer=mat(0x3c4046,null,.3);
+  const p=(geo,m,sx,sy,sz,x,y,z,rx=0,ry=0,rz=0)=>{const o=piece(sc,geo,m,sx,sy,sz,x,y,z);o.rotation.set(rx,ry,rz);return o};
+  p(gBoite,pierre,9.4,.2,8.4,0,-.1,0);for(let i=0;i<12;i++)p(gBoite,i%2?bois:boisS,.74,.02,8.2,-4.07+i*.74,.01,0);
+  p(gBoite,mur,9.4,4,.2,0,2,-4.1);p(gBoite,mur,9.4,4,.2,0,2,4.1);for(const x of[-4.6,4.6])p(gBoite,mur,.2,4,8.4,x,2,0);
+  p(gBoite,boisS,9.4,.2,8.4,0,4,0);for(const z of[-2.6,0,2.6])p(gBoite,bois,9.2,.24,.3,0,3.82,z);for(const x of[-4.45,4.45])for(const z of[-3.95,0,3.95])p(gBoite,bois,.24,4,.24,x,2,z);
+  /* la porte par laquelle on est entré, et une fenêtre */
+  p(gBoite,boisS,1.5,2.5,.1,0,1.25,3.98);p(gBoite,bois,1.2,2.3,.1,0,1.18,3.93);p(gBoule,mat(0xffd84a),.08,.08,.08,.42,1.15,3.86);
+  p(gBoite,boisS,1.5,1.2,.08,2.6,2.2,-3.98);p(gBoite,lueurMat(0x9fd0ff),1.3,1,.08,2.6,2.2,-3.95);p(gBoite,boisS,.08,1,.1,2.6,2.2,-3.92);p(gBoite,boisS,1.3,.08,.1,2.6,2.2,-3.92);
+  /* le comptoir */
+  p(gBoite,bois,5.2,1,.8,0,.5,-1.7);p(gBoite,boisS,5.4,.1,.95,0,1.05,-1.7);for(let i=-2;i<=2;i++)p(gBoite,boisS,.1,.9,.05,i*1.2,.5,-1.29);
+  sc.add(new THREE.HemisphereLight(0xfff0dc,0x4a382c,feu?.55:.75));
+  const lampe=new THREE.PointLight(0xffd8a0,.9,14,1.6);lampe.position.set(0,3.3,.3);sc.add(lampe);
+  for(const x of[-1.6,1.6]){p(gCyl,fer,.012,.6,.012,x,3.6,-1.4);p(gBoite,lueurMat(0xffd070),.2,.28,.2,x,3.2,-1.4);p(gCone,fer,.22,.16,.22,x,3.42,-1.4)}
+  const anim=[];
+  if(feu){
+    /* le foyer, sa hotte, l'enclume et les outils */
+    p(gBoite,pierre,2,1,1.3,-3.3,.5,-3.3);p(gBoite,lueurMat(0xff6a18),1.2,.14,.7,-3.3,1.06,-3.2);p(gCone,pierre,1.2,1.5,1,-3.3,3,-3.5);p(gBoite,pierre,.6,1.2,.5,-3.3,3.6,-3.7);
+    for(let i=0;i<7;i++){const h=halo(i%2?0xff7a20:0xffd060,.55,true);h.position.set(-3.3+(i-3)*.14,1.3,-3.1);sc.add(h);anim.push(h)}
+    const l=new THREE.PointLight(0xff7a28,1.5,9,1.6);l.position.set(-3,1.8,-2.4);sc.add(l);
+    p(gCyl,boisS,.34,.6,.34,3,.3,-.3);p(gBoite,fer,.5,.2,.34,3,.7,-.3);p(gBoite,fer,.95,.18,.4,3,.88,-.3);p(gCone,fer,.14,.45,.14,3.68,.88,-.3,0,0,-1.57);
+    for(let i=0;i<5;i++){const x=-1.6+i*.55;p(gCyl,bois,.04,.6,.04,x,2.2,-3.95);p(gBoite,fer,i%2?.3:.14,i%2?.16:.3,.12,x,2.52,-3.93)}
+    p(gCyl,bois,.45,.85,.45,3.9,.42,-3.2);for(let i=0;i<4;i++)p(gBoite,fer,.06,1.2,.02,3.8+i*.07,1.2,-3.2,0,0,(i-1.5)*.16);
+  }else{
+    p(gBoite,mat(0x9a2a32),3,.02,3.4,0,.03,1.2);p(gBoite,mat(0xd8a830),2.6,.022,3,0,.032,1.2);p(gBoite,mat(0x9a2a32),2.4,.024,2.8,0,.034,1.2);
+    for(const y of[1.7,2.6])p(gBoite,boisS,3.4,.08,.5,-2.4,y,-3.8);
+  }
+  /* sur les mannequins : des armures de la boutique du jour */
+  const manne=feu?[]:[[-3.4,-1.3,.5],[3.4,-1.3,-.5],[-3.6,1.4,1.4],[3.6,1.4,-1.4]];
+  const mannequins=manne.map(([x,z,ry])=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;sc.add(g);return g});
+  const perso=personne(feu?{peau:0xc08a62,habit:0x5a3428,tablier:0x6a4a30,cheveux:0xb8451c,tresse:1}:{peau:0xe0b48c,habit:0x2f5a78,tablier:0xe8dcc0,cheveux:0x6a6a74,chignon:1});
+  perso.position.set(0,0,-2.55);perso.scale.setScalar(1.05);sc.add(perso);
+  const etageres=new THREE.Group();sc.add(etageres);
+  const S={sc,cam:new THREE.PerspectiveCamera(62,1,.1,40),perso,anim,mannequins,etageres,jour:0};salles[id]=S;return S;
+}
+function habillerMannequins(S){
+  if(!S.mannequins.length||S.jour===jourDe())return;S.jour=jourDe();
+  const liste=offres();
+  S.etageres.clear();
+  for(let i=0;i<10;i++){const o=fabriquerArmure("casque",liste[i%12].m);o.position.set(-3.8+(i%5)*.7,(i<5?1.7:2.6)+.22,-3.75);o.scale.setScalar(.36);S.etageres.add(o)}
+  S.mannequins.forEach((g,i)=>{
+    g.clear();const socle=piece(g,gCyl,mat(0x4e301c),.42,.1,.42,0,.05,0);piece(g,gCyl,mat(0x4e301c),.05,1,.05,0,.55,0);
+    const t=liste[3+i%2],c=liste[i%3];
+    const torse=fabriquerArmure("torse",t.m);torse.position.y=1.25;torse.scale.setScalar(.75);g.add(torse);
+    const casque=fabriquerArmure("casque",c.m);casque.position.y=1.85;casque.scale.setScalar(.55);g.add(casque);
+    const jambes=fabriquerArmure("jambes",liste[9+i%3].m);jambes.position.y=.62;jambes.scale.setScalar(.6);g.add(jambes);
+  });
+}
+const lieuProche=()=>{for(const id in LIEUX){const P=LIEUX[id].porte;if(Math.hypot(J.x-P.x,J.z-P.z)<2.8)return id}return null};
+function entrer(id){
+  if(dedans)return;
+  dehorsAvant={x:J.x,z:J.z};dedans=id;pieds={x:0,z:2.7};J.yaw=Math.PI;J.pitch=-.04;feu=false;
+  const S=salles[id]||fabriquerSalle(id);habillerMannequins(S);
+  $("jeu").classList.add("dedans");$("bMarchand").hidden=true;renvoyerCompagnon();son("chargeurEntre",.4);dire(PNJ[LIEUX[id].pnj].salut,3);boutonsLieu();
+}
+function sortir(){
+  if(!dedans)return;
+  const L=LIEUX[dedans];dedans=null;$("jeu").classList.remove("dedans");
+  J.x=dehorsAvant.x;J.z=dehorsAvant.z;J.yaw=L.ry;J.pitch=-.05;J.y=sol(J.x,J.z);boutonsLieu();
+}
+function majDedans(dt){
+  const liee=c=>Object.values(R.touches).some(t=>t[0]===c),fl=c=>touches[c]&&!liee(c)?1:0;
+  J.yaw+=(fl("ArrowLeft")-fl("ArrowRight"))*2.4*R.sens*dt;
+  let av=(enfonce("avant")||fl("ArrowUp")?1:0)-(enfonce("arriere")||fl("ArrowDown")?1:0)-stickY;
+  let cote=(enfonce("droite")?1:0)-(enfonce("gauche")?1:0)+stickX;
+  const l=Math.hypot(av,cote);if(l>1){av/=l;cote/=l}
+  const sy=Math.sin(J.yaw),cy=Math.cos(J.yaw),v=3.4*dt;
+  let x=pieds.x+(sy*av-cy*cote)*v,z=pieds.z+(cy*av+sy*cote)*v;
+  pieds.x=Math.max(-3.9,Math.min(3.9,x));pieds.z=Math.max(-.75,Math.min(3.5,z));
+  tMsg-=dt;if(tMsg<=0&&$("message").textContent)$("message").textContent="";
+}
+function dessinerDedans(dt){
+  const S=salles[dedans],t=performance.now()/1000,a=taille_ecran();
+  if(S.cam.aspect!==a){S.cam.aspect=a;S.cam.updateProjectionMatrix()}
+  S.cam.position.set(pieds.x,1.65,pieds.z);const ct=Math.cos(J.pitch);
+  S.cam.lookAt(pieds.x+Math.sin(J.yaw)*ct,1.65+Math.sin(J.pitch),pieds.z+Math.cos(J.yaw)*ct);
+  const u=S.perso.userData,regard=Math.max(-.8,Math.min(.8,Math.atan2(pieds.x,pieds.z+2.55)));
+  u.tete.rotation.y+=(regard-u.tete.rotation.y)*.1;u.buste.scale.z=1+Math.sin(t*2)*.015;
+  S.anim.forEach((h,i)=>{const p=(t*1.4+i/S.anim.length)%1;h.position.y=1.15+p*.75;h.scale.setScalar(.55*(1-p)+.1)});
+  rendu.render(S.sc,S.cam);
+}
+const taille_ecran=()=>$("jeu").clientWidth/Math.max(1,$("jeu").clientHeight);
+/* les boutons en bas de l'écran : entrer, sortir, parler */
+let lieuAffiche="";
+function boutonsLieu(){
+  const porte=dedans?null:lieuProche(),gaspardProche=!dedans&&presMarchand();
+  const cle=dedans?"d:"+dedans:porte?"p:"+porte:gaspardProche?"g":"";
+  if(cle===lieuAffiche)return;lieuAffiche=cle;
+  $("bEntrer").hidden=!porte;if(porte)$("bEntrer").textContent="Entrer : "+LIEUX[porte].titre+(MOBILE?"":" (E)");
+  $("bSortir").hidden=!dedans;$("bService").hidden=!dedans;if(dedans)$("bService").textContent=LIEUX[dedans].action+(MOBILE?"":" (E)");
+  $("bParler").hidden=!dedans&&!gaspardProche;if(!$("bParler").hidden)$("bParler").textContent=texteParler(dedans?LIEUX[dedans].pnj:"gaspard");
+}
+const texteParler=pnj=>MOBILE?"Parler":"Parler à "+PNJ[pnj].nom+" (T)";
+/* la personne à portée de voix */
+const voisin=()=>dedans?LIEUX[dedans].pnj:presMarcel()?"marcel":presMarchand()?"gaspard":null;
+/* la touche « marchand » : boutique, porte, ou service */
+function actionLieu(){
+  if(dedans){LIEUX[dedans].ouvrir();return true}
+  const id=lieuProche();if(id){entrer(id);return true}
+  return false;
+}
+$("bEntrer").onclick=e=>{e.target.blur();const id=lieuProche();if(id)entrer(id)};
+$("bSortir").onclick=e=>{e.target.blur();sortir()};
+$("bService").onclick=e=>{e.target.blur();LIEUX[dedans].ouvrir()};
+$("bParler").onclick=e=>{e.target.blur();parler(voisin()||"gaspard")};
+
+/* ---------- Parler aux personnages : une intelligence intégrée au jeu, sans connexion ----------
+   Elle repère le sujet de la phrase (mots-clés sans accents) et répond avec l'état réel de la partie. */
+const PNJ={
+  gaspard:{nom:"Gaspard",metier:"marchand",salut:"Gaspard : « Salut, chasseur ! »",accueil:"Salut, chasseur ! Je rachète ton butin et je vends des armes. Qu'est-ce que tu veux savoir ?",
+    soi:"Moi c'est Gaspard. Je tiens cet étal depuis avant que les monstres arrivent. J'achète ton butin, je vends des armes, des améliorations et des éclats d'invocation.",bouf:"Par ma barbe",puces:["Que vaut mon butin ?","Quelle arme acheter ?","Un conseil ?","Parle-moi du chef"],bouton:["boutique","Ouvrir la boutique"]},
+  brunhild:{nom:"Brunhild",metier:"forgeronne",salut:"Brunhild : « Pose ça là, je regarde. »",accueil:"Ici on répare tout ce qui peut encore tenir un marteau. Ton armure a souffert ?",
+    soi:"Brunhild, forgeronne. Une armure cassée n'est pas perdue : tu me l'apportes, je la remets à neuf. Contre quelques pièces, bien sûr.",bouf:"Par l'enclume",puces:["Mon armure est abîmée ?","Combien pour réparer ?","Un conseil ?","C'est quoi la solidité ?"],bouton:["forge","Ouvrir la forge"]},
+  mireille:{nom:"Mireille",metier:"armurière",salut:"Mireille : « Bienvenue ! Regarde les nouveautés du jour. »",accueil:"Bienvenue chez moi ! Douze armures en vitrine, et demain ce ne seront plus les mêmes.",
+    soi:"Je suis Mireille. Je couds, je cloute et je vends des armures. Chaque nuit à minuit ma vitrine change.",bouf:"Mes aïeux",puces:["Quoi de neuf aujourd'hui ?","La moins chère ?","Les bonus de famille ?","Un conseil ?"],bouton:["armurerie","Voir les armures"]},
+  marcel:{nom:"Marcel",metier:"vieux chasseur",salut:"Marcel : « Assieds-toi un instant, petit. »",accueil:"Moi je ne chasse plus, mais j'ai vu toutes ces bêtes de près. Demande-moi ce que tu veux.",
+    soi:"Marcel. J'ai chassé quarante ans. Mes genoux ont dit stop, pas ma mémoire.",bouf:"Saperlipopette",puces:["Quels monstres ici ?","Parle-moi du chef","Un conseil ?","Raconte-moi l'histoire"],bouton:null}
+};
+const simple=t=>String(t).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const liste=l=>l.length>1?l.slice(0,-1).join(", ")+" et "+l[l.length-1]:l[0]||"";
+/* « devant toi », « à droite »… d'après le regard du chasseur */
+function ouEst(x,z){
+  if(dedans)return"Sors d'ici et regarde autour de toi dans le village : les enseignes sont au-dessus des portes.";
+  const d=Math.round(Math.hypot(x-J.x,z-J.z));let a=Math.atan2(x-J.x,z-J.z)-J.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));
+  const cote=Math.abs(a)<.7?"devant toi":Math.abs(a)>2.4?"derrière toi":a>0?"sur ta gauche":"sur ta droite";
+  return`C'est à ${d} mètres, ${cote}.`;
+}
+const butinTotal=()=>s.sac.reduce((t,n,i)=>t+n*prixRess(i),0);
+function conseil(){
+  const c=[];
+  if(aReparer().some(x=>cassee(x.p)))c.push("Une de tes armures est cassée : passe à la forge, elle ne te protège plus.");
+  if(s.points)c.push(`Tu as ${s.points} point${s.points>1?"s":""} de compétence à dépenser dans ton profil. Ne les laisse pas dormir.`);
+  if(remplissage()>=capacite()*.8)c.push("Ton sac est presque plein. Vends ton butin avant de repartir.");
+  if(s.eclats.some(n=>n))c.push("Tu as des éclats d'invocation dans ton sac : ouvre-les, un compagnon change tout.");
+  else if(!s.allie&&s.argent>=prixEclat(0))c.push("Tu n'as pas de compagnon. Un éclat rare chez Gaspard ne coûte pas si cher.");
+  if(Object.values(s.equip).filter(p=>p).length<4)c.push("Il te manque des pièces d'armure. Cherche les coffres violets, ou va voir Mireille.");
+  const a=ARMES.findIndex((a,i)=>!s.armes.includes(i)&&(a.zone||1)<=s.chapitre+1&&a.prix<=s.argent&&i>s.arme);
+  if(a>=0)c.push(`Tu peux t'offrir : ${ARMES[a].nom}. Va voir Gaspard.`);
+  const g=["Recule en tirant : la plupart des bêtes frappent seulement de près.","Change de place quand une bête prépare son attaque, et saute pour te dégager.","Les chefs tapent fort : arrive avec une armure réparée et un compagnon.","Vise la tête quand tu peux, et recharge avant d'entrer dans la mêlée.","Regarde la minicarte : les points rouges, ce sont les monstres ; les losanges violets, des coffres d'armure."];
+  return c.length?c.slice(0,2).join(" "):g[Math.random()*g.length|0];
+}
+function infoMonstre(id){
+  const t=TYPES[id],z=ZONES.findIndex(z=>z.monstres.includes(id)||z.chef===id),P=POUVOIRS[id];
+  return`${t.nom}${t.boss?", un chef":""}${z>=0?`, qui vit dans la zone ${z+1} (${ZONES[z].court})`:""}. ${t.boss?"Il est énorme et il faut du temps pour l'abattre.":t.vit>=5?"Très rapide : ne tourne pas le dos.":t.pv>=70?"Lent mais très résistant : garde tes distances.":"Pas trop dur si tu gardes tes distances."}${P?` Attention à son pouvoir : ${P.nom}.`:""}`;
+}
+/* mots qui désignent un monstre ou une créature, les noms les plus longs d'abord */
+const singulier=t=>t.replace(/s\b/g,"");
+const nomme=(q,paires)=>{let meilleur=null,l=0;for(const[id,nom]of paires){const n=singulier(simple(nom));if(n.length>l&&(" "+singulier(q)+" ").includes(" "+n+" ")){meilleur=id;l=n.length}}return meilleur};
+function comprendre(q,pnj,memoire){
+  const P=PNJ[pnj],a=(re)=>re.test(" "+q+" "),r=(texte,sujet,actions)=>({texte,sujet,actions});
+  const boutiqueG=pnj==="gaspard"?[["boutique:vendre","Vendre mon butin"]]:[];
+  if(a(/ (con|connard|connasse|merde|nul|idiot|debile|ta gueule|ferme la|pute|salope|encule) /))return r("Oh, doucement. On parle poliment ici, et après on s'entend bien.");
+  if(a(/ discord|communaute|serveur /))return r("Le Discord de MrArkani ? Toute la bande des chasseurs s'y retrouve. Tiens, je te montre.","discord",[["discord","Voir le Discord"]]);
+  const ally=nomme(q,LISTE_ALLIES.map(id=>[id,ALLIES[id].nom]));
+  if(ally){const A=ALLIES[ally];return r(`${A.nom}, une créature ${RANGS[A.rang].nom.toLowerCase()}. ${HISTOIRES[ally]||""} ${s.invoc[ally]?"Tu l'as déjà, veinard.":"Tu ne l'as pas encore."}`,"creature")}
+  const mon=nomme(q,Object.entries(TYPES).map(([id,t])=>[id,t.nom]).concat([["loup","loup"],["sanglier","sanglier"],["araignee","araignee"],["scorpion","scorpion"],["yeti","yeti"],["grizzly","grizzly"],["ours","ours"],["dragon","dragon"],["goule","goule"],["demon","demon"],["croco","crocodile"],["drake","drake"],["cerbere","cerbere"],["corbeau","harpie"],["alpha","loup alpha"]]));
+  if(mon&&!a(/ (peau|crocs?|griffes?) /))return r(infoMonstre(mon),"monstre");
+  /* le butin et ses prix */
+  const res=RESS.findIndex((x,i)=>a([/ peaux? /,/ crocs? /,/ griffes? /,/ os /,/ cristal| cristaux /,/ adn /,/ essences? /][i]));
+  if(res>=0&&!a(/ fusil|arme|zone|armure /))return r(`${RESS[res][0]} : je l'estime à ${argent(prixRess(res))} pièce (${RESS[res][3].toLowerCase()}). Tu en as ${s.sac[res]}${s.sac[res]?`, soit ${argent(prixRess(res)*s.sac[res])}`:""}.`,"butin",s.sac[res]?boutiqueG:[]);
+  if(a(/ (repar\w*|casse\w*|brise\w*|solidite|abime\w*|forge\w*|forgeron\w*|enclume) /)){
+    if(a(/ solidite /)&&!a(/ (repar\w*|combien) /))return r("La solidité, c'est le nombre de coups qu'une pièce encaisse avant de casser. Plus elle est rare, plus elle tient ; la Divine ne casse jamais. Cassée, elle ne protège plus, mais on la répare.","reparer");
+    if(a(/ (ou|trouver|aller|va) /)&&pnj!=="brunhild")return r("La forge de Brunhild est la maison à l'enseigne « Forge ». "+ouEst(LIEUX.forge.porte.x,LIEUX.forge.porte.z),"lieu");
+    const l=aReparer(),total=l.reduce((t,x)=>t+prixReparation(x.p),0),c=l.filter(x=>cassee(x.p));
+    const txt=l.length?`${l.length} pièce${l.length>1?"s":""} à réparer${c.length?`, dont ${liste(c.map(x=>nomPiece(x.p.k,x.p)))} en morceaux`:""}. Le tout pour ${argent(total)}${total>s.argent?" : il te manque un peu d'argent":""}.`:"Ton armure est en parfait état. Du bon travail, ou tu fuis vite.";
+    return r(pnj==="brunhild"?txt:txt+" C'est Brunhild, à la forge, qui s'en occupe.","reparer",pnj==="brunhild"&&l.length?[["forge","Réparer"]]:[]);
+  }
+  if(a(/ (evolu\w*|entrain\w*|monter \w* (creature|compagnon)|niveau\w* (de |d )?(ma |mon |mes )?(armure|casque|creature|compagnon)\w*|amelior\w* (mon |ma |mes )?(armure|casque|plastron|creature|compagnon)\w*) /)){
+    if(a(/ (armure\w*|casque|plastron|torse|gant\w*|jambiere\w*) /))return r("Chaque pièce d'armure monte jusqu'au niveau 10, à la forge de Brunhild : plus solide, plus protectrice, et plus de force pour toi.","reparer",pnj==="brunhild"?[["forge","Ouvrir la forge"]]:[]);
+    return r(`Tes créatures montent jusqu'au niveau 50, en combattant avec toi ou à l'entraînement dans « Invocations ».${s.allie&&ALLIES[s.allie]?` ${ALLIES[s.allie].nom} est niveau ${nivC(s.allie)}.`:""}`,"invocation",[["collection","Mes invocations"]]);
+  }
+  if(a(/ (famille|familles|panoplie\w*|ensemble|bonus) /))return r(`Chaque armure appartient à une famille (du Loup, du Griffon…). Chaque pièce donne un petit bonus en plus, et les quatre pièces de la même famille le doublent.${ensemble()>=0?` En ce moment tu portes la famille ${FAMILLES[ensemble()].nom} au complet, bravo.`:""}`,"armure");
+  if(a(/ (arme|armes|fusil\w*|pistolet\w*|revolver|mitraillette|pompe|canon|flingue|tirer) /)){
+    const i=ARMES.findIndex((x,i)=>!s.armes.includes(i)&&(x.zone||1)<=s.chapitre+1&&i>s.arme),x=ARMES[i];
+    const cite=ARMES.find(x=>a(new RegExp(" "+simple(x.nom)+" ")));
+    if(cite)return r(`${cite.nom} : ${cite.deg} de dégâts, chargeur de ${cite.charg}, ${cite.prix?argent(cite.prix):"offert au départ"}.`,"arme",boutiqueG);
+    return r(`Tu tiens : ${ARMES[s.arme].nom}. `+(x?`La suivante à viser, c'est ${x.nom} (${x.deg} de dégâts) à ${argent(x.prix)}. ${s.argent>=x.prix?"Tu as de quoi !":`Il te manque ${argent(x.prix-s.argent)}.`}`:"Pour l'instant tu as ce qui se fait de mieux. Bats le chef de la zone, j'en aurai d'autres.")+" Pense aussi aux améliorations.","arme",boutiqueG);
+  }
+  if(a(/ (amelior\w*|upgrade) /))return r(`Sur ton arme je peux monter les dégâts, la cadence, le rechargement, le chargeur et les critiques, cinq fois chacun. La prochaine coûte à partir de ${argent(prixAm(Math.min(...Object.values(s.am[s.arme]))))}.`,"amelio",pnj==="gaspard"?[["boutique:amelio","Voir les améliorations"]]:[]);
+  if(a(/ (armure\w*|casque\w*|plastron\w*|torse|gant\w*|jambiere\w*|bras|jambes|vitrine|nouveau\w*|neuf|aujourd\w*|jour|demain|heures|24) /)||pnj==="mireille"&&a(/ (chere?|cher|acheter|prix|combien|vend\w*) /)){
+    if(a(/ (ou|trouver|aller) /)&&pnj!=="mireille"&&!a(/ coffre/))return r("L'armurerie de Mireille porte l'enseigne « Armurerie ». "+ouEst(LIEUX.armurerie.porte.x,LIEUX.armurerie.porte.z),"lieu");
+    const o=offres().map(x=>({...x,p:prixArmure(x.m),n:EMPLACEMENTS[x.k]+" "+FAMILLES[x.m].nom})).sort((u,v)=>u.p-v.p);
+    const choix=a(/ (moins cher\w*|pas cher\w*|abordable) /)?o.slice(0,2):a(/ (meilleur\w*|plus (forte?|rare|belle)) /)?o.slice(-2).reverse():[o[0],o[5],o[11]];
+    return r(`Aujourd'hui en vitrine : ${liste(choix.map(x=>`${x.n} (${argent(x.p)})`))}. La vitrine change dans ${resteAujourdhui()}.`,"armure",pnj==="mireille"?[["armurerie","Voir les armures"]]:[]);
+  }
+  if(a(/ (chef|chefs|boss) /)){const z=zone(),t=TYPES[z.chef];return r(`Le chef d'ici, c'est ${t.nom}. ${s.chapitre>s.ici?"Tu l'as déjà battu une fois.":chefAttendu()?"Il t'attend : va le trouver avec une armure réparée.":`Il se montrera quand tu seras niveau ${niveauMax()}. Tu es niveau ${s.niv}.`}${POUVOIRS[z.chef]?` Méfie-toi de : ${POUVOIRS[z.chef].nom}.`:""}`,"chef")}
+  if(a(/ (monstre\w*|bete|betes|ennemi\w*|danger\w*) /))return r(`Dans la zone ${s.ici+1} (${zone().court}) tu croiseras : ${liste(zone().monstres.map(m=>TYPES[m].nom))}. Demande-moi l'un d'eux par son nom.`,"monstre");
+  if(a(/ (invoc\w*|eclats?|creature\w*|compagnon\w*|legendaire\w*|epique\w*|chance\w*) /)){
+    const c=CHANCES.map((l,i)=>`éclat ${RANGS[i].nom.toLowerCase()} (${argent(prixEclat(i))}) : ${l.map((v,j)=>v?`${String(v).replace(".",",")} % ${RANGS[j].nom.toLowerCase()}`:"").filter(Boolean).join(", ")}`);
+    return r(`Il y a ${LISTE_ALLIES.length} créatures à faire venir. ${c.join(" ; ")}.${s.allie&&ALLIES[s.allie]?` Ton compagnon actuel : ${ALLIES[s.allie].nom}.`:""}`,"invocation",pnj==="gaspard"?[["boutique:invoc","Acheter des éclats"]]:[["collection","Mes invocations"]]);
+  }
+  if(a(/ (vendre|vends|butin|sac|rachet\w*|vaut) /))return r(butinTotal()?`Ton butin vaut ${argent(butinTotal())} aujourd'hui.${pnj==="gaspard"?"":" Va le porter à Gaspard."}`:"Ton sac est vide. Les monstres lâchent du butin, les coffres aussi.","butin",butinTotal()?boutiqueG:[]);
+  if(a(/ (argent|sous|fortune|riche|dollars?|thune|pognon|combien j ai) /))return r(`Tu as ${argent(s.argent)} en poche, et ${argent(butinTotal())} de butin à vendre. Pour gagner plus : les zones avancées, les coffres et le mode difficile.`,"argent");
+  if(a(/ (niveau|xp|experience|monter) /))return r(`Tu es niveau ${s.niv}. ${s.niv>=niveauMax()?(s.niv>=100?"On ne peut pas monter plus haut.":"Il faut battre le chef pour continuer à monter."):`Encore ${nombre(xpRequise()-s.xp)} points d'expérience pour le suivant.`}`,"niveau");
+  if(a(/ (point|points|competence\w*|stat\w*) /))return r(s.points?`Tu as ${s.points} points à dépenser. La vitalité et la force sont de bons choix.`:"Tu n'as pas de point à dépenser. Tu en gagnes en montant de niveau.","points",[["profil","Ouvrir mon profil"]]);
+  if(a(/ (coffre\w*) /))return r("Les coffres dorés donnent du butin. Les coffres violets, les losanges sur la carte, donnent des pièces d'armure.","coffre",[["carte","Voir la carte"]]);
+  if(a(/ (zone\w*|carte|monde|suivant\w*|apres|ensuite|aller) /))return r(`Tu es dans la zone ${s.ici+1}, ${zone().nom.toLowerCase()}. ${s.chapitre<9?`La suivante, ${ZONES[s.chapitre+1].nom.toLowerCase()}, s'ouvre quand tu bats le chef de la zone ${s.chapitre+1}.`:"Tout le monde est ouvert."}`,"zone",[["carte","Voir la carte"]]);
+  if(a(/ (gaspard|marchand) /)&&pnj!=="gaspard")return r("Gaspard tient son étal à l'entrée du village, près du feu. "+ouEst(MARCHAND.x,MARCHAND.z),"lieu");
+  if(a(/ (brunhild) /)&&pnj!=="brunhild")return r("Brunhild travaille à la forge. "+ouEst(LIEUX.forge.porte.x,LIEUX.forge.porte.z),"lieu");
+  if(a(/ (mireille|armurerie) /)&&pnj!=="mireille")return r("Mireille tient l'armurerie. "+ouEst(LIEUX.armurerie.porte.x,LIEUX.armurerie.porte.z),"lieu");
+  if(a(/ (conseil\w*|astuce\w*|aide\w*|comment|perdu|meurs|mort|faire|difficile|dur) /))return r(conseil(),"conseil");
+  if(a(/ (histoire|raconte\w*|village|passe|monde) /))return r(["Avant, on vivait tranquilles. Puis un soir la forêt s'est tue, et les bêtes sont sorties changées : plus grosses, plus méchantes.","On dit que tout vient du Dragon mutant, là-bas dans la citadelle. Tant qu'il respire, les bêtes continueront de muter.","Ce village tient grâce au feu et aux chasseurs comme toi. Sans vous, il n'y aurait plus une porte debout."][Math.random()*3|0],"histoire");
+  if(a(/ (blague|rigol\w*|drole) /))return r(["Pourquoi le loup mutant ne joue jamais aux cartes ? Il mange toujours la donne.","J'ai vendu un parapluie à un golem de lave. Il n'est jamais revenu se plaindre.","Un chasseur entre dans ma boutique avec un seul gant. Je lui demande où est l'autre. Il me dit : « Dans le yéti. »"][Math.random()*3|0]);
+  if(a(/ (merci|thanks) /))return r("Avec plaisir. Bonne chasse !");
+  if(a(/ (au revoir|a plus|bye|ciao|salut a plus|a bientot) /))return r("Fais attention à toi, chasseur.");
+  if(a(/ (ca va|comment vas|tu vas bien|la forme) /))return r("Tant que les monstres restent dehors, ça va. Et toi, pas trop de griffures ?");
+  if(a(/ (salut|bonjour|bonsoir|coucou|hello|hey|yo|wesh) /))return r(`Salut ${nomJoueur()} ! ${P.accueil.split("!").pop().trim()}`);
+  if(a(/ (qui es|qui tu es|tu es qui|ton nom|t appelles|tu fais quoi|ton metier|c est qui) /))return r(P.soi);
+  if(a(/ (oui|ok|d accord|vas y) /))return r("Très bien. Dis-moi ce qui t'intéresse.");
+  if(a(/ (combien|prix|cout\w*) /)){
+    if(memoire==="reparer")return comprendre("reparer",pnj);if(memoire==="arme")return comprendre("arme",pnj);if(memoire==="armure")return comprendre("armure",pnj);
+    return r("Le prix de quoi ? Une arme, une armure, une réparation, un éclat, ou ton butin ?");
+  }
+  return r(`${P.bouf}, je ne suis pas sûr de comprendre. Parle-moi d'armes, d'armures, de réparations, de monstres, du chef, de ton butin ou des invocations.`);
+}
+const fils={};let interlocuteur="gaspard",memoire="";
+function parler(pnj){interlocuteur=pnj;memoire="";if(!fils[pnj])fils[pnj]=[{q:"",r:PNJ[pnj].accueil,actions:[]}];vueDialogue();if(!MOBILE)$("champDial").focus()}
+function vueDialogue(){
+  const P=PNJ[interlocuteur],f=fils[interlocuteur];
+  ouvrir(`<header><h2>${P.nom} <small>${P.metier}</small></h2>${bouton("fermer","Fermer")}</header>
+    <div class="saisie"><input type="text" id="champDial" maxlength="120" autocomplete="off" placeholder="Écris à ${P.nom}…" aria-label="Ton message pour ${P.nom}">${bouton("dl:envoyer","Envoyer",false,"go")}</div>
+    <div class="puces">${P.puces.map((t,i)=>bouton("dl:puce:"+i,t)).join("")}${P.bouton?bouton("dl:"+P.bouton[0],P.bouton[1],false,"go"):""}</div>
+    <div id="corpsDial">${[...f].reverse().map((m,i)=>`${!i&&m.actions.some(([a])=>!P.bouton||a!==P.bouton[0])?`<div class="puces">${m.actions.filter(([a])=>!P.bouton||a!==P.bouton[0]).map(([a,t])=>bouton("dl:"+a,t,false,"go")).join("")}</div>`:""}<div class="bulle elle"><b>${P.nom}</b> ${propre(m.r)}</div>${m.q?`<div class="bulle moi">${propre(m.q)}</div>`:""}`).join("")}</div>`);
+  contenu.className="dialogue";
+}
+function dire_(texte){
+  const t=texte.trim().slice(0,120);if(!t)return;
+  const rep=comprendre(simple(t),interlocuteur,memoire);memoire=rep.sujet||memoire;
+  const f=fils[interlocuteur];f.push({q:t,r:rep.texte,actions:rep.actions||[]});if(f.length>20)f.shift();
+  son("vente",.12);vueDialogue();if(!MOBILE)$("champDial").focus();
+}
+function dialogue(a,v){
+  if(a==="envoyer")dire_($("champDial").value);
+  else if(a==="puce")dire_(PNJ[interlocuteur].puces[+v]);
+  else if(a==="boutique"){onglet=v||onglet;boutique()}
+  else if(a==="forge")forge();
+  else if(a==="armurerie")armurerie();
+  else if(a==="discord")pageDiscord();
+  else if(a==="profil"){ongletP="profil";personnage()}
+  else if(a==="carte")ouvrirCarte();
+  else if(a==="collection"){retourCollection=auMenu?"menu":"pause";ongletColl="creatures";collection()}
+}
+
+/* Marcel, le vieux chasseur, se repose près du puits */
+const marcel=personne({peau:0xc99274,habit:0x4a5a3a,tablier:0x5a4632,cheveux:0xd8d8d0});
+marcel.position.set(5.9,0,7.6);marcel.rotation.y=Math.atan2(-5.9,-7.6);scene.add(marcel);bloquer(5.9,7.6,.6);
+const presMarcel=()=>Math.hypot(J.x-5.9,J.z-7.6)<4.5;
+let marcelVu=false;
+function animerVillageois(){
+  const pres=presMarcel()&&!auMenu,t=performance.now()/1000,u=marcel.userData;
+  if(pres&&!marcelVu)dire(PNJ.marcel.salut,3);marcelVu=pres||marcelVu&&Math.hypot(J.x-5.9,J.z-7.6)<8;
+  u.buste.scale.z=1+Math.sin(t*1.8)*.015;
+  let a=Math.atan2(J.x-5.9,J.z-7.6)-marcel.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));
+  u.tete.rotation.y+=((pres?Math.max(-1,Math.min(1,a)):Math.sin(t*.4)*.3)-u.tete.rotation.y)*.08;
+}
+
+/* ---------- La page Discord ---------- */
+const DISCORD="https://discord.gg/TwdHukkYmN",QR_DISCORD="33|M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM10 2h1v1h-1zM13 2h1v1h-1zM14 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM19 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM27 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM14 3h1v1h-1zM16 3h1v1h-1zM17 3h1v1h-1zM19 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM30 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM28 4h1v1h-1zM30 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM27 5h1v1h-1zM28 5h1v1h-1zM30 5h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM11 6h1v1h-1zM13 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM13 7h1v1h-1zM16 7h1v1h-1zM20 7h1v1h-1zM21 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM30 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM27 10h1v1h-1zM29 10h1v1h-1zM30 10h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1zM10 11h1v1h-1zM12 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM20 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM25 11h1v1h-1zM26 11h1v1h-1zM30 11h1v1h-1zM2 12h1v1h-1zM5 12h1v1h-1zM8 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM26 12h1v1h-1zM28 12h1v1h-1zM29 12h1v1h-1zM5 13h1v1h-1zM6 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM20 13h1v1h-1zM21 13h1v1h-1zM22 13h1v1h-1zM23 13h1v1h-1zM30 13h1v1h-1zM2 14h1v1h-1zM5 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM22 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1zM23 15h1v1h-1zM24 15h1v1h-1zM28 15h1v1h-1zM29 15h1v1h-1zM30 15h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM5 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM16 16h1v1h-1zM19 16h1v1h-1zM21 16h1v1h-1zM22 16h1v1h-1zM24 16h1v1h-1zM25 16h1v1h-1zM26 16h1v1h-1zM28 16h1v1h-1zM29 16h1v1h-1zM30 16h1v1h-1zM5 17h1v1h-1zM9 17h1v1h-1zM10 17h1v1h-1zM11 17h1v1h-1zM14 17h1v1h-1zM15 17h1v1h-1zM17 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM29 17h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM14 18h1v1h-1zM19 18h1v1h-1zM20 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM23 18h1v1h-1zM26 18h1v1h-1zM27 18h1v1h-1zM29 18h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM10 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM29 19h1v1h-1zM2 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM20 20h1v1h-1zM22 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM28 20h1v1h-1zM4 21h1v1h-1zM5 21h1v1h-1zM7 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM28 21h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM15 22h1v1h-1zM17 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM22 22h1v1h-1zM23 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM26 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM10 23h1v1h-1zM12 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM22 23h1v1h-1zM26 23h1v1h-1zM27 23h1v1h-1zM28 23h1v1h-1zM29 23h1v1h-1zM30 23h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM18 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM24 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM29 24h1v1h-1zM2 25h1v1h-1zM8 25h1v1h-1zM10 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM18 25h1v1h-1zM20 25h1v1h-1zM22 25h1v1h-1zM26 25h1v1h-1zM27 25h1v1h-1zM29 25h1v1h-1zM30 25h1v1h-1zM2 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM12 26h1v1h-1zM13 26h1v1h-1zM14 26h1v1h-1zM16 26h1v1h-1zM17 26h1v1h-1zM22 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h1v1h-1zM2 27h1v1h-1zM4 27h1v1h-1zM5 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM10 27h1v1h-1zM11 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM18 27h1v1h-1zM21 27h1v1h-1zM25 27h1v1h-1zM26 27h1v1h-1zM27 27h1v1h-1zM29 27h1v1h-1zM2 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM17 28h1v1h-1zM18 28h1v1h-1zM19 28h1v1h-1zM20 28h1v1h-1zM25 28h1v1h-1zM28 28h1v1h-1zM30 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM11 29h1v1h-1zM14 29h1v1h-1zM15 29h1v1h-1zM16 29h1v1h-1zM18 29h1v1h-1zM20 29h1v1h-1zM22 29h1v1h-1zM24 29h1v1h-1zM26 29h1v1h-1zM27 29h1v1h-1zM29 29h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM5 30h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM12 30h1v1h-1zM17 30h1v1h-1zM19 30h1v1h-1zM21 30h1v1h-1zM22 30h1v1h-1zM24 30h1v1h-1zM29 30h1v1h-1z";
+function pageDiscord(){
+  const retour=auMenu?"principal":"fermer",[n,d]=QR_DISCORD.split("|");
+  /* l'application Windows n'ouvre pas les liens : on y propose seulement de copier */
+  const appli=/Electron/.test(navigator.userAgent);
+  ouvrir(`<h2>Discord de MrArkani</h2><p>Viens parler du jeu, donner tes idées et retrouver les autres chasseurs.</p>
+    <div class="invitation"><svg viewBox="0 0 ${n} ${n}" role="img" aria-label="Code QR vers le Discord"><rect width="${n}" height="${n}" fill="#fff"/><path d="${d}" fill="#000"/></svg>
+    <div>${appli?"":`<a class="bouton-discord" href="${DISCORD}" target="_blank" rel="noopener">Rejoindre le Discord</a>`}
+    <code>${DISCORD}</code>${bouton("copierDiscord","Copier le lien",false,appli?"go":"")}<small>${appli?"Copie le lien et colle-le dans ton navigateur, ou scanne le code avec ton téléphone.":"Sur un autre appareil ? Scanne le code avec l'appareil photo."}</small></div></div>
+    ${bouton(retour,"Retour",false)}`);
+  contenu.className="discord";
+}
+function copierDiscord(b){
+  const secours=()=>{const z=document.createElement("textarea");z.value=DISCORD;document.body.appendChild(z);z.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}z.remove();return ok};
+  const fait=ok=>b.textContent=ok?"Lien copié ✔":"Copie impossible : recopie le lien";
+  try{navigator.clipboard.writeText(DISCORD).then(()=>fait(true),()=>fait(secours()))}catch(e){fait(secours())}
+}
 
 /* ---------- Boucle ---------- */
 function deplacer(o,dx,dz,r){
@@ -4795,6 +5375,7 @@ function minicarte(){
   mini.drawImage(dessinerFond(),-200,-200);
   const rond=(x,z,r,c)=>{mini.fillStyle=c;mini.beginPath();mini.arc(x,z,r/k,0,6.283);mini.fill()};
   rond(MARCHAND.x,MARCHAND.z,7,"#f2c14e");
+  for(const L of Object.values(LIEUX))rond(L.porte.x,L.porte.z,6,L.couleur);
   for(const c of coffres)if(c.ouvert<=0)rond(c.x,c.z,6,"#ffd040");
   for(const c of coffresArmure)if(c.attente<=0)rond(c.x,c.z,7,"#c58bff");
   for(const b of butins)rond(b.m.position.x,b.m.position.z,3,"#ffffff");
@@ -4897,7 +5478,7 @@ function dessiner(dt){
   arsenal.rotation.set(recul*.6+pose*.22,.075+pose*.35,-pose*.5);
   animerArme();
   viser(dt);
-  arsenal.visible=!auMenu&&!(J.lunette);animerMarchand(dt);
+  arsenal.visible=!auMenu&&!(J.lunette);animerMarchand(dt);animerVillageois();
   const choixZone=contenu.className==="zones";
   ambiance(auMenu&&!choixZone);tomberNeige(dt||(auMenu?.016:0));
   if(auMenu&&choixZone){cam.position.set(Math.sin(angleMenu)*12,3.6,Math.cos(angleMenu)*12);cam.lookAt(-Math.sin(angleMenu)*12,1.2,-Math.cos(angleMenu)*12)}
@@ -4931,7 +5512,7 @@ function dessiner(dt){
   $("bEnd").style.width=J.end/endMax()*100+"%";
   $("hArgent").textContent=argent(s.argent);$("hSac").textContent=remplissage()+"/"+capacite();
   $("munitions").textContent=a.nom+" · "+(J.rech>0?"recharge…":J.balles+"/"+a.charg);
-  $("bMarchand").hidden=!presMarchand();
+  $("bMarchand").hidden=dedans||!presMarchand();boutonsLieu();if(!dedans&&!enPause&&presMarcel()){$("bParler").hidden=false;$("bParler").textContent=texteParler("marcel")}else if(!dedans&&!presMarchand())$("bParler").hidden=true;
   minicarte();
   }
   degatsFlash=Math.max(0,degatsFlash-dt*2);$("degats").style.opacity=degatsFlash;
@@ -4941,6 +5522,10 @@ let avant=performance.now(),dernierDessin=0;
 function boucle(t){
   const ecart=t-avant,dt=Math.min(.05,Math.max(0,ecart/1000));avant=t;
   if(invocation){dessinerInvocation(dt);requestAnimationFrame(boucle);return}
+  if(dedans){
+    if(auMenu||J.vie<=0)sortir();
+    else{if(!enPause)majDedans(dt);boutonsLieu();if(!enPause||t-dernierDessin>250){dessinerDedans(dt);dernierDessin=t}requestAnimationFrame(boucle);return}
+  }
   if(!enPause){maj(dt);surveiller(ecart)}
   const anime=auMenu&&(contenu.className==="accueil"||contenu.className==="zones"||FOND_LANCEUR)&&!matchMedia("(prefers-reduced-motion:reduce)").matches;
   if(anime)angleMenu+=dt*.08;

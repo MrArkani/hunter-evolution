@@ -1,10 +1,14 @@
 {
-  "version": 47,
-  "taille": 13416097,
-  "sha256": "5087f5648cf31af9bb89935a97803f2c281f587d23cbda9b177fcc6410a92095",
+  "version": 48,
+  "taille": 13477582,
+  "sha256": "3df499a43fa30d9063187113e31b62c72c5215b37a15d098816e5f75189d2698",
   "nouveautes": [
-    "Amis et chat : code ami, messages privés, chat général",
-    "Blocage des joueurs et anti-spam"
+    "Le village s'agrandit : entre dans l'armurerie de Mireille et la forge de Brunhild",
+    "224 armures, douze différentes chaque jour à l'armurerie",
+    "Les armures cassées se réparent à la forge et montent jusqu'au niveau 10",
+    "Les créatures montent jusqu'au niveau 50, en combattant ou à l'entraînement",
+    "Parle à Gaspard, Brunhild, Mireille et Marcel en leur écrivant",
+    "Une page Discord dans le menu"
   ],
   "lanceur": {
     "taille": 128601,
