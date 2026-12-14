@@ -6,6 +6,7 @@ import json
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--enable-unsafe-swiftshader'])
     page=browser.new_page(viewport=dict(width=390,height=844),has_touch=True,is_mobile=True)
+    page.add_init_script('try{localStorage.setItem("hunter-intro","1")}catch(e){}')
     erreurs=[]
     page.on("pageerror",lambda e: erreurs.append(str(e)))
     # Simuler un navigateur sans rotation ni plein écran natifs. Figer les combats.

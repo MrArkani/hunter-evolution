@@ -1,9 +1,9 @@
 {
-  "version": 56,
-  "taille": 13981106,
-  "sha256": "192bc32379f994fd596c0b3284db2c3e44174174d4fe1d1d7bf148ceb044f0dd",
+  "version": 57,
+  "taille": 13989353,
+  "sha256": "47f4c737575ec3c02c13adcae62ec9e9809a9f36c3d725949a12ae6795e2b34e",
   "nouveautes": [
-    "Première rencontre : chaque personnage se présente avec une bulle animée et une voix"
+    "Intro au premier lancement : les terres et leurs chefs, façon bande-annonce (Aide > Revoir l'intro)"
   ],
   "lanceur": {
     "taille": 554315,

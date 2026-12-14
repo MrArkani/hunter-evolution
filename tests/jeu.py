@@ -7,6 +7,7 @@ with sync_playwright() as pw:
     page.on('pageerror', lambda e: erreurs.append(str(e)))
     page.add_init_script("""if(!localStorage.length)localStorage.setItem("hunter-evolution-v1",
         JSON.stringify({niv:10,boss:true,stats:{vie:2},eclats:[10],nom:"Test"}))""")
+    page.add_init_script('try{localStorage.setItem("hunter-intro","1")}catch(e){}')
     page.route('**/*', lambda r: r.fulfill(path='jeu.html') if r.request.url=='https://test.invalid/' else r.abort())
     page.goto('https://test.invalid/')
     assert not erreurs, erreurs
