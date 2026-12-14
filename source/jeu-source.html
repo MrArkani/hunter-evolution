@@ -2804,11 +2804,18 @@ function bouche(pnj){
   return a<voixActive.duree?.35+Math.sin(a*17)*.3+Math.sin(a*11)*.2:0;
 }
 function taire(){voixActive=null;voixJeton++;if(voixSource){try{voixSource.stop()}catch(e){}voixSource=null}}
+/* les voix sont enregistrées en français : on retrouve la phrase d'origine d'un texte traduit */
+let origines=null;
+function cleVoix(qui,t){
+  const cle=qui+"|"+t;if(!DICO||REPLIQUES[cle])return cle;
+  if(!origines){origines={};for(const fr in DICO)(origines[DICO[fr]]||=[]).push(fr)}
+  return(origines[t]||[]).map(fr=>qui+"|"+fr).find(k=>REPLIQUES[k])||cle;
+}
 function parlerVoix(texte,pnj){
   taire();
-  const t=String(texte).replace(/^(?:Gaspard|Brunhild|Mireille|Marcel) : « (.*) »$/,"$1"),voix=voixActive={pnj,t0:performance.now(),duree:Math.min(9,.3+t.length*.062),vol:null};
+  const t=String(texte).replace(/^(?:Gaspard|Brunhild|Mireille|Marcel) ?: « (.*) »$/,"$1"),voix=voixActive={pnj,t0:performance.now(),duree:Math.min(9,.3+t.length*.062),vol:null};
   if(!ac||!R.voix||muet||!R.general)return;
-  let cle=pnj+"|"+t;
+  let cle=cleVoix(pnj,t);
   if(!REPLIQUES[cle]){const l=Object.keys(REPLIQUES).filter(k=>k.startsWith(pnj+"|~"));cle=l[Math.random()*l.length|0]}
   if(!cle)return;
   const jeton=voixJeton;
@@ -5352,10 +5359,10 @@ function commencerHistoire(){
   if(gMusique)gMusique.gain.value*=.4;
   const actuel=intro;
   /* les voix sont décodées avant de commencer, pour qu'elles tombent juste */
-  const attente=Promise.all(Object.keys(REPLIQUES).filter(k=>k.startsWith("bruit|")||intro.liste.some(P=>P.repliques.some(([q,t])=>k===q+"|"+t))).map(decoder));
+  const attente=Promise.all(Object.keys(REPLIQUES).filter(k=>k.startsWith("bruit|")||intro.liste.some(P=>P.repliques.some(([q,t])=>k===cleVoix(q,t)))).map(decoder));
   Promise.race([attente,new Promise(ok=>setTimeout(ok,6000))]).then(()=>{if(intro===actuel)planSuivant()});
 }
-const dureeReplique=(q,t)=>(REPLIQUES[q+"|"+t]?REPLIQUES[q+"|"+t][0]:1.2+t.length*.062)+.45;
+const dureeReplique=(q,t)=>{const v=REPLIQUES[cleVoix(q,t)];return(v?v[0]:1.2+t.length*.062)+.45};
 function bruitage(nom,volume=1){const actuel=intro;if(!muet&&R.general)jouerClip("bruit|"+nom,volume*R.general).then(s=>{if(!s)return;if(intro===actuel)actuel.bruits.push(s);else s.stop()})}
 const dureeScene=S=>S.P.avant+S.P.apres+S.P.repliques.reduce((t,[q,x])=>t+dureeReplique(q,x),0);
 /* la bouche suit le volume de la voix : on le mesure par tranches de 40 ms */
@@ -5448,7 +5455,7 @@ function dessinerIntro(){
   if(!intro.fini){
     /* quelle réplique ? */
     let k=-1;for(let i=0;i<P.repliques.length;i++)if(S.t>=S.d[i])k=i;
-    if(k>=0&&k!==S.k){const[q,t]=P.repliques[k];S.k=k;S.volume=null;parlerVoix(t,q);mesurer(q+"|"+t).then(v=>{if(S.k===k)S.volume=v});
+    if(k>=0&&k!==S.k){const[q,t]=P.repliques[k];S.k=k;S.volume=null;parlerVoix(t,q);mesurer(cleVoix(q,t)).then(v=>{if(S.k===k)S.volume=v});
       $("iTexte").innerHTML=(NOMS_HISTOIRE[q]?`<b class="${q}">${NOMS_HISTOIRE[q]}</b> `:"")+t;$("iTexte").className=q}
     if(S.k>=0){S.tl=S.t-S.d[S.k];const[q,t]=P.repliques[S.k];S.q=S.tl<dureeReplique(q,t)-.3?q:null;if(S.tl>dureeReplique(q,t)+.5)$("iTexte").textContent=""}
     if(P.titre&&S.t>P.avant-.2)$("iTitre").classList.remove("visible");
