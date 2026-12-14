@@ -55,6 +55,8 @@ addEventListener("message",e=>{
   $("profil").querySelector("span").textContent=(a.nom||"Nouveau chasseur")+(a.id?" · ID "+a.id:"");
   $("profil").querySelector("b").textContent=a.editeur?"Éditeur : accès permanent":a.ouvert?"Bêta ouverte":"Bêta fermée";
   $("profil").hidden=false;
+  /* sans accès, le bouton le dit (il reste cliquable : l'écran du jeu montre l'ID) */
+  $("jouer").textContent=a.editeur||a.ouvert||a.invite?"Jouer":"Bêta fermée";
 });
 window.lanceur.suivre(e=>{
   $("message").textContent=e.message;

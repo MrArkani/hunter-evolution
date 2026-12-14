@@ -1,14 +1,14 @@
 {
-  "version": 62,
-  "taille": 18312496,
-  "sha256": "fc5dbe60286330e63984776f642952c9c7d1270658c071b61df27ec6d0ed2473",
+  "version": 63,
+  "taille": 18313086,
+  "sha256": "3be059f36914f40ebf4174212f756d7188abb85375627cb12582e7b0ff146d34",
   "nouveautes": [
-    "Bêta fermée : chaque joueur a un nom et un ID. Le jeu s'ouvre quand le créateur ouvre la bêta.",
-    "Le lanceur affiche ton nom, ton ID et l'état de la bêta.",
-    "Le créateur entre toujours avec sa clé éditeur."
+    "L'entrée de l'éditeur ne se voit plus sur l'écran de bêta.",
+    "Le bouton du lanceur indique « Bêta fermée » quand on n'a pas accès.",
+    "Les bulles ne surgissent plus pendant qu'on marche : elles restent quelques secondes, seulement quand on voit le personnage."
   ],
   "lanceur": {
-    "taille": 555058,
-    "sha256": "6c97869e658b0cd502dde34aa05c138e8c14dad3e993dfbd7fb5bb2df65fa79d"
+    "taille": 555227,
+    "sha256": "2b39ab23df6998fbae4d1d786354ae19567c69650ae4fe33062f25f30b3aa9cb"
   }
 }

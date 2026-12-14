@@ -2363,9 +2363,11 @@ gaspard.position.set(MARCHAND.x+Math.sin(.8)*.45,0,MARCHAND.z+Math.cos(.8)*.45);
  piece(g,gBoite,fer,.02,.5,.02,1.9,3,1.9);piece(g,gBoule,lueurMat(0xffc860),.08,.12,.08,1.9,2.68,1.9);
  g.position.set(MARCHAND.x,0,MARCHAND.z);g.rotation.y=.8;scene.add(g)}
 let presDeGaspard=false;
+const helesA={};
+function peutHeler(pnj){const t=performance.now();if(t<(helesA[pnj]||0))return false;helesA[pnj]=t+90000;return true}
 function animerMarchand(){
   const d=Math.hypot(J.x-gaspard.position.x,J.z-gaspard.position.z),pres=d<7&&!auMenu;
-  if(pres&&!presDeGaspard)saluer("gaspard","Salut, chasseur ! Montre-moi ton butin.");
+  if(pres&&!presDeGaspard&&peutHeler("gaspard"))saluer("gaspard","Salut, chasseur ! Montre-moi ton butin.");
   presDeGaspard=d<(presDeGaspard?9:7)&&!auMenu;
   /* mission remplie : Gaspard paie dès qu'on s'approche */
   if(d<5.5&&!auMenu&&!enPause&&!presentation&&s.mission&&s.mission.n>=MISSION_BUT)missionRendue();
@@ -2783,7 +2785,7 @@ let parole=null;
 const paroleEl=document.createElement("div");paroleEl.id="parole";paroleEl.hidden=true;$("jeu").appendChild(paroleEl);
 function saluer(pnj,texte){
   const t=texte.replace(/^[^«]*« (.*) »$/,"$1");
-  parole={pnj,dedans};signes[pnj]=performance.now()+1800;
+  parole={pnj,dedans,fin:performance.now()+Math.max(6000,texte.length*80)};signes[pnj]=performance.now()+1800;
   paroleEl.innerHTML=`<b>${PNJ[pnj].nom}</b><p>${t}</p><small>${MOBILE?"Touche « Parler »":"T pour parler"}</small>`;
   parlerVoix(t,pnj);
 }
@@ -2791,15 +2793,15 @@ const posParole=new THREE.Vector3();
 function placerParole(){
   if(!parole){paroleEl.hidden=true;return}
   const P=parole,o=P.pnj==="marcel"?marcel:gaspard;
-  if(P.dedans!==dedans){parole=null;paroleEl.hidden=true;return}
-  if(!dedans&&Math.hypot(J.x-o.position.x,J.z-o.position.z)>12){parole=null;paroleEl.hidden=true;return}
+  if(P.dedans!==dedans||performance.now()>P.fin){parole=null;paroleEl.hidden=true;return}
+  if(!dedans&&Math.hypot(J.x-o.position.x,J.z-o.position.z)>9){parole=null;paroleEl.hidden=true;return}
   if(enPause||auMenu||intro){paroleEl.hidden=true;return}
   let cible=o,c=cam;
   if(dedans){cible=salles[dedans].perso;c=salles[dedans].cam}
   posParole.set(cible.position.x,cible.position.y+2.5,cible.position.z);
   c.updateMatrixWorld();posParole.project(c);
-  /* si on lui tourne le dos, la bulle reste au bord de l'écran, de son côté */
-  if(posParole.z>1)posParole.set(posParole.x>0?-9:9,0,0);
+  /* pas de bulle pour quelqu'un qu'on ne voit pas : elle revient si on le regarde de nouveau */
+  if(posParole.z>1||Math.abs(posParole.x)>1){paroleEl.hidden=true;return}
   paroleEl.hidden=false;
   const w=$("jeu").clientWidth,hh=$("jeu").clientHeight,l=paroleEl.offsetWidth/2,ht=paroleEl.offsetHeight;
   paroleEl.style.left=Math.max(l+8,Math.min(w-l-8,(posParole.x+1)/2*w))+"px";
@@ -5144,7 +5146,7 @@ const presMarcel=()=>Math.hypot(J.x-5.9,J.z-7.6)<4.5;
 let marcelVu=false;
 function animerVillageois(){
   const pres=presMarcel()&&!auMenu;
-  if(pres&&!marcelVu){saluer("marcel",PNJ.marcel.salut)}marcelVu=pres||marcelVu&&Math.hypot(J.x-5.9,J.z-7.6)<12;
+  if(pres&&!marcelVu&&peutHeler("marcel")){saluer("marcel",PNJ.marcel.salut)}marcelVu=pres||marcelVu&&Math.hypot(J.x-5.9,J.z-7.6)<12;
 }
 
 /* ---------- L'histoire du début : une cinématique jouée en direct dans le jeu ----------
@@ -6001,15 +6003,17 @@ function montrerBarriere(){
       <div class="rangB"><input id="champNom" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Ton nom de chasseur" aria-label="Ton nom de chasseur"><button type="button" data-b="nom">Valider</button></div>
       <p class="idB">Ton ID : <b id="bID"></b> <button type="button" data-b="copier">Copier</button></p>
       <p class="aideB">Envoie ton ID au créateur pour être invité.</p>
-      <div class="rangB"><button type="button" class="go" data-b="encore">Réessayer</button><button type="button" data-b="editeur">Je suis l'éditeur</button></div>
+      <div class="rangB"><button type="button" class="go" data-b="encore">Réessayer</button></div>
       <div class="rangB" id="bEditeur" hidden><input id="champSoc" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Ta clé éditeur" aria-label="Clé éditeur"><button type="button" data-b="cle">Entrer</button></div>
     </div></div>`;
   $("jeu").appendChild(barriere);
+  /* l'entrée de l'éditeur ne se voit pas : cinq touches de suite sur le logo */
+  let touchesLogo=[];
   barriere.addEventListener("click",async e=>{
+    if(e.target.matches("img")){const t=e.timeStamp;touchesLogo=touchesLogo.filter(x=>t-x<8000).concat(t);if(touchesLogo.length>=5&&!$("bCorps").hidden){$("bEditeur").hidden=false;$("champSoc").focus()}return}
     const b=e.target.closest("[data-b]");if(!b)return;const a=b.dataset.b;initAudio();
     if(a==="nom"){const n=$("champNom").value.trim().slice(0,16);if(n){s.nom=n;sauver();b.textContent="Enregistré"}}
     else if(a==="copier"){try{navigator.clipboard.writeText($("bID").textContent).then(()=>b.textContent="Copié",()=>{})}catch(_){}}
-    else if(a==="editeur"){$("bEditeur").hidden=false;$("champSoc").focus()}
     else if(a==="encore")controlerAcces(true);
     else if(a==="cle"){
       const c=$("champSoc").value;
@@ -6042,7 +6046,8 @@ addEventListener("keydown",e=>{
 /* le lanceur montre le nom, l'ID et l'état de la bêta */
 async function direAuLanceur(){
   const id=await monID(),editeur=await estEditeur(),a=await lireAcces();
-  parent.postMessage({acces:{id:id?joli(id):"",nom:s.nom||"",editeur,ouvert:!!a&&a.ouvert===true}},"*");
+  const dans=l=>!!id&&Array.isArray(l)&&l.some(x=>cleNette(x)===id);
+  parent.postMessage({acces:{id:id?joli(id):"",nom:s.nom||"",editeur,ouvert:!!a&&a.ouvert===true&&!dans(a.bloques),invite:!!a&&dans(a.invites)&&!dans(a.bloques)}},"*");
 }
 if(FOND_LANCEUR)direAuLanceur();
 else{
