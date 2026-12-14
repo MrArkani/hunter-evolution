@@ -25,19 +25,80 @@ button{font:700 17px system-ui,sans-serif;background:#f2c14e;border:0;border-rad
 <button id="encore" type="button" hidden>Réessayer</button>
 </div>
 <script>
-/* l'iPhone ne laisse pas une page web choisir le sens de l'écran : on place et on tourne le jeu nous-mêmes */
-(()=>{
+/* Le cadre reste en coordonnées paysage. WebKit projette les événements tactiles
+   dans le repère du cadre, y compris les gestes à plusieurs doigts. */
+const paysage=(()=>{
   const ecran=document.getElementById("ecran"),marges=document.getElementById("marges");
-  const placer=()=>{
-    const L=innerWidth,H=innerHeight,m=getComputedStyle(marges),
-      haut=parseFloat(m.paddingTop)||0,bas=parseFloat(m.paddingBottom)||0,gauche=parseFloat(m.paddingLeft)||0,droite=parseFloat(m.paddingRight)||0;
-    const debout=H>L;
-    ecran.style.width=(debout?H-haut-bas:L-gauche-droite)+"px";
-    ecran.style.height=(debout?L:H-haut-bas)+"px";
-    ecran.style.transform=debout?`translate(${L}px,${haut}px) rotate(90deg)`:`translate(${gauche}px,${haut}px)`;
-  };
-  placer();for(const t of["resize","orientationchange","pageshow"])addEventListener(t,()=>{placer();setTimeout(placer,300)});
+  const vue=window.visualViewport;
+  let jeu,rotation=false,raf=0,retard;
+  function placer(){
+    raf=0;
+    const L=Math.round(vue?.width||innerWidth),H=Math.round(vue?.height||innerHeight);
+    if(!L||!H)return;
+    const x=vue?.offsetLeft||0,y=vue?.offsetTop||0;
+    // Le clavier virtuel ne doit pas retourner le chat ou le champ du pseudo.
+    const saisie=jeu?.activeElement?.matches("input,textarea,[contenteditable=true]");
+    if(!saisie)rotation=H>L;
+    const hauteur=rotation?L:H;
+    const largeur=Math.max(hauteur+1,rotation?H:L);
+    ecran.style.width=largeur+"px";
+    ecran.style.height=hauteur+"px";
+    ecran.style.transform=rotation
+      ?`translate(${x+L}px,${y}px) rotate(90deg)`
+      :`translate(${x}px,${y}px)`;
+    if(!jeu)return;
+    const m=getComputedStyle(marges);
+    const bords=[m.paddingTop,m.paddingRight,m.paddingBottom,m.paddingLeft];
+    ["haut","droite","bas","gauche"].forEach((nom,i)=>{
+      jeu.documentElement.style.setProperty("--bord-"+nom,bords[(i+Number(rotation))%4]);
+    });
+  }
+  function adapter(){
+    if(!raf)raf=requestAnimationFrame(placer);
+    clearTimeout(retard);
+    retard=setTimeout(placer,350);
+  }
+  placer();
+  for(const t of ["resize","orientationchange","pageshow","fullscreenchange","webkitfullscreenchange"])
+    addEventListener(t,adapter);
+  vue?.addEventListener("resize",adapter);
+  vue?.addEventListener("scroll",adapter);
+  document.addEventListener("visibilitychange",adapter);
   try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+  async function pleinEcran(){
+    if(!matchMedia("(pointer:coarse)").matches)return;
+    const racine=document.documentElement;
+    try{
+      if(!document.fullscreenElement&&!document.webkitFullscreenElement){
+        if(document.fullscreenEnabled)await racine.requestFullscreen({navigationUI:"hide"});
+        else if(document.webkitFullscreenEnabled)await racine.webkitRequestFullscreen();
+      }
+    }catch(e){/* Safari peut réserver le plein écran à la vidéo. */}
+    try{await screen.orientation?.lock?.("landscape")}catch(e){}
+    adapter();
+  }
+  return d=>{
+    jeu=d;
+    const style=d.createElement("style");
+    style.textContent=`
+      html,body{overscroll-behavior:none}
+      #jeu.tel #tactile{position:absolute;inset:var(--bord-haut) var(--bord-droite) var(--bord-bas) var(--bord-gauche)}
+      #jeu.tel #etatJ{top:calc(6px + var(--bord-haut));left:calc(12px + var(--bord-gauche))}
+      #jeu.tel #droite{top:calc(6px + var(--bord-haut));right:calc(12px + var(--bord-droite))}
+      #jeu.tel #actions{bottom:calc(4px + var(--bord-bas))}
+      #jeu.tel #panneau,#jeu.tel #grandeVue{
+        padding:calc(6px + var(--bord-haut)) calc(12px + var(--bord-droite)) calc(6px + var(--bord-bas)) calc(12px + var(--bord-gauche))}
+      #jeu.tel .rond-discord{right:calc(18px + var(--bord-droite));bottom:calc(16px + var(--bord-bas))}
+      @media(max-height:350px){
+        #jeu.tel #carte{width:64px;height:64px}
+        #jeu.tel .logo h1 img{width:clamp(74px,28vh,98px)}
+        #jeu.tel #contenu.accueil:has(>.logo){align-content:safe center}
+      }`;
+    d.head.append(style);
+    d.addEventListener("focusout",adapter);
+    d.addEventListener("click",pleinEcran,{once:true,capture:true});
+    placer();
+  };
 })();
 </script>
 <script>
@@ -92,8 +153,8 @@ button{font:700 17px system-ui,sans-serif;background:#f2c14e;border:0;border-rad
   }
   barre(1);etat("Lancement…");
   /* le jeu a son propre cadre : il s'y voit toujours en largeur, et les doigts tombent au bon endroit */
-  const cadre=document.createElement("iframe");cadre.id="cadre";cadre.title="Hunter Evolution";cadre.allow="autoplay";
+  const cadre=document.createElement("iframe");cadre.id="cadre";cadre.title="Hunter Evolution";cadre.allow="autoplay; fullscreen";cadre.allowFullscreen=true;
   document.getElementById("ecran").append(cadre);
-  const d=cadre.contentDocument;d.open();d.write(page);d.close();
+  const d=cadre.contentDocument;d.open();d.write(page);d.close();paysage(d);
 })();
 </script></body></html>
