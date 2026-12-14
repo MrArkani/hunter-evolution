@@ -8,3 +8,5 @@ Version téléphone : même `jeu.html`. La page `mobile/index.html` (branche `gh
 Ne republier `gh-pages` que si `mobile/` change.
 
 Si un texte parlé change (présentations, saluts, histoire du début), relancer `source/voix/generer.py` (mode d’emploi en tête du fichier) avant de publier.
+
+Page d’installation à partager : `mobile/installer/` (branche `gh-pages`, https://mrarkani.github.io/hunter-evolution/installer/). Elle télécharge l’installateur de la branche `installateur` (branche sans historique qui ne contient que le `.exe`) : la remplacer après chaque reconstruction.
