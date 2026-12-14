@@ -1,9 +1,9 @@
 {
-  "version": 73,
-  "taille": 21451876,
-  "sha256": "48acfd3708c40a3915d5fb4b62072ce99fb0911185ca17fd5629d00eb2bfe30d",
+  "version": 74,
+  "taille": 21451973,
+  "sha256": "56b1a01a00df3d8fd676341e4bba47a052ad7bd81f846da56f1c0ea4ad0238f5",
   "nouveautes": [
-    "Gaspard est maintenant en 3D, comme dans son dessin"
+    "Gaspard ne te suit plus du regard quand tu es derrière lui"
   ],
   "lanceur": {
     "taille": 639803,

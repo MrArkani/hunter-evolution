@@ -2523,9 +2523,10 @@ function habitant3D(nom){
 }
 function animerHabitant(g,camera){
   const u=g.userData,m=u.modele,t=performance.now()/1000;
-  /* il se tourne doucement vers le chasseur */
-  const cap=Math.atan2(camera.position.x-g.position.x,camera.position.z-g.position.z)-g.rotation.y;
-  u.cap+=Math.atan2(Math.sin(cap-u.cap),Math.cos(cap-u.cap))*.12;m.tout.rotation.y=u.cap;
+  /* il se tourne doucement vers le chasseur quand celui-ci est devant lui ; derrière, il reste à sa place */
+  let cap=Math.atan2(camera.position.x-g.position.x,camera.position.z-g.position.z)-g.rotation.y;
+  cap=Math.atan2(Math.sin(cap),Math.cos(cap));if(Math.abs(cap)>1.45)cap=0;
+  u.cap+=(cap-u.cap)*.09;m.tout.rotation.y=u.cap;
   const souffle=Math.sin(t*2.4),parle=parleDepuis(u.nom)>=0,salue=performance.now()<(signes[u.nom]||0),voix=parle||salue?bouche(u.nom):0;
   m.corps.position.y=souffle*1.6;
   m.tete.rotation.set(Math.sin(t*1.1)*.02+(voix>.05?Math.sin(t*8)*.05:0),Math.sin(t*.55)*.09,Math.sin(t*1.3)*.025);
