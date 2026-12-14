@@ -455,6 +455,11 @@ function arme(){
 
 /* ---------- Scène ---------- */
 const MOBILE=matchMedia("(pointer:coarse)").matches;
+/* l'iPhone garde parfois l'ancienne page d'entrée en mémoire (sans l'affichage en largeur) : la nouvelle met
+   le jeu dans un cadre. Si on n'y est pas, on recharge la page une fois pour aller chercher la nouvelle. */
+if(MOBILE&&window.top===window&&location.hostname.endsWith("github.io"))try{
+  if(!sessionStorage.getItem("hunter-recharge")){sessionStorage.setItem("hunter-recharge","1");location.reload()}
+}catch(e){}
 const rendu=new THREE.WebGLRenderer({antialias:false,powerPreference:"high-performance"});
 rendu.setPixelRatio(Math.min(MOBILE?1.4:1.75,devicePixelRatio||1));
 rendu.outputEncoding=THREE.sRGBEncoding;rendu.toneMapping=THREE.NoToneMapping;

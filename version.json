@@ -1,10 +1,9 @@
 {
-  "version": 38,
-  "taille": 13299987,
-  "sha256": "7beebb09d28a8bcfed4b615e39d7480dcd3165b8919dfcdb4f448ee2231f4c0c",
+  "version": 39,
+  "taille": 13300411,
+  "sha256": "c6e9ed12cc3c115f6b9d24d4307d389371ea23f4a848acafd11b823621ac12c8",
   "nouveautes": [
-    "Son réparé sur iPhone",
-    "Sur téléphone, le jeu s'affiche directement à l'horizontale"
+    "Téléphone : l'ancienne page gardée en mémoire est remplacée toute seule"
   ],
   "lanceur": {
     "taille": 128601,
