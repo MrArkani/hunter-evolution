@@ -113,6 +113,8 @@ p{margin:0;color:var(--doux)}
 .logo h1{display:flex;flex-direction:column;font-family:"Teko","Chakra Petch",sans-serif;text-transform:uppercase;line-height:.78}
 .logo span{font-size:clamp(66px,min(12vw,17vh),128px);font-weight:700;letter-spacing:.04em;background:linear-gradient(#fff 30%,#8fa3b8 75%,#e8eef5);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 14px #000c);padding-top:.08em}
 .logo b{font-size:clamp(30px,min(5.4vw,7.6vh),58px);font-weight:500;letter-spacing:.42em;color:var(--or);text-shadow:0 0 24px #ff8a2a99}
+.signature{margin-top:12px;display:inline-flex;align-items:baseline;gap:10px;font-family:"Teko","Chakra Petch",sans-serif;text-transform:uppercase;letter-spacing:.2em;font-size:clamp(15px,2.4vh,19px);color:#dbe4ee;border-left:3px solid var(--or);padding:4px 16px 0 12px;background:linear-gradient(90deg,#0009,transparent)}
+.signature strong{font-size:clamp(24px,4.2vh,34px);font-weight:700;letter-spacing:.08em;text-transform:none;background:linear-gradient(#fff3c4,#f2c14e 45%,#e07b1f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px #ff8a2a99)}
 .logo p{margin-top:14px;display:flex;align-items:center;gap:12px;text-transform:uppercase;letter-spacing:.28em;font-size:12px;color:#b9c6d6}
 .logo p::before{content:"";width:46px;height:2px;background:var(--or)}
 .accueil .difficulte{display:flex;flex-wrap:wrap;gap:6px}
@@ -140,6 +142,11 @@ p{margin:0;color:var(--doux)}
 .braises i{position:absolute;bottom:-10px;width:var(--t);height:var(--t);border-radius:50%;background:#ffb04a;box-shadow:0 0 8px 2px #ff7a1a;animation:monte linear infinite}
 @keyframes monte{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(var(--d),-80vh);opacity:0}}
 @media(prefers-reduced-motion:reduce){.braises{display:none}}
+/* fenêtre peu haute : tout le menu doit tenir sans défiler */
+@media(max-height:860px) and (min-width:601px){#panneau.principal{padding-block:14px}#contenu.accueil{gap:12px}
+  .logo span{font-size:clamp(48px,11vh,96px)}.logo b{font-size:clamp(22px,5vh,42px)}.logo p{margin-top:6px}.signature{margin-top:6px}.signature strong{font-size:clamp(20px,3.6vh,30px)}
+  .accueil nav button{font-size:clamp(19px,3.3vh,27px);padding-block:2px 0}.accueil nav .principal-btn{font-size:clamp(26px,4.6vh,38px);padding:5px 34px 1px 20px;margin-bottom:4px}
+  .fiche{padding-top:8px}.niveau{width:46px;height:46px;font-size:27px}}
 @media(max-width:600px){#panneau.principal{background:linear-gradient(#03070de6 0,transparent 38%,#03070df2 68%)}#contenu.accueil{margin:0;min-height:100%}.accueil nav{margin-top:auto}}
 .curseur{display:flex;align-items:center;gap:8px;flex-shrink:0}.curseur input{width:min(180px,32vw);accent-color:var(--or)}.curseur output{min-width:46px;text-align:right}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
@@ -2792,7 +2799,7 @@ function accueil(){
   confirmeEffacer=false;
   const commence=s.niv>1||s.xp>0||s.argent>0||remplissage()>0;
   const xp=s.niv>=niveauMax()?100:s.xp/xpRequise()*100;
-  ecranPrincipal(`<div class="logo"><h1><span>Hunter</span><b>Evolution</b></h1><p>${zone().nom}</p></div>
+  ecranPrincipal(`<div class="logo"><h1><span>Hunter</span><b>Evolution</b></h1><div class="signature">Un jeu créé par <strong>MrArkani</strong></div><p>${zone().nom}</p></div>
   <nav>${bouton("jouer",commence?"Continuer":"Jouer",false,"principal-btn")}${commence&&!test?bouton("effacer","Nouvelle partie"):""}${bouton("grimoire","Grimoire")}${bouton("profil","Profil et inventaire")}${bouton("zones","Carte du monde")}${bouton("reglages","Réglages")}${bouton("aide","Comment jouer")}</nav>
   <div class="difficulte" role="group" aria-label="Difficulté">${Object.entries(MODES).map(([k,m])=>`<button type="button" class="${difficulte()===m?"actif":""}" data-a="d:${k}" aria-pressed="${difficulte()===m}">${m.nom}</button>`).join("")}<small>${difficulte().detail}</small></div>
   <div class="fiche"><div class="niveau"><small>Niv.</small>${s.niv}</div><div class="details"><strong>${test?"MODE TEST (F8 pour quitter)":s.nom?propre(s.nom):s.chapitre>=10?"Légende":s.boss?"Tueur d'Alpha":"Chasseur"}</strong><span>${ARMES[s.arme].nom} · ${argent(s.argent)}</span><div class="barre"><i style="width:${xp}%"></i></div></div></div>

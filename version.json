@@ -1,15 +1,13 @@
 {
-  "version": 30,
-  "taille": 13266871,
-  "sha256": "020e7961cdad6dce8d09c70054886254eb916c6d9e6198a84d76e83facf74181",
+  "version": 31,
+  "taille": 13268154,
+  "sha256": "f09d399debdbd92b024fc6e08775b9a26aa27303223fda69a810c10c6e91d393",
   "nouveautes": [
-    "Nouveau : le Grimoire, un livre dans le menu",
-    "Bestiaire : les 41 monstres en image, avec leur pouvoir et comment l'éviter",
-    "Armurerie : toutes les armures, de Novice à Divin, avec leurs bonus",
-    "Les maux : chaque effet expliqué"
+    "Un jeu créé par MrArkani : ton nom dans le menu et le lanceur",
+    "Le menu tient dans les petites fenêtres"
   ],
   "lanceur": {
-    "taille": 128264,
-    "sha256": "cb0132cfbc58963a8a235bf537d3dd854237641639cb6a45f95d199bc8f35d13"
+    "taille": 128601,
+    "sha256": "e07e97da3c12a8bd859eb294a7c6dc83045ea2daa5b23355b926728ba15029ce"
   }
 }
