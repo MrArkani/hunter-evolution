@@ -1,10 +1,10 @@
 {
-  "version": 36,
-  "taille": 13279361,
-  "sha256": "1dd891deb7b86c52f924190eb413163b97ab5725b72f5fb265134e77830b5ddf",
+  "version": 37,
+  "taille": 13298624,
+  "sha256": "3a3ab31bbd08b90d37bef35e2383c34aa8a86fa68d5833086b43dc88934bfec4",
   "nouveautes": [
-    "Grande vérification : la lave et le feu brûlent vraiment, fusil à pompe renforcé, textes corrigés",
-    "Le bonus d'argent du mode Difficile ne marche que sur le butin ramassé en Difficile"
+    "Le jeu arrive sur téléphone : boutons Sauter, Viser et Recharger, écrans adaptés",
+    "Le menu Pause donne accès au profil et à la carte"
   ],
   "lanceur": {
     "taille": 128601,

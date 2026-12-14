@@ -33,9 +33,15 @@ for n in ("garou", "yeti", "golem", "loup", "hyene", "loupblanc", "chacal", "cer
     dragons[n] = {e: base64.b64encode((src / "monstres" / f"{n}.{x}").read_bytes()).decode() for e, x in (("bin", "bin"), ("img", "jpg"))} | {"rig": json.loads((src / "monstres" / f"{n}.os.json").read_text())}
 remplacer("const MODELES={}", "const MODELES=" + json.dumps(dragons, separators=(",", ":")))
 # bouton « Quitter », propre à l'application
-remplacer('${bouton("aide","Comment jouer")}', '${bouton("aide","Comment jouer")}${bouton("quitter","Quitter le jeu")}')
+remplacer('${bouton("aide","Comment jouer")}', '${bouton("aide","Comment jouer")}${MOBILE?"":bouton("quitter","Quitter le jeu")}')
 remplacer('else if(a==="aide"){aide();return}', 'else if(a==="aide"){aide();return}\n  else if(a==="quitter"){sauver();window.close();return}')
-page = ('<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>\n'
+# iPhone : plein écran depuis l'écran d'accueil, avec son icône
+icone = "data:image/png;base64," + base64.b64encode((src / "icone-180.png").read_bytes()).decode()
+tete = ('<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">'
+        '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
+        '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hunter">'
+        f'<link rel="apple-touch-icon" href="{icone}">')
+page = ('<!doctype html><html lang="fr"><head>' + tete + '</head><body>\n'
         + h + "\n</body></html>\n").encode("utf-8")
 
 # le lanceur est aussi mis à jour : page autonome avec ses polices et son image de secours
