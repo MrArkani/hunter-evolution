@@ -2367,7 +2367,7 @@ const helesA={};
 function peutHeler(pnj){const t=performance.now();if(t<(helesA[pnj]||0))return false;helesA[pnj]=t+90000;return true}
 function animerMarchand(){
   const d=Math.hypot(J.x-gaspard.position.x,J.z-gaspard.position.z),pres=d<7&&!auMenu;
-  if(pres&&!presDeGaspard&&peutHeler("gaspard"))saluer("gaspard","Salut, chasseur ! Montre-moi ton butin.");
+  if(pres&&!presDeGaspard&&peutHeler("gaspard"))saluer("gaspard",salutDe("gaspard"));
   presDeGaspard=d<(presDeGaspard?9:7)&&!auMenu;
   /* mission remplie : Gaspard paie dès qu'on s'approche */
   if(d<5.5&&!auMenu&&!enPause&&!presentation&&s.mission&&s.mission.n>=MISSION_BUT)missionRendue();
@@ -2783,6 +2783,10 @@ addEventListener("pagehide",taire);
 /* La bulle de salut reste au-dessus du personnage tant qu'on est près de lui */
 let parole=null;
 const paroleEl=document.createElement("div");paroleEl.id="parole";paroleEl.hidden=true;$("jeu").appendChild(paroleEl);
+const dernierSalutDit={};
+/* une salutation différente de la précédente */
+function salutDe(pnj){const l=SALUTS[pnj].concat(pnj==="gaspard"?"Salut, chasseur ! Montre-moi ton butin.":PNJ[pnj].salut.replace(/^[^«]*« (.*) »$/,"$1"));
+  let t;do t=l[Math.random()*l.length|0];while(t===dernierSalutDit[pnj]);return dernierSalutDit[pnj]=t}
 function saluer(pnj,texte){
   const t=texte.replace(/^[^«]*« (.*) »$/,"$1");
   parole={pnj,dedans,fin:performance.now()+Math.max(6000,texte.length*80)};signes[pnj]=performance.now()+1800;
@@ -4905,7 +4909,7 @@ function entrer(id){
   if(dedans)return;
   dehorsAvant={x:J.x,z:J.z};dedans=id;pieds={x:0,z:2.7};J.yaw=Math.PI;J.pitch=-.04;feu=false;
   const S=salles[id]||fabriquerSalle(id);habillerMannequins(S);
-  $("jeu").classList.add("dedans");$("bMarchand").hidden=true;renvoyerCompagnon();son("chargeurEntre",.4);saluer(LIEUX[id].pnj,PNJ[LIEUX[id].pnj].salut);boutonsLieu();
+  $("jeu").classList.add("dedans");$("bMarchand").hidden=true;renvoyerCompagnon();son("chargeurEntre",.4);saluer(LIEUX[id].pnj,salutDe(LIEUX[id].pnj));boutonsLieu();
 }
 function sortir(){
   if(!dedans)return;
@@ -4961,13 +4965,13 @@ $("bParler").onclick=e=>{e.target.blur();parler(voisin()||"gaspard")};
    Elle repère le sujet de la phrase (mots-clés sans accents) et répond avec l'état réel de la partie. */
 const PNJ={
   gaspard:{nom:"Gaspard",metier:"marchand",salut:"Gaspard : « Salut, chasseur ! »",accueil:"Salut, chasseur ! Je rachète ton butin et je vends des armes. Qu'est-ce que tu veux savoir ?",
-    soi:"Moi c'est Gaspard. Je tiens cet étal depuis avant que les monstres arrivent. J'achète ton butin, je vends des armes, des améliorations et des éclats d'invocation.",bouf:"Par ma barbe",puces:["Que vaut mon butin ?","Quelle arme acheter ?","Un conseil ?","Parle-moi du chef"],bouton:["boutique","Ouvrir la boutique"]},
+    soi:"Moi c'est Gaspard. Je tiens cet étal depuis avant que les monstres arrivent. J'achète ton butin, je vends des armes, des améliorations et des éclats d'invocation.",bouf:"Par ma barbe",puces:["Raconte ton passé","Que vaut mon butin ?","Quelle arme acheter ?","Un conseil ?","Parle-moi du chef"],bouton:["boutique","Ouvrir la boutique"]},
   brunhild:{nom:"Brunhild",metier:"forgeronne",salut:"Brunhild : « Pose ça là, je regarde. »",accueil:"Ici on répare tout ce qui peut encore tenir un marteau. Ton armure a souffert ?",
-    soi:"Brunhild, forgeronne. Une armure cassée n'est pas perdue : tu me l'apportes, je la remets à neuf. Contre quelques pièces, bien sûr.",bouf:"Par l'enclume",puces:["Mon armure est abîmée ?","Combien pour réparer ?","Un conseil ?","C'est quoi la solidité ?"],bouton:["forge","Ouvrir la forge"]},
+    soi:"Brunhild, forgeronne. Une armure cassée n'est pas perdue : tu me l'apportes, je la remets à neuf. Contre quelques pièces, bien sûr.",bouf:"Par l'enclume",puces:["Comment es-tu devenue forgeronne ?","Mon armure est abîmée ?","Combien pour réparer ?","Un conseil ?","C'est quoi la solidité ?"],bouton:["forge","Ouvrir la forge"]},
   mireille:{nom:"Mireille",metier:"armurière",salut:"Mireille : « Bienvenue ! Regarde les nouveautés du jour. »",accueil:"Bienvenue chez moi ! Douze armures en vitrine, et demain ce ne seront plus les mêmes.",
-    soi:"Je suis Mireille. Je couds, je cloute et je vends des armures. Chaque nuit à minuit ma vitrine change.",bouf:"Mes aïeux",puces:["Quoi de neuf aujourd'hui ?","La moins chère ?","Les bonus de famille ?","Un conseil ?"],bouton:["armurerie","Voir les armures"]},
+    soi:"Je suis Mireille. Je couds, je cloute et je vends des armures. Chaque nuit à minuit ma vitrine change.",bouf:"Mes aïeux",puces:["Tu as toujours été armurière ?","Quoi de neuf aujourd'hui ?","La moins chère ?","Les bonus de famille ?","Un conseil ?"],bouton:["armurerie","Voir les armures"]},
   marcel:{nom:"Marcel",metier:"vieux chasseur",salut:"Marcel : « Assieds-toi un instant, petit. »",accueil:"Moi je ne chasse plus, mais j'ai vu toutes ces bêtes de près. Demande-moi ce que tu veux.",
-    soi:"Marcel. J'ai chassé quarante ans. Mes genoux ont dit stop, pas ma mémoire.",bouf:"Saperlipopette",puces:["Quels monstres ici ?","Parle-moi du chef","Un conseil ?","Raconte-moi l'histoire"],bouton:null}
+    soi:"Marcel. J'ai chassé quarante ans. Mes genoux ont dit stop, pas ma mémoire.",bouf:"Saperlipopette",puces:["Pourquoi tu as arrêté de chasser ?","C'est qui le Passeur ?","Quels monstres ici ?","Parle-moi du chef","Un conseil ?","Raconte-moi l'histoire"],bouton:null}
 };
 const simple=t=>String(t).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 const liste=l=>l.length>1?l.slice(0,-1).join(", ")+" et "+l[l.length-1]:l[0]||"";
@@ -4999,9 +5003,57 @@ function infoMonstre(id){
 /* mots qui désignent un monstre ou une créature, les noms les plus longs d'abord */
 const singulier=t=>t.replace(/s\b/g,"");
 const nomme=(q,paires)=>{let meilleur=null,l=0;for(const[id,nom]of paires){const n=singulier(simple(nom));if(n.length>l&&(" "+singulier(q)+" ").includes(" "+n+" ")){meilleur=id;l=n.length}}return meilleur};
+/* ---------- Ce que chacun dit en te voyant, et ses histoires ----------
+   Les voix de ces textes sont enregistrées : relancer source/voix/generer.py après un changement. */
+const SALUTS={
+  gaspard:["Tiens, revoilà mon meilleur client !","Alors, chasseur, la forêt t'a rendu en un seul morceau ?","Approche ! J'ai fait le tri ce matin, rien que du solide."],
+  brunhild:["Entre ! Et essuie tes bottes, j'ai balayé.","Toi, tu as encore cogné ton armure. Je le vois d'ici."],
+  mireille:["Ah, te voilà ! Je pensais justement à toi.","Entre vite, il fait meilleur près de la lampe."],
+  marcel:["Encore debout ? C'est bien, petit.","Chut, écoute. La forêt parle beaucoup aujourd'hui.","Viens donc souffler un peu. Les bêtes attendront."]
+};
+const CONTES={
+  marcel:[
+    {si:/ (arrete\w*|retraite|plus chasser|chasses? plus|chasses? pas|raccroche\w*) /,dit:["C'était un soir d'hiver. Je traquais un loup blanc avec Aubin, mon vieux compagnon. J'ai tiré une seconde trop tard.","Aubin n'est pas rentré. Le loup, lui, m'a regardé longtemps, puis il est parti. Depuis, mon fusil reste au clou.","Si un jour tu croises une bête toute blanche, ne la laisse pas te fixer. Tire, ou pars. Moi, je n'ai fait ni l'un ni l'autre."]},
+    {si:/ (aubin|ami|compagnon de chasse) /,dit:["Aubin riait tout le temps, même sous la pluie. C'est lui qui m'a appris à lire les traces."]},
+    {si:/ (genou\w*|blessure\w*|cicatrice\w*|boite\w*) /,dit:["Mon genou gauche ? Un sanglier, il y a vingt ans. Il a gagné la première manche, j'ai gagné la seconde."]},
+    {si:/ (jeune\w*|jeunesse|debut\w*|commence\w*|premiere chasse) /,dit:["J'avais ton âge et un fusil plus grand que moi. Ma première proie, c'était un lapin. Il s'est sauvé.","La deuxième fois, je suis resté couché trois heures dans la boue sans bouger. Voilà le secret, petit : la patience."]},
+    {si:/ (famille|femme|enfant\w*|marie\w*) /,dit:["Ma femme disait que je sentais toujours le feu de camp. Elle n'est plus là, alors je garde le feu allumé."]},
+    {si:/ (chute|etoile|meteor\w*|ciel|cette nuit|arrive aux betes|monstres viennent) /,dit:["La nuit de la chute, le ciel est devenu vert. La pierre a percé la terre, et quelque chose en dessous s'est réveillé.","J'ai vu la première bête sortir du cratère. Elle avait la forme d'un loup, mais pas ses yeux."]},
+    {si:/ (passeur|capuche|conducteur|voiture|la mort) /,dit:["L'homme à la capuche ? Il était déjà là quand j'étais enfant. Et il n'a pas vieilli d'un jour.","On dit qu'il amène les chasseurs au village, et qu'il en raccompagne certains. Moi, je ne monte pas dans sa voiture."]},
+    {si:/ (dragon|citadelle) /,dit:["Le Dragon ne dormait pas sous la terre. Il attendait que quelqu'un d'autre ouvre la porte à sa place."]},
+    {si:/ (peur|cauchemar\w*|dormir|dors) /,dit:["Je dors peu. Quand je ferme les yeux, je revois la neige. Alors je surveille le puits."]}
+  ],
+  gaspard:[
+    {si:/ (avant|passe|metier|devenu|commence\w*|pourquoi (tu )?(vends|marchand)) /,dit:["Avant, je courais les routes avec une charrette et une mule têtue. Un jour la mule s'est arrêtée ici, et elle n'a plus voulu repartir.","Alors j'ai monté mon étal. La mule est partie au printemps, et moi je suis resté. Allez comprendre."]},
+    {si:/ (chapeau|plume|barbe) /,dit:["Cette plume ? Je l'ai gagnée aux cartes contre un voyageur. Il jurait qu'elle portait chance. À moi, pas à lui."]},
+    {si:/ (famille|femme|enfant\w*|fille|marie\w*) /,dit:["J'ai une fille à la ville, de l'autre côté de la forêt. Quand la route sera sûre, j'irai la chercher. C'est pour ça que j'économise."]},
+    {si:/ (chute|etoile|meteor\w*|ciel|cette nuit|passeur|capuche|conducteur) /,dit:["La nuit de la chute, j'étais en train de compter mes pièces. J'ai dû recommencer trois fois.","Et le type à la capuche ? Il ne m'achète jamais rien. Un homme qui n'achète rien, je m'en méfie."]},
+    {si:/ (peur|cauchemar\w*|dragon|citadelle) /,dit:["Le Dragon ? Je préfère ne pas y penser. Mais si tu me rapportes une de ses écailles, je te fais une fortune."]},
+    {si:/ (marcel) /,dit:["Marcel me doit trois tournées depuis l'automne. Mais la nuit des monstres, c'est lui qui est resté devant ma porte."]}
+  ],
+  brunhild:[
+    {si:/ (devenu\w*|appris|commence\w*|avant|passe|metier|pourquoi (tu )?(forge\w*|forgeronne)) /,dit:["Mon père forgeait des fers à cheval. À sept ans, j'ai volé son marteau. Il a ri, et il me l'a laissé.","Le jour où il est parti chercher du fer dans la montagne, il m'a dit de garder le feu. Je le garde toujours."]},
+    {si:/ (famille|pere|mere|marie\w*|enfant\w*) /,dit:["Mon père n'est pas revenu de la montagne. Si tu montes au nord et que tu trouves une pince gravée d'un B, rapporte-la moi."]},
+    {si:/ (chute|etoile|meteor\w*|cette nuit|terre|tremble\w*) /,dit:["J'ai senti le sol bouger sous mon enclume avant tout le monde. Les bêtes ne viennent pas que de la forêt, elles viennent d'en dessous."]},
+    {si:/ (passeur|capuche|conducteur) /,dit:["Sa voiture n'a jamais eu besoin de réparation. Pas une rayure. Moi, ça, je ne trouve pas normal."]},
+    {si:/ (peur|reve\w*|dragon|citadelle|cheveux) /,dit:["Mon rêve ? Forger une armure que même le Dragon ne pourrait pas fendre. Il me manque juste le métal."]}
+  ],
+  mireille:[
+    {si:/ (devenu\w*|appris|commence\w*|avant|passe|metier|pourquoi (tu )?(couds|armur\w*)) /,dit:["J'étais couturière. Des robes de mariée, figure-toi. Après la chute, on m'a demandé de recoudre des cuirs.","J'ai gardé mon dé et mes aiguilles. La dentelle en moins, les clous en plus."]},
+    {si:/ (famille|mari|enfant\w*|marie\w*|lunettes) /,dit:["Ces lunettes étaient à ma mère. Elle disait qu'elles voyaient les mauvaises coutures, et les mauvaises gens."]},
+    {si:/ (chute|etoile|meteor\w*|cette nuit|oiseaux|silence) /,dit:["J'ai entendu les oiseaux se taire. Tous en même temps. Depuis, quand le silence tombe, je ferme les volets."]},
+    {si:/ (passeur|capuche|conducteur) /,dit:["Un soir il est entré et m'a demandé de recoudre sa capuche. Sous le tissu, je n'ai rien vu. Rien du tout."]},
+    {si:/ (peur|reve\w*|dragon|citadelle) /,dit:["Je rêve d'une nuit où je laisserai la porte grande ouverte. Toi, tu pourrais nous l'offrir."]}
+  ]
+};
 function comprendre(q,pnj,memoire){
   const P=PNJ[pnj],a=(re)=>re.test(" "+q+" "),r=(texte,sujet,actions)=>({texte,sujet,actions});
   const boutiqueG=pnj==="gaspard"?[["boutique:vendre","Vendre mon butin"]]:[];
+  /* les histoires : une question en ouvre une, « et après ? » la continue */
+  const raconter=(i,n)=>{const d=CONTES[pnj][i].dit;return r(d[n],`recit:${pnj}:${i}:${n}`,n+1<d.length?[["suite","Et après ?"]]:[])};
+  const[quoi,qui,i0,n0]=String(memoire||"").split(":");
+  if(quoi==="recit"&&qui===pnj&&a(/ (et apres|apres|la suite|continue\w*|ensuite|et alors|encore|oui|vas y|ok|raconte) /)&&+n0+1<CONTES[pnj][+i0].dit.length)return raconter(+i0,+n0+1);
+  if(!a(/ (repar\w*|combien|prix|acheter|vendre|arme\w*|ou est|ou se) /)){const i=CONTES[pnj].findIndex(x=>x.si.test(" "+q+" "));if(i>=0)return raconter(i,0)}
   if(a(/ (con|connard|connasse|merde|nul|idiot|debile|ta gueule|ferme la|pute|salope|encule) /))return r("Oh, doucement. On parle poliment ici, et après on s'entend bien.");
   if(a(/ discord|communaute|serveur /))return r("Le Discord de MrArkani ? Toute la bande des chasseurs s'y retrouve. Tiens, je te montre.","discord",[["discord","Voir le Discord"]]);
   const ally=nomme(q,LISTE_ALLIES.map(id=>[id,ALLIES[id].nom]));
@@ -5064,7 +5116,7 @@ function comprendre(q,pnj,memoire){
     if(memoire==="reparer")return comprendre("reparer",pnj);if(memoire==="arme")return comprendre("arme",pnj);if(memoire==="armure")return comprendre("armure",pnj);
     return r("Le prix de quoi ? Une arme, une armure, une réparation, un éclat, ou ton butin ?");
   }
-  return r(`${P.bouf}, je ne suis pas sûr de comprendre. Parle-moi d'armes, d'armures, de réparations, de monstres, du chef, de ton butin ou des invocations.`);
+  return r(`${P.bouf}, là tu me poses une colle. Demande-moi mon passé, la nuit de la chute, le Passeur, ou parle-moi d'armes et de monstres.`);
 }
 const fils={};let interlocuteur="gaspard",memoire="";
 /* ---------- La première rencontre : chacun se présente, une seule fois par partie ---------- */
@@ -5129,6 +5181,7 @@ function dire_(texte){
 }
 function dialogue(a,v){
   if(a==="envoyer")dire_($("champDial").value);
+  else if(a==="suite")dire_("Et après ?");
   else if(a==="puce")dire_(PNJ[interlocuteur].puces[+v]);
   else if(a==="boutique"){onglet=v||onglet;boutique()}
   else if(a==="forge")forge();
@@ -5146,7 +5199,7 @@ const presMarcel=()=>Math.hypot(J.x-5.9,J.z-7.6)<4.5;
 let marcelVu=false;
 function animerVillageois(){
   const pres=presMarcel()&&!auMenu;
-  if(pres&&!marcelVu&&peutHeler("marcel")){saluer("marcel",PNJ.marcel.salut)}marcelVu=pres||marcelVu&&Math.hypot(J.x-5.9,J.z-7.6)<12;
+  if(pres&&!marcelVu&&peutHeler("marcel")){saluer("marcel",salutDe("marcel"))}marcelVu=pres||marcelVu&&Math.hypot(J.x-5.9,J.z-7.6)<12;
 }
 
 /* ---------- L'histoire du début : une cinématique jouée en direct dans le jeu ----------

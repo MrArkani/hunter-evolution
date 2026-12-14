@@ -52,6 +52,13 @@ for qui, r in {"gaspard": ["Alors, voyons ça.", "Ah, bonne question !", "Attend
     lignes.extend((qui, "~" + t) for t in r)
 chron = (ici.parent / "chroniques.js").read_text(encoding="utf-8")
 dit("gaspard", json.loads(re.search(r'parlerVoix\(("(?:[^"\\]|\\.)*"),"gaspard"\)', chron).group(1)))
+# salutations variées et histoires des habitants
+saluts, recits = morceau("const SALUTS={", "\n};"), morceau("const CONTES={", "\n};")
+for qui in ("gaspard", "brunhild", "mireille", "marcel"):
+    dit(qui, *chaines(re.search(r"\n  " + qui + r":\[(.*)\]", saluts).group(1)))
+    partie = re.search(r"\n  " + qui + r":\[\n(.*?)\n  \]", recits, re.S).group(1)
+    for d in re.findall(r"dit:\[(.*)\]\}", partie):
+        dit(qui, *chaines(d))
 # l'histoire du début
 for liste in ("const HISTOIRE=[", "const ARRIVEE=["):
     for qui, texte in re.findall(r'\["(narrateur|gaspard|marcel|brunhild|mireille|passeur)","((?:[^"\\]|\\.)*)"', morceau(liste, "\n];")):
