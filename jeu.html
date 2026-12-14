@@ -285,6 +285,18 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .resultats .rang2{box-shadow:0 0 18px var(--r)}.resultats img{width:100%;aspect-ratio:4/3}.resultats strong{font-size:13px}.resultats em{font-style:normal;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--r)}
 .resultats small{font-size:11px;color:var(--or)}.resultats small.neuf{background:var(--or);color:#1d1a0c;border-radius:4px;padding:0 6px;font-weight:800}
 .resultats i{position:absolute;top:4px;right:8px;font-style:normal;color:#8cff9a;font-weight:800;font-size:18px}
+#invoFiche p{margin:0;font-size:13px;line-height:1.35}
+.resultats .carte-r,.bestioles button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.resultats img,.bestioles img{pointer-events:none}
+#grandeVue{position:fixed;inset:0;z-index:30;display:flex;padding:12px max(12px,env(safe-area-inset-right,0px)) 12px max(12px,env(safe-area-inset-left,0px));background:#03050bee;overflow:auto;animation:monte .2s ease-out}
+.grande-carte{display:flex;align-items:center;gap:18px;margin:auto;width:min(860px,100%);padding:14px 20px;border:2px solid var(--r);border-radius:18px;background:linear-gradient(#0b0d18 35%,color-mix(in srgb,var(--r) 24%,#0b0d18));text-align:left}
+.grande-carte img{width:52%;min-width:0;aspect-ratio:4/3;object-fit:contain}
+.grande-carte>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.grande-carte em{font-style:normal;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--r)}
+.grande-carte strong{font-size:30px;line-height:1.1}.grande-carte p{margin:0;font-size:15px;line-height:1.4}.grande-carte span{font-size:13px;color:var(--doux)}
+.grande-carte nav{display:flex;gap:8px;flex-wrap:wrap}.grande-carte nav button{width:auto;margin:0;padding:10px 16px}
+@media(max-width:560px){.grande-carte{flex-direction:column}.grande-carte img{width:100%}}
+@media(max-height:500px){.grande-carte strong{font-size:23px}.grande-carte p{font-size:13px}.grande-carte span{font-size:11px}.grande-carte>div{gap:5px}.grande-carte nav button{padding:8px 12px;font-size:13px}.tel #invoFiche p{font-size:11px;line-height:1.25}}
 @keyframes carte{from{opacity:0;transform:scale(.3) rotateY(90deg)}}
 @media(max-height:500px){.tel #invoResultats{justify-content:flex-start;gap:4px;padding:4px 8px 54px}.tel #invoResultats h2{font-size:15px}.tel #invoResultats p{font-size:10px}.tel .resultats{gap:5px;grid-template-columns:repeat(5,minmax(0,112px))}.tel .resultats .carte-r{padding:3px}.tel .resultats img{aspect-ratio:16/9;object-fit:contain}.tel .resultats strong{font-size:11px}.tel .resultats em{font-size:8px}.tel .resultats small{font-size:9px}
   .tel .collection .eclat em{font-size:18px}.tel .collection header .onglets button{font-size:13px;padding:6px 10px}}
@@ -3084,6 +3096,7 @@ addEventListener("keydown",e=>{
   if(e.code==="Escape")dernierEchap=performance.now();
   if(attente){e.preventDefault();if(!e.repeat)assigner(e);return}
   if(e.target&&e.target.id==="champNom"){if(e.key==="Enter"){e.preventDefault();contenu.querySelector('[data-a^="nom:"]').click()}return}
+  if($("grandeVue")){e.preventDefault();if(!e.repeat&&(e.code==="Escape"||e.code==="Enter"||e.code==="Space"))fermerGrand();return}
   if(invocation){e.preventDefault();if(!e.repeat&&(e.code==="Escape"||e.code==="Enter"||e.code==="Space")){if(invocation.fini&&e.code==="Escape"){ongletColl="sac";collection()}else passerInvocation()}return}
   if(enPause&&contenu.className==="collection"){if(e.code==="Escape"){e.preventDefault();fermerCollection()}return}
   if(e.code==="F8"){e.preventDefault();if(!e.repeat&&!dansReglages)basculerTest();return}
@@ -3247,6 +3260,60 @@ allie("nyxaria","Nyxaria",2,"serpent",0x1c1848,0x8a70ff,0xc0b0ff,{d:"crete",k:"c
 allie("yggdrok","Yggdrok",2,"bipede",0x5a4028,0x2e5a30,0x70ffb0,{roc:1,k:"bois",feuilles:1,x:"orbes",grand:1,d:"cristaux"},"garde soin");
 allie("voltharion","Voltharion",2,"volant",0x24306a,0x8ab0ff,0x40f0ff,{d:"ailes",k:"couronne",q:"cristal",x:"anneau",grand:1,quadruple:1},"tir zone");
 allie("eternis","Éternis",2,"volant",0xe8401a,0xffc030,0xfff080,{d:"plumes",bec:1,k:"couronne",q:"phenix",x:"halo",grand:1,quadruple:1},"soin tir");
+
+/* qui elles sont : une petite histoire pour chacune */
+const HISTOIRES={
+flambichou:"Un petit renard né dans les cendres d'un feu de camp. Sa queue ne s'éteint jamais, même sous la pluie.",
+moussuron:"Il dort si longtemps que la mousse a poussé sur sa carapace. Une fois réveillé, plus rien ne le fait reculer.",
+voltinou:"Ses longues oreilles captent les orages à des kilomètres. Il renvoie l'électricité en petites décharges.",
+givrelin:"Né au cœur d'un glacier, il laisse des traces de givre derrière lui. Son souffle engourdit les plus grosses bêtes.",
+cailloton:"Un tas de rochers qui a décidé de marcher. Lent à comprendre, mais il encaisse les coups sans broncher.",
+feuillard:"Un faon de la forêt dont les bois bourgeonnent au printemps. Ses feuilles referment les blessures.",
+nuagille:"Un bout de nuage curieux qui s'est perdu près du sol. Sa petite pluie tiède redonne des forces.",
+piquebulle:"Il se roule en boule dès qu'on le surprend, puis charge toutes épines dehors.",
+ombrechat:"Il se glisse dans l'ombre des arbres et frappe avant qu'on l'ait vu venir.",
+champirou:"Un champignon bavard qui connaît tous les remèdes de la forêt. Ses spores soignent son compagnon.",
+libellame:"Ses ailes sont fines comme des lames et vibrent sans bruit. Il tire de loin sans jamais se poser.",
+carapouf:"Un scarabée têtu à la carapace rouge. Il se met devant toi et détourne l'attention des monstres.",
+ondulin:"Un serpent d'eau qui nage aussi dans l'air. Il crache des perles d'eau lumineuses.",
+hiboulune:"Il ne dort jamais les nuits de pleine lune. Ses yeux voient chaque ennemi, même caché.",
+chauvrillon:"Petit, nerveux et toujours affamé. Il fond sur les monstres en poussant des cris aigus.",
+dunelin:"Il vit sous le sable chaud et jaillit cornes en avant.",
+lucioline:"Son ventre brille comme une petite lanterne. Sa lumière apaise et guérit.",
+rochibou:"Une boule de muscles couverte de pierres. Là où il se campe, on ne passe pas.",
+ronceval:"Un gardien des ronces qui n'aime pas les intrus. Ses épines éclatent et touchent tout le monde autour.",
+pyrocrabe:"Un crabe des volcans aux pinces brûlantes. Chaque claquement provoque une petite explosion.",
+flocombe:"Un flocon géant qui ne fond jamais. Ceux qu'il frôle se mettent à grelotter et ralentissent.",
+cendrelin:"Il a survécu à un grand incendie et garde des braises sur le dos. Ses griffes laissent des marques noires.",
+mielzig:"Une abeille grosse comme un chien. Gentille avec toi, redoutable avec son dard.",
+gobelune:"Une grenouille gloutonne qui avale la lumière de la lune, puis la recrache d'un seul coup.",
+viperille:"Elle gonfle sa capuche avant de mordre. Quand on la voit, il est déjà trop tard.",
+pterozin:"Un cousin miniature des reptiles volants d'autrefois. Il bombarde ses proies depuis les airs.",
+lanterneau:"L'esprit d'une vieille lanterne oubliée au bord d'un chemin. Il veille sur les voyageurs blessés.",
+grelot:"Un petit être des neiges qui tinte quand il marche. Son toucher glace les pattes des monstres.",
+tonnerillon:"Un bélier à la laine chargée d'électricité. Il baisse la tête et fonce.",
+quartzin:"Des cristaux violets poussent sur son dos. Il en tire des éclats tranchants.",
+pyrogriffe:"Un tigre de feu qui ne connaît pas la peur. Ses griffes chauffées à blanc coupent les armures.",
+sylvecorne:"Le grand cerf des bois anciens, entouré de lueurs vertes. Là où il passe, la vie revient.",
+glacedrake:"Un jeune dragon des glaces aux ailes givrées. Son souffle fige les ennemis sur place.",
+obsidor:"Un colosse de pierre noire où coule encore de la lave. Il encaisse les coups à ta place.",
+foudrailes:"Le rapace des orages, couronné d'éclairs. Il frappe de très haut et manque rarement sa cible.",
+venimantis:"Une mante géante aux bras en forme de faux. Rapide, silencieuse et sans pitié.",
+abyssile:"Un serpent remonté des profondeurs, qui luit dans le noir. Ses tirs viennent de loin et frappent fort.",
+luminelle:"Une fée de lumière pure, née d'un premier rayon de soleil. Elle soigne les blessures les plus graves.",
+magmator:"Une bête-volcan qui porte un cratère sur son dos. Quand il se fâche, tout explose autour de lui.",
+spectrelame:"Le fantôme d'un chevalier qui n'a jamais lâché son épée. Il se bat encore pour celui qui l'appelle.",
+crinisable:"Le lion des dunes. Son rugissement soulève une tempête de sable qui frappe plusieurs ennemis.",
+cristarane:"Une araignée de cristal à huit pattes brillantes. Ses fils gelés ralentissent les plus rapides.",
+ombraile:"Un dragon de l'ombre entouré d'orbes violets. Il attaque depuis les ténèbres.",
+racinor:"Un vieil arbre qui s'est mis debout pour défendre la forêt. Ses racines forment un rempart devant toi.",
+tempestin:"Un loup du vent, ceint d'un anneau de tempête. Il frappe avant même qu'on entende le tonnerre.",
+solarion:"Le lion-soleil, roi des créatures. Ses ailes de lumière brûlent tous ceux qui osent s'approcher de toi.",
+nyxaria:"La reine-serpent de la nuit, escortée par ses lunes. Ses tirs d'étoiles figent le temps de ses victimes.",
+yggdrok:"Le géant né du premier arbre du monde. Il te protège et te soigne : avec lui, on tombe rarement.",
+voltharion:"Le dragon des tempêtes à quatre ailes. Chaque éclair qu'il lance foudroie toute une meute.",
+eternis:"Le phénix éternel. Ses flammes détruisent les ennemis et sa chaleur referme tes blessures."
+};
 
 /* ---------- Leur apparence ---------- */
 const gDisque=new THREE.CircleGeometry(1,40),gAnneau=new THREE.TorusGeometry(1,.04,8,56),gCristal=new THREE.OctahedronGeometry(1);
@@ -3684,8 +3751,8 @@ function frapper(de,vers,largeur,duree,ramifie=true){
 function cartesResultats(){
   const I=invocation,e=I.eclat,reste=Math.min(10,s.eclats[e]);
   $("invoResultats").hidden=false;
-  $("invoResultats").innerHTML=`<h2>Tes ${I.lots.length} invocations</h2><div class="resultats">${I.lots.map((l,i)=>{const a=ALLIES[l.id],r=RANGS[a.rang];
-    return`<button type="button" class="carte-r rang${a.rang}" style="--r:${r.css};animation-delay:${i*.13}s" data-a="choisir:${l.id}:res">${imageAllie(l.id)}<strong>${a.nom}</strong><em>${r.nom}</em><small${l.nouveau?' class="neuf"':""}>${l.court}</small>${s.allie===l.id?"<i>✔</i>":""}</button>`}).join("")}</div><p>Touche une créature pour la prendre avec toi.</p>`;
+  $("invoResultats").innerHTML=`<h2>Tes ${I.lots.length} invocations</h2><p>Touche une créature pour la prendre avec toi. ${MOBILE?"Appui long":"Clic long"} pour la voir en grand.</p><div class="resultats">${I.lots.map((l,i)=>{const a=ALLIES[l.id],r=RANGS[a.rang];
+    return`<button type="button" class="carte-r rang${a.rang}" style="--r:${r.css};animation-delay:${i*.13}s" data-a="choisir:${l.id}:res">${imageAllie(l.id)}<strong>${a.nom}</strong><em>${r.nom}</em><small${l.nouveau?' class="neuf"':""}>${l.court}</small>${s.allie===l.id?"<i>✔</i>":""}</button>`}).join("")}</div>`;
   contenu.querySelector(".invo-boutons").innerHTML=(reste>1?bouton("inv:"+e+":"+reste,"Encore × "+reste,false,"go"):reste?bouton("inv:"+e+":1","Encore",false,"go"):"")+bouton("invoFin","Retour au sac");
 }
 function finInvocation(){
@@ -3693,7 +3760,7 @@ function finInvocation(){
   I.fini=true;
   if(!I.seul){contenu.querySelector(".invo-titre").hidden=true;cartesResultats();return}
   const f=$("invoFiche");if(!f)return;const l=I.lots[0],a=ALLIES[l.id],r=RANGS[a.rang];
-  f.innerHTML=`<em style="color:${r.css}">${"✦".repeat(a.rang+1)} ${r.nom} ✦</em><strong>${a.nom}</strong><span>${a.roles.map(k=>`<b>${ROLES[k][0]}</b> : ${ROLES[k][1]}`).join("<br>")}</span><small>${l.note}</small>`;f.hidden=false;
+  f.innerHTML=`<em style="color:${r.css}">${"✦".repeat(a.rang+1)} ${r.nom} ✦</em><strong>${a.nom}</strong><p>${HISTOIRES[l.id]}</p><span>${a.roles.map(k=>`<b>${ROLES[k][0]}</b> : ${ROLES[k][1]}`).join("<br>")}</span><small>${l.note}</small>`;f.hidden=false;
   contenu.querySelector(".invo-boutons").innerHTML=(s.allie===l.id?bouton("","Ton compagnon",true):bouton("choisir:"+l.id+":invo","Prendre avec moi",false,"go"))+
     (s.eclats[I.eclat]?bouton("inv:"+I.eclat+":1",`Encore (${s.eclats[I.eclat]} dans le sac)`):"")+bouton("invoFin","Retour au sac");
 }
@@ -3815,22 +3882,26 @@ function dessinerInvocation(dt){
 /* ---------- La collection ---------- */
 let vueAllie="",retourCollection="menu",ongletColl="creatures";
 const vignettes={};let fileAllies=Promise.resolve();
+/* la photo d'une créature, à la taille voulue */
+function portraitAllie(id,w,h){
+  if(!atelier){const rn=new THREE.WebGLRenderer({antialias:true,alpha:true});rn.setSize(520,390);rn.outputEncoding=THREE.sRGBEncoding;atelier=rn}
+  const sc=new THREE.Scene(),g=fabriquerAllie(id);
+  sc.add(new THREE.HemisphereLight(0xfff6e0,0x4a3a58,1));const l=new THREE.DirectionalLight(0xffffff,.8);l.position.set(3,5,4);sc.add(l,g);
+  animerAllie(g,.4,0,0);if(g.userData.aura)g.userData.aura.visible=false;g.updateMatrixWorld(true);
+  const boite=new THREE.Box3(),v=new THREE.Vector3();g.traverse(o=>{if(o.isMesh)boite.expandByObject(o)});
+  const c=boite.getCenter(v.clone()),dir=new THREE.Vector3(.62,.3,1).normalize(),cam_=new THREE.PerspectiveCamera(30,4/3,.05,100);
+  let d=boite.getSize(v.clone()).length();
+  for(let e=0;e<4;e++){cam_.position.copy(c).addScaledVector(dir,d);cam_.lookAt(c);cam_.updateMatrixWorld(true);
+    let bord=0;for(let i=0;i<8;i++){v.set(i&1?boite.max.x:boite.min.x,i&2?boite.max.y:boite.min.y,i&4?boite.max.z:boite.min.z).project(cam_);bord=Math.max(bord,Math.abs(v.x),Math.abs(v.y))}
+    d*=bord/.96}
+  atelier.setSize(w,h,false);atelier.render(sc,cam_);const image=atelier.domElement.toDataURL();atelier.setSize(520,390,false);return image;
+}
 function vignetteAllie(id){
   if(vignettes[id]!==undefined)return;vignettes[id]=null;
   fileAllies=fileAllies.then(async()=>{
     await new Promise(f=>setTimeout(f,10));
     try{
-      if(!atelier){const rn=new THREE.WebGLRenderer({antialias:true,alpha:true});rn.setSize(520,390);rn.outputEncoding=THREE.sRGBEncoding;atelier=rn}
-      const sc=new THREE.Scene(),g=fabriquerAllie(id);
-      sc.add(new THREE.HemisphereLight(0xfff6e0,0x4a3a58,1));const l=new THREE.DirectionalLight(0xffffff,.8);l.position.set(3,5,4);sc.add(l,g);
-      animerAllie(g,.4,0,0);if(g.userData.aura)g.userData.aura.visible=false;g.updateMatrixWorld(true);
-      const boite=new THREE.Box3(),v=new THREE.Vector3();g.traverse(o=>{if(o.isMesh)boite.expandByObject(o)});
-      const c=boite.getCenter(v.clone()),dir=new THREE.Vector3(.62,.3,1).normalize(),cam_=new THREE.PerspectiveCamera(30,4/3,.05,100);
-      let d=boite.getSize(v.clone()).length();
-      for(let e=0;e<4;e++){cam_.position.copy(c).addScaledVector(dir,d);cam_.lookAt(c);cam_.updateMatrixWorld(true);
-        let bord=0;for(let i=0;i<8;i++){v.set(i&1?boite.max.x:boite.min.x,i&2?boite.max.y:boite.min.y,i&4?boite.max.z:boite.min.z).project(cam_);bord=Math.max(bord,Math.abs(v.x),Math.abs(v.y))}
-        d*=bord/.96}
-      atelier.setSize(200,150,false);atelier.render(sc,cam_);vignettes[id]=atelier.domElement.toDataURL();atelier.setSize(520,390,false);
+      vignettes[id]=portraitAllie(id,200,150);
     }catch(e){console.warn("vignette",id,e);vignettes[id]=""}
     for(const img of contenu.querySelectorAll(`img[data-allie="${id}"]`))if(vignettes[id]){img.src=vignettes[id];img.hidden=false}
   });
@@ -3858,12 +3929,51 @@ function collection(){
       ?`<button type="button" data-a="voir:${i}" class="${i===vueAllie?"actif":""}" style="--r:${RANGS[r].css}">${imageAllie(i)}<small>${s.allie===i?"✔ ":""}${ALLIES[i].nom}</small></button>`
       :`<button type="button" disabled style="--r:${RANGS[r].css}"><i>?</i><small>Inconnu</small></button>`).join("")}</div>`}).join("");
   const haut=contenu.className==="collection"&&$("listeAllies")?$("corpsInvo").scrollTop:0;
-  ouvrir(`${entete()}${fiche}<div id="corpsInvo"><div id="listeAllies"><p>${n} / ${LISTE_ALLIES.length} trouvées</p>${rangs}</div></div>`);
+  ouvrir(`${entete()}${fiche}<div id="corpsInvo"><div id="listeAllies"><p>${n} / ${LISTE_ALLIES.length} trouvées${n?" · "+appuiLongTexte():""}</p>${rangs}</div></div>`);
   contenu.className="collection";panneau.classList.add("flou");$("corpsInvo").scrollTop=haut;
 }
 function fermerCollection(){
   if(retourCollection==="marchand"){onglet="invoc";boutique()}else if(retourCollection==="pause")pause();else accueil();
 }
+
+/* ---------- Voir une créature en grand : appui long (ou clic long) sur sa carte ---------- */
+const grands={};
+const appuiLongTexte=()=>(MOBILE?"Appui long":"Clic long")+" sur une créature pour la voir en grand.";
+function fermerGrand(){const g=$("grandeVue");if(g)g.remove()}
+function voirEnGrand(id){
+  const a=ALLIES[id];if(!a)return;const r=RANGS[a.rang];fermerGrand();
+  if(!grands[id])try{grands[id]=portraitAllie(id,800,600)}catch(e){console.warn("portrait",id,e)}
+  const g=document.createElement("div");g.id="grandeVue";g.style.setProperty("--r",r.css);
+  g.innerHTML=`<div class="grande-carte"><img alt="" draggable="false" src="${grands[id]||vignettes[id]||""}"><div><em>${"✦".repeat(a.rang+1)} ${r.nom} ${"★".repeat(etoiles(id))}</em><strong>${a.nom}</strong><p>${HISTOIRES[id]||""}</p><span>${a.roles.map(k=>`<b>${ROLES[k][0]}</b> : ${ROLES[k][1]}`).join("<br>")}</span><nav><button type="button" data-g="prendre" ${s.allie===id?"disabled":'class="go"'}>${s.allie===id?"Ton compagnon":"Prendre avec moi"}</button><button type="button" data-g="fermer">Fermer</button></nav></div></div>`;
+  g.addEventListener("click",e=>{
+    e.stopPropagation();const b=e.target.closest("button");
+    if(!b){if(e.target===g)fermerGrand();return}
+    if(b.dataset.g==="prendre"){
+      s.allie=id;sauver();fermerGrand();
+      if(contenu.className==="collection"){vueAllie=id;collection();return}
+      contenu.querySelectorAll(".carte-r i").forEach(i=>i.remove());
+      const c=contenu.querySelector(`.carte-r[data-a="choisir:${id}:res"]`);if(c)c.insertAdjacentHTML("beforeend","<i>✔</i>");
+    }else fermerGrand();
+  });
+  contenu.appendChild(g);son("butin",.2);
+}
+let longT=0,longFait=false,longX=0,longY=0,longDebut=0,longCarte=null;
+const annulerLong=()=>{clearTimeout(longT);longT=0;longCarte=null};
+function declencherLong(){
+  const c=longCarte;annulerLong();
+  if(c&&c.isConnected){longFait=true;voirEnGrand(c.dataset.a.split(":")[1])}
+}
+addEventListener("pointerdown",e=>{
+  annulerLong();longFait=false;
+  const c=e.target.closest&&e.target.closest("#contenu .carte-r,#contenu .bestioles button[data-a]");if(!c)return;
+  longCarte=c;longX=e.clientX;longY=e.clientY;longDebut=e.timeStamp;longT=setTimeout(declencherLong,420);
+},true);
+addEventListener("pointermove",e=>{if(longT&&Math.hypot(e.clientX-longX,e.clientY-longY)>12)annulerLong()},true);
+/* si l'appareil rame, le doigt se relève avant que le minuteur passe : on regarde la durée réelle */
+addEventListener("pointerup",e=>{if(longT&&e.timeStamp-longDebut>=420)declencherLong();else annulerLong()},true);
+addEventListener("pointercancel",annulerLong,true);
+/* le clic qui suit un appui long ne doit rien déclencher d'autre */
+addEventListener("click",e=>{if(longFait){longFait=false;e.stopPropagation();e.preventDefault()}},true);
 
 /* ---------- Boucle ---------- */
 function deplacer(o,dx,dz,r){
