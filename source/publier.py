@@ -5,6 +5,30 @@ Chaque publication augmente le numéro de version ; il suffit ensuite de commit 
 import base64, hashlib, json, pathlib, re, subprocess, sys
 racine = pathlib.Path(__file__).resolve().parent.parent
 src = racine / "source"
+def image_mobile(nom, mime):
+    return "data:image/" + mime + ";base64," + base64.b64encode((racine / "mobile" / nom).read_bytes()).decode()
+
+logo = image_mobile("logo-v52.jpg", "jpeg")
+favicon = image_mobile("favicon.png", "png")
+
+# le lanceur est aussi mis à jour : page autonome avec ses polices et son image de secours
+lanceur = (src / "lanceur-source.html").read_text(encoding="utf-8")
+polices = ""
+for famille, fichier, g in [("Chakra Petch", "chakra-petch", 600), ("Inter", "inter", 400), ("Teko", "teko", 500), ("Teko", "teko", 700)]:
+    d = base64.b64encode((src / "polices" / f"{fichier}-latin-{g}-normal.woff2").read_bytes()).decode()
+    polices += f'@font-face{{font-family:"{famille}";font-weight:{g};src:url(data:font/woff2;base64,{d})}}\n'
+fond = "data:image/jpeg;base64," + base64.b64encode((racine / "lanceur" / "fond.jpg").read_bytes()).decode()
+lanceur = lanceur.replace("../mobile/logo-v52.jpg", logo).replace("../mobile/favicon.png", favicon)
+lanceur = lanceur.replace("FACES", polices).replace("url(FOND)", f"url({fond})").replace("NOXIRA", "data:image/jpeg;base64," + base64.b64encode((src / "partenaires" / "noxira.jpg").read_bytes()).decode()).encode("utf-8")
+(racine / "lanceur.html").write_bytes(lanceur)
+# « --lanceur » : ne republie que le lanceur, sans toucher au jeu
+if sys.argv[1:] == ["--lanceur"]:
+    fichier = racine / "version.json"
+    infos = json.loads(fichier.read_text(encoding="utf-8"))
+    infos["lanceur"] = {"taille": len(lanceur), "sha256": hashlib.sha256(lanceur).hexdigest()}
+    fichier.write_text(json.dumps(infos, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    sys.exit()
+
 h = (src / "jeu-source.html").read_text(encoding="utf-8")
 
 def remplacer(a, b):
@@ -49,11 +73,6 @@ for n in ("garou", "yeti", "golem", "loup", "hyene", "loupblanc", "chacal", "cer
 remplacer("const MODELES={}", "const MODELES=" + json.dumps(dragons, separators=(",", ":")))
 # iPhone : plein écran depuis l'écran d'accueil, avec son icône
 icone = "data:image/png;base64," + base64.b64encode((src / "icone-180.png").read_bytes()).decode()
-def image_mobile(nom, mime):
-    return "data:image/" + mime + ";base64," + base64.b64encode((racine / "mobile" / nom).read_bytes()).decode()
-
-logo = image_mobile("logo-v52.jpg", "jpeg")
-favicon = image_mobile("favicon.png", "png")
 h = h.replace("../mobile/logo-v52.jpg", logo)
 tete = ('<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">'
         '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
@@ -62,16 +81,6 @@ tete = ('<meta charset="utf-8"><meta name="viewport" content="width=device-width
 page = ('<!doctype html><html lang="fr"><head>' + tete + '</head><body>\n'
         + h + "\n</body></html>\n").encode("utf-8")
 
-# le lanceur est aussi mis à jour : page autonome avec ses polices et son image de secours
-lanceur = (src / "lanceur-source.html").read_text(encoding="utf-8")
-polices = ""
-for famille, fichier, g in [("Chakra Petch", "chakra-petch", 600), ("Inter", "inter", 400), ("Teko", "teko", 500), ("Teko", "teko", 700)]:
-    d = base64.b64encode((src / "polices" / f"{fichier}-latin-{g}-normal.woff2").read_bytes()).decode()
-    polices += f'@font-face{{font-family:"{famille}";font-weight:{g};src:url(data:font/woff2;base64,{d})}}\n'
-fond = "data:image/jpeg;base64," + base64.b64encode((racine / "lanceur" / "fond.jpg").read_bytes()).decode()
-lanceur = lanceur.replace("../mobile/logo-v52.jpg", logo).replace("../mobile/favicon.png", favicon)
-lanceur = lanceur.replace("FACES", polices).replace("url(FOND)", f"url({fond})").encode("utf-8")
-(racine / "lanceur.html").write_bytes(lanceur)
 fichier_version = racine / "version.json"
 ancienne = json.loads(fichier_version.read_text(encoding="utf-8"))["version"] if fichier_version.exists() else 0
 (racine / "jeu.html").write_bytes(page)
