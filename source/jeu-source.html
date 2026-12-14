@@ -223,6 +223,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .tel #alerte{top:30%;font-size:17px}
 .tel #maux{bottom:46px;left:150px;right:185px;gap:4px}.tel #maux span{font-size:11px;padding:3px 7px}
 .tel #panneau:not(.principal):not(.flou){background:rgba(6,14,12,.94)}
+/* image tournée : un « overflow-x caché » bloque le défilement au doigt */
+.tel #panneau.principal{overflow-x:auto}
 .tel #panneau{padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px))}
 @media(max-height:500px){
   .tel #contenu{gap:8px}.tel #contenu h2{font-size:21px}
@@ -283,7 +285,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .compagnon{display:flex;align-items:center;gap:14px;background:#ffffff0d;border-radius:12px;padding:8px 14px;text-align:left}
 .compagnon img{width:120px;height:90px}.compagnon div{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.compagnon em{font-style:normal;font-size:12px;font-weight:700}.compagnon strong{font-size:20px}.compagnon span{font-size:12px;color:var(--doux)}
 .compagnon button{width:auto;margin:0;padding:10px 14px}
-#corpsInvo{flex:1;overflow:auto;min-height:0;-webkit-overflow-scrolling:touch;touch-action:pan-y}#corpsInvo h4{margin:8px 0 5px;text-align:left}
+#corpsInvo{flex:1;overflow:auto;min-height:0;-webkit-overflow-scrolling:touch}#corpsInvo h4{margin:8px 0 5px;text-align:left}
 .bestioles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
 .bestioles button{width:auto;margin:0;padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid color-mix(in srgb,var(--r) 45%,transparent);background:#0a0f16cc}
 .bestioles button.actif{border-color:var(--r);box-shadow:0 0 0 2px var(--r) inset}.bestioles img{width:100%;aspect-ratio:4/3}
@@ -3399,7 +3401,7 @@ function preparerCompagnon(){
   if(compagnon&&compagnon.a.id!==id)renvoyerCompagnon();
   if(id&&!compagnon){
     const a=ALLIES[id],g=fabriquerAllie(id);g.scale.setScalar(RANGS[a.rang].ech);scene.add(g);
-    compagnon={a,g,pv:vieAllie(a),ko:0,attente:1,soin:4,temps:0,coup:0,x:0,z:0,y:0};faireVenir(compagnon);
+    compagnon={a,g,pv:vieAllie(a),ko:0,attente:1,soin:4,temps:0,coup:0,x:0,z:0,y:0,bloque:0,detour:0,cote:1,essais:0,gene:0,mieux:1e9};faireVenir(compagnon);
   }
 }
 function frapperMonstre(m,degats){
@@ -3443,7 +3445,23 @@ function majCompagnon(dt,sauf){
   let bx=J.x+sy*5.6-cy*3.6,bz=J.z+cy*5.6+sy*3.6,arret=.6,vit=0;
   if(cible&&!distant){bx=cible.x;bz=cible.z;arret=cible.t.r+1}
   const dx=bx-c.x,dz=bz-c.z,d=Math.hypot(dx,dz);
-  if(d>arret){vit=Math.min(cible?10:d>6?11:6,(d-arret)*5);const pas=Math.min(d-arret,vit*dt);deplacer(c,dx/d*pas,dz/d*pas,.4)}
+  if(d>arret){
+    vit=Math.min(cible?10:d>6?11:6,(d-arret)*5);const pas=Math.min(d-arret,vit*dt);
+    let ux=dx/d,uz=dz/d;
+    /* un mur ou un rocher en plein milieu : il le contourne, d'un côté puis de l'autre */
+    if(c.detour>0){c.detour-=dt;const px=-uz*c.cote,pz=ux*c.cote;ux=px*.92+ux*.4;uz=pz*.92+uz*.4}
+    deplacer(c,ux*pas,uz*pas,.4);
+    c.bloque=d-Math.hypot(bx-c.x,bz-c.z)<pas*.35?c.bloque+dt:0;
+    if(c.bloque>.35&&!(c.detour>0)){c.cote=-c.cote;c.essais++;c.detour=.5+.3*c.essais;c.bloque=0}
+    /* toujours coincé après plusieurs détours : il réapparaît à côté de son but */
+    if(d<c.mieux-1){c.mieux=d;c.gene=0}else c.gene+=dt;
+    if(c.gene>3.5&&d>arret+1.5){
+      const ex=J.x-bx,ez=J.z-bz,e=Math.hypot(ex,ez)||1,k=Math.min(arret,e);
+      gerbe(c.x,c.y+1,c.z,r.c,14,2.5,.3);
+      if(cible&&!distant){c.x=bx+ex/e*k;c.z=bz+ez/e*k;deplacer(c,0,0,.4);c.y=sol(c.x,c.z);gerbe(c.x,c.y+1,c.z,r.c,14,2.5,.3)}else faireVenir(c);
+      c.gene=c.essais=c.detour=0;c.mieux=1e9;
+    }
+  }else{c.gene=c.bloque=c.essais=c.detour=0;c.mieux=1e9}
   const regard=cible?Math.atan2(cible.x-c.x,cible.z-c.z):vit>.5?Math.atan2(dx,dz):J.yaw;
   c.g.rotation.y+=Math.atan2(Math.sin(regard-c.g.rotation.y),Math.cos(regard-c.g.rotation.y))*Math.min(1,dt*8);
   if(cible&&c.attente<=0){

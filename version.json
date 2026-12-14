@@ -1,11 +1,10 @@
 {
-  "version": 43,
-  "taille": 13370654,
-  "sha256": "145cd7607d459e42a85eb4d040a2323d000c381e2943d811bfc5d79b0e83d6b8",
+  "version": 44,
+  "taille": 13371745,
+  "sha256": "853c884b191f8c664ebbee802e671004d98d5a0ed44ae39ee1ae355471405058",
   "nouveautes": [
-    "Sac d'éclats : achète chez le marchand, invoque quand tu veux",
-    "Nouvelle animation d'invocation : lancer, orage et éclairs",
-    "Invocation par 10 avec la page des résultats"
+    "Ta créature contourne les rochers et les maisons au lieu de rester coincée",
+    "Téléphone : la liste des créatures et « Comment jouer » défilent au doigt"
   ],
   "lanceur": {
     "taille": 128601,
