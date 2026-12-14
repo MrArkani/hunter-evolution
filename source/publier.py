@@ -2,7 +2,7 @@
 """Fabrique jeu.html (tout inclus) et version.json à partir des sources.
 Usage : python3 source/publier.py "Nouveauté 1" "Nouveauté 2" ...
 Chaque publication augmente le numéro de version ; il suffit ensuite de commit et push."""
-import base64, hashlib, json, pathlib, sys
+import base64, hashlib, json, pathlib, re, subprocess, sys
 racine = pathlib.Path(__file__).resolve().parent.parent
 src = racine / "source"
 h = (src / "jeu-source.html").read_text(encoding="utf-8")
@@ -19,9 +19,19 @@ for famille, fichier, graisses in [("Chakra Petch", "chakra-petch", [600, 700]),
         d = base64.b64encode((src / "polices" / f"{fichier}-latin-{g}-normal.woff2").read_bytes()).decode()
         faces += f'@font-face{{font-family:"{famille}";font-weight:{g};src:url(data:font/woff2;base64,{d}) format("woff2")}}\n'
 h = h[:i] + "<style>\n" + faces + "</style>" + h[h.index("\n", i):]
-for f in ("anime.js", "scenes.js"):
-    remplacer(f'<script src="{f}"></script>', "<script>" + (src / f).read_text(encoding="utf-8") + "</script>")
-remplacer('<script src="chroniques.js"></script>', "<script>" + (src / "chroniques.js").read_text(encoding="utf-8") + "</script>")
+# bouton « Quitter », propre à l'application
+remplacer('${bouton("reglages","Réglages")}</div></nav>', '${bouton("reglages","Réglages")}${MOBILE?"":bouton("quitter","Quitter")}</div></nav>')
+remplacer('else if(a==="aide"){aide();return}', 'else if(a==="aide"){aide();return}\n  else if(a==="quitter"){sauver();window.close();return}')
+# les textes affichés passent par TR(...) pour pouvoir être traduits (voir source/langues/)
+anglais = src / "langues" / "anglais.json"
+def traduisible(code):
+    r = subprocess.run(["node", str(src / "langues" / "traduire.js"), str(anglais)], input=code, capture_output=True, encoding="utf-8")
+    assert r.returncode == 0, "traduction impossible :\n" + r.stderr
+    return r.stdout
+h = re.sub(r"<script>([\s\S]*?)</script>", lambda m: "<script>" + traduisible(m.group(1)) + "</script>", h)
+for f in ("anime.js", "scenes.js", "chroniques.js"):
+    remplacer(f'<script src="{f}"></script>', "<script>" + traduisible((src / f).read_text(encoding="utf-8")) + "</script>")
+remplacer("const TRADUCTIONS={}", "const TRADUCTIONS=" + json.dumps(json.loads(anglais.read_text(encoding="utf-8")), ensure_ascii=False, separators=(",", ":")))
 three = (src / "three.min.js").read_text(encoding="utf-8")
 remplacer('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>', "<script>" + three + "</script>")
 # les cris des animaux sont rangés dans la page
@@ -37,9 +47,6 @@ for n in ("garou", "yeti", "golem", "loup", "hyene", "loupblanc", "chacal", "cer
           "tarentule", "araigneeloup", "araigneegeante", "scorpion", "scarabee", "zombie", "zombiefemme", "demon", "faucheur", "pharaon", "harpie"):
     dragons[n] = {e: base64.b64encode((src / "monstres" / f"{n}.{x}").read_bytes()).decode() for e, x in (("bin", "bin"), ("img", "jpg"))} | {"rig": json.loads((src / "monstres" / f"{n}.os.json").read_text())}
 remplacer("const MODELES={}", "const MODELES=" + json.dumps(dragons, separators=(",", ":")))
-# bouton « Quitter », propre à l'application
-remplacer('${bouton("reglages","Réglages")}</div></nav>', '${bouton("reglages","Réglages")}${MOBILE?"":bouton("quitter","Quitter")}</div></nav>')
-remplacer('else if(a==="aide"){aide();return}', 'else if(a==="aide"){aide();return}\n  else if(a==="quitter"){sauver();window.close();return}')
 # iPhone : plein écran depuis l'écran d'accueil, avec son icône
 icone = "data:image/png;base64," + base64.b64encode((src / "icone-180.png").read_bytes()).decode()
 def image_mobile(nom, mime):
