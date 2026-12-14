@@ -1,10 +1,10 @@
 {
-  "version": 37,
-  "taille": 13298624,
-  "sha256": "3a3ab31bbd08b90d37bef35e2383c34aa8a86fa68d5833086b43dc88934bfec4",
+  "version": 38,
+  "taille": 13299987,
+  "sha256": "7beebb09d28a8bcfed4b615e39d7480dcd3165b8919dfcdb4f448ee2231f4c0c",
   "nouveautes": [
-    "Le jeu arrive sur téléphone : boutons Sauter, Viser et Recharger, écrans adaptés",
-    "Le menu Pause donne accès au profil et à la carte"
+    "Son réparé sur iPhone",
+    "Sur téléphone, le jeu s'affiche directement à l'horizontale"
   ],
   "lanceur": {
     "taille": 128601,

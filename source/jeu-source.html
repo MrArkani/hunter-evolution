@@ -3026,7 +3026,24 @@ const appui=(id,f)=>$(id).addEventListener("pointerdown",e=>{e.stopPropagation()
 appui("bSaut",sauter);appui("bRech",recharger);appui("bViser",()=>{viseeTel=!viseeTel;$("bViser").classList.toggle("actif",viseeTel)});
 if(MOBILE){
   /* iPhone : le son ne démarre qu'après avoir touché l'écran ; pas de zoom avec deux doigts */
-  for(const t of["touchend","pointerdown"])addEventListener(t,()=>initAudio(),{passive:true});
+  /* le bouton silencieux de l'iPhone coupe le son des pages web : on demande à jouer comme une vidéo ou un jeu */
+  let muette=null;
+  const reveiller=()=>{
+    try{if(navigator.audioSession)navigator.audioSession.type="playback";
+      else{
+        /* anciens iPhone : un son vide joué en boucle obtient le même résultat */
+        if(!muette){const n=800,o=new DataView(new ArrayBuffer(44+n)),ecrire=(i,t)=>[...t].forEach((c,k)=>o.setUint8(i+k,c.charCodeAt(0)));
+          ecrire(0,"RIFF");o.setUint32(4,36+n,true);ecrire(8,"WAVEfmt ");o.setUint32(16,16,true);o.setUint16(20,1,true);o.setUint16(22,1,true);o.setUint32(24,8000,true);o.setUint32(28,8000,true);o.setUint16(32,1,true);o.setUint16(34,8,true);ecrire(36,"data");o.setUint32(40,n,true);
+          for(let i=0;i<n;i++)o.setUint8(44+i,128);
+          muette=new Audio(URL.createObjectURL(new Blob([o.buffer],{type:"audio/wav"})));muette.loop=true}
+        if(muette.paused&&!document.hidden)muette.play().catch(()=>{});
+      }}catch(e){}
+    initAudio();
+    /* et un premier son, vide, lancé par le doigt : l'iPhone ouvre alors la sortie */
+    try{if(ac){const s_=ac.createBufferSource();s_.buffer=ac.createBuffer(1,1,22050);s_.connect(ac.destination);s_.start(0)}}catch(e){}
+  };
+  for(const t of["touchend","pointerdown","click"])addEventListener(t,reveiller,{passive:true,capture:true});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&muette)muette.pause()});
   addEventListener("gesturestart",e=>e.preventDefault());
   $("carte").addEventListener("click",ouvrirCarte);
   matchMedia("(orientation:portrait)").addEventListener("change",e=>{if(e.matches&&!enPause)pause()});

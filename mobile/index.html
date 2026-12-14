@@ -4,15 +4,37 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hunter">
 <link rel="apple-touch-icon" href="icone.png"><title>Hunter Evolution</title>
 <style>
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0b1715;color:#eef5ec;font:15px system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1715;color:#eef5ec;font:15px system-ui,sans-serif;overscroll-behavior:none}
+/* l'écran du jeu, toujours en largeur : quand le téléphone est tenu debout, on le fait pivoter */
+#ecran{position:fixed;left:0;top:0;transform-origin:0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;overflow:hidden}
+#cadre{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0b1715}
+#marges{position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 h1{margin:0;font-size:34px;letter-spacing:.08em;text-transform:uppercase}h1 b{display:block;font-size:17px;letter-spacing:.42em;color:#f2c14e}
 #barre{width:min(320px,80vw);height:8px;background:#ffffff1f;border-radius:4px;overflow:hidden}#barre i{display:block;height:100%;width:0;background:#f2c14e}
 button{font:700 17px system-ui,sans-serif;background:#f2c14e;border:0;border-radius:8px;padding:12px 28px;color:#1d1a0c}
 </style></head><body>
+<div id="marges"></div><div id="ecran">
 <h1>Hunter<b>Evolution</b></h1>
 <div id="barre"><i></i></div>
 <div id="etat" role="status">Recherche de mises à jour…</div>
 <button id="encore" type="button" hidden>Réessayer</button>
+</div>
+<script>
+/* l'iPhone ne laisse pas une page web choisir le sens de l'écran : on place et on tourne le jeu nous-mêmes */
+(()=>{
+  const ecran=document.getElementById("ecran"),marges=document.getElementById("marges");
+  const placer=()=>{
+    const L=innerWidth,H=innerHeight,m=getComputedStyle(marges),
+      haut=parseFloat(m.paddingTop)||0,bas=parseFloat(m.paddingBottom)||0,gauche=parseFloat(m.paddingLeft)||0,droite=parseFloat(m.paddingRight)||0;
+    const debout=H>L;
+    ecran.style.width=(debout?H-haut-bas:L-gauche-droite)+"px";
+    ecran.style.height=(debout?L:H-haut-bas)+"px";
+    ecran.style.transform=debout?`translate(${L}px,${haut}px) rotate(90deg)`:`translate(${gauche}px,${haut}px)`;
+  };
+  placer();for(const t of["resize","orientationchange","pageshow"])addEventListener(t,()=>{placer();setTimeout(placer,300)});
+  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+})();
+</script>
 <script>
 /* Page d'entrée pour téléphone : elle prend la dernière version publiée (la même que sur PC),
    la garde sur l'appareil, puis lance le jeu. Tout est dans une fonction : le jeu a ses propres noms. */
@@ -52,6 +74,9 @@ button{font:700 17px system-ui,sans-serif;background:#f2c14e;border:0;border-rad
     const b=document.getElementById("encore");b.hidden=false;b.onclick=()=>location.reload();return;
   }
   barre(1);etat("Lancement…");
-  document.open();document.write(page);document.close();
+  /* le jeu a son propre cadre : il s'y voit toujours en largeur, et les doigts tombent au bon endroit */
+  const cadre=document.createElement("iframe");cadre.id="cadre";cadre.title="Hunter Evolution";cadre.allow="autoplay";
+  document.getElementById("ecran").append(cadre);
+  const d=cadre.contentDocument;d.open();d.write(page);d.close();
 })();
 </script></body></html>
