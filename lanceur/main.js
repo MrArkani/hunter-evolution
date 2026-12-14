@@ -10,6 +10,7 @@ let source = `https://raw.githubusercontent.com/${DEPOT}/main/`;
 // L'adresse « main » est gardée en cache quelques minutes par GitHub. On demande donc l'identifiant de la
 // dernière publication : son adresse est neuve, la mise à jour est visible tout de suite.
 async function viserDernierePublication() {
+  source = `https://raw.githubusercontent.com/${DEPOT}/main/`;
   try {
     const r = await fetch(`https://api.github.com/repos/${DEPOT}/commits/main`, {
       headers: { Accept: 'application/vnd.github.sha', 'User-Agent': 'HunterEvolution' }, cache: 'no-store', signal: AbortSignal.timeout(8000),
@@ -41,12 +42,23 @@ function preparer() {
   fs.mkdirSync(dossier(), { recursive: true });
   const local = lire(path.join(dossier(), 'version.json'));
   const livre = lire(path.join(embarque(), 'version.json'));
-  const manque = ['jeu.html', 'lanceur.html'].some((n) => !fs.existsSync(path.join(dossier(), n)));
-  if (livre && (!local || livre.version > local.version || manque)) {
-    for (const n of ['jeu.html', 'lanceur.html']) fs.writeFileSync(path.join(dossier(), n), fs.readFileSync(path.join(embarque(), n)));
-    fs.writeFileSync(path.join(dossier(), 'version.json'), JSON.stringify(livre));
+  if (livre && (!local || livre.version > local.version)) {
+    for (const n of ['jeu.html', 'lanceur.html']) ecrire(n, fs.readFileSync(path.join(embarque(), n)));
+    ecrire('version.json', JSON.stringify(livre));
+    return livre;
   }
-  return lire(path.join(dossier(), 'version.json'));
+  // Réparer uniquement la page du lanceur sans rétrograder le jeu.
+  if (livre && !valide('lanceur.html', local?.lanceur)) {
+    ecrire('lanceur.html', fs.readFileSync(path.join(embarque(), 'lanceur.html')));
+  }
+  return local;
+}
+
+function valide(nom, infos) {
+  try {
+    const page = fs.readFileSync(path.join(dossier(), nom));
+    return page.length === infos.taille && empreinte(page) === infos.sha256;
+  } catch { return false; }
 }
 
 async function telecharger(nom, total, suivi) {
@@ -80,17 +92,18 @@ async function majLanceur(infos) {
 }
 
 async function mettreAJour() {
-  const local = preparer();
+  const local = lire(path.join(dossier(), 'version.json'));
   publier({ phase: 'recherche', version: local?.version || 0, nouveautes: local?.nouveautes || [], message: 'Recherche de mises à jour…' });
   try {
     await viserDernierePublication();
     const distant = JSON.parse((await telecharger('version.json')).toString('utf8'));
-    if (!local || distant.version > local.version) {
+    if (!Number.isSafeInteger(distant.version) || distant.version < (local?.version || 1)) throw new Error('version distante obsolète');
+    if (!local || distant.version > local.version || !valide('jeu.html', distant)) {
       publier({ phase: 'telechargement', progression: 0, message: `Téléchargement de la version ${distant.version}…` });
       const page = await telecharger('jeu.html', distant.taille, (p) => publier({ progression: p }));
-      if (empreinte(page) !== distant.sha256) throw new Error('fichier incomplet');
+      if (page.length !== distant.taille || empreinte(page) !== distant.sha256) throw new Error('fichier incomplet');
       ecrire('jeu.html', page);
-      fs.writeFileSync(path.join(dossier(), 'version.json'), JSON.stringify(distant));
+      ecrire('version.json', JSON.stringify(distant));
       publier({ phase: 'pret', progression: 1, version: distant.version, nouveautes: distant.nouveautes, message: 'Mise à jour installée' });
     } else {
       publier({ phase: 'pret', progression: 1, message: 'Le jeu est à jour' });
@@ -98,6 +111,10 @@ async function mettreAJour() {
     await majLanceur(distant.lanceur);
   } catch (e) {
     console.error(e);
+    if (!valide('jeu.html', lire(path.join(dossier(), 'version.json')))) {
+      publier({ phase: 'erreur', message: 'Jeu incomplet. Vérifie ta connexion puis relance le lanceur.' });
+      return;
+    }
     publier({ phase: 'pret', progression: 1, message: 'Mise à jour impossible pour le moment : tu joues avec la version installée' });
   }
 }

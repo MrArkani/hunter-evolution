@@ -1,11 +1,10 @@
 {
-  "version": 49,
-  "taille": 13480015,
-  "sha256": "c992c269380adba6ac16e16af414741a380ce5159f71ab83ba94c0f05703f3e1",
+  "version": 50,
+  "taille": 13481202,
+  "sha256": "61ac301313a50c1ec9929d196fc51ba38963739afe6745cc7aeda2514e4d4ca7",
   "nouveautes": [
-    "Menu principal plus propre, avec moins de boutons",
-    "Le Discord en logo, en bas à droite",
-    "« Nouvelle partie » est maintenant dans les Réglages"
+    "Récupération de la sauvegarde précédente et compatibilité des anciennes parties",
+    "Corrections des points de vie et des invocations"
   ],
   "lanceur": {
     "taille": 128601,

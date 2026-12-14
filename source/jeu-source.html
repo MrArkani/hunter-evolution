@@ -567,12 +567,30 @@ const texteFamille=p=>p.m===undefined?"":` · famille : ${pc(PAR_BONUS[FAMILLES[
 
 const neuf=()=>({nom:"",inv:[],equip:{casque:null,torse:null,bras:null,jambes:null},niv:1,xp:0,argent:0,points:0,stats:Object.fromEntries(Object.keys(STATS).map(k=>[k,0])),armes:[0],arme:0,am:ARMES.map(()=>({deg:0,cad:0,rech:0,charg:0,crit:0})),sac:RESS.map(()=>0),grandSac:0,boss:false,chapitre:0,ici:0,invoc:{},allie:"",eclats:[0,0,0]});
 let s=neuf();
-try{const d=JSON.parse(localStorage.getItem(CLE));if(d&&d.niv){
+let derniereSauvegarde=null;
+function lirePartie(texte){
+  const d=JSON.parse(texte);
+  if(!d||!Number.isInteger(d.niv)||d.niv<1||d.niv>100)throw Error("niveau invalide");
+  const base=neuf();
+  for(const k of ["am","sac","eclats","inv","armes"]){
+    if(k in d&&!Array.isArray(d[k]))throw Error(k);
+    if(k in d)d[k]=d[k].concat(base[k].slice(d[k].length));
+  }
+  for(const k of ["stats","equip","invoc"])d[k]={...base[k],...d[k]};
+  return d;
+}
+for(const cle of [CLE,CLE+".precedente"]){
+ try{
+  const texte=localStorage.getItem(cle);
+  if(texte===null)continue;
+  const d=lirePartie(texte);
+  derniereSauvegarde=texte;
   s=Object.assign(s,d);
   /* sauvegarde de l'ancienne version (10 niveaux) : le Loup alpha vaincu ouvre la zone 2 */
   if(d.chapitre===undefined){s.chapitre=d.boss?1:0;s.ici=s.chapitre}
-  while(s.am.length<ARMES.length)s.am.push({deg:0,cad:0,rech:0,charg:0,crit:0});
-}}catch(e){}
+  break;
+ }catch(e){console.warn("Lecture impossible",cle,e)}
+}
 const niveauMax=()=>Math.min(100,(s.chapitre+1)*10);
 /* vie, dégâts et vitesse des monstres ; expérience et argent gagnés */
 /* portee : distance où les monstres te repèrent ; delai : temps entre deux attaques ; nombre : monstres autour de toi ; regen : vie qui revient */
@@ -583,7 +601,21 @@ const difficulte=()=>MODES[R.mode]||MODES.normal;
 const prixRess=i=>Math.round(RESS[i][1]*VENTE[Math.min(9,s.chapitre)]*(s.orSac||1));
 /* mode test (F8) : tout est débloqué et rien n'est enregistré, la vraie partie ne bouge pas */
 let test=false;const battus=new Set();
-function sauver(){if(test)return;try{localStorage.setItem(CLE,JSON.stringify(s))}catch(e){}}
+function sauver(){
+  if(test||location.hash==="#lanceur")return;
+  try{
+    const texte=JSON.stringify(s),actuelle=localStorage.getItem(CLE);
+    if(actuelle===texte)return;
+    if(actuelle!==null&&actuelle!==derniereSauvegarde){
+      // Conserver aussi une partie illisible ou modifiée dans un autre onglet.
+      localStorage.setItem(CLE+".recuperation."+Date.now(),actuelle);
+    }else if(actuelle!==null){
+      try{localStorage.setItem(CLE+".precedente",actuelle)}catch(e){console.warn(e)}
+    }
+    localStorage.setItem(CLE,texte);
+    derniereSauvegarde=texte;
+  }catch(e){dire("Sauvegarde impossible. Vérifie le stockage disponible.",6)}
+}
 
 /* 100 PV au niveau 1, 100 000 au niveau 100 */
 const pvNiveau=n=>Math.round(100*Math.pow(1000,(n-1)/99));
@@ -3163,7 +3195,7 @@ contenu.addEventListener("click",e=>{
   else if(a==="e"){s.arme=+v;J.balles=arme().charg;J.rech=0;boutique()}
   else if(a==="u"){const p=prixAm(s.am[s.arme][v]);if(s.argent>=p){s.argent-=p;s.am[s.arme][v]++}boutique()}
   else if(a==="sac"){const p=300*(s.grandSac+1);if(s.argent>=p){s.argent-=p;s.grandSac++}boutique()}
-  else if(a==="s"){const n=Math.min(+b.dataset.n||1,s.points,STAT_MAX[v]-s.stats[v]);if(n>0){s.points-=n;s.stats[v]+=n;if(v==="vie")J.vie+=pvNiveau(s.niv)*.01*n}personnage()}
+  else if(a==="s"){const n=Math.min(+b.dataset.n||1,s.points,STAT_MAX[v]-s.stats[v]);if(n>0){s.points-=n;s.stats[v]+=n;if(v==="vie")J.vie=Math.min(vieMax(),J.vie+pvNiveau(s.niv)*.01*n)}personnage()}
   sauver();
 });
 const presMarchand=()=>Math.hypot(J.x-MARCHAND.x,J.z-MARCHAND.z)<9;
@@ -3842,7 +3874,7 @@ function tirerCreature(eclat){
 }
 /* les éclats du sac sont ouverts : le résultat est enregistré tout de suite, l'animation ne fait que le montrer */
 function invoquer(eclat,n=1){
-  if(n<1||s.eclats[eclat]<n)return;
+  if(!Number.isInteger(eclat)||eclat<0||eclat>=3||!Number.isSafeInteger(n)||n<1||s.eclats[eclat]<n)return;
   s.eclats[eclat]-=n;
   const lots=Array.from({length:n},()=>tirerCreature(eclat));
   sauver();jouerInvocation(eclat,lots);
@@ -5351,7 +5383,7 @@ function maj(dt){
   for(let i=butins.length-1;i>=0;i--){
     const b=butins[i],dx=J.x-b.m.position.x,dz=J.z-b.m.position.z,d=Math.hypot(dx,dz);
     b.t-=dt;b.m.rotation.y+=dt*3;b.m.position.y=sol(b.m.position.x,b.m.position.z)+.6;
-    if(d<4&&remplissage()<capacite()){b.m.position.x+=dx/d*11*dt;b.m.position.z+=dz/d*11*dt}
+    if(d>0&&d<4&&remplissage()<capacite()){b.m.position.x+=dx/d*11*dt;b.m.position.z+=dz/d*11*dt}
     if(d<1.2){
       if(remplissage()<capacite()){s.orSac=remplissage()?Math.min(s.orSac||1,difficulte().or):difficulte().or;s.sac[b.i]++;scene.remove(b.m);butins.splice(i,1);son("butin",.22);if(b.i>=3)dire(RESS[b.i][3]+" : "+RESS[b.i][0]+" !");sauver();continue}
       if(sacPlein<=0){sacPlein=4;dire("Sac plein : retourne vendre à la base")}
