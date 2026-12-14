@@ -27,10 +27,103 @@ button{font:700 17px system-ui,sans-serif;background:#f2c14e;border:0;border-rad
 <script>
 /* Le cadre reste en coordonnées paysage. WebKit projette les événements tactiles
    dans le repère du cadre, y compris les gestes à plusieurs doigts. */
+/* Le clavier iOS conserve l'orientation physique. Pendant la rotation CSS,
+   utiliser un clavier dans le cadre et déléguer la validation au jeu. */
+function clavierPaysage(d){
+  const selecteur="#champNom,#champDial,#champSoc";
+  const panneau=d.createElement("section");
+  panneau.id="clavierHunter";
+  panneau.hidden=true;
+  panneau.setAttribute("aria-label","Clavier paysage");
+  panneau.innerHTML='<header><button type="button" data-action="fermer">Retour</button><output></output><button type="button" class="go" data-action="ok"></button></header><div class="touches"></div>';
+  const css=d.createElement("style");
+  css.textContent=`
+    #clavierHunter{position:fixed;inset:0;z-index:1000;background:linear-gradient(145deg,#19362f,#080f14);display:flex;flex-direction:column;gap:6px;padding:calc(10px + var(--bord-haut)) calc(12px + var(--bord-droite)) calc(10px + var(--bord-bas)) calc(12px + var(--bord-gauche))}
+    #clavierHunter header,#clavierHunter .rangee{display:flex;gap:5px;min-height:0}
+    #clavierHunter output{flex:1;min-width:0;padding:8px 12px;white-space:nowrap;overflow:auto;background:#080f14;border:1px solid var(--or);border-radius:8px;font-size:18px}
+    #clavierHunter output:after{content:"";border-right:2px solid var(--or);margin-left:2px}
+    #clavierHunter .touches{flex:1;display:grid;grid-template-rows:repeat(4,1fr);gap:5px;min-height:0}
+    #clavierHunter button{touch-action:manipulation;min-width:0;min-height:0;padding:3px 8px;font-size:16px;font-weight:600}
+    #clavierHunter .rangee button{flex:1;padding:0;background:#243e3a;border-color:#44605b;font-size:clamp(16px,5vh,23px)}
+    #clavierHunter button:active{background:#ffcf61;color:#131d19}
+    #clavierHunter .rangee .outil{flex:1.55;color:#ffdc8c;background:#11201e;font-size:14px}
+    #clavierHunter .rangee .espace{flex:4}
+  `;
+  d.head.append(css);d.body.append(panneau);
+  const sortie=panneau.querySelector("output"),touches=panneau.querySelector(".touches");
+  let champ=null,texte="",maj=false,symboles=false,actif=false,natif=null;
+  function afficher(){
+    sortie.textContent=texte||champ.placeholder;
+    sortie.scrollLeft=sortie.scrollWidth;
+  }
+  function dessiner(){
+    touches.replaceChildren();
+    const lignes=symboles?["1234567890","éèàçùâêîôû","ëïüœ@#&+()"]:["azertyuiop","qsdfghjklm","wxcvbn'-_."];
+    for(const ligne of [...lignes,null]){
+      const r=d.createElement("div");r.className="rangee";touches.append(r);
+      const boutons=ligne?[...(maj?ligne.toUpperCase():ligne)]:[symboles?"ABC":"123",maj?"⇧ ON":"⇧","Espace","⌫","iOS"];
+      for(const lettre of boutons){
+        const b=d.createElement("button");b.type="button";b.textContent=lettre;
+        if(!ligne)b.className="outil"+(lettre==="Espace"?" espace":"");
+        r.append(b);
+      }
+    }
+  }
+  function ouvrir(c){
+    if(!actif||c===natif||champ===c)return;
+    champ=c;texte=c.value;maj=!texte&&c.id==="champNom";symboles=false;
+    c.inputMode="none";c.readOnly=true;c.blur();
+    panneau.querySelector('[data-action="ok"]').textContent=c.nextElementSibling?.textContent||"Valider";
+    panneau.hidden=false;afficher();dessiner();
+  }
+  function fermer(){panneau.hidden=true;champ=null}
+  panneau.addEventListener("click",e=>{
+    const b=e.target.closest("button"),c=champ;
+    if(!b||!c)return;
+    if(!c.isConnected){fermer();return}
+    const k=b.textContent;
+    if(b.dataset.action==="fermer"){fermer();return}
+    if(b.dataset.action==="ok"||k==="iOS"){
+      fermer();c.value=texte;c.dispatchEvent(new Event("input",{bubbles:true}));
+      if(k==="iOS"){
+        natif=c;c.readOnly=false;c.inputMode="text";c.focus();
+        c.addEventListener("blur",()=>{natif=null;preparer(c)},{once:true});
+      }else c.nextElementSibling?.click();
+      return;
+    }
+    if(k==="123"||k==="ABC"){symboles=!symboles;dessiner();return}
+    if(k.startsWith("⇧")){maj=!maj;dessiner();return}
+    if(k==="⌫")texte=[...texte].slice(0,-1).join("");
+    else if(texte.length<c.maxLength){
+      texte+=k==="Espace"?" ":k;
+      if(maj){maj=false;dessiner()}
+    }
+    afficher();
+  });
+  function preparer(c){
+    if(c===natif)return;
+    c.readOnly=actif;c.inputMode=actif?"none":"text";
+  }
+  const observer=new MutationObserver(()=>{
+    if(champ&&!champ.isConnected)fermer();
+    d.querySelectorAll(selecteur).forEach(preparer);
+  });
+  observer.observe(d.getElementById("contenu")||d.body,{childList:true,subtree:true});
+  // Le pseudo reçoit automatiquement le focus dans le même tour que sa création.
+  d.addEventListener("focus",e=>{if(e.target.matches(selecteur))ouvrir(e.target)},true);
+  d.addEventListener("click",e=>{if(e.target.matches(selecteur))ouvrir(e.target)},true);
+  return rotation=>{
+    if(actif===rotation)return;
+    actif=rotation;
+    if(!actif&&champ){champ.value=texte;fermer()}
+    d.querySelectorAll(selecteur).forEach(preparer);
+  };
+}
+
 const paysage=(()=>{
   const ecran=document.getElementById("ecran"),marges=document.getElementById("marges");
   const vue=window.visualViewport;
-  let jeu,rotation=false,raf=0,retard;
+  let clavier,jeu,rotation=false,raf=0,retard;
   function placer(){
     raf=0;
     const L=Math.round(vue?.width||innerWidth),H=Math.round(vue?.height||innerHeight);
@@ -47,6 +140,7 @@ const paysage=(()=>{
       ?`translate(${x+L}px,${y}px) rotate(90deg)`
       :`translate(${x}px,${y}px)`;
     if(!jeu)return;
+    clavier?.(rotation);
     const m=getComputedStyle(marges);
     const bords=[m.paddingTop,m.paddingRight,m.paddingBottom,m.paddingLeft];
     ["haut","droite","bas","gauche"].forEach((nom,i)=>{
@@ -79,6 +173,7 @@ const paysage=(()=>{
   }
   return d=>{
     jeu=d;
+    clavier=clavierPaysage(d);
     const style=d.createElement("style");
     style.textContent=`
       html,body{overscroll-behavior:none}
@@ -155,6 +250,11 @@ const paysage=(()=>{
   /* le jeu a son propre cadre : il s'y voit toujours en largeur, et les doigts tombent au bon endroit */
   const cadre=document.createElement("iframe");cadre.id="cadre";cadre.title="Hunter Evolution";cadre.allow="autoplay; fullscreen";cadre.allowFullscreen=true;
   document.getElementById("ecran").append(cadre);
+  // Le pseudo est focalisé dès son insertion. Empêcher WebKit d'ouvrir son
+  // clavier avant même l'événement focus, sans modifier la copie en cache.
+  if(innerHeight>innerWidth){
+    page=page.replace('<input type="text" id="champNom"', '<input type="text" id="champNom" readonly inputmode="none"');
+  }
   const d=cadre.contentDocument;d.open();d.write(page);d.close();paysage(d);
 })();
 </script></body></html>
