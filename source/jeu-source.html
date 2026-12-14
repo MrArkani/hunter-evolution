@@ -6075,7 +6075,9 @@ function dessiner(dt){
   dessinerHabitant(gaspard,cam);dessinerHabitant(marcel,cam);
   const vis=$("viseur");
   const a=arme();vis.classList.toggle("cible",!!cibleVisee(a.portee));
-  rendu.render(scene,cam);
+  /* au menu principal (et derrière le lanceur), c'est l'écran titre : le loup du logo en 3D */
+  if(auMenu&&(contenu.className==="accueil"||FOND_LANCEUR))TITRE.dessiner(rendu,matchMedia("(prefers-reduced-motion:reduce)").matches?1:undefined);
+  else rendu.render(scene,cam);
   const majInfos=dt===0||performance.now()-dernierHud>100;
   if(majInfos){dernierHud=performance.now();
   majMission();
@@ -6114,6 +6116,7 @@ function boucle(t){
 <script src="anime.js"></script>
 <script src="scenes.js"></script>
 <script src="chroniques.js"></script>
+<script src="titre.js"></script>
 <script>
 "use strict";
 appliquerZone();qualite(niveauQ);majLibelles();peupler();accueil();

@@ -17,7 +17,7 @@ polices = ""
 for famille, fichier, g in [("Chakra Petch", "chakra-petch", 600), ("Inter", "inter", 400), ("Teko", "teko", 500), ("Teko", "teko", 700)]:
     d = base64.b64encode((src / "polices" / f"{fichier}-latin-{g}-normal.woff2").read_bytes()).decode()
     polices += f'@font-face{{font-family:"{famille}";font-weight:{g};src:url(data:font/woff2;base64,{d})}}\n'
-fond = "data:image/jpeg;base64," + base64.b64encode((racine / "lanceur" / "fond.jpg").read_bytes()).decode()
+fond = "data:image/jpeg;base64," + base64.b64encode((src / "titre" / "fond.jpg").read_bytes()).decode()
 lanceur = lanceur.replace("../mobile/logo-v52.jpg", logo).replace("../mobile/favicon.png", favicon)
 lanceur = lanceur.replace("FACES", polices).replace("url(FOND)", f"url({fond})").replace("NOXIRA", "data:image/jpeg;base64," + base64.b64encode((src / "partenaires" / "noxira.jpg").read_bytes()).decode()).encode("utf-8")
 (racine / "lanceur.html").write_bytes(lanceur)
@@ -56,6 +56,8 @@ h = re.sub(r"<script>([\s\S]*?)</script>", lambda m: "<script>" + traduisible(m.
 for f in ("anime.js", "scenes.js", "chroniques.js"):
     remplacer(f'<script src="{f}"></script>', "<script>" + traduisible((src / f).read_text(encoding="utf-8")) + "</script>")
 remplacer("const TRADUCTIONS={}", "const TRADUCTIONS=" + json.dumps(json.loads(anglais.read_text(encoding="utf-8")), ensure_ascii=False, separators=(",", ":")))
+# l'écran titre et la tête du loup en 3D
+remplacer('<script src="titre.js"></script>', "<script>" + (src / "titre.js").read_text(encoding="utf-8").replace("const LOUP_TITRE={};", "const LOUP_TITRE=" + (src / "titre" / "loup.json").read_text() + ";") + "</script>")
 three = (src / "three.min.js").read_text(encoding="utf-8")
 remplacer('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>', "<script>" + three + "</script>")
 # les cris des animaux sont rangés dans la page
