@@ -38,6 +38,17 @@ with sync_playwright() as pw:
     page.reload()
     assert page.evaluate('s.argent===123 && s.niv===20 && s.eclats[0]===0')
     assert not erreurs, erreurs
+    assert page.evaluate("""() => {
+      s=neuf();
+      for(let i=0;i<10;i++){
+        gagnerXp(1e12);voyager(i);
+        if(!alpha||s.niv!==(i+1)*10)return false;
+        frapperMonstre(alpha,alpha.pv);
+        if(s.chapitre!==i+1||alpha)return false;
+      }
+      return s.niv===100 && s.points===297 && !chefAttendu();
+    }""")
+    assert not erreurs, erreurs
     page.close()
 
     import hashlib
