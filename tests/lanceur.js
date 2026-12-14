@@ -13,13 +13,7 @@ test('installation, réparation, hors ligne et refus de rétrogradation', async 
   for (const nom of noms) fs.copyFileSync(nom,path.join(root,'base',nom));
   const app = {getPath:()=>root, commandLine:{appendSwitch(){}}, requestSingleInstanceLock:()=>false,quit(){}};
   const infos = require('../version.json');
-  // Une installation antérieure doit pouvoir récupérer le vrai fichier construit.
-  const ancien = Buffer.from('<p>Ancienne version</p>');
-  const precedent = {...infos, version: infos.version - 1, taille: ancien.length,
-    sha256: require('node:crypto').createHash('sha256').update(ancien).digest('hex')};
-  fs.writeFileSync(path.join(root,'base','jeu.html'),ancien);
-  fs.writeFileSync(path.join(root,'base','version.json'),JSON.stringify(precedent));
-  let version = infos.version, contenu = 'incomplet';
+  let version = infos.version + 1, contenu = 'incomplet';
   const contexte = vm.createContext({
     require: n => n==='electron'?{app}:require(n), __dirname:root, Buffer, AbortSignal,
     fetch: async url => new Response(url.includes('version.json')?JSON.stringify({...infos,version}):
@@ -30,7 +24,7 @@ test('installation, réparation, hors ligne et refus de rétrogradation', async 
   const fichier = nom => path.join(root,'jeu',nom);
   lancer('preparer()');
   await lancer('mettreAJour()');
-  assert.equal(lancer('etat.version'),precedent.version);
+  assert.equal(lancer('etat.version'),infos.version);
   contenu = fs.readFileSync('jeu.html');
   await lancer('mettreAJour()');
   fs.unlinkSync(fichier('lanceur.html'));

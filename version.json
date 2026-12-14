@@ -1,11 +1,9 @@
 {
-  "version": 51,
-  "taille": 13505018,
-  "sha256": "c5b9298aabccc716fcddba6a9d1768cd07bfb98aca6f5c255e76e9ab696c7dba",
+  "version": 52,
+  "taille": 13481202,
+  "sha256": "61ac301313a50c1ec9929d196fc51ba38963739afe6745cc7aeda2514e4d4ca7",
   "nouveautes": [
-    "Contrats quotidiens et hebdomadaires de Gaspard",
-    "Cryptes secrètes, invasions, légendes et boss errants",
-    "Succès, titres et prestige sans remise à zéro"
+    "Retour de sécurité au jeu V50. Tes données de progression restent enregistrées."
   ],
   "lanceur": {
     "taille": 128601,

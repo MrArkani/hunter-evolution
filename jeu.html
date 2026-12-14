@@ -367,20 +367,6 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .rond-discord svg{width:100%;height:100%}#contenu.accueil>.rond-discord:hover{filter:brightness(1.15)}
 .tel #contenu.accueil>.rond-discord{width:46px;height:46px;padding:10px}
 .signature{touch-action:manipulation;-webkit-user-select:none;user-select:none}
-#contenu.journal{box-sizing:border-box;width:min(760px,100%);height:min(690px,100%);gap:10px;background:linear-gradient(145deg,#19362ff7,#0a1616fa);border:1px solid #c0e0ca47;border-radius:16px;padding:clamp(10px,2vw,22px);box-shadow:0 12px 64px #0008;overflow:auto}
-.journal header,.journal article{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.journal nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
-.journal button{margin:0;min-height:36px;padding:7px 10px}
-.journal .feuillets{overflow:auto;min-height:110px;touch-action:pan-y;overscroll-behavior:contain}
-.journal article{padding:12px;background:#ffffff08;border-left:3px solid #69c6ac;border-radius:4px 10px 10px 4px;margin:6px 0}
-.journal article div{flex:1}
-.journal small{display:block;color:#b9d1c9;font:13px/1.5 Inter,sans-serif;margin:4px 0}
-.journal progress{display:block;height:7px;width:100%;accent-color:#69c6ac}
-.journal h3,.journal b{color:var(--or);margin:10px 0 4px}
-.tel #contenu.journal{gap:4px;padding:8px}
-.tel .journal button{font-size:12px;padding:5px}
-.tel .journal article{padding:7px;font-size:13px}
-.tel .journal small{font-size:11px}
 </style>
 <div id="jeu">
 <div id="scene"></div>
@@ -389,7 +375,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 <div id="lunette"></div><div id="viseur"></div>
 <div id="etatJ" class="boite">
   <div class="t"><span id="hNom">Chasseur</span> · niveau <span id="hNiv">1</span></div>
-  <div id="suivi51" style="color:#ffda8b;font-size:12px"></div><div id="hZone" style="color:var(--doux);font-size:12px"></div>
+  <div id="hZone" style="color:var(--doux);font-size:12px"></div>
   <div>Vie <span id="hVie"></span></div><div class="barre"><i id="bVie" style="background:var(--vie)"></i></div>
   <div>Expérience <span id="hXp"></span></div><div class="barre"><i id="bXp" style="background:var(--xp)"></i></div>
   <div class="barre" style="height:4px"><i id="bEnd" style="background:#9fd672"></i></div>
@@ -651,7 +637,7 @@ const pvNiveau=n=>Math.round(100*Math.pow(1000,(n-1)/99));
 const equipees=()=>Object.entries(s.equip).filter(([,p])=>p&&!cassee(p));
 const bonusArmure=quoi=>equipees().reduce((t,[k,p])=>t+(PIECES[k].bonus===quoi?PIECES[k].par*forceDe(p):0)+(quoi==="deg"||quoi==="pv"?PAR_NIVEAU*(nivP(p)-1):0),0)+bonusFamille(quoi);
 const protection=()=>Math.min(.85,equipees().reduce((t,[,p])=>t+protectionDe(p),0));
-const vieMax=()=>Math.round(pvNiveau(s.niv)*(1+s.stats.vie*.01)*(1+bonusArmure("pv"))*(1+(s.chroniques?.rang||0)*.03));
+const vieMax=()=>Math.round(pvNiveau(s.niv)*(1+s.stats.vie*.01)*(1+bonusArmure("pv")));
 const nombre=n=>Math.ceil(n).toLocaleString("fr-FR");
 const endMax=()=>100+s.stats.endur*10;
 const capacite=()=>20+s.grandSac*10+s.stats.sac*3;
@@ -663,7 +649,7 @@ const armeEnMain=()=>armeForcee??s.arme;
 function arme(){
   const b=ARMES[armeEnMain()],a=s.am[armeEnMain()];
   return{nom:b.nom,portee:b.portee,plombs:b.plombs,
-    deg:b.deg*(1+a.deg*.15)*(1+s.stats.force*.03)*(s.boss?1.2:1)*(1+bonusArmure("deg"))*(1+(s.chroniques?.rang||0)*.02),
+    deg:b.deg*(1+a.deg*.15)*(1+s.stats.force*.03)*(s.boss?1.2:1)*(1+bonusArmure("deg")),
     cad:b.cad/(1+a.cad*.1),rech:b.rech*Math.pow(.88,a.rech),
     charg:Math.round(b.charg*(1+a.charg*.25)),crit:.05+a.crit*.06+bonusArmure("crit")};
 }
@@ -1127,7 +1113,6 @@ const apparence=()=>{const p=PALETTES[s.ici]||PALETTES[0];return{sol:p[0],sol2:p
 const rvb=c=>[(c>>16&255)/255,(c>>8&255)/255,(c&255)/255];
 const EAUX=[[0x38b8e8,.82],[0x5fc030,.85],[0x9fd0e8,.82],[0x33603a,.88],[0xff5a10,1,true],[0x2f8a88,.75],[0x40c0ff,.72],[0x4a5a6a,.85],[0x6a28c0,.85],[0xff3a10,1,true]];
 function appliquerZone(){
-  chroniques.placer();
   const z=zone(),a=apparence(),[teinteEau,opacite,lave]=EAUX[s.ici]||EAUX[0];
   peindreSol(a);
   matEau.color.copy(lin(teinteEau));matEau.opacity=opacite;matEau.emissive.copy(lin(lave?teinteEau:0x000000));
@@ -1915,8 +1900,8 @@ function mortBete(c,u,dt,corps,tombe,rebond){
     corps.position.set(0,tombe*(famille==="reptile"?taille*.8:Math.min(large,taille)*.3),0);
   }
 }
-function modele(type,e=TYPES[type]){
-  const forme=e.forme,g=new THREE.Group(),c=new THREE.Group();g.add(c);const pattes=[],ailes=[];
+function modele(type){
+  const e=TYPES[type],forme=e.forme,g=new THREE.Group(),c=new THREE.Group();g.add(c);const pattes=[],ailes=[];
   const oeil=lueurMat(e.yeux||0xffc830),ivoire=mat(0xe8dfc4,null,.4),noir=mat(0x141212,null,.4);
   const yeux=(y,z,ec,r)=>{for(const x of[-ec,ec])piece(c,gBoule,oeil,r,r,r,x,y,z)};
   const cone=(m,x,y,z,r,h,rx,rz)=>{const o=piece(c,gCone,m,r,h,r,x,y,z);o.rotation.set(rx||0,0,rz||0);return o};
@@ -2362,11 +2347,11 @@ function animerMarchand(dt){
   brasSalut.userData.avant.rotation.x=salut>0?-lever*1.1:0;
 }
 
-function ajouter(type,x,z,t=TYPES[type]){
-  const boss=!!t.boss,z0=s.ici,L=Math.max(z0*10+1,Math.min(z0*10+10,s.niv)),rang=L-z0*10-1;
+function ajouter(type,x,z){
+  const t=TYPES[type],boss=!!t.boss,z0=s.ici,L=Math.max(z0*10+1,Math.min(z0*10+10,s.niv)),rang=L-z0*10-1;
   const kv=boss?PV_CHEF[z0]:z0?PV_ZONE[z0]*(1+rang*.05):1+rang*.16;
   const kd=(z0?1.6+z0*.55+(boss?0:rang*.03):boss?1:1+rang*.08)*pvNiveau(L)/(100+3*(L-1));
-  const g=modele(type,t);g.position.set(x,0,z);scene.add(g);
+  const g=modele(type);g.position.set(x,0,z);scene.add(g);
   const barre=new THREE.Group();
   piece(barre,gPlan,new THREE.MeshBasicMaterial({color:0x111111,fog:false,toneMapped:false}),1.04,.16,1,0,0,0);
   const jauge=piece(barre,gPlan,new THREE.MeshBasicMaterial({color:0xe8604c,fog:false,toneMapped:false}),1,.1,1,0,0,.01);
@@ -2378,10 +2363,9 @@ function ajouter(type,x,z,t=TYPES[type]){
 /* le chef apparaît dans la zone la plus avancée, au niveau 10, 20, 30… */
 const chefAttendu=()=>test?!battus.has(s.ici):s.ici===s.chapitre&&s.chapitre<10&&s.niv>=niveauMax();
 function peupler(){
-  if(chroniques.dedans)return;
   const[a1,a2,a3,a4]=zone().monstres;
   /* ceux qui sont très loin s'en vont, d'autres arrivent autour du chasseur */
-  for(const m of monstres.slice())if(!m.special&&!m.boss&&Math.hypot(m.x-J.x,m.z-J.z)>135)retirer(m);
+  for(const m of monstres.slice())if(!m.boss&&Math.hypot(m.x-J.x,m.z-J.z)>135)retirer(m);
   let n=monstres.filter(m=>!m.boss).length;
   for(let essai=0;n<difficulte().nombre&&essai<80;essai++){
     const a=hasard(0,6.283),d=hasard(34,95),x=J.x+Math.cos(a)*d,z=J.z+Math.sin(a)*d;
@@ -2391,7 +2375,6 @@ function peupler(){
   if(chefAttendu()&&!alpha){alpha=ajouter(zone().chef,ARENE.x,ARENE.z);alpha.y=sol(ARENE.x,ARENE.z);alpha.g.position.y=alpha.y;dire(TYPES[zone().chef].nom+" est apparu dans son arène, au nord !",4)}
 }
 function voyager(i){
-  chroniques.effacer();
   guerir();s.ici=i;while(boules.length)eteindre(0);jets.splice(0).forEach(j=>{scene.remove(j.s);reserve.push(j.s)});monstres.slice().forEach(retirer);cadavres.forEach(c=>scene.remove(c.g));cadavres=[];butins.forEach(x=>scene.remove(x.m));butins=[];
   Object.assign(J,{x:0,z:3,yaw:Math.PI,pitch:-.08,vie:vieMax(),end:endMax(),balles:arme().charg,rech:0});
   appliquerZone();peupler();sauver();
@@ -2411,7 +2394,6 @@ function blesser(degats,usure){
 function tirerRarete(){let x=Math.random()*100;for(let i=0;i<RARETES.length;i++){x-=RARETES[i].chance;if(x<=0)return i}return 0}
 const nomPiece=(k,p)=>(p.m===undefined?PIECES[k].nom+" "+RARETES[p.r].nom:EMPLACEMENTS[k]+" "+FAMILLES[p.m].nom)+(p.n>1?" niv. "+p.n:"");
 function recevoirPiece(k,r){
-  chroniques.compter("armures");
   const p={k,r,u:0};
   if(!s.equip[k]){s.equip[k]=p;J.vie=Math.min(vieMax(),J.vie+(PIECES[k].bonus==="pv"?pvNiveau(s.niv)*PIECES[k].par*RARETES[r].m:0));return" (équipé)"}
   s.inv.push(p);
@@ -2469,14 +2451,12 @@ function gagnerXp(n){
   if(s.niv>=max)s.xp=Math.min(s.xp,xpRequise());
 }
 function tuer(m){
-  if(!monstres.includes(m))return;
-  chroniques.victoire(m);
   const n=m.boss?0:m.t.xp>=28?2:1;
   for(let i=0;i<n;i++)lacherButin(tirage(),m.x+hasard(-.6,.6),m.z+hasard(-.6,.6));
   const gain=Math.round((m.boss?m.t.xp*(1+s.ici*2):m.t.xp*(1+s.ici*1.2))*difficulte().xp);
   gagnerXp(gain);
   if(compagnon&&compagnon.ko<=0&&gagnerXpCreature(compagnon.a.id,gain)){const c=compagnon;gerbe(c.x,c.y+1.2,c.z,RANGS[c.a.rang].c,24,3,.3);dire(c.a.nom+" passe niveau "+nivC(c.a.id)+" !",2.5)}
-  if(m.boss&&!m.special){
+  if(m.boss){
     const faite=zone();
     for(let i=0;i<8;i++)lacherButin(3,m.x+hasard(-3,3),m.z+hasard(-3,3));
     for(let i=0;i<4;i++)lacherButin(4,m.x+hasard(-3,3),m.z+hasard(-3,3));
@@ -2844,7 +2824,7 @@ function boutique(){
     h+=`<p>Pour l'arme équipée : ${ARMES[s.arme].nom}</p>`+Object.entries(AMELIOS).map(([k,[n,d]])=>{const niv=s.am[s.arme][k];return ligne(`${n} ${niv}/5`,d,niv>=5?bouton("","Max",true):bouton("u:"+k,argent(prixAm(niv)),s.argent<prixAm(niv)))}).join("");
     const p=300*(s.grandSac+1);h+=ligne(`Sac plus grand ${s.grandSac}/5`,"+10 places",s.grandSac>=5?bouton("","Max",true):bouton("sac",argent(p),s.argent<p));
   }
-  ouvrir(h+bouton("journal:boutique","Contrats de Gaspard")+bouton("dl:parler","Parler à Gaspard")+bouton("fermer","Retourner chasser",false));
+  ouvrir(h+bouton("dl:parler","Parler à Gaspard")+bouton("fermer","Retourner chasser",false));
 }
 const propre=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const nomJoueur=()=>s.nom||"Chasseur";
@@ -2871,7 +2851,7 @@ function personnage(){
     [["profil","Profil"],["equip","Inventaire"],["stats",`Compétences${s.points?" ("+s.points+")":""}`]].map(([k,n])=>bouton("p:"+k,n,false,ongletP===k?"actif":"")).join("")+`</div>`;
   if(ongletP==="profil"){
     const a=arme(),plein=s.niv>=100;
-    h+=ligne("Titre",propre(s.chroniques?.titre||"Aucun"),bouton("journal:profil","Journal"))+ligne("Nom",propre(nomJoueur()),bouton("renommer","Changer"))+
+    h+=ligne("Nom",propre(nomJoueur()),bouton("renommer","Changer"))+
       ligne("Niveau "+s.niv,plein?"Niveau maximum":`Expérience ${nombre(s.xp)}/${nombre(xpRequise())}`,"")+
       [["Points de vie",nombre(vieMax())],["Protection de l'armure",pc(protection())],["Résistance",pc(Math.min(.75,s.stats.resist*.015))],
        ["Dégâts de l'arme",nombre(a.deg)+" · "+a.nom],["Coups critiques",Math.round(a.crit*100)+" %"],["Vitesse",pc((1+s.stats.vitesse*.015)*(1+bonusArmure("vit"))-1)],["Argent",argent(s.argent)]]
@@ -3151,7 +3131,7 @@ function aide(){
   <nav>${bouton("principal","Retour",false,"principal-btn")}</nav>`);
 }
 function pause(){
-  ouvrir(`<h2>Pause</h2>${bouton("fermer","Reprendre",false,"go")}${bouton("profil","Profil et inventaire")}${bouton("journal:pause","Journal de chasse")}${bouton("carte","Carte")}${bouton("collection","Invocations")}${bouton("grimoire","Grimoire")}${bouton("soc:ouvrir",texteAmis())}${bouton("reglages","Réglages")}${bouton("principal","Menu principal")}`);
+  ouvrir(`<h2>Pause</h2>${bouton("fermer","Reprendre",false,"go")}${bouton("profil","Profil et inventaire")}${bouton("carte","Carte")}${bouton("collection","Invocations")}${bouton("grimoire","Grimoire")}${bouton("soc:ouvrir",texteAmis())}${bouton("reglages","Réglages")}${bouton("principal","Menu principal")}`);
   contenu.className="pause";
 }
 let confirmeEffacer=false;
@@ -3166,7 +3146,6 @@ contenu.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   const[a,v]=(b.dataset.a||"").split(":");
   if(a!=="effacer")confirmeEffacer=false;
-  if(a==="journal"){chroniques.clic(v);return}
   if(a==="soc"){social(v,b.dataset.a.split(":")[2],b);return}
   if(a==="dl"){initAudio();if(v==="parler")parler(b.dataset.a.split(":")[2]||"gaspard");else dialogue(v,b.dataset.a.split(":")[2]);sauver();return}
   if(a==="ar"){acheterArmure(v,b.dataset.a.split(":")[2]);sauver();return}
@@ -3197,7 +3176,7 @@ contenu.addEventListener("click",e=>{
     s=neuf();voyager(0);J.vie=vieMax();confirmeEffacer=false;demanderNom("jouer");
   }
   else if(a==="fermer")fermer();
-  else if(a==="d"){chroniques.effacer();R.mode=v;sauverReglages();monstres.slice().forEach(retirer);peupler();accueil()}
+  else if(a==="d"){R.mode=v;sauverReglages();monstres.slice().forEach(retirer);peupler();accueil()}
   else if(a==="reglages"){reglages();return}
   else if(a==="retour"){quitterReglages();return}
   else if(a==="principal"){attente=null;accueil();return}
@@ -3911,7 +3890,7 @@ function tirerCreature(eclat){
 /* les éclats du sac sont ouverts : le résultat est enregistré tout de suite, l'animation ne fait que le montrer */
 function invoquer(eclat,n=1){
   if(!Number.isInteger(eclat)||eclat<0||eclat>=3||!Number.isSafeInteger(n)||n<1||s.eclats[eclat]<n)return;
-  chroniques.compter("invocations",n);s.eclats[eclat]-=n;
+  s.eclats[eclat]-=n;
   const lots=Array.from({length:n},()=>tirerCreature(eclat));
   sauver();jouerInvocation(eclat,lots);
 }
@@ -4702,7 +4681,7 @@ function acheterArmure(k,m){
   m=+m;const prix=prixArmure(m);
   if(!offres().some(o=>o.k===k&&o.m===m)||achats().includes(k+m)||s.argent<prix)return;
   const p={k,r:FAMILLES[m].r,u:0,m};
-  chroniques.compter("armures");s.argent-=prix;achats().push(k+m);son("vente",.35);
+  s.argent-=prix;achats().push(k+m);son("vente",.35);
   /* un emplacement vide est rempli tout de suite, sinon la pièce va dans l'inventaire */
   if(!s.equip[k]){s.equip[k]=p;J.vie=Math.min(J.vie,vieMax())}
   else{s.inv.push(p);if(s.inv.length>SAC_ARMURES){const i=s.inv.reduce((n,q,i)=>q.r<s.inv[n].r?i:n,0),v=s.inv.splice(i,1)[0];s.argent+=prixRevente(v)}}
@@ -5002,7 +4981,7 @@ function vueDialogue(){
   const P=PNJ[interlocuteur],f=fils[interlocuteur];
   ouvrir(`<header><h2>${P.nom} <small>${P.metier}</small></h2>${bouton("fermer","Fermer")}</header>
     <div class="saisie"><input type="text" id="champDial" maxlength="120" autocomplete="off" placeholder="Écris à ${P.nom}…" aria-label="Ton message pour ${P.nom}">${bouton("dl:envoyer","Envoyer",false,"go")}</div>
-    <div class="puces">${interlocuteur==="gaspard"?bouton("journal:gaspard","Mes contrats"):""}${P.puces.map((t,i)=>bouton("dl:puce:"+i,t)).join("")}${P.bouton?bouton("dl:"+P.bouton[0],P.bouton[1],false,"go"):""}</div>
+    <div class="puces">${P.puces.map((t,i)=>bouton("dl:puce:"+i,t)).join("")}${P.bouton?bouton("dl:"+P.bouton[0],P.bouton[1],false,"go"):""}</div>
     <div id="corpsDial">${[...f].reverse().map((m,i)=>`${!i&&m.actions.some(([a])=>!P.bouton||a!==P.bouton[0])?`<div class="puces">${m.actions.filter(([a])=>!P.bouton||a!==P.bouton[0]).map(([a,t])=>bouton("dl:"+a,t,false,"go")).join("")}</div>`:""}<div class="bulle elle"><b>${P.nom}</b> ${propre(m.r)}</div>${m.q?`<div class="bulle moi">${propre(m.q)}</div>`:""}`).join("")}</div>`);
   contenu.className="dialogue";
 }
@@ -5058,12 +5037,11 @@ function copierDiscord(b){
 
 /* ---------- Boucle ---------- */
 function deplacer(o,dx,dz,r){
-  o.x+=dx;o.z+=dz;chroniques.limiter(o);
+  o.x+=dx;o.z+=dz;
   for(const b of voisins(o.x,o.z)){const ex=o.x-b.x,ez=o.z-b.z,d=Math.hypot(ex,ez),min=b.r+r;if(d<min&&d>0){o.x=b.x+ex/d*min;o.z=b.z+ez/d*min}}
   const d=Math.hypot(o.x,o.z);if(d>RAYON){o.x*=RAYON/d;o.z*=RAYON/d}
 }
 function mourir(){
-  chroniques.effacer();
   s.sac=s.sac.map(n=>Math.floor(n/2));sauver();guerir();
   Object.assign(J,{x:0,z:3,yaw:Math.PI,vie:vieMax(),balles:arme().charg,rech:0});
   while(boules.length)eteindre(0);jets.splice(0).forEach(j=>{scene.remove(j.s);reserve.push(j.s)});
@@ -5172,7 +5150,6 @@ function infliger(k,source){
 }
 /* le portail recrache le chasseur ailleurs, sur la terre ferme */
 function teleporter(){
-  if(chroniques.dedans){J.x=-J.x;J.z=2*ARENE.z-J.z;return}
   const depart={x:J.x,y:(J.y||0)+1,z:J.z};
   for(let essai=0;essai<60;essai++){
     const a=hasard(0,6.283),d=hasard(18,30),x=depart.x+Math.cos(a)*d,z=depart.z+Math.sin(a)*d;
@@ -5365,7 +5342,7 @@ function maj(dt){
   /* le saut : on monte puis la pesanteur ramène au sol */
   if(!(maux.cube&&maux.cube.boite)&&!atteint("apesanteur")&&(J.h>0||J.vh>0)){J.vh-=15*dt;J.h=Math.max(0,(J.h||0)+J.vh*dt);if(!J.h){J.vh=0;atterrir();son(zone().sol==="neige"?"pasNeige":"pasForet",.2)}}
   if(dansEau&&EAUX[s.ici][2]){J.vie-=vieMax()*.05*dt;degatsFlash=Math.max(degatsFlash,.3)}
-  if(!chroniques.dedans){ouvrirCoffres(dt);ouvrirCoffresArmure(dt)}
+  ouvrirCoffres(dt);ouvrirCoffresArmure(dt);
   const avantPas=Math.floor(J.marche/Math.PI);J.marche+=l*dt*10;
   if(Math.floor(J.marche/Math.PI)!==avantPas)son(zone().sol==="neige"?"pasNeige":zone().sol==="sable"||zone().sol==="cendre"?"pasSable":"pasForet",court?.16:.11,{varie:.15});
   J.delai-=dt;J.flash-=dt;J.invu-=dt;
@@ -5423,12 +5400,11 @@ function maj(dt){
     b.t-=dt;b.m.rotation.y+=dt*3;b.m.position.y=sol(b.m.position.x,b.m.position.z)+.6;
     if(d>0&&d<4&&remplissage()<capacite()){b.m.position.x+=dx/d*11*dt;b.m.position.z+=dz/d*11*dt}
     if(d<1.2){
-      if(remplissage()<capacite()){s.orSac=remplissage()?Math.min(s.orSac||1,difficulte().or):difficulte().or;s.sac[b.i]++;chroniques.compter("collecte");scene.remove(b.m);butins.splice(i,1);son("butin",.22);if(b.i>=3)dire(RESS[b.i][3]+" : "+RESS[b.i][0]+" !");sauver();continue}
+      if(remplissage()<capacite()){s.orSac=remplissage()?Math.min(s.orSac||1,difficulte().or):difficulte().or;s.sac[b.i]++;scene.remove(b.m);butins.splice(i,1);son("butin",.22);if(b.i>=3)dire(RESS[b.i][3]+" : "+RESS[b.i][0]+" !");sauver();continue}
       if(sacPlein<=0){sacPlein=4;dire("Sac plein : retourne vendre à la base")}
     }
     if(b.t<=0){scene.remove(b.m);butins.splice(i,1)}
   }
-  if(J.vie>0)chroniques.avancer(dt);
   peupler();
   if(J.vie<=0)mourir();
 }
@@ -5438,19 +5414,14 @@ function minicarte(){
   mini.setTransform(1,0,0,1,0,0);mini.fillStyle="#132521";mini.fillRect(0,0,260,260);
   /* la carte tourne autour du chasseur : le haut correspond à la direction du regard */
   mini.translate(130,130);mini.rotate(J.yaw-Math.PI);mini.scale(k,k);mini.translate(-J.x,-J.z);
-  if(chroniques.dedans){
-    mini.beginPath();mini.arc(ARENE.x,ARENE.z,18,0,Math.PI*2);
-    mini.fillStyle="#252c3b";mini.fill();mini.strokeStyle="#bca578";mini.stroke();
-  }else mini.drawImage(dessinerFond(),-200,-200);
+  mini.drawImage(dessinerFond(),-200,-200);
   const rond=(x,z,r,c)=>{mini.fillStyle=c;mini.beginPath();mini.arc(x,z,r/k,0,6.283);mini.fill()};
   rond(MARCHAND.x,MARCHAND.z,7,"#f2c14e");
   for(const L of Object.values(LIEUX))rond(L.porte.x,L.porte.z,6,L.couleur);
-  if(chroniques.dedans)rond(ARENE.x,ARENE.z,8,"#ffcf76");
-  else for(const c of coffres)if(c.ouvert<=0)rond(c.x,c.z,6,"#ffd040");
-  if(!chroniques.dedans)for(const c of coffresArmure)if(c.attente<=0)rond(c.x,c.z,7,"#c58bff");
+  for(const c of coffres)if(c.ouvert<=0)rond(c.x,c.z,6,"#ffd040");
+  for(const c of coffresArmure)if(c.attente<=0)rond(c.x,c.z,7,"#c58bff");
   for(const b of butins)rond(b.m.position.x,b.m.position.z,3,"#ffffff");
-  if(chroniques.porte.visible)rond(chroniques.porte.position.x,chroniques.porte.position.z,7,"#76ffce");
-  for(const m of monstres)rond(m.x,m.z,m.boss?11:4,m.special?"#ffcd6c":m.boss?"#c58bff":"#e8604c");
+  for(const m of monstres)rond(m.x,m.z,m.boss?11:4,m.boss?"#c58bff":"#e8604c");
   mini.setTransform(1,0,0,1,130,130);mini.fillStyle="#6cc6e8";mini.strokeStyle="#000";mini.beginPath();mini.moveTo(0,-11);mini.lineTo(8,8);mini.lineTo(-8,8);mini.closePath();mini.fill();mini.stroke();
 }
 let gardien=null,modeNuit=null;
@@ -5603,429 +5574,6 @@ function boucle(t){
   if(!enPause||anime||t-dernierDessin>250){dessiner(enPause?0:dt);dernierDessin=t}
   requestAnimationFrame(boucle);
 }
-</script>
-<script>/* Chroniques du chasseur. L'état de la partie suit s, y compris lors du passage en mode test.
-   Les rencontres et leurs objets 3D ne sont jamais sérialisés. */
-const chroniques=(()=>{
-  const noms=["Chasse","Collecte","Boss"];
-  const clefs=["chasse","collecte","boss"];
-  const rangs=["Chasseur","Veilleur","Pisteur royal","Sentinelle","Fléau des ombres","Éternel"];
-  const exploits=[
-    ["chasse",25,"Première traque","Pisteur"],
-    ["chasse",500,"Cinq cents proies","Fléau des bêtes"],
-    ["boss",3,"Têtes couronnées","Régicide"],
-    ["boss",30,"Le dernier mot","Briseur de trônes"],
-    ["invocations",10,"Premiers liens","Invocateur"],
-    ["invocations",100,"La grande meute","Maître des liens"],
-    ["armures",8,"Garde-robe","Collectionneur"],
-    ["armures",50,"Arsenal complet","Maître armurier"],
-    ["cryptes",10,"Sous la terre","Explorateur des profondeurs"],
-    ["legendes",5,"Mirages","Chasseur de mythes"]
-  ];
-  const mesures={chasse:"monstres",boss:"boss",invocations:"invocations",armures:"pièces obtenues",cryptes:"cryptes",legendes:"créatures légendaires"};
-  function carnet(){
-    if(!s.chroniques){
-      const compte=Object.values(s.invoc).reduce((a,b)=>a+b,0);
-      s.chroniques={rang:0,renom:0,titre:"",obtenus:[],primes:[],sceaux:0,
-        compte:{chasse:0,collecte:0,boss:s.chapitre,invocations:compte,
-          armures:s.inv.length+Object.values(s.equip).filter(Boolean).length,cryptes:0,legendes:0}};
-    }
-    return s.chroniques;
-  }
-  // Jour civil local et semaine du lundi au dimanche, comme les offres de l'armurerie.
-  function missions(j=jourDe()){
-    const c=carnet(),liste=[];
-    for(const hebdo of [0,1]){
-      const periode=hebdo?Math.floor((j+3)/7):j,champ=hebdo?"semaine":"jour";
-      if(c[champ]?.periode!==periode){
-        const n=s.niv,coef=hebdo?4:1;
-        const contrats=[6+Math.floor(n/5),8+Math.floor(n/4),1+Math.floor(n/50)].map((base,i)=>{
-          const cible=base*coef+(i===2?0:Math.abs(periode+i)%4);
-          const valeur=(i===2?2:1)*coef;
-          return {id:champ+periode+"-"+i,i,cible,n,fait:0,actif:false,paye:false,
-            or:Math.round(45*VENTE[Math.min(9,Math.floor((n-1)/10))]*valeur),
-            xp:Math.round((40+30*n)*.22*valeur),objet:hebdo||i===2?Math.min(6,1+Math.floor(n/24)+hebdo):0};
-        });
-        c[champ]={periode,contrats};
-      }
-      liste.push(...c[champ].contrats);
-    }
-    return liste;
-  }
-  function compter(k,n=1){
-    const c=carnet(),avant=c.compte[k];
-    c.compte[k]+=n;
-    if(clefs.includes(k))for(const q of missions()){
-      if(q.actif&&clefs[q.i]===k&&q.fait<q.cible){
-        q.fait=Math.min(q.cible,q.fait+n);
-        if(q.fait===q.cible)dire("Contrat rempli · "+noms[q.i]+" — ouvre le journal",4);
-      }
-    }
-    for(const [type,seuil,nom] of exploits)
-      if(type===k&&avant<seuil&&avant+n>=seuil)dire("Succès · "+nom,4);
-  }
-  // Les lots restent à retirer si une poche est pleine. Ne jamais provoquer de revente automatique.
-  function livrer(){
-    const c=carnet();
-    c.primes=c.primes.filter(p=>{
-      if(p.k){
-        if(s.equip[p.k]&&s.inv.length>=SAC_ARMURES)return true;
-        recevoirPiece(p.k,p.r);
-      }else{
-        if(remplissage()>=capacite())return true;
-        if(!remplissage())s.orSac=1;
-        s.sac[p.ress]++;
-      }
-      return false;
-    });
-  }
-  function prime(or,xp,r,ress){
-    const c=carnet();
-    s.argent+=or;gagnerXp(xp);
-    if(r)c.primes.push({k:Object.keys(PIECES)[Math.floor(Math.random()*Object.keys(PIECES).length)],r});
-    if(ress)c.primes.push({ress});
-    livrer();son("vente",.35);
-  }
-  const cout=c=>c.rang===0?0:40*c.rang;
-  const onglets=["Contrats","Expéditions","Succès","Prestige"];
-  const action=(id,t,off=false,style="")=>bouton("journal:"+id,t,off,style);
-  const jauge=(v,max)=>`<progress value="${v}" max="${max}"></progress>`;
-  const fiche=(nom,desc,btn,barre="")=>`<article><div><strong>${nom}</strong><small>${desc}</small>${barre}</div>${btn}</article>`;
-  let page=0,retour="pause";
-  function journal(note=""){
-    const c=carnet(),qs=missions();
-    let h="";
-    if(page===0){
-      h="<p>Gaspard · « Choisis tes contrats avant de partir. Les compagnons comptent aussi ! »</p>";
-      for(let i=0;i<qs.length;i++){
-        const q=qs[i],pret=q.fait===q.cible;
-        if(i%3===0)h+="<h3>"+(i?"Semaine · lundi à minuit":"Aujourd’hui · jusqu’à minuit")+"</h3>";
-        const objectif=["Éliminer des monstres","Ramasser du butin au sol","Vaincre des boss, cryptes incluses"][q.i];
-        h+=fiche(noms[q.i]+" · "+q.fait+" / "+q.cible,
-          objectif+" · niv. "+q.n+"<br>"+argent(q.or)+" · "+q.xp+" XP · "+RESS[q.i+3][0]+(q.objet?" · Armure "+RARETES[q.objet].nom:""),
-          action(q.id,q.paye?"Reçu":pret?"Réclamer":q.actif?"En cours":"Accepter",q.paye||q.actif&&!pret,pret&&!q.paye?"go":""),jauge(q.fait,q.cible));
-      }
-      h+="<p>Réclame les gains avant le renouvellement, à l’heure locale.</p>";
-    }else if(page===1){
-      h=expeditions();
-    }else if(page===2){
-      h="<p>Titre affiché · "+propre(c.titre||"Aucun")+" "+action("aucun","Masquer",!c.titre)+"</p>";
-      exploits.forEach(([k,n,nom,titre],i)=>{
-        const v=c.compte[k],acquis=c.obtenus.includes(i);
-        h+=fiche(nom+" · "+Math.min(n,v)+" / "+n+" "+mesures[k],
-          "« "+titre+" » · 1 éclat "+RANGS[i%2].nom,
-          action("succes"+i,acquis?(c.titre===titre?"Affiché":"Afficher"):v<n?"Verrouillé":"Réclamer",v<n||c.titre===titre),jauge(v,n));
-      });
-    }else{
-      h=fiche(rangs[c.rang]+" · "+c.rang+" / 5","Bonus permanents · +"+c.rang*3+" % de vie et +"+c.rang*2+" % de dégâts","")+
-        "<p>Après la dixième zone, gagne du renom dans la Citadelle. Une victoire rapporte 1 point, un boss 8. Chaque rang donne un titre exclusif et un éclat "+RANGS[2].nom+".</p>";
-      if(c.rang<5)h+=fiche("Prochain rang · "+rangs[c.rang+1],s.chapitre<10?"Termine les dix zones":c.renom+" de renom · coût "+cout(c),
-        action("confirmer","Progresser",s.chapitre<10||c.renom<cout(c),"go"),jauge(c.renom,cout(c)||1));
-      for(let i=1;i<=c.rang;i++)h+=fiche(rangs[i],"Titre de prestige",action("rang"+i,"Afficher",c.titre===rangs[i]));
-    }
-    const pos=contenu.querySelector(".feuillets")?.scrollTop||0;
-    ouvrir(`<header><h2>Journal du chasseur</h2>${action("retour","Retour")}</header>
-      <nav>${onglets.map((o,i)=>action("page"+i,o,false,page===i?"go":"")).join("")}</nav>
-      ${note?"<b role='status'>"+note+"</b>":""}
-      ${c.primes.length?fiche("Réserve · "+c.primes.length,"Libère de la place dans le sac ou l’inventaire.",action("livrer","Retirer")):""}
-      <div class="feuillets">${h}</div>`);
-    contenu.className="journal";
-    contenu.querySelector(".feuillets").scrollTop=pos;
-  }
-  function clic(v){
-    const c=carnet();
-    if(["pause","profil","gaspard","boutique"].includes(v)){retour=v;page=0;journal();return}
-    if(v==="retour"){
-      if(retour==="profil")personnage();else if(retour==="gaspard")parler("gaspard");
-      else if(retour==="boutique")boutique();else pause();
-      return;
-    }
-    if(/^page[0-3]$/.test(v)){page=+v.slice(-1);journal();contenu.querySelector(".feuillets").scrollTop=0;return}
-    if(v==="sortir"&&crypte){sortie();fermer();return}
-    if(v==="entrer"&&!crypte&&!evenement&&distance(entree.position)<5){entrer();fermer();return}
-    if(v==="ignorer"){fermer();return}
-    let note="";
-    const q=missions().find(q=>q.id===v);
-    if(q&&!q.paye){
-      if(!q.actif)q.actif=true;
-      else if(q.fait===q.cible){q.paye=true;prime(q.or,q.xp,q.objet,q.i+3);note="Contrat payé · "+argent(q.or)+" et "+q.xp+" XP"}
-    }else if(v==="livrer")livrer();
-    else if(v==="aucun")c.titre="";
-    else if(/^succes\d+$/.test(v)){
-      const i=+v.slice(6),[k,n,,titre]=exploits[i];
-      if(c.compte[k]>=n){
-        if(!c.obtenus.includes(i)){c.obtenus.push(i);s.eclats[i%2]++}
-        c.titre=titre;
-      }
-    }else if(/^rang[1-5]$/.test(v)&&+v[4]<=c.rang)c.titre=rangs[+v[4]];
-    else if(v==="sceaux"&&c.sceaux>=3){c.sceaux-=3;s.eclats[1]++;note="Éclat "+RANGS[1].nom+" obtenu"}
-    else if(["confirmer","prestige"].includes(v)&&s.chapitre===10&&c.rang<5&&c.renom>=cout(c)){
-      if(v==="confirmer"){
-        ouvrir("<h2>"+rangs[c.rang+1]+"</h2><p>Dépenser "+cout(c)+" de renom ? Tu gardes tes zones, ton niveau, tes équipements et tes compagnons.</p>"+action("prestige","Confirmer",false,"go")+action("page3","Annuler"));return;
-      }
-      c.renom-=cout(c);c.rang++;c.titre=rangs[c.rang];s.eclats[2]++;note="Rang obtenu · "+c.titre;
-    }
-    sauver();journal(note);
-  }
-
-  const gardiens=["Sylve, le Loup noir","Silex, roi des sables","Givre, le Sans-Visage","Nacre des eaux mortes","Basalte, le Dévoreur","Le Juge de cuivre","Iris, reine éclatée","Le Sonneur de minuit","Morne, le Geôlier","Le Dernier Rempart"];
-  const teintes=[0x65f7cc,0xffcf66,0x83ceff,0xa9ef68,0xff7250,0xffcc88,0xe29fff,0x89ffe6,0xc098ff,0xff8961];
-  const distance=p=>Math.hypot(J.x-p.x,J.z-p.z);
-  const lieu=p=>(p.z<0?"nord":"sud")+(p.x<0?"-ouest":"-est");
-  const libre=(x,z)=>sol(x,z)>EAU+.2&&Math.hypot(x,z)<155&&Math.hypot(x,z)>BASE+8&&
-    !voisins(x,z).some(b=>Math.hypot(x-b.x,z-b.z)<b.r+2);
-  let crypte=null,evenement=null,delai=hasard(90,180),proche=false,hud=0;
-  // Géométrie partagée, sans éclairage dynamique ni textures supplémentaires.
-  const entree=new THREE.Group(),salle=new THREE.Group(),coffre=new THREE.Group();
-  scene.add(entree,salle);salle.add(coffre);
-  salle.visible=coffre.visible=false;
-  salle.position.set(ARENE.x,sol(ARENE.x,ARENE.z),ARENE.z);
-  const rune=lueurMat(teintes[0]),or=lueurMat(0xffcd6c);
-  const anneau=new THREE.TorusGeometry(1,.065,6,24);
-  piece(entree,anneau,rune,1.65,1.95,1,0,1.8,0);
-  for(const cote of [-1,1]){
-    piece(entree,gBoite,0x273333,.7,3.8,.8,2*cote,1.9,0);
-    piece(entree,gCone,rune,.38,.95,.38,2*cote,4.2,0);
-  }
-  piece(entree,gBoite,0x222634,5,.65,1,0,3.9,0);
-  const mur=new THREE.CylinderGeometry(21,21,17,24,1,true);
-  // Deux textures calculées une seule fois à la première visite, y compris sur téléphone.
-  let dallage;
-  function decorer(){
-    if(dallage)return;
-    const solGrave=texture(MOBILE?512:1024,(g,t)=>{
-      g.scale(t/1024,t/1024);
-      g.fillStyle="#101520";g.fillRect(0,0,1024,1024);
-      for(let y=0;y<16;y++)for(let x=0;x<16;x++){
-        g.fillStyle=["#252c3b","#212834","#2c3240"][(x*13+y*y)%3];
-        g.fillRect(x*64+1,y*64+1,62,62);
-      }
-      g.translate(512,512);
-      for(const r of [62,90,232,240,380,409]){
-        g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.strokeStyle="#bca578";g.lineWidth=r===380?6:2;g.stroke();
-      }
-      for(let i=0;i<24;i++){
-        g.rotate(Math.PI/12);g.fillStyle="#79cbbb";
-        g.beginPath();g.moveTo(0,384);g.lineTo(9,395);g.lineTo(0,405);g.lineTo(-9,395);g.fill();
-        if(i%3===0){
-          g.strokeStyle="#daba79";g.beginPath();g.moveTo(-25,58);g.lineTo(0,205);g.lineTo(25,58);g.stroke();
-        }
-      }
-    });
-    dallage=piece(salle,gPlan,new THREE.MeshBasicMaterial({map:solGrave,fog:false}),44,44,1,0,.045,0);
-    dallage.rotation.x=-Math.PI/2;
-    const arches=texture(256,(g,t)=>{
-      g.fillStyle="#101320";g.fillRect(0,0,t,t);
-      for(let y=0;y<16;y++)for(let x=-1;x<4;x++){
-        g.fillStyle=y%2?"#272937":"#222432";g.fillRect(x*64+y%2*32,y*16,63,15);
-      }
-      g.beginPath();g.moveTo(44,256);g.lineTo(44,142);g.quadraticCurveTo(44,102,128,73);
-      g.quadraticCurveTo(212,102,212,142);g.lineTo(212,256);
-      g.fillStyle="#10121f";g.fill();g.lineWidth=4;g.strokeStyle="#6e635b";g.stroke();
-      g.translate(128,140);g.rotate(Math.PI/4);g.strokeStyle="#e0b766";g.strokeRect(-15,-15,30,30);
-    });
-    arches.wrapS=THREE.RepeatWrapping;arches.repeat.x=12;
-    piece(salle,mur,new THREE.MeshBasicMaterial({map:arches,side:THREE.BackSide,fog:false}),1,1,1,0,7,0);
-  }
-
-  piece(salle,gCyl,0x15162b,22,.5,22,0,15,0);
-  for(let i=0;i<12;i++){
-    const a=i*Math.PI/6,x=19*Math.sin(a),z=19*Math.cos(a);
-    piece(salle,gCyl,0x343448,1,14,1,x,6,z);
-    piece(salle,gBoite,rune,.3,4,.3,x*.94,3,z*.94);
-  }
-  piece(coffre,gBoite,0x422718,2.4,1.4,1.6,0,.7,0);
-  piece(coffre,gBoite,or,2.5,.18,1.7,0,1,0);
-  piece(coffre,gCone,or,.4,1,.4,0,2.4,0);
-  function placer(){
-    for(let i=0;i<180;i++){
-      const a=s.ici*2.4+i*.21,r=74+(i*17+s.ici*5)%58,x=Math.cos(a)*r,z=Math.sin(a)*r;
-      if(!libre(x,z))continue;
-      entree.position.set(x,sol(x,z),z);entree.rotation.y=Math.atan2(-x,-z);break;
-    }
-    rune.color.setHex(teintes[s.ici]);entree.visible=false;proche=false;
-  }
-  // Variante locale : les matériaux sont partagés par teinte, les statistiques
-  // du bestiaire et des monstres déjà présents restent intactes.
-  function variante(type,x,z,taille,peau,lueur){
-    const t=TYPES[type];
-    return ajouter(type,x,z,{...t,peau,lueur,ech:t.ech*taille,r:t.r*taille,haut:t.haut*taille});
-  }
-  function marque(m,nom,coef,boss,pouvoir){
-    m.special=true;m.boss=boss;m.t={...m.t,nom};m.pv=m.max=m.max*coef;
-    m.colere=true;m.y=sol(m.x,m.z);m.g.position.y=m.y;
-    m.jauge.material.color.setHex(boss?0xffc15c:teintes[s.ici]);
-    if(boss){m.barre.scale.set(3,1.6,1);m.sort=pouvoir;m.delaiSort=3}
-    const halo_=piece(m.barre,anneau,boss?or:rune,.14,.24,.1,0,.4,0);
-    halo_.rotation.z=.785;
-    return m;
-  }
-  function typeSol(i){
-    const l=zone().monstres.filter(k=>!TYPES[k].vole);
-    return l[i%l.length]||"loup";
-  }
-  const formesGardiens=["loupspectre","scorpion","yeti","croco","golemlave","gardienpierre","aracristal","goule","demon","cerbere"];
-  function vague(){
-    const etape=++crypte.etape,chef=etape===3,n=chef?1:etape+1;
-    for(let i=0;i<n;i++){
-      const x=(i-(n-1)/2)*6,type=chef?formesGardiens[s.ici]:typeSol(i+etape);
-      const m=variante(type,x,ARENE.z-9,chef?1.65:etape===1?.9:1.15,
-        chef?teintes[s.ici]:etape===1?0x493961:0x466284,chef?0x493257:0x193050);
-      const nom=chef?gardiens[s.ici]:["","Ombre","Sentinelle"][etape]+" · "+m.t.nom;
-      marque(m,nom,chef?(220+32*s.ici)/m.t.pv:1+etape*.2,chef,s.ici%3);
-      m.t.vit*=etape===1?1.18:.93;m.deg*=chef?16/m.t.deg:.72;
-      if(etape===2){m.sort=2;m.delaiSort=4+i*2}
-    }
-    dire(chef?gardiens[s.ici]:"Crypte · vague "+etape+" / 3",3);
-  }
-  function purgerTirs(){
-    guerir();while(boules.length)eteindre(0);
-    jets.splice(0).forEach(j=>{scene.remove(j.s);reserve.push(j.s)});
-    tirsAllies.splice(0).forEach(t=>scene.remove(t.s));
-  }
-  function entrer(){
-    purgerTirs();
-    decorer();
-    const exterieur=[secteursDecor,herbe,fleurs,neige,decorFlaques,...coffresArmure.map(c=>c.g)].filter(o=>o.visible);
-    for(const o of exterieur)o.visible=false;
-    crypte={exterieur,etape:0,x:J.x,z:J.z,monstres,alpha,butins,attente:0};
-    for(const m of monstres)scene.remove(m.g,m.barre);
-    for(const b of butins)scene.remove(b.m);
-    monstres=[];alpha=null;butins=[];
-    salle.visible=true;entree.visible=false;
-    Object.assign(J,{x:0,z:ARENE.z+10,y:sol(0,ARENE.z),yaw:Math.PI,pitch:0});
-    if(compagnon)faireVenir(compagnon);
-    vague();
-  }
-  function sortie(){
-    if(!crypte)return;
-    purgerTirs();
-    monstres.slice().forEach(retirer);
-    for(const b of butins)scene.remove(b.m);
-    for(const o of crypte.exterieur)o.visible=true;
-    ({monstres,alpha,butins}=crypte);
-    for(const m of monstres)scene.add(m.g,m.barre);
-    for(const b of butins)scene.add(b.m);
-    Object.assign(J,{x:crypte.x,z:crypte.z,y:sol(crypte.x,crypte.z),invu:2});
-    if(compagnon)faireVenir(compagnon);
-    coffre.visible=salle.visible=false;crypte=null;proche=true;
-  }
-  function limiter(o){
-    if(!crypte)return;
-    const d=Math.hypot(o.x,o.z-ARENE.z);
-    if(d>16){o.x*=16/d;o.z=ARENE.z+(o.z-ARENE.z)*16/d}
-  }
-  function effacer(){
-    sortie();
-    if(evenement){
-      for(const m of evenement.groupe)if(monstres.includes(m))retirer(m);
-      evenement=null;delai=hasard(150,300);
-    }
-    $("suivi51").textContent="";
-  }
-  function apparition(genre){
-    if(evenement||crypte)return;
-    const invasion=genre===0,legende=genre===1,n=invasion?(MOBILE?4:6):1;
-    const nom=["Invasion des cendres","La Bête d’or","Le Dévoreur d’aube","La Veuve céleste"][genre];
-    const groupe=[];
-    for(let i=0;i<72&&groupe.length<n;i++){
-      const a=i*2.4,r=22+i%9,x=J.x+r*Math.cos(a),z=J.z+r*Math.sin(a);
-      if(!libre(x,z))continue;
-      const type=invasion?typeSol(groupe.length):["","loupneige","garde","araignee"][genre];
-      const m=variante(type,x,z,invasion?1:1.6,legende?0xffd45e:0xf29381,legende?0x995512:0x560812);
-      marque(m,nom,invasion?.75:(legende?130:240)/m.t.pv,!invasion,genre%3);
-      m.deg*=invasion?.58:14/m.t.deg;groupe.push(m);
-    }
-    if(!groupe.length){delai=10;return}
-    evenement={genre,nom,groupe,n:groupe.length,temps:invasion?90:legende?65:120};
-    dire(nom+" · suis les points dorés sur la minicarte !",5);
-  }
-  // Trois attaques annoncées. Le joueur peut esquiver avant la résolution.
-  function pouvoir(m,dt){
-    if(m.sort===undefined)return;
-    if(m.piege){
-      const p=m.piege;
-      if((p.t-=dt)>0)return;
-      m.piege=null;
-      gerbe(p.x,sol(p.x,p.z)+.4,p.z,0xff9554,14,4,.4);
-      if(distance(p)<p.r&&Math.hypot(J.x,J.z)>BASE&&J.invu<=0&&(J.h||0)<2){
-        blesser(m.deg*.7,1);degatsFlash=.6;J.invu=.45;
-        if(m.sort===0)m.pv=Math.min(m.max,m.pv+m.max*.06);
-        if(m.sort===1)J.end=Math.max(0,J.end-35);
-        if(m.sort===2)J.vh=7;
-      }
-    }else if(distance(m)<26&&(m.delaiSort-=dt)<=0){
-      const x=m.sort===2?m.x:J.x,z=m.sort===2?m.z:J.z,r=[4,5,7][m.sort];
-      m.piege={x,z,r,t:1.45};m.delaiSort=7;
-      cercle_(x,z,r,0xff7554,1.45);
-      dire(["Siphon · quitte le cercle !","Éclipse · protège ton endurance !","Séisme · éloigne-toi !"][m.sort],1.4);
-    }
-  }
-  function victoire(m){
-    const c=carnet();
-    compter("chasse");if(m.boss)compter("boss");
-    if(s.chapitre===10&&s.ici===9)c.renom+=m.boss?8:1;
-    if(!m.special)return;
-    if(crypte){crypte.attente=2;return}
-    if(!evenement)return;
-    const e=evenement;
-    e.groupe=e.groupe.filter(n=>n!==m);
-    if(e.groupe.length)return;
-    if(e.genre===1)compter("legendes");
-    const nb=e.genre<2?1:2;
-    c.sceaux+=nb;
-    prime(Math.round(95*VENTE[s.ici]),0,0,e.genre===1?5:3);
-    dire(e.nom+" · +"+(nb===1?"1 sceau astral":"2 sceaux astraux")+" · "+argent(Math.round(95*VENTE[s.ici])),5);
-    effacer();
-  }
-  function expeditions(){
-    const c=carnet();
-    let h=fiche("Crypte · "+zone().court,"Cherche l’arche lumineuse au "+lieu(entree.position)+" du village, à environ "+Math.round(Math.hypot(entree.position.x,entree.position.z)/10)*10+" m. Trois vagues puis un coffre.",
-      crypte?action("sortir","Abandonner"):"");
-    h+=fiche(evenement?evenement.nom:"Rencontres sauvages",evenement?etat():"Chasse hors du village pour attirer une invasion, une créature légendaire ou un boss errant. Évite les cercles rouges. Une rencontre se termine au changement de zone ou à la mort.","");
-    return h+fiche("Sceaux astraux · "+c.sceaux,"Butin exclusif des rencontres. Trois sceaux contre un éclat épique.",action("sceaux","Échanger",c.sceaux<3));
-  }
-  function etat(){
-    if(crypte)return coffre.visible?"Rejoins le coffre au centre":(monstres[0]?.t.nom||"Accalmie")+" · "+crypte.etape+"/3";
-    if(evenement){
-      const m=evenement.groupe[0],d=Math.ceil(distance(m));
-      return evenement.nom+" × "+evenement.groupe.length+" · "+Math.ceil(evenement.temps)+" s"+(d>40?" · "+d+" m":"");
-    }
-    if(entree.visible)return "Crypte · "+Math.ceil(distance(entree.position))+" m";
-    const q=missions().find(q=>q.actif&&!q.paye&&q.fait<q.cible);
-    return q?noms[q.i]+" · "+q.fait+"/"+q.cible:"";
-  }
-  function avancer(dt){
-    if(crypte){
-      for(const m of monstres)pouvoir(m,dt);
-      if(!monstres.length&&!coffre.visible&&(crypte.attente-=dt)<=0){
-        if(crypte.etape<3)vague();
-        else{coffre.visible=true;dire("La crypte est libérée ! Rejoins le coffre doré au centre.",5)}
-      }
-      if(coffre.visible&&distance(ARENE)<2.6){
-        const r=Math.min(6,2+Math.floor(s.ici/2)),gain=Math.round(160*VENTE[s.ici]);
-        compter("cryptes");prime(gain,0,r,4);s.eclats[0]++;
-        sortie();sauver();dire("Crypte · "+argent(gain)+" · armure "+RARETES[r].nom+" · cristal et éclat rare",6);
-      }
-    }else{
-      const d=distance(entree.position);entree.visible=d<34;
-      if(d>7)proche=false;
-      if(evenement){
-        for(const m of evenement.groupe)pouvoir(m,dt);
-        if((evenement.temps-=dt)<=0){effacer();dire("La rencontre a pris fin.",3)}
-      }else if(d<4&&!proche){
-        proche=true;retour="pause";page=1;
-        ouvrir("<h2>Crypte de "+zone().court+"</h2><p>"+gardiens[s.ici]+" garde le coffre. Survis à trois vagues et rejoins le centre. Tu peux te replier depuis le journal.</p>"+action("entrer","Franchir le seuil",false,"go")+action("ignorer","Continuer la chasse"));
-      }else if(d>7&&Math.hypot(J.x,J.z)>BASE+6&&(delai-=dt)<=0)apparition(Math.floor(Math.random()*4));
-    }
-    if((hud-=dt)<=0){hud=.35;$("suivi51").textContent=etat()}
-  }
-  return {clic,compter,victoire,avancer,limiter,placer,effacer,apparition,
-    get dedans(){return !!crypte},get porte(){return entree},get rencontre(){return evenement}};
-})();
-</script>
-<script>
-"use strict";
 appliquerZone();qualite(niveauQ);majLibelles();peupler();accueil();
 if(FOND_LANCEUR){choixQ="1";qualite(1);panneau.hidden=true;contenu.className="lanceur"}
 requestAnimationFrame(boucle);
