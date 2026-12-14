@@ -9,7 +9,7 @@ with sync_playwright() as pw:
         errors=[]
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.route('**/*',lambda r:r.fulfill(path='jeu.html') if r.request.url=='https://test.invalid/' else r.abort())
-        page.route('**/acces.json*',lambda r:r.fulfill(json={'ouvert':True},headers={'access-control-allow-origin':'*'}))
+        page.route('**/acces.json*',lambda r:r.fulfill(json={'ouvert':True,'zones':10},headers={'access-control-allow-origin':'*'}))
         page.add_init_script('window.requestAnimationFrame=()=>0')
         page.add_init_script('try{localStorage.setItem("hunter-intro","1")}catch(e){}')
         page.goto('https://test.invalid/')
@@ -99,7 +99,8 @@ with sync_playwright() as pw:
         }""")
         print("Rencontres et prestige OK",flush=True)
         if not phone:
-            page.evaluate("""() => {
+            page.evaluate("""async () => {
+              limite=10;estEditeur=async()=>true; /* le mode test est réservé à l’éditeur */
               const c=s.chroniques;
               for(let i=0;i<10;i++){
                 voyager(i);entree51();vaincre51();
@@ -112,9 +113,9 @@ with sync_playwright() as pw:
               voyager(4);entree51();voyager(5);
               check(!chroniques.dedans&&s.ici===5,"voyage");
               const avant=localStorage.getItem(CLE);
-              basculerTest();chroniques.compter("invocations",200);sauver();
+              await basculerTest();chroniques.compter("invocations",200);sauver();
               check(localStorage.getItem(CLE)===avant,"mode test");
-              basculerTest();
+              await basculerTest();
               check(s.chroniques.compte.invocations<200,"sortie mode test");
             }""")
             print("Dix cryptes et transitions OK",flush=True)

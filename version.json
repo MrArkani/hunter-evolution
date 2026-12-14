@@ -1,9 +1,11 @@
 {
-  "version": 64,
-  "taille": 18313264,
-  "sha256": "a9d9df1379c6037e8ca1b2ba8e8049cd24718547837f7a624ab2d6c48fdff56c",
+  "version": 65,
+  "taille": 18314576,
+  "sha256": "c7befe08ccdd2abdab308639a70bb9a22a8e332f72476d55c0dcaa1f35678a33",
   "nouveautes": [
-    "Alt+F4 ferme de nouveau le jeu, même sur l'écran de la bêta et pendant l'intro"
+    "Alt+F4 ferme de nouveau le jeu, même sur l'écran de la bêta et pendant l'intro",
+    "Bêta : seul le début de l'aventure est ouvert, la suite reste secrète",
+    "Le mode « tout débloqué » est réservé à l'éditeur"
   ],
   "lanceur": {
     "taille": 555227,
