@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""Enregistre les voix du jeu (voix de synthèse Supertonic 3, hors ligne) dans voix.json.
-Usage : python3 source/voix/generer.py DOSSIER_DU_MODELE DOSSIER_WHISPER [--tout]
-Modèle : sherpa-onnx-supertonic-3-tts-int8 (releases « tts-models » de k2-fsa/sherpa-onnx)."""
+"""Enregistre les voix du jeu dans voix.json.
+Voix de synthèse Chatterbox multilingue (licence MIT), qui imite le timbre de vrais lecteurs français
+(extraits CML-TTS, CC BY 4.0, dépôt Hugging Face kyutai/tts-voices, rangés dans voix/references).
+Installation : pip install chatterbox-tts sherpa-onnx soundfile   (voir requirements de chatterbox)
+Usage : python3 source/voix/generer.py DOSSIER_WHISPER [--tout]
+Whisper : sherpa-onnx-whisper-small (releases « asr-models » de k2-fsa/sherpa-onnx)."""
 import base64, difflib, json, pathlib, re, subprocess, sys, tempfile, unicodedata
-import numpy as np, soundfile as sf, sherpa_onnx
+import numpy as np, soundfile as sf, sherpa_onnx, torch
 ici = pathlib.Path(__file__).resolve().parent
 jeu = (ici.parent / "jeu-source.html").read_text(encoding="utf-8")
 
-# personnage : (voix du modèle, débit)
-DISTRIBUTION = {"narrateur": (9, .92), "gaspard": (8, 1.02), "marcel": (6, .9), "brunhild": (4, 1.0), "mireille": (1, 1.0)}
+# personnage : (extrait de référence, expression, fidélité au débit)
+DISTRIBUTION = {"narrateur": ("narrateur", .5, .45), "gaspard": ("gaspard", .65, .4), "marcel": ("marcel", .55, .4),
+                "brunhild": ("brunhild", .65, .4), "mireille": ("mireille", .6, .4)}
 
 def morceau(debut, fin):
     i = jeu.index(debut)
@@ -48,53 +52,53 @@ dit("gaspard", json.loads(re.search(r'parlerVoix\(("(?:[^"\\]|\\.)*"),"gaspard"\
 for qui, texte in re.findall(r'\["(narrateur|gaspard|marcel|brunhild|mireille)","((?:[^"\\]|\\.)*)"', morceau("const HISTOIRE=[", "\n];")):
     dit(qui, texte)
 
-M = pathlib.Path(sys.argv[1])
-f = lambda n: str(M / n)
-tts = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(supertonic=sherpa_onnx.OfflineTtsSupertonicModelConfig(
-    duration_predictor=f("duration_predictor.int8.onnx"), text_encoder=f("text_encoder.int8.onnx"), vector_estimator=f("vector_estimator.int8.onnx"),
-    vocoder=f("vocoder.int8.onnx"), tts_json=f("tts.json"), unicode_indexer=f("unicode_indexer.bin"), voice_style=f("voice.bin")), num_threads=2)))
+torch.set_num_threads(2)
+_charger = torch.load
+torch.load = lambda *a, **k: _charger(*a, **{**k, "map_location": "cpu"})
+from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+tts = ChatterboxMultilingualTTS.from_pretrained(device=torch.device("cpu"))
 
-# contrôle : chaque enregistrement est réécouté par Whisper ; s'il se comprend mal, on le refait
-W = pathlib.Path(sys.argv[2])
+# contrôle : chaque enregistrement est réécouté par Whisper ; s'il se comprend mal ou traîne, on le refait
+W = pathlib.Path(sys.argv[1])
 ecoute = sherpa_onnx.OfflineRecognizer.from_whisper(encoder=str(W / "small-encoder.int8.onnx"), decoder=str(W / "small-decoder.int8.onnx"), tokens=str(W / "small-tokens.txt"), language="fr", num_threads=2)
 
 def simple(t):
     t = unicodedata.normalize("NFD", t.lower())
     return re.sub(r"[^a-z0-9]+", " ", "".join(c for c in t if not unicodedata.combining(c))).strip().replace("quarante", "40").replace("trois", "3")
 
-def note(x, sr, texte):
+def note(fichier, texte):
+    pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", fichier, "-f", "f32le", "-ar", "16000", "-ac", "1", "-"], capture_output=True, check=True).stdout
     st = ecoute.create_stream()
-    st.accept_waveform(sr, np.asarray(x, dtype="float32"))
+    st.accept_waveform(16000, np.frombuffer(pcm, dtype="float32"))
     ecoute.decode_stream(st)
     return difflib.SequenceMatcher(None, simple(texte), simple(st.result.text)).ratio()
 
+scores = []
 def enregistrer(qui, texte, tmp):
-    sid, debit = DISTRIBUTION[qui]
+    ref, expression, fidelite = DISTRIBUTION[qui]
     dire = texte.replace("«", "").replace("»", "").replace("PAR-DESSOUS", "par-dessous")
-    meilleur = (-1, None)
-    # les phrases très courtes sortent parfois avalées : on essaie plus lentement, puis avec des points de suspension
-    for essai, (lent, fin) in enumerate([(.95, ""), (.86, " ..."), (.78, " ..."), (.9, " ...")]):
-        g = sherpa_onnx.GenerationConfig()
-        g.sid, g.speed, g.num_steps = sid, debit * lent, 20 + essai % 3 * 4
-        g.extra["lang"] = "fr"
-        a = tts.generate(dire + fin, g)
-        x = np.asarray(a.samples, dtype="float32")
-        n = note(x, a.sample_rate, texte)
+    crie = "!" in dire and len(dire) < 70
+    brut, mp3 = tmp + "/a.wav", tmp + "/a.mp3"
+    coupe = "silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse,apad=pad_dur=0.08"
+    meilleur = (-9, None, 0)
+    for essai in range(5):
+        torch.manual_seed(1000 + essai)
+        a = tts.generate(dire, language_id="fr", audio_prompt_path=str(ici / "references" / (ref + ".wav")),
+                         exaggeration=min(.9, expression + (.2 if crie else 0) - essai * .05), cfg_weight=fidelite)
+        sf.write(brut, a.squeeze().numpy(), tts.sr)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", brut, "-af", coupe + ",loudnorm=I=-18:TP=-2", "-ac", "1", "-ar", "24000", "-b:a", "40k", mp3], check=True)
+        duree = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mp3]))
+        juste = note(mp3, texte)
+        # une prise qui dure bien plus que le texte contient des sons parasites
+        n = juste - max(0, duree - (1.4 + len(dire) * .085)) * .3
         if n > meilleur[0]:
-            meilleur = (n, x, a.sample_rate)
+            meilleur = (n, pathlib.Path(mp3).read_bytes(), duree)
         if n >= .93:
             break
     scores.append((round(meilleur[0], 2), qui, texte))
-    x, sr = meilleur[1], meilleur[2]
-    brut, mp3 = tmp + "/a.wav", tmp + "/a.mp3"
-    sf.write(brut, x, sr)
-    coupe = "silenceremove=start_periods=1:start_threshold=-55dB,areverse,silenceremove=start_periods=1:start_threshold=-55dB,areverse,apad=pad_dur=0.08"
-    effet = ",aecho=0.8:0.6:60:0.18" if qui == "narrateur" else ""
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", brut, "-af", coupe + effet + ",loudnorm=I=-18:TP=-2", "-ac", "1", "-ar", "32000", "-b:a", "40k", mp3], check=True)
-    duree = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mp3]))
-    return [round(duree, 2), base64.b64encode(pathlib.Path(mp3).read_bytes()).decode()]
+    print(round(meilleur[0], 2), qui, texte, flush=True)
+    return [round(meilleur[2], 2), base64.b64encode(meilleur[1]).decode()]
 
-scores = []
 sortie = ici / "voix.json"
 anciennes = json.loads(sortie.read_text()) if sortie.exists() and "--tout" not in sys.argv else {}
 voix = {}
@@ -102,6 +106,7 @@ with tempfile.TemporaryDirectory() as tmp:
     for qui, texte in lignes:
         cle = qui + "|" + texte
         voix[cle] = anciennes.get(cle) or enregistrer(qui, texte.lstrip("~"), tmp)
+        sortie.write_text(json.dumps({**anciennes, **voix}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 # les bruitages de l'histoire
 for nom in sorted((ici / "bruits").glob("*.mp3")):
     d = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(nom)]))

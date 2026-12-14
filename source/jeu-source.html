@@ -381,12 +381,13 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 @media(prefers-reduced-motion:reduce){#contenu.rencontre{animation:none}}
 /* la bande-annonce du premier lancement */
 #intro{position:absolute;inset:0;z-index:20;text-align:center;color:#fff;font-family:"Teko","Chakra Petch",sans-serif;text-transform:uppercase;overflow:hidden}
+#iToile{position:absolute;inset:0;width:100%;height:100%;display:block}#intro.final>:not(canvas){position:relative;z-index:2}
 #intro .bande{position:absolute;left:0;right:0;background:#000;z-index:2}#intro .haut{top:0;height:8%;min-height:30px}
-#intro .bas{bottom:0;min-height:17%;display:flex;align-items:center;justify-content:center;padding:6px max(16px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#intro .bas{bottom:0;min-height:14%;display:flex;align-items:center;justify-content:center;padding:6px max(16px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 #iTexte{font-family:Inter,sans-serif;text-transform:none;font-size:clamp(14px,2.9vmin,24px);line-height:1.4;max-width:900px;margin:0;letter-spacing:0}
 #iTexte.narrateur{font-style:italic;color:#e8dcc0}#iTexte b{font-style:normal;margin-right:6px}#iTexte .gaspard{color:#8fd672}#iTexte .marcel{color:#f2c14e}#iTexte .brunhild{color:#ff8a5a}#iTexte .mireille{color:#7ec8ff}
 #iFlash,#iNoir{position:absolute;inset:0;pointer-events:none;opacity:0}#iFlash{background:#fff4dc}#iNoir{background:#000;opacity:1;z-index:1}
-#iTitre{position:absolute;left:0;right:0;top:38%;z-index:2;opacity:0;transition:opacity .8s;pointer-events:none}#iTitre.visible{opacity:1}
+#iTitre{position:absolute;left:0;right:0;top:13%;z-index:2;opacity:0;transition:opacity .8s;pointer-events:none}#iTitre.visible{opacity:1}
 #iTitre b{font-size:clamp(34px,9vmin,90px);letter-spacing:.08em;color:#f8d477;text-shadow:0 3px 18px #000,0 0 4px #000}
 #iSac{position:absolute;z-index:2;right:max(12px,env(safe-area-inset-right,0px));top:14%;background:#0a0814e6;border:2px solid #f8d477;border-radius:14px;padding:8px 14px;text-align:left;font-family:Inter,sans-serif;text-transform:none;font-size:clamp(11px,2.4vmin,16px);opacity:0;transform:translateX(30px);transition:.6s}
 #iSac.visible{opacity:1;transform:none}#iSac b{color:#f8d477}#iSac ul{list-style:none;margin:4px 0 0;padding:0}#iSac li{display:flex;align-items:center;gap:8px;line-height:1.7}#iSac i{width:10px;height:10px;border-radius:3px}#iSac .inconnu{color:#777f92}
@@ -2800,13 +2801,14 @@ function placerParole(){
   if(!parole){paroleEl.hidden=true;return}
   const P=parole,o=P.pnj==="marcel"?marcel:gaspard;
   if(P.dedans!==dedans){parole=null;paroleEl.hidden=true;return}
-  if(!dedans&&Math.hypot(J.x-o.position.x,J.z-o.position.z)>8){parole=null;paroleEl.hidden=true;return}
+  if(!dedans&&Math.hypot(J.x-o.position.x,J.z-o.position.z)>12){parole=null;paroleEl.hidden=true;return}
   if(enPause||auMenu||intro){paroleEl.hidden=true;return}
   let cible=o,c=cam;
   if(dedans){cible=salles[dedans].perso;c=salles[dedans].cam}
   posParole.set(cible.position.x,cible.position.y+2.45,cible.position.z);
   c.updateMatrixWorld();posParole.project(c);
-  if(posParole.z>1){paroleEl.hidden=true;return}
+  /* si on lui tourne le dos, la bulle reste au bord de l'écran, de son côté */
+  if(posParole.z>1)posParole.set(posParole.x>0?-9:9,0,0);
   paroleEl.hidden=false;
   const w=$("jeu").clientWidth,hh=$("jeu").clientHeight,l=paroleEl.offsetWidth/2,ht=paroleEl.offsetHeight;
   paroleEl.style.left=Math.max(l+8,Math.min(w-l-8,(posParole.x+1)/2*w))+"px";
@@ -5179,7 +5181,7 @@ const presMarcel=()=>Math.hypot(J.x-5.9,J.z-7.6)<4.5;
 let marcelVu=false;
 function animerVillageois(){
   const pres=presMarcel()&&!auMenu,t=performance.now()/1000,u=marcel.userData;
-  if(pres&&!marcelVu){saluer("marcel",PNJ.marcel.salut)}marcelVu=pres||marcelVu&&Math.hypot(J.x-5.9,J.z-7.6)<8;
+  if(pres&&!marcelVu){saluer("marcel",PNJ.marcel.salut)}marcelVu=pres||marcelVu&&Math.hypot(J.x-5.9,J.z-7.6)<12;
   u.buste.scale.z=1+Math.sin(t*1.8)*.015;
   let a=Math.atan2(J.x-5.9,J.z-7.6)-marcel.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));
   u.tete.rotation.y+=((pres?Math.max(-1,Math.min(1,a)):Math.sin(t*.4)*.3)-u.tete.rotation.y)*.08;
@@ -5240,7 +5242,7 @@ let intro=null;
 function ouvrirIntro(){
   if(intro)return;
   quitterPresentation();parole=null;initAudio();
-  intro={plan:-1,t:0,musique:"menu",avant:{x:J.x,z:J.z,yaw:J.yaw,pitch:J.pitch},el:document.createElement("div"),acteurs:{},objets:[],betes:[],deplaces:[],bruits:[]};
+  intro={plan:-1,musique:"menu",el:document.createElement("div"),bruits:[]};
   intro.el.id="intro";$("jeu").appendChild(intro.el);$("jeu").classList.add("presente");panneau.hidden=true;
   intro.el.className="carte";
   intro.el.innerHTML=`<img src="${logoJeu}" alt="Hunter Evolution"><p>Monte le son</p><button type="button" class="go" data-i="voir">▶ Voir l'histoire</button><button type="button" class="passer" data-i="fin">Passer</button>`;
@@ -5248,10 +5250,11 @@ function ouvrirIntro(){
 }
 function commencerHistoire(){
   if(!intro||intro.plan>=0||intro.charge)return;
-  intro.charge=true;initAudio();intro.loin=cam.far;cam.far=420;cam.updateProjectionMatrix(); /* la météorite arrive de très haut */
+  intro.charge=true;initAudio();
   for(const m of monstres.slice())retirer(m);
   intro.el.className="";
-  intro.el.innerHTML=`<div class="bande haut"></div><div id="iFlash"></div><div id="iNoir"></div><div id="iTitre"></div><div id="iSac" hidden></div><div class="bande bas"><p id="iTexte" aria-live="polite"></p></div><button type="button" class="passer" data-i="fin">Passer ⏭</button>`;
+  intro.el.innerHTML=`<canvas id="iToile"></canvas><div class="bande haut"></div><div id="iFlash"></div><div id="iNoir"></div><div id="iTitre"></div><div id="iSac" hidden></div><div class="bande bas"><p id="iTexte" aria-live="polite"></p></div><button type="button" class="passer" data-i="fin">Passer ⏭</button>`;
+  intro.toile=$("iToile");
   if(gMusique)gMusique.gain.value*=.4;
   const actuel=intro;
   /* les voix sont décodées avant de commencer, pour qu'elles tombent juste */
@@ -5260,194 +5263,86 @@ function commencerHistoire(){
 }
 const dureeReplique=(q,t)=>(REPLIQUES[q+"|"+t]?REPLIQUES[q+"|"+t][0]:1.2+t.length*.062)+.45;
 function bruitage(nom,volume=1){const actuel=intro;if(!muet&&R.general)jouerClip("bruit|"+nom,volume*R.general).then(s=>{if(!s)return;if(intro===actuel)actuel.bruits.push(s);else s.stop()})}
-function viderScene(){
-  for(const m of intro.betes)retirer(m);intro.betes=[];
-  for(const o of intro.objets){o.parent&&o.parent.remove(o)}intro.objets=[];
-  for(const[o,p,r]of intro.deplaces){o.position.copy(p);o.rotation.y=r}intro.deplaces=[];
-  intro.acteurs={};
-}
-function acteur(nom,x,z,yaw){
-  let o;
-  if(nom==="gaspard"||nom==="marcel"){o=nom==="gaspard"?gaspard:marcel;intro.deplaces.push([o,o.position.clone(),o.rotation.y])}
-  else{o=personne(nom==="brunhild"?{peau:0xc08a62,habit:0x5a3428,tablier:0x6a4a30,cheveux:0xb8451c,tresse:1}:{peau:0xe0b48c,habit:0x2f5a78,tablier:0xe8dcc0,cheveux:0x6a6a74,chignon:1});scene.add(o);intro.objets.push(o)}
-  o.position.set(x,sol(x,z),z);o.rotation.y=yaw;intro.acteurs[nom]=o;return o;
-}
-/* les quatre du village, derrière le feu, face à nous */
-function troupe(){acteur("gaspard",1.9,-3.9,.45);acteur("mireille",3.3,-4.7,.15);acteur("brunhild",4.9,-4.6,-.15);acteur("marcel",6.2,-3.7,-.5)}
-function objet(o,x,y,z){o.position.set(x,y,z);scene.add(o);intro.objets.push(o);return o}
-function boule(c,t,additif=true){const s=halo(c,t,additif);s.material.fog=false;return s}
-function bete(type,x,z){const m=ajouter(type,x,z);m.y=sol(x,z);m.anim=hasard(0,6);m.sens=1;m.etat="vise";m.temps=0;m.avance=0;m.g.position.set(x,m.y,z);m.barre.visible=false;intro.betes.push(m);return m}
-function cratereDe(S){
-  const x=ARENE.x,z=ARENE.z,y=sol(x,z),g=new THREE.Group(),roche=mat(0x6a4a3a,txRoche),vert=lueurMat(0x8dff6a);
-  for(let i=0;i<22;i++){const a=i/22*6.283,d=4.6+(i%3)*.5,h=.7+(i*7%5)*.28,o=piece(g,gBoite,roche,1.3,h*1.5,.9,Math.cos(a)*d,.15,Math.sin(a)*d);o.rotation.set(Math.sin(i)*.7,-a,Math.cos(i*3)*.7)}
-  S.coeur=piece(g,gBoule,vert,1.25,1,1.2,0,.55,0);
-  for(let i=0;i<9;i++){const a=i/9*6.283+.3,l=4+(i*5%4)*1.3;const f=piece(g,gBoite,vert,.14,.05,l,Math.sin(a)*(1+l/2),.08,Math.cos(a)*(1+l/2));f.rotation.y=a}
-  S.halos=[];for(let i=0;i<26;i++){const h=boule(i%3?0x7dff5a:0xb070ff,hasard(.5,1.6));h.userData.p=Math.random();g.add(h);S.halos.push(h)}
-  const l=new THREE.PointLight(0x8dff6a,3,26,1.5);l.position.set(0,2,0);g.add(l);
-  objet(g,x,y,z);
-}
-/* chaque décor : ce qu'on met en place, et comment on filme le plan large */
-const DECORS={
- soir:{mise(S){troupe();bruitage("nuit",.9);S.nuit=0},
-   anime(S){if(S.t>9&&S.nuit===0){S.nuit=1;bruitage("nuit",.6)}},
-   camera(S,k){return{p:[4.6-k*1.2,3.3-k*1.5,6.5-k*5],v:[4,1.5,-3.6]}}},
- chute:{mise(S){troupe();const g=new THREE.Group();S.meteore=g;g.add(boule(0xfff2c0,14),boule(0xff7a20,34));const coeur=piece(g,gBoule,lueurMat(0xffe0a0),2.4,2.4,2.4,0,0,0);coeur.material.fog=false;objet(g,0,-50,0);
-     S.queue=[];for(let i=0;i<46;i++){const h=boule(i<14?0xffd060:i<30?0xff6a20:0x6a4a60,9*(1-i/52));objet(h,0,-50,0);S.queue.push(h)}
-     S.impact=dureeScene(S)-5.2;S.sifflement=false},
-   anime(S){
-     const vol=S.impact-.3,k=Math.min(1,Math.max(0,(S.t-.4)/vol)),pos=q=>[95-100*q,112-108*q*q,-210+95*q];
-     if(!S.sifflement&&S.t>S.impact-5){S.sifflement=true;bruitage("chute",.9)}
-     const e=k*k*.45+k*.55;
-     S.meteore.position.set(...pos(e));S.meteore.visible=S.t<S.impact;
-     S.queue.forEach((h,i)=>{const q=e-(i+1)*.006;h.visible=S.t<S.impact&&q>0;h.position.set(...pos(Math.max(0,q)));h.material.opacity=1-i/48});
-     if(S.t>=S.impact&&!S.boum){S.boum=true;bruitage("impact",1.2);
-       S.colonne=[];for(let i=0;i<110;i++){const h=boule(i%4?0xff8030:0xfff0c0,hasard(8,20));objet(h,-5,0,-115);h.userData={a:Math.random()*6.283,d:Math.random(),v:Math.random()};S.colonne.push(h)}
-       const a=new THREE.Mesh(new THREE.TorusGeometry(1,.06,8,64),new THREE.MeshBasicMaterial({color:0xffc080,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));a.rotation.x=Math.PI/2;S.onde=objet(a,-5,2.5,-115)}
-     if(S.boum){const d=S.t-S.impact;
-       S.colonne.forEach(h=>{const u=h.userData,r=u.d*(6+d*4)*(u.v>.7?2.6:1);h.position.set(-5+Math.cos(u.a)*r,2+u.v*Math.min(46,d*26),-115+Math.sin(u.a)*r);h.material.opacity=Math.max(0,1-Math.max(0,d-1.5)/6)});
-       S.onde.scale.setScalar(1+d*42);S.onde.material.opacity=Math.max(0,1-d/3);
-       S.flash=Math.max(0,1-d/1.1);S.secousse=Math.max(0,.55-d*.14)}},
-   camera(S,k){
-     const d=S.t-S.impact,q=Math.min(1,Math.max(0,(S.t-.4)/(S.impact-.3))),m=S.meteore.position;
-     if(S.boum)return{p:[5,2.6+Math.min(5,d*1.6),6+d*.4],v:[-3,13,-70]};
-     return{p:[5,2.2,5.5],v:[4+(m.x-4)*.8,8+(Math.max(2,m.y)-8)*.8,-60+(m.z+60)*.8]}}},
- cratere:{mise(S){cratereDe(S);bruitage("grondement",.7)},
-   anime(S){S.coeur.scale.setScalar(1+Math.sin(S.t*3)*.07);for(const h of S.halos){const q=(S.t*.22+h.userData.p)%1,a=h.userData.p*44;h.position.set(Math.sin(a)*(.6+q*2.4),.6+q*7,Math.cos(a*1.3)*(.6+q*2.4));h.material.opacity=1-q}},
-   camera(S,k){const a=-.5+k*1.1,d=15-k*6,y=sol(ARENE.x,ARENE.z);return{p:[ARENE.x+Math.sin(a)*d,y+7-k*3.4,ARENE.z+Math.cos(a)*d],v:[ARENE.x,y+1,ARENE.z]}}},
- terre:{mise(S){troupe();S.sorties=[];bruitage("grondement",.9);
-     const lieux=[["loup",-1.5,-9],["sanglier",4.5,-10],["loup",9,-8],["araignee",11.5,-3],["loup",-3.5,-6],["sanglier",2,-12],["loup",7,-12.5]];
-     lieux.forEach(([type,x,z],i)=>{const t=TYPES[type]?type:zone().monstres[0],m=bete(t,x,z);S.sorties.push({m,x,z,debut:.6+i*.75,v:0});
-       const f=new THREE.Group();for(let j=0;j<6;j++){const c=piece(f,gBoite,lueurMat(0x8dff6a),.1,.04,1.6+j%3*.5,Math.sin(j*1.05)*.8,0,Math.cos(j*1.05)*.8);c.rotation.y=j*1.05}objet(f,x,sol(x,z)+.06,z);S.sorties[i].f=f});
-     S.poussiere=[];for(let i=0;i<70;i++){const h=boule(0x8a7050,hasard(.7,1.7),false);objet(h,0,-20,0);h.userData={s:i%7,p:Math.random()};S.poussiere.push(h)}},
-   anime(S,dt){
-     for(const o of S.sorties){const k=Math.min(1,Math.max(0,(S.t-o.debut)/1.5)),m=o.m;o.f.visible=S.t>o.debut-.6;
-       const vers=Math.atan2(4-m.x,-3.5-m.z),avance=k>=1&&Math.hypot(4-m.x,-3.5-m.z)>5.4?1.1:0;
-       if(avance){m.x+=Math.sin(vers)*avance*dt;m.z+=Math.cos(vers)*avance*dt}
-       m.y=sol(m.x,m.z)-(1-k)*(m.t.haut+.4);m.g.rotation.y=vers;m.g.position.set(m.x,m.y,m.z);m.g.visible=k>0;animer(m,avance);
-       if(k>0&&!o.crie&&k>.9){o.crie=true;m.duree=m.cri=1.6;cri(m,"call",.7)}}
-     for(const h of S.poussiere){const o=S.sorties[h.userData.s],q=(S.t-o.debut)/2.4-h.userData.p*.3;h.visible=q>0&&q<1;const a=h.userData.p*50;
-       h.position.set(o.x+Math.sin(a)*q*1.8,sol(o.x,o.z)+q*2.2*h.userData.p,o.z+Math.cos(a)*q*1.8);h.material.opacity=.75*(1-q)}
-     S.secousse=S.t<6?.05:0},
-   camera(S,k){return{p:[4.5-k*3,5.5-k*2.3,6-k*3],v:[4,.9,-7]}}},
- terres:{mise(S){const P=S.P,c=ARENE;bete(P.chef,c.x,c.z);P.suite.forEach((t,i)=>bete(t,c.x+(i?5.5:-5.5),c.z+2.5))},
-   anime(S,dt){animerBetes(S,dt);if(S.t>1.1&&!S.crie){S.crie=true;const m=S.betes[0];if(m){m.duree=m.cri=2.4;cri(m,"call",1)}}},
-   camera(S,k){const chef=S.betes[0],haut=chef?chef.t.haut:3,d=Math.max(8,haut*2.7)-k*3,a=-.5+k*.9,y=sol(ARENE.x,ARENE.z);
-     return{p:[ARENE.x+Math.sin(a)*d,y+1.2+haut*.25+k,ARENE.z+Math.cos(a)*d],v:[ARENE.x,y+haut*.6,ARENE.z]}}},
- matin:{mise(S){troupe()},camera(S,k){return{p:[1+k*1.5,2.8-k*.6,3.5-k*1.5],v:[4.2,1.5,-3.8]}},
-   /* « Toi. Oui, toi. » : il nous regarde dans les yeux */
-   visage(S){if(S.k>=3){const o=S.acteurs.marcel;o.rotation.y=-.2;o.position.z=-3.7+Math.min(1,(S.k-3)*.6+S.tl*.35)*.9;return{acteur:"marcel",d:1.9-Math.min(.35,S.tl*.12),cote:0}}}},
- armes:{mise(S){acteur("gaspard",-4.2,-3,.8);const o=S.acteurs.gaspard,a=.8,x=o.position.x+Math.sin(a)*2.1,z=o.position.z+Math.cos(a)*2.1,y=sol(x,z)+1.45;
-     S.centre=[x,y,z];S.armes=[0,1,3,6,11,13].map((n,i)=>{const g=fabriquerArme(n).g;g.scale.setScalar(1.05);
-       /* les armes à venir ne sont que des ombres */
-       if(i>1){const noir=new THREE.MeshBasicMaterial({color:0x0a1018,fog:false});g.traverse(q=>{if(q.isMesh)q.material=noir});const h=boule(0x6fb8e0,1.1);h.material.opacity=.55;h.material.depthTest=true;h.position.x=-.2;g.add(h)}
-       const dx=Math.cos(a),dz=-Math.sin(a),lig=i<2?0:i<4?1:2,col=(i%2?.75:-.75);return objet(g,x+dx*col,y+.65-lig*.55,z+dz*col)});
-     $("iSac").hidden=false;$("iSac").innerHTML=`<b>Ton sac</b><ul>${[0,1,2].map(i=>`<li><i style="background:#${RESS[i][4].toString(16).padStart(6,"0")}"></i>${RESS[i][0]}</li>`).join("")}${"<li class='inconnu'>???</li>".repeat(4)}</ul>`},
-   anime(S){S.armes.forEach((g,i)=>{g.rotation.y=.8+Math.PI/2+Math.sin(S.t*.8+i)*.25;g.visible=S.t>i*.3+(i>1?3:0)});$("iSac").classList.toggle("visible",S.k>=1)},
-   camera(S,k){const[x,y,z]=S.centre,d=4.2-k*.7;return{p:[x+Math.sin(.8)*d,y+.3,z+Math.cos(.8)*d],v:[x,y+.05,z]}},visage(){return null}},
- armure:{mise(S){acteur("brunhild",3.3,-4.6,.15);acteur("mireille",5.1,-4.4,-.2);
-     const l=offres();S.pieces=[["casque",0],["torse",5],["gants",9]].map(([k,i])=>{const g=fabriquerArmure(k,l[i%l.length].m);g.scale.setScalar(.65);return objet(g,0,-20,0)})},
-   anime(S){const n=S.k===1?"mireille":"brunhild",o=S.acteurs[n];S.pieces.forEach((g,i)=>{const a=o.rotation.y,dx=Math.cos(a),dz=-Math.sin(a),c=i===0?-.62:i===1?.62:-.75;
-       g.position.set(o.position.x+dx*c+Math.sin(a)*.2,o.position.y+(i===2?.95:1.55)+Math.sin(S.t*2+i)*.04,o.position.z+dz*c+Math.cos(a)*.2);g.rotation.y=S.t*.9+i*2})},
-   camera(S,k){return{p:[4.2,2,-.5],v:[4.2,1.4,-4.5]}},visage(S){return{acteur:S.k===1?"mireille":"brunhild",d:2.5,cote:.25}}},
- allie:{mise(S){acteur("marcel",6.2,-3.7,-.5);const id=LISTE_ALLIES.find(i=>ALLIES[i].rang>=2)||LISTE_ALLIES[0],g=fabriquerAllie(id);
-     const noir=new THREE.MeshBasicMaterial({color:0x061018,fog:false});g.traverse(q=>{if(q.isMesh)q.material=noir;if(q.isSprite||q.isPoints)q.visible=false});S.allie=objet(g,1.6,sol(1.6,-4.5),-4.5);g.rotation.y=.5;
-     S.lueurs=[];for(let i=0;i<34;i++){const h=boule(i%3?0x60d8ff:0xc0a0ff,hasard(.2,.7));objet(h,0,-20,0);h.userData.p=Math.random();S.lueurs.push(h)}},
-   anime(S){const q=Math.min(1,Math.max(0,(S.t-2.2)/2));S.allie.visible=q>0;S.allie.scale.setScalar(Math.max(.01,q));
-     for(const h of S.lueurs){const u=(S.t*.35+h.userData.p)%1,a=h.userData.p*60+S.t;h.position.set(1.6+Math.cos(a)*(1.3-u*.6),sol(1.6,-4.5)+u*2.8,-4.5+Math.sin(a)*(1.3-u*.6));h.visible=S.t>1.2;h.material.opacity=1-u}},
-   camera(S,k){return{p:[4.4-k,2.1,1.5-k],v:[3.2,1.2,-4.2]}},visage(){return null}},
- citadelle:{mise(S){bete("dragon",ARENE.x,ARENE.z);S.rouge=objet(new THREE.PointLight(0xff3a20,2.2,30,1.4),ARENE.x,sol(ARENE.x,ARENE.z)+5,ARENE.z+5)},
-   anime(S,dt){animerBetes(S,dt);const fin=dureeScene(S)-4.4;if(S.t>fin&&!S.crie){S.crie=true;const m=S.betes[0];if(m){m.duree=m.cri=2.8;cri(m,"call",1.4)}bruitage("impact",.6)}
-     S.secousse=S.crie?Math.max(0,.25-(S.t-fin)*.09):0},
-   camera(S,k){const m=S.betes[0],h=m?m.t.haut:6,d=Math.max(9,h*3.2)-k*h*1.9,a=.5-k*.5,y=m?m.y:sol(ARENE.x,ARENE.z);
-     return{p:[ARENE.x+Math.sin(a)*d,y+1+h*.35,ARENE.z+Math.cos(a)*d],v:[ARENE.x,y+h*.65,ARENE.z]}}},
- depart:{mise(S){acteur("marcel",4.6,-3.9,0)},camera(S,k){return{p:[4.6,1.75,-1.9-k*.4],v:[4.6,1.6,-3.9]}},visage(){return null}}
-};
-function animerBetes(S,dt){
-  S.betes.forEach((m,i)=>{
-    m.anim+=dt;m.dt=dt;m.temps+=dt;const vers=Math.atan2(cam.position.x-m.x,cam.position.z-m.z),sol0=sol(m.x,m.z);
-    if(m.t.vole){m.y=sol0+(i?4.5:1.6)+Math.sin(m.anim*1.3)*.4;m.g.rotation.y=vers;m.g.position.set(m.x,m.y,m.z);animerDragon(m,dt,0)}
-    else{const v=i&&S.t<3.5?1.2:0;m.x+=Math.sin(vers)*v*dt;m.z+=Math.cos(vers)*v*dt;m.y=sol(m.x,m.z);m.g.rotation.y=vers;m.g.position.set(m.x,m.y,m.z);animer(m,v)}
-    m.g.visible=true;m.barre.visible=false;
-  });
-}
 const dureeScene=S=>S.P.avant+S.P.apres+S.P.repliques.reduce((t,[q,x])=>t+dureeReplique(q,x),0);
+/* la bouche suit le volume de la voix : on le mesure par tranches de 40 ms */
+function mesurer(cle){
+  return decoder(cle).then(b=>{if(!b)return null;const d=b.getChannelData(0),n=Math.round(b.sampleRate*.04),v=[];let max=.01;
+    for(let i=0;i<d.length;i+=n){let s=0;for(let j=i;j<Math.min(d.length,i+n);j+=4)s+=d[j]*d[j];const r=Math.sqrt(s*4/n);v.push(r);if(r>max)max=r}
+    return v.map(r=>Math.min(1,Math.max(0,r/max-.08)*1.7))});
+}
+function ouvertureBouche(S){
+  if(!S.q)return 0;
+  if(S.volume)return S.volume[S.tl/.04|0]||0;
+  return S.tl<S.P.repliques[S.k][1].length*.062?.35+Math.sin(S.t*17)*.3+Math.sin(S.t*11)*.2:0;
+}
+function preparerScene(P){
+  const S=intro.S={P,t:0,k:-1,tl:0,q:null,voix:0,zone:P.zone,fin:0,secousse:0,flash:0,vus:{},d:[]};
+  S.fin=dureeScene(S);
+  let debut=P.avant;for(const[q,t]of P.repliques){S.d.push(debut);debut+=dureeReplique(q,t)}
+  S.une=n=>S.vus[n]?false:(S.vus[n]=true);
+  S.bruit=bruitage;
+  Anime.oublier();intro.cle="";
+  return S;
+}
 function planSuivant(){
-  viderScene();taire();
+  taire();
   const P=HISTOIRE[++intro.plan];
-  $("iSac").hidden=true;
+  $("iSac").hidden=true;$("iSac").classList.remove("visible");
   if(!P){
     intro.fini=true;intro.plan=HISTOIRE.length-1;
     intro.el.className="final";
-    intro.el.innerHTML=`<img src="${logoJeu}" alt="Hunter Evolution"><p>Un jeu créé par MrArkani</p><button type="button" class="go" data-i="fin">Commencer la chasse</button>`;
-    DECORS.depart.mise(intro.S={P:HISTOIRE[intro.plan],t:0,k:-1,tl:0,betes:intro.betes,acteurs:intro.acteurs});
+    for(const o of [...intro.el.children])if(o!==intro.toile)o.remove();
+    intro.el.insertAdjacentHTML("beforeend",`<img src="${logoJeu}" alt="Hunter Evolution"><p>Un jeu créé par MrArkani</p><button type="button" class="go" data-i="fin">Commencer la chasse</button>`);
+    preparerScene(HISTOIRE[intro.plan]).final=true;
     return;
   }
   intro.musique=P.musique;
-  const ici=s.ici;s.ici=P.zone;appliquerZone();
-  const S=intro.S={P,t:0,k:-1,tl:0,betes:intro.betes,acteurs:intro.acteurs};
-  DECORS[P.decor].mise(S);
-  s.ici=ici;
+  preparerScene(P);
+  if(P.decor==="armes"){$("iSac").hidden=false;$("iSac").innerHTML=`<b>Ton sac</b><ul>${[0,1,2].map(i=>`<li><i style="background:#${RESS[i][4].toString(16).padStart(6,"0")}"></i>${RESS[i][0]}</li>`).join("")}${"<li class='inconnu'>???</li>".repeat(4)}</ul>`}
   $("iTexte").textContent="";
   $("iTitre").innerHTML=P.titre?`<b>${P.titre}</b>`:"";$("iTitre").classList.toggle("visible",!!P.titre);
 }
 function finirIntro(){
   if(!intro)return;
-  viderScene();taire();for(const b of intro.bruits){try{b.stop()}catch(e){}}intro.el.remove();
-  const a=intro.avant;if(intro.loin)cam.far=intro.loin;intro=null;J.x=a.x;J.z=a.z;J.yaw=a.yaw;J.pitch=a.pitch;J.y=sol(J.x,J.z);
+  taire();for(const b of intro.bruits){try{b.stop()}catch(e){}}intro.el.remove();
+  intro=null;
   $("jeu").classList.remove("presente");
   try{localStorage.setItem(CLE_INTRO,"1")}catch(e){}
   reglerVolumes();taille();appliquerZone();peupler();accueil();
 }
-/* celui qui parle fait un geste et hoche la tête */
-function jouerActeurs(S,qui){
-  for(const nom in S.acteurs){
-    const o=S.acteurs[nom],parle=nom===qui,t=S.t;
-    if(nom==="gaspard"){tete.rotation.x=parle?Math.sin(t*7)*.07:0;tete.rotation.y*=.9;const l=parle?Math.min(1,S.tl*3)*.55:0;brasSalut.rotation.z=l*(1+Math.sin(t*5)*.2);brasSalut.userData.avant.rotation.z=l*Math.sin(t*9)*.6;brasSalut.userData.avant.rotation.x=-l}
-    else{const u=o.userData;u.tete.rotation.x=parle?Math.sin(t*7)*.08:0;u.bras.rotation.z=parle?Math.min(1,S.tl*3)*(.7+Math.sin(t*6)*.3):u.bras.rotation.z*.85;u.buste.scale.z=1+Math.sin(t*1.8+o.position.x)*.015}
-  }
-}
-function dessinerIntro(dt){
-  const S=intro.S,P=S.P,D=DECORS[P.decor];
-  const ici=s.ici;s.ici=P.zone;
+/* une image du dessin animé */
+function dessinerIntro(){
+  const maintenant=performance.now(),dt=Math.min(.1,(maintenant-(intro.avant||maintenant))/1000);intro.avant=maintenant;
+  let S=intro.S;
   if(!intro.fini){
     S.t+=dt;
-    if(S.t>=dureeScene(S)){s.ici=ici;planSuivant();return}
-    /* quelle réplique ? */
-    let debut=P.avant,k=-1;for(let i=0;i<P.repliques.length;i++){const d=dureeReplique(...P.repliques[i]);if(S.t>=debut&&S.t<debut+d){k=i;break}debut+=d}
-    if(k>=0&&k!==S.k){const[q,t]=P.repliques[k];parlerVoix(t,q);$("iTexte").innerHTML=(NOMS_HISTOIRE[q]?`<b class="${q}">${NOMS_HISTOIRE[q]}</b> `:"")+t;$("iTexte").className=q}
-    if(k<0&&S.k>=0&&S.t>debut)$("iTexte").textContent="";
-    if(k>=0){S.k=k;S.tl=S.t-debut}
-    if(P.titre&&S.t>P.avant-.2)$("iTitre").classList.remove("visible");
+    if(S.t>=S.fin){planSuivant();S=intro.S}
   }else S.t+=dt;
-  const qui=!intro.fini&&S.k>=0&&$("iTexte")&&$("iTexte").textContent?P.repliques[S.k][0]:null;
-  S.flash=0;S.secousse=S.secousse||0;
-  const k=Math.min(1,S.t/dureeScene(S)),temps=performance.now()/1000;
-  ambiance(!!P.nuit);arsenal.visible=false;if(gardien)gardien.visible=false; /* le loup de l'accueil n'est pas de l'histoire */
-  if(D.anime&&!intro.fini)D.anime(S,dt);
-  jouerActeurs(S,qui);
-  /* gros plan sur celui qui parle, sinon plan d'ensemble */
-  let visage=D.visage?D.visage(S):qui&&S.acteurs[qui]&&P.decor!=="chute"&&!(P.decor==="soir"&&S.k<2)?{acteur:qui,d:2.6,cote:S.k%2?.3:-.3}:null;
-  if(visage&&!S.acteurs[visage.acteur])visage=null;
-  let vue;
-  if(visage){const o=S.acteurs[visage.acteur],a=o.rotation.y+visage.cote,d=visage.d-Math.min(.25,S.tl*.06);
-    vue={p:[o.position.x+Math.sin(a)*d,o.position.y+1.95,o.position.z+Math.cos(a)*d],v:[o.position.x,o.position.y+1.68,o.position.z]}}
-  else vue=D.camera(S,k);
-  const sec=S.secousse;
-  cam.position.set(vue.p[0]+hasard(-sec,sec),vue.p[1]+hasard(-sec,sec),vue.p[2]+hasard(-sec,sec));cam.lookAt(...vue.v);
-  /* en hauteur (téléphone tenu droit), on élargit le champ pour garder la scène entière */
-  const fov=cam.aspect<1?Math.min(88,R.champ/Math.sqrt(cam.aspect)):R.champ;if(Math.abs(cam.fov-fov)>.5){cam.fov=fov;cam.updateProjectionMatrix()}
-  J.x=cam.position.x;J.z=cam.position.z;J.yaw=Math.atan2(vue.v[0]-J.x,vue.v[2]-J.z);
+  const P=S.P;
+  if(!intro.fini){
+    /* quelle réplique ? */
+    let k=-1;for(let i=0;i<P.repliques.length;i++)if(S.t>=S.d[i])k=i;
+    if(k>=0&&k!==S.k){const[q,t]=P.repliques[k];S.k=k;S.volume=null;parlerVoix(t,q);mesurer(q+"|"+t).then(v=>{if(S.k===k)S.volume=v});
+      $("iTexte").innerHTML=(NOMS_HISTOIRE[q]?`<b class="${q}">${NOMS_HISTOIRE[q]}</b> `:"")+t;$("iTexte").className=q}
+    if(S.k>=0){S.tl=S.t-S.d[S.k];const[q,t]=P.repliques[S.k];S.q=S.tl<dureeReplique(q,t)-.3?q:null;if(S.tl>dureeReplique(q,t)+.5)$("iTexte").textContent=""}
+    if(P.titre&&S.t>P.avant-.2)$("iTitre").classList.remove("visible");
+  }else S.q=null;
+  S.voix=ouvertureBouche(S);
+  const c=intro.toile,l=c.clientWidth,h=c.clientHeight,r=Math.min(devicePixelRatio||1,1.6,1900/Math.max(l,h,1));
+  if(c.width!==Math.round(l*r)||c.height!==Math.round(h*r)){c.width=Math.round(l*r);c.height=Math.round(h*r)}
+  /* on voit au moins 1400 x 640 unités ; en hauteur (téléphone tenu droit), 960 de large */
+  const g=c.getContext("2d"),ech=Math.min(c.width/(c.width<c.height?960:1400),c.height/640),T=intro.T=(intro.T||0)+dt;
+  intro.ct=(intro.ct||0)+dt;
+  Anime.debut(g,T,dt,{l:c.width/2/ech,h:c.height/2/ech});
+  S.camera=(x,y,z,nom)=>{if(intro.cle!==nom){intro.cle=nom;intro.ct=0}
+    const q=ech*z*(1+Math.min(intro.ct,8)*.012+Math.max(0,.05-intro.ct*.3)),sec=S.secousse*ech;
+    g.setTransform(q,0,0,q,c.width/2-x*q+hasard(-sec,sec),c.height/2-y*q+hasard(-sec,sec))};
+  S.ecran=()=>g.setTransform(ech,0,0,ech,c.width/2,c.height/2);
+  S.secousse=S.secousse||0;S.flash=0;
+  g.setTransform(1,0,0,1,0,0);g.fillStyle="#000";g.fillRect(0,0,c.width,c.height);
+  g.save();SCENES[P.decor](S);g.restore();
   if($("iFlash"))$("iFlash").style.opacity=S.flash;
-  if($("iNoir")){const reste=dureeScene(S)-S.t;$("iNoir").style.opacity=intro.fini?0:Math.max(0,1-S.t/.8,1-reste/.5)}
-  semerHerbe(cam.position.x,cam.position.z);tomberNeige(dt);
-  const porte=QUALITES[niveauQ].arbres;
-  for(const groupe of secteursDecor.children)if(groupe.visible)for(const m of groupe.children){const b=m.geometry.boundingSphere;m.visible=Math.hypot(b.center.x-cam.position.x,b.center.z-cam.position.z)-b.radius+8<porte}
-  ciel.position.copy(cam.position);
-  soleil.target.position.set(vue.v[0],0,vue.v[2]);soleil.position.copy(soleil.target.position).addScaledVector(dirSoleil,50);
-  lueur.intensity=2.2+Math.sin(temps*11)*.25;
-  for(const f of flammes){const p=(temps*.9+f.userData.p)%1,a=f.userData.p*40;f.position.set(4+Math.sin(a+temps*3)*.22*(1-p),.25+p*1.5,-3+Math.cos(a*1.7+temps*2)*.22*(1-p));f.scale.setScalar(.75*(1-p)+.08);f.material.opacity=1-p}
-  rendu.render(scene,cam);
-  s.ici=ici;
+  if($("iNoir")){const reste=S.fin-S.t;$("iNoir").style.opacity=intro.fini?0:Math.max(0,1-S.t/.6,1-reste/.4)}
 }
 /* pendant l'intro, le clavier ne sert qu'à passer */
 addEventListener("keydown",e=>{if(!intro)return;e.preventDefault();e.stopImmediatePropagation();if(e.code==="Escape"){initAudio();finirIntro()}},true);
@@ -6045,7 +5940,7 @@ let avant=performance.now(),dernierDessin=0;
 function boucle(t){
   const ecart=t-avant,dt=Math.min(.05,Math.max(0,ecart/1000));avant=t;
   if(invocation){dessinerInvocation(dt);requestAnimationFrame(boucle);return}
-  if(intro&&intro.plan>=0){dessinerIntro(dt);requestAnimationFrame(boucle);return}
+  if(intro&&intro.plan>=0){dessinerIntro();requestAnimationFrame(boucle);return}
   placerParole();
   if(dedans){
     if(auMenu||J.vie<=0)sortir();
@@ -6059,6 +5954,8 @@ function boucle(t){
   requestAnimationFrame(boucle);
 }
 </script>
+<script src="anime.js"></script>
+<script src="scenes.js"></script>
 <script src="chroniques.js"></script>
 <script>
 "use strict";
