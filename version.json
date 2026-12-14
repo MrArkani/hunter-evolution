@@ -1,9 +1,9 @@
 {
-  "version": 66,
-  "taille": 18315753,
-  "sha256": "506daa114d0e448f6c61e09ce66600c9cc6451944879a65b2ea60e8ab05061b4",
+  "version": 67,
+  "taille": 18316323,
+  "sha256": "7f354d474d04ff5c0e2ab1e424839dbff22f686d69ceea5c42d8993ccc9cf294",
   "nouveautes": [
-    "Commandes : on peut choisir le clic gauche, le clic droit et les autres boutons de la souris pour chaque action"
+    "Maisons : « Ouvrir la porte » clairement indiqué, et on sort avec X ou en retournant vers la porte"
   ],
   "lanceur": {
     "taille": 555227,

@@ -582,8 +582,8 @@ for(const[id,o]of Object.entries({
 const PV_ZONE=[1,12,26,48,80,130,210,330,520,800],PV_CHEF=[1,7,14,25,42,68,110,170,270,480],VENTE=[1,2.5,5,9,15,24,38,60,95,150];
 const CLE="hunter-evolution-v1";
 /* Réglages : chaque touche est [emplacement physique, nom affiché] ; les noms par défaut sont ceux d'un clavier AZERTY */
-const ACTIONS={avant:"Avancer",arriere:"Reculer",gauche:"Aller à gauche",droite:"Aller à droite",courir:"Courir",sauter:"Sauter",tirer:"Tirer",viser:"Viser",recharger:"Recharger",marchand:"Marchand",perso:"Profil et inventaire",carte:"Carte",menu:"Ouvrir les réglages"};
-const defauts=()=>({touches:{avant:["KeyW","Z"],arriere:["KeyS","S"],gauche:["KeyA","Q"],droite:["KeyD","D"],courir:["ShiftLeft","Maj"],sauter:["Space","Espace"],tirer:["KeyF","F"],viser:["KeyV","V"],recharger:["KeyR","R"],marchand:["KeyE","E"],perso:["KeyI","I"],carte:["KeyC","C"],menu:["Semicolon","M"]},mode:"normal",sens:1,inverser:false,volume:.8,musique:.6,general:.8,voix:true,champ:65,ips:false});
+const ACTIONS={avant:"Avancer",arriere:"Reculer",gauche:"Aller à gauche",droite:"Aller à droite",courir:"Courir",sauter:"Sauter",tirer:"Tirer",viser:"Viser",recharger:"Recharger",marchand:"Ouvrir la porte, marchand",sortir:"Sortir de la maison",perso:"Profil et inventaire",carte:"Carte",menu:"Ouvrir les réglages"};
+const defauts=()=>({touches:{avant:["KeyW","Z"],arriere:["KeyS","S"],gauche:["KeyA","Q"],droite:["KeyD","D"],courir:["ShiftLeft","Maj"],sauter:["Space","Espace"],tirer:["KeyF","F"],viser:["KeyV","V"],recharger:["KeyR","R"],marchand:["KeyE","E"],sortir:["KeyX","X"],perso:["KeyI","I"],carte:["KeyC","C"],menu:["Semicolon","M"]},mode:"normal",sens:1,inverser:false,volume:.8,musique:.6,general:.8,voix:true,champ:65,ips:false});
 const CLE_R="hunter-reglages";
 let R=defauts();
 try{const d=JSON.parse(localStorage.getItem(CLE_R));if(d&&d.touches){R={...R,...d,touches:{...R.touches,...d.touches}};
@@ -3023,7 +3023,7 @@ function ajusterTel(ips){
 }
 let attente=null,dansReglages=false,origine="jeu",ongletR=MOBILE?"souris":"commandes";
 const ONGLETS=MOBILE?{souris:"Tactile",image:"Image",son:"Son"}:{commandes:"Commandes",souris:"Souris",image:"Image",son:"Son"};
-const GROUPES={"Déplacement":["avant","arriere","gauche","droite","courir","sauter"],"Combat":["tirer","viser","recharger"],"Menus":["marchand","perso","carte","menu"]};
+const GROUPES={"Déplacement":["avant","arriere","gauche","droite","courir","sauter"],"Combat":["tirer","viser","recharger"],"Menus":["marchand","sortir","perso","carte","menu"]};
 function reglages(){
   if(!dansReglages)origine=auMenu?"accueil":enPause?"pause":"jeu";
   const option=(nom,detail,controle)=>`<div class="option"><span>${nom}<small>${detail}</small></span>${controle}</div>`;
@@ -3251,7 +3251,7 @@ function aide(){
   <p>Chasse les monstres, ramasse leur butin et vends-le au marchand de la base. Achète de meilleures armes. Au niveau 10, 20, 30… le chef de la zone apparaît au nord : bats-le pour ouvrir la zone suivante. Il y a 10 zones et 100 niveaux.</p>
   <p><b>Pouvoirs des monstres :</b> chaque monstre a une attaque spéciale, annoncée à l'écran. Bouge sur le côté pour éviter les projectiles et les charges, sors des cercles, saute par-dessus les ondes de choc. Le village soigne tous les effets. Le Grimoire, dans le menu, décrit chaque monstre.</p>
   <p><b>Invocations :</b> achète des éclats chez le marchand, puis ouvre-les dans ton sac (menu Invocations), un par un ou par dix. La créature te suit et combat avec toi ; si elle tombe, elle revient un peu après. Choisis-la dans Invocations. Un doublon la rend plus forte, jusqu'à 5 étoiles. Elle monte jusqu'au niveau 50 en combattant avec toi, ou à l'entraînement.</p>
-  <p><b>Le village :</b> à l'armurerie de Mireille, douze armures différentes chaque jour (il en existe 224). À la forge de Brunhild, répare une armure cassée et monte chaque pièce jusqu'au niveau 10. Entre par la porte, et parle aux habitants en leur écrivant ${MOBILE?"(bouton Parler)":"(touche T)"}.</p>
+  <p><b>Le village :</b> à l'armurerie de Mireille, douze armures différentes chaque jour (il en existe 224). À la forge de Brunhild, répare une armure cassée et monte chaque pièce jusqu'au niveau 10. Ouvre la porte pour entrer${MOBILE?"":" ("+t("marchand")+")"} ; pour sortir, retourne vers la porte${MOBILE?" ou touche Sortir":" ou appuie sur "+t("sortir")}. Parle aux habitants en leur écrivant ${MOBILE?"(bouton Parler)":"(touche T)"}.</p>
   ${MOBILE?"<p><b>Au doigt :</b> la manette à gauche pour bouger (pousse à fond pour courir), glisse sur l'écran ou sur le bouton Tirer pour regarder. Boutons : Tirer, Sauter, Viser et Recharger. Touche la minicarte pour la grande carte, Pause pour le profil et les réglages. Pour le marchand, approche-toi de Gaspard et touche Marchand.</p>":`<p><b>Clavier et souris :</b> ${["avant","gauche","arriere","droite"].map(t).join(" ")} pour bouger, souris pour regarder, clic gauche pour tirer, ${t("courir")} pour courir, ${t("sauter")} pour sauter, clic droit pour viser, ${t("recharger")} pour recharger, ${t("carte")} pour la carte, ${t("marchand")} pour le marchand, ${t("perso")} pour ton personnage, ${t("menu")} pour les réglages.</p>`}
   <nav>${bouton("principal","Retour",false,"principal-btn")}${bouton("intro","Revoir l'intro")}${s.arrive?bouton("arrivee","Revoir l'arrivée"):""}</nav>`);
 }
@@ -3381,7 +3381,7 @@ addEventListener("keydown",e=>{
   if(enPause&&["dialogue","armurerie","forge","discord","rencontre"].includes(contenu.className)){if(e.code==="Escape"){e.preventDefault();if(presentation)suitePresentation(true);else if(auMenu)accueil();else fermer()}return}
   if(e.code==="KeyT"&&!enPause&&!auMenu&&!e.repeat&&!Object.values(R.touches).some(t=>t[0]==="KeyT")&&voisin()){e.preventDefault();parler(voisin());return}
   if(dedans&&!enPause){
-    if(e.code==="Escape"){e.preventDefault();sortir();return}
+    if(e.code==="Escape"||est(e,"sortir")){e.preventDefault();sortir();return}
     if(est(e,"marchand")){e.preventDefault();if(!e.repeat)actionLieu();return}
   }
   if(e.target&&e.target.id==="champNom"){if(e.key==="Enter"){e.preventDefault();contenu.querySelector('[data-a^="nom:"]').click()}return}
@@ -4966,10 +4966,13 @@ function majDedans(dt){
   const l=Math.hypot(av,cote);if(l>1){av/=l;cote/=l}
   const sy=Math.sin(J.yaw),cy=Math.cos(J.yaw),v=3.4*dt;
   let x=pieds.x+(sy*av-cy*cote)*v,z=pieds.z+(cy*av+sy*cote)*v;
+  /* on sort aussi en retournant simplement à la porte, derrière soi en entrant */
+  if(z>3.55&&Math.abs(x)<1.3){sortir();return}
   pieds.x=Math.max(-3.9,Math.min(3.9,x));pieds.z=Math.max(-.75,Math.min(3.5,z));
   tMsg-=dt;if(tMsg<=0&&$("message").textContent)$("message").textContent="";
 }
 function dessinerDedans(dt){
+  if(!dedans)return; /* on vient de sortir en marchant */
   const S=salles[dedans],t=performance.now()/1000,a=taille_ecran();
   if(S.cam.aspect!==a){S.cam.aspect=a;S.cam.updateProjectionMatrix()}
   S.cam.position.set(pieds.x,1.65,pieds.z);const ct=Math.cos(J.pitch);
@@ -4983,10 +4986,11 @@ const taille_ecran=()=>$("jeu").clientWidth/Math.max(1,$("jeu").clientHeight);
 let lieuAffiche="";
 function boutonsLieu(){
   const porte=dedans?null:lieuProche(),gaspardProche=!dedans&&presMarchand();
-  const cle=dedans?"d:"+dedans:porte?"p:"+porte:gaspardProche?"g":"";
+  const e_=R.touches.marchand[1],x_=R.touches.sortir[1];
+  const cle=(dedans?"d:"+dedans:porte?"p:"+porte:gaspardProche?"g":"")+"|"+e_+"|"+x_;
   if(cle===lieuAffiche)return;lieuAffiche=cle;
-  $("bEntrer").hidden=!porte;if(porte)$("bEntrer").textContent="Entrer : "+LIEUX[porte].titre+(MOBILE?"":" (E)");
-  $("bSortir").hidden=!dedans;$("bService").hidden=!dedans;if(dedans)$("bService").textContent=LIEUX[dedans].action+(MOBILE?"":" (E)");
+  $("bEntrer").hidden=!porte;if(porte)$("bEntrer").textContent="Ouvrir la porte : "+LIEUX[porte].titre+(MOBILE?"":" ("+e_+")");
+  $("bSortir").hidden=!dedans;$("bService").hidden=!dedans;if(dedans){$("bService").textContent=LIEUX[dedans].action+(MOBILE?"":" ("+e_+")");$("bSortir").textContent="Sortir"+(MOBILE?"":" ("+x_+")")}
   $("bParler").hidden=!dedans&&!gaspardProche;if(!$("bParler").hidden)$("bParler").textContent=texteParler(dedans?LIEUX[dedans].pnj:"gaspard");
 }
 const texteParler=pnj=>MOBILE?"Parler":"Parler à "+PNJ[pnj].nom+" (T)";
