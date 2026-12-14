@@ -35,10 +35,19 @@ with sync_playwright() as pw:
     dimensions(390,844)
     page.evaluate("""document.querySelector('#marges').style.padding='47px 0 34px 0';dispatchEvent(new Event('resize'))""")
     page.wait_for_timeout(500)
-    f.evaluate("s.nom='Hunter';s.argent=456;sauver()")
+    f.evaluate("s.argent=456;sauver()")
     f.locator('[data-a="jouer"]').tap()
     page.wait_for_timeout(400)
-    assert f.evaluate('!enPause')
+    clavier=f.locator("#clavierHunter")
+    assert clavier.is_visible() and f.evaluate("$('champNom').readOnly && document.activeElement!==$('champNom')")
+    def touche(t):
+        clavier.get_by_role('button',name=t,exact=True).tap(timeout=4000)
+    for t in ["H","u","n","t","e","r","123","1","⌫","2"]:
+        touche(t)
+    assert clavier.locator("output").text_content()=="Hunter2"
+    touche("Valider")
+    page.wait_for_timeout(350)  # délai de reprise de la caméra après fermeture du panneau
+    assert f.evaluate("!enPause && s.nom==='Hunter2' && JSON.parse(localStorage.getItem(CLE)).nom===s.nom")
     assert f.evaluate("""$('stick').getBoundingClientRect().left>=47 && $('feu').getBoundingClientRect().right<=810""")
     cdp=page.context.new_cdp_session(page)
     def toucher(t,points):
@@ -65,6 +74,17 @@ with sync_playwright() as pw:
     assert not f.evaluate("feu")
     f.locator('#bPause').tap()
     assert f.evaluate('enPause')
+    f.evaluate("parler('gaspard')")
+    f.locator("#champDial").tap()
+    assert clavier.is_visible()
+    touche("a")
+    touche("Retour")
+    assert f.locator("#champDial").input_value()==""
+    f.locator("#champDial").tap()
+    touche("123")
+    touche("é")
+    touche("Envoyer")
+    assert f.evaluate("fils.gaspard.at(-1).q==='é'")
     page.evaluate("document.querySelector('#marges').style.padding='0'")
     for w,h in [(844,390),(320,568),(375,667),(390,844)]:
         dimensions(w,h)
