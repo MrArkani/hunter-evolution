@@ -1,10 +1,9 @@
 {
-  "version": 21,
-  "taille": 2778740,
-  "sha256": "26a4f80d901180fce6f30ebd3304903f7208a4c3caa16cc23d1689be7170f5c0",
+  "version": 22,
+  "taille": 2785879,
+  "sha256": "d8bade17c66b9b727f0bb532476255883c842c4a86dc83bd35bc6cdf369a450e",
   "nouveautes": [
-    "Les dragons volent et crachent du feu",
-    "Trois difficultés : facile, normal, difficile (au menu principal)"
+    "Nouveaux dragons : ailes articulées, vol plané, cou et queue qui bougent, gueule qui s'ouvre pour cracher"
   ],
   "lanceur": {
     "taille": 225264,
