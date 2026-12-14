@@ -45,6 +45,15 @@ with sync_playwright() as pw:
     for t in ["H","u","n","t","e","r","123","1","⌫","2"]:
         touche(t)
     assert clavier.locator("output").text_content()=="Hunter2"
+    palette=clavier.locator('[data-action="couleur"]')
+    tons=set()
+    for _ in range(8):
+        tons.add(clavier.evaluate("el=>getComputedStyle(el).backgroundImage"))
+        palette.tap()
+    assert len(tons)==8 and "Forêt" in palette.text_content()
+    palette.tap()
+    assert clavier.locator("output").text_content()=="Hunter2"
+    assert page.evaluate("localStorage.getItem('hunter-clavier-theme')")=="Rubis"
     touche("Valider")
     page.wait_for_timeout(350)  # délai de reprise de la caméra après fermeture du panneau
     assert f.evaluate("!enPause && s.nom==='Hunter2' && JSON.parse(localStorage.getItem(CLE)).nom===s.nom")
@@ -77,6 +86,7 @@ with sync_playwright() as pw:
     f.evaluate("parler('gaspard')")
     f.locator("#champDial").tap()
     assert clavier.is_visible()
+    assert "Rubis" in palette.text_content()
     touche("a")
     touche("Retour")
     assert f.locator("#champDial").input_value()==""
