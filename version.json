@@ -1,9 +1,11 @@
 {
-  "version": 42,
-  "taille": 13347768,
-  "sha256": "6f3f518a9d4f827c978420c099f47b6121a8ecff5dd9933023078ccf2a46fb4b",
+  "version": 43,
+  "taille": 13370654,
+  "sha256": "145cd7607d459e42a85eb4d040a2323d000c381e2943d811bfc5d79b0e83d6b8",
   "nouveautes": [
-    "Téléphone : mode test caché pour essayer les invocations"
+    "Sac d'éclats : achète chez le marchand, invoque quand tu veux",
+    "Nouvelle animation d'invocation : lancer, orage et éclairs",
+    "Invocation par 10 avec la page des résultats"
   ],
   "lanceur": {
     "taille": 128601,
