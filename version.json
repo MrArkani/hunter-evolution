@@ -1,9 +1,10 @@
 {
-  "version": 74,
-  "taille": 21451973,
-  "sha256": "56b1a01a00df3d8fd676341e4bba47a052ad7bd81f846da56f1c0ea4ad0238f5",
+  "version": 75,
+  "taille": 21457576,
+  "sha256": "db9dbc59e9d8da36b6af0728fe6e88b2e4d0eae1bd68641260f721da74e87975",
   "nouveautes": [
-    "Gaspard ne te suit plus du regard quand tu es derrière lui"
+    "Marcel, Brunhild et Mireille sont maintenant en 3D eux aussi",
+    "Les habitants ne te suivent plus du regard quand tu es derrière eux"
   ],
   "lanceur": {
     "taille": 639803,

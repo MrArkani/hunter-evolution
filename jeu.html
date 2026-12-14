@@ -2441,87 +2441,176 @@ function os3D(parent,a,b,r1,r2,couleur){
 const boule3D=(parent,x,y,z,rx,ry,rz,couleur,o)=>{const g=new THREE.SphereGeometry(1,24,18);g.scale(rx,ry,rz);g.translate(x,y,z);return aplat(parent,g,couleur,o)};
 /* une forme découpée dans le dessin, épaissie et légèrement cintrée */
 function relief3D(parent,points,z,epais,couleur,cintre=0,o){
-  const s=new THREE.Shape(points.map(p=>new THREE.Vector2(p[0],p[1])));
+  const s=points instanceof THREE.Shape?points:new THREE.Shape(points.map(p=>new THREE.Vector2(p[0],p[1])));
   const g=new THREE.ExtrudeGeometry(s,{depth:epais,bevelEnabled:true,bevelThickness:4,bevelSize:3,bevelSegments:2,curveSegments:8});
   const P=g.attributes.position;
   for(let i=0;i<P.count;i++){const x=P.getX(i);P.setZ(i,P.getZ(i)+z-cintre*(x/60)*(x/60))}
   g.computeVertexNormals();return aplat(parent,g,couleur,o);
 }
 const tour3D=(profil,n=28)=>{const g=new THREE.LatheGeometry(profil.map(p=>new THREE.Vector2(p[0],p[1])),n);g.computeVertexNormals();return g};
-function gaspard3D(){
-  const d={peau:0xf0b98f,cheveux:0x8a7560,habit:0x3f7a58,habitO:0x2a5640,bas:0x5a4030,botte:0x33231a,chapeau:0x5c4432,bord:0x4a3628,rouge:0xc8402f,cuir:0x7a4a28,ceinture:0x3a2416};
+const METRE=2.2/460,signes={};
+/* les mesures sont celles des dessins de l'histoire (anime.js) : hauteur au-dessus du sol, largeur selon la carrure */
+const HABITANTS={
+  gaspard:{peau:0xf0b98f,cheveux:0x8a7560,sourcils:0x66543f,habit:0x3f7a58,habitO:0x2a5640,bas:0x5a4030,botte:0x33231a,oeil:"#5b3a1e",large:1.28,haut:1},
+  marcel:{peau:0xe3ad86,cheveux:0xe9e6da,sourcils:0xe9e6da,habit:0x667a42,habitO:0x47572c,bas:0x453a2e,botte:0x2c2018,oeil:"#4a6a7a",large:1.06,haut:.97},
+  brunhild:{peau:0xeeb48c,cheveux:0xd5521f,sourcils:0x9d3512,habit:0x8a2f2a,habitO:0x5e1c1b,bas:0x4a3426,botte:0x2f2018,oeil:"#2f8a4a",large:1.04,haut:1.03,femme:true},
+  mireille:{peau:0xf7cbab,cheveux:0xb9b6cc,sourcils:0x8c88a6,habit:0x3a68a8,habitO:0x284a7c,bas:0x284a7c,botte:0x2a2230,oeil:"#6a48b0",large:.9,haut:.96,femme:true}
+};
+/* bras : angle à l'épaule, angle au coude (comme dans le dessin), puis avancée du coude et de la main */
+const BRAS={hanches:[[.72,-1.9,-4,52],[.72,-1.9,-4,52]],croises:[[.22,-1.95,22,54],[.3,-2.05,26,66]],repos:[[.14,.12,0,6],[.14,.12,0,6]],salut:[2.25,.75,16,28]};
+const hex=c=>"#"+c.toString(16).padStart(6,"0");
+/* une calotte de cheveux, basculée vers l'arrière pour dégager le visage */
+function calotte(parent,rx,ry,rz,ouverture,bascule,couleur){
+  const g=new THREE.SphereGeometry(1,30,16,0,Math.PI*2,0,Math.PI*ouverture);g.scale(rx,ry,rz);
+  g.applyMatrix4(new THREE.Matrix4().makeRotationX(bascule));g.translate(0,4,-3);return aplat(parent,g,couleur,{trait:2.6});
+}
+/* un contour repris tel quel du dessin (y vers le bas) : [x,y] = départ ou droite, [cx,cy,x,y] = courbe */
+function trace(pas){
+  const s=new THREE.Shape();pas.forEach((p,i)=>p.length>2?s.quadraticCurveTo(p[0],-p[1],p[2],-p[3]):i?s.lineTo(p[0],-p[1]):s.moveTo(p[0],-p[1]));return s;
+}
+/* un pan de tissu qui épouse le corps : profil [rayon, hauteur] du corps, un peu écarté */
+function pan(parent,profil,angle,aplati,couleur){
+  const g=new THREE.LatheGeometry(profil.map(p=>new THREE.Vector2(p[0]+3,p[1])),14,-angle,angle*2);g.computeVertexNormals();g.scale(1,1,aplati);
+  return aplat(parent,g,couleur,{trait:0});
+}
+function anneau(parent,x,y,z,r,tube,couleur){const g=new THREE.TorusGeometry(r,tube,8,36);g.translate(x,y,z);return aplat(parent,g,couleur,{trait:1.2})}
+function personnage3D(nom,pose,tenir){
+  const d=HABITANTS[nom],L=d.large,femme=!!d.femme;
   const tout=new THREE.Group(),corps=new THREE.Group(),tete=new THREE.Group();
   /* jambes et bottes */
   for(const s of[-1,1]){
-    os3D(tout,[s*31,170,0],[s*38,88,2],25,17,d.bas);os3D(tout,[s*38,88,2],[s*43,26,0],17,13,d.bas);
-    os3D(tout,[s*43,40,0],[s*43,16,0],18,19,d.botte);boule3D(tout,s*45,13,12,20,14,31,d.botte);
+    os3D(tout,[s*26*L,170,0],[s*30*L,88,2],Math.min(25,23*L),17,d.bas);os3D(tout,[s*30*L,88,2],[s*34*L,26,0],17,13,d.bas);
+    os3D(tout,[s*34*L,40,0],[s*34*L,16,0],18,19,d.botte);boule3D(tout,s*(34*L+2),13,12,20,14,31,d.botte);
   }
-  /* torse, chemise, col, tablier, ceinture */
-  const torse=tour3D([[0,156],[66,160],[62,190],[55,228],[60,262],[68,288],[54,306],[22,316],[0,318]]);torse.scale(1,1,.66);aplat(corps,torse,d.habit);
-  relief3D(corps,[[-19,312],[19,312],[0,252]],40,5,0xcbb592,0,{trait:2});
-  for(const s of[-1,1])relief3D(corps,[[s*7,310],[s*46,298],[s*19,268]],42,6,d.habitO,5,{trait:2});
-  relief3D(corps,[[-33,242],[33,242],[38,146],[-38,146]],37,5,d.cuir,8);
-  const ceint=tour3D([[62,168],[66,170],[66,186],[62,188]]);ceint.scale(1,1,.83);aplat(corps,ceint,d.ceinture);
-  relief3D(corps,[[-11,188],[11,188],[11,169],[-11,169]],56,4,0xf2c14e,0,{trait:2});
+  /* torse et ceinture */
+  const taille=nom==="gaspard"?62:38*L+1;
+  const torse=tour3D(nom==="gaspard"?[[0,156],[66,160],[62,190],[55,228],[60,262],[68,288],[54,306],[22,316],[0,318]]
+    :[[0,158],[38*L+2,162],[36*L,192],[38*L,228],[46*L,262],[51*L,288],[41*L,306],[19,316],[0,318]]);
+  torse.scale(1,1,.66);aplat(corps,torse,d.habit);
+  const devant=nom==="gaspard"?47:nom==="mireille"?31:36;
+  const ceint=tour3D([[taille,168],[taille+4,170],[taille+4,186],[taille,188]]);ceint.scale(1,1,devant/(taille+4));aplat(corps,ceint,0x3a2416);
+  relief3D(corps,[[-11,188],[11,188],[11,169],[-11,169]],devant,4,0xf2c14e,0,{trait:2});
+  if(nom==="gaspard"){
+    relief3D(corps,[[-19,312],[19,312],[0,252]],40,5,0xcbb592,0,{trait:2});
+    for(const s of[-1,1])relief3D(corps,[[s*7,310],[s*46,298],[s*19,268]],42,6,d.habitO,5,{trait:2});
+    pan(corps,[[66,148],[62,190],[55,228],[57,242]],.6,.66,0x7a4a28);
+  }else if(nom==="marcel"){
+    /* la cape, la sangle en bandoulière et le rabat sur l'épaule */
+    relief3D(corps,[[-44,306],[-92,170],[-82,40],[-40,70],[-10,40],[44,66],[76,46],[80,170],[44,306]],-46,8,d.habitO,-22);
+    os3D(corps,[-36,306,19],[-12,262,35],6,6,0x8a6a44);os3D(corps,[-12,262,35],[14,200,31],6,6,0x8a6a44);os3D(corps,[14,200,31],[28,160,27],6,6,0x8a6a44);
+    const rabat=boule3D(corps,-44,297,8,30,15,34,d.habit,{trait:2.6});rabat.name="rabat";
+  }else if(nom==="brunhild"){
+    pan(corps,[[44,134],[41.5,170],[37.5,192],[39.5,228],[48,264]],.75,.66,0x6a4226);
+    for(const s of[-1,1])os3D(corps,[s*28,264,36],[s*40,310,22],4,4,0x6a4226);
+    /* les cheveux longs dans le dos */
+    relief3D(corps,[[-52,366],[-80,305],[-64,232],[-30,262],[0,300],[34,262],[62,248],[74,322],[52,366]],-48,14,d.sourcils,-6);
+  }else{
+    /* la jupe, son tablier et le col blanc */
+    const profil=[[0,36],[84,34],[72,70],[55,120],[36,170],[0,172]],jupe=tour3D(profil,32);jupe.scale(1,1,.68);aplat(corps,jupe,d.habit);
+    const tablier=new THREE.LatheGeometry([[87,42],[75,70],[58,120],[39,168]].map(p=>new THREE.Vector2(p[0],p[1])),12,-.52,1.04);
+    tablier.computeVertexNormals();tablier.scale(1,1,.69);aplat(corps,tablier,0xf2e6c8,{trait:0});
+    pan(corps,[[34,180],[33,192],[34.5,228],[41.5,262]],.55,.66,0xf2e6c8);
+    relief3D(corps,[[-26,310],[0,274],[26,310],[0,297]],29,5,0xf2e6c8,4,{trait:2});
+  }
   /* cou */
-  os3D(corps,[0,300,0],[0,330,2],16,15,d.peau);
-  /* bras, mains sur le tablier ; chacun pivote à l'épaule pour saluer et parler */
-  const bras=[];
-  for(const s of[-1,1]){
-    const b=new THREE.Group();b.position.set(s*60,284,0);corps.add(b);
-    const coude=[s*44,-50,-4],main=[s*-14,-74,52];
-    os3D(b,[0,0,0],coude,21,17,d.habit);os3D(b,coude,main,16,12,d.habit);
+  os3D(corps,[0,300,0],[0,330,2],femme?13:16,femme?12:15,d.peau);
+  /* bras ; chacun pivote à l'épaule pour parler, et un bras levé remplace l'un d'eux pour saluer */
+  const gros=nom==="brunhild"?1.18:nom==="mireille"?.86:nom==="gaspard"?1.05:1;
+  const poignet=nom==="mireille"?0xf2e6c8:0x3a2416;
+  const membreBras=(s,sh,co,zc,zm)=>{
+    const b=new THREE.Group();b.position.set(s*46*L,284,0);corps.add(b);
+    const coude=[s*Math.sin(sh)*66,-Math.cos(sh)*66,zc],main=[coude[0]+s*Math.sin(sh+co)*62,coude[1]-Math.cos(sh+co)*62,zm];
     const po=k=>coude.map((v,i)=>v+(main[i]-v)*k);
-    os3D(b,po(.72),po(.9),14,14,d.ceinture);boule3D(b,main[0]-s*7,main[1],main[2]+5,13,14,13,d.peau);
-    bras.push(b);
+    os3D(b,[0,0,0],coude,20*gros,16*gros,d.habit);
+    if(nom==="brunhild"){os3D(b,coude,main,15,11,d.peau);os3D(b,coude,po(.3),18,17,0x5a3a24)}
+    else{os3D(b,coude,main,15*gros,12*gros,d.habit);os3D(b,po(.72),po(.9),14*gros,14*gros,poignet)}
+    boule3D(b,main[0],main[1],main[2]+4,13,14,13,d.peau);
+    b.userData={coude,main};return b;
+  };
+  const bras=[-1,1].map((s,i)=>membreBras(s,...(BRAS[pose]||BRAS.repos)[i]));
+  const cote=nom==="brunhild"?0:1,leve=membreBras(cote?1:-1,...BRAS.salut);leve.visible=false;
+  if(tenir&&tenir.d==="marteau"){
+    const{coude,main}=bras[1].userData,v=new THREE.Vector3(main[0]-coude[0],main[1]-coude[1],0).normalize(),p=new THREE.Vector3(...main);p.z+=4;
+    const le=k=>p.clone().addScaledVector(v,k).toArray();
+    os3D(bras[1],le(-14),le(80),6,6,0x7a5230);
+    const fer=new THREE.BoxGeometry(68,36,40);fer.applyMatrix4(new THREE.Matrix4().makeRotationZ(Math.atan2(v.y,v.x)+Math.PI/2));
+    fer.translate(...le(88));aplat(bras[1],fer,0x8a909c);
   }
   /* la tête */
   tete.position.set(0,362,0);corps.add(tete);
   boule3D(tete,0,2,0,50,57,46,d.peau);
-  for(const s of[-1,1]){boule3D(tete,s*49,-4,-2,10,15,8,d.peau);
-    relief3D(tete,[[s*40,38],[s*58,14],[s*56,-12],[s*48,-22],[s*42,4]],8,14,d.cheveux)}
+  for(const s of[-1,1])boule3D(tete,s*49,-4,-2,10,15,8,d.peau);
   boule3D(tete,0,4,-10,54,56,44,d.cheveux,{trait:2.6});
-  /* les yeux, les sourcils et le nez sont dessinés sur une toile posée sur le visage */
+  /* les yeux, les sourcils et la bouche sont dessinés sur une toile posée sur le visage */
   const toile=document.createElement("canvas");toile.width=toile.height=256;
   const tex=new THREE.CanvasTexture(toile);tex.encoding=THREE.sRGBEncoding;tex.minFilter=THREE.LinearFilter;tex.generateMipmaps=false;
   const masque=new THREE.SphereGeometry(1,36,26,Math.PI*.14,Math.PI*.72,Math.PI*.2,Math.PI*.6);masque.scale(50.8,57.8,46.8);masque.translate(0,2,0);
   const P=masque.attributes.position,U=masque.attributes.uv;for(let i=0;i<P.count;i++)U.setXY(i,(P.getX(i)+50)/100,(P.getY(i)+50)/100);
   tete.add(new THREE.Mesh(masque,new THREE.MeshBasicMaterial({map:tex,transparent:true,toneMapped:false,depthWrite:false})));
-  /* barbe en pointes, moustache, bouche */
-  relief3D(tete,[[-50,-4],[-60,-34],[-56,-52],[-34,-68],[-16,-62],[0,-86],[17,-62],[35,-69],[58,-50],[60,-32],[50,-4],[38,-30],[0,-30],[-38,-30]],32,20,d.cheveux,24);
-  const bouche=boule3D(tete,0,-36,55,11,7,5,0x5a1620,{trait:2});
-  relief3D(tete,[[0,-19],[-18,-22],[-40,-42],[-18,-40],[0,-34],[18,-40],[40,-42],[18,-22]],55,7,d.cheveux,9,{trait:2.4});
-  boule3D(tete,0,-14,48,7,9,9,d.peau,{trait:1.8});
-  /* le chapeau à plume */
-  const chapeau=new THREE.Group();chapeau.position.set(0,42,0);chapeau.rotation.set(-.06,0,-.05);tete.add(chapeau);
-  const bord=tour3D([[0,-6],[80,-6],[87,-1],[82,4],[0,6]],36);bord.scale(1,1,.84);aplat(chapeau,bord,d.bord);
-  aplat(chapeau,tour3D([[50,2],[49,28],[43,54],[30,70],[14,77],[0,78]]),d.chapeau);
-  aplat(chapeau,tour3D([[51,5],[50.5,19],[49,19]]),d.rouge,{trait:1.8});
-  const plume=relief3D(chapeau,[[28,12],[42,50],[62,78],[86,90],[106,84],[86,66],[66,44],[50,10]],-4,6,d.rouge,0,{trait:2.4});plume.position.z=6;
-  tout.add(corps);tout.scale.setScalar(METRE);
-  /* le visage : clignements et regard */
-  let ferme=null;
-  const visage=clos=>{
-    if(clos===ferme)return;ferme=clos;
+  const barbu=nom==="gaspard";
+  const bouche=boule3D(tete,0,barbu?-36:-37,barbu?55:33,femme?9:11,7,barbu?5:6,0x5a1620,{trait:2});
+  boule3D(tete,0,-14,femme?45:48,femme?5:7,femme?7:9,femme?7:9,d.peau,{trait:1.8});
+  if(nom==="gaspard"){
+    for(const s of[-1,1])relief3D(tete,[[40,38],[58,14],[56,-12],[48,-22],[42,4]].map(p=>[s*p[0],p[1]]),8,14,d.cheveux);
+    /* barbe en pointes, moustache */
+    relief3D(tete,[[-50,-4],[-60,-34],[-56,-52],[-34,-68],[-16,-62],[0,-86],[17,-62],[35,-69],[58,-50],[60,-32],[50,-4],[38,-30],[0,-30],[-38,-30]],32,20,d.cheveux,24);
+    relief3D(tete,[[0,-19],[-18,-22],[-40,-42],[-18,-40],[0,-34],[18,-40],[40,-42],[18,-22]],55,7,d.cheveux,9,{trait:2.4});
+    /* le chapeau à plume */
+    const chapeau=new THREE.Group();chapeau.position.set(0,42,0);chapeau.rotation.set(-.06,0,-.05);tete.add(chapeau);
+    const bord=tour3D([[0,-6],[80,-6],[87,-1],[82,4],[0,6]],36);bord.scale(1,1,.84);aplat(chapeau,bord,0x4a3628);
+    aplat(chapeau,tour3D([[50,2],[49,28],[43,54],[30,70],[14,77],[0,78]]),0x5c4432);
+    aplat(chapeau,tour3D([[51,5],[50.5,19],[49,19]]),0xc8402f,{trait:1.8});
+    const plume=relief3D(chapeau,[[28,12],[42,50],[62,78],[86,90],[106,84],[86,66],[66,44],[50,10]],-4,6,0xc8402f,0,{trait:2.4});plume.position.z=6;
+  }else if(nom==="marcel"){
+    calotte(tete,55,62,52,.42,-.62,d.cheveux);
+    relief3D(tete,trace([[-52,8],[-72,-34,-46,-58],[-58,-70],[-20,-94,4,-72],[28,-94,58,-66],[46,-58],[70,-34,52,8],[50,-34,28,-44],[16,-24,6,-42],[-10,-26,-22,-44],[-48,-36,-52,8]]),36,9,d.cheveux,28,{trait:2.4});
+    relief3D(tete,[[0,-22],[-16,-21],[-36,-36],[-15,-32],[0,-29],[15,-32],[36,-36],[16,-21]],43,6,d.cheveux,10,{trait:2.2});
+  }else if(nom==="brunhild"){
+    calotte(tete,56,63,54,.47,-.42,d.cheveux);
+    relief3D(tete,trace([[-54,14],[-72,-76,0,-70],[74,-72,54,14],[44,-20],[38,-30,30,-20],[24,-48,8,-36],[2,-48,-8,-20],[-20,-44,-30,-18],[-40,-34,-44,-4]]),36,9,d.cheveux,28,{trait:2.4});
+    const bandeau=new THREE.TorusGeometry(1,.085,8,44);bandeau.rotateX(Math.PI/2);bandeau.scale(52,62,50);bandeau.translate(0,30,-1);
+    aplat(tete,bandeau,0x3a2416,{trait:1.4});
+    /* la tresse sur l'épaule, fermée par un anneau doré */
+    for(let i=0;i<6;i++)boule3D(tete,52+i*3.2,-8-i*25,6+Math.min(i,3)*13,18-i*1.6,17-i,17-i*1.6,i%2?d.cheveux:d.sourcils,{trait:2.6});
+    boule3D(tete,70,-154,45,10,8,9,0xf2c14e,{trait:2});
+  }else{
+    calotte(tete,55,62,53,.45,-.45,d.cheveux);
+    relief3D(tete,trace([[-53,30],[-68,-66,0,-60],[70,-64,53,30],[40,6,44,-18],[14,-22,-6,-44],[-10,-20,-44,-10],[-42,12,-53,30]]),36,9,d.cheveux,28,{trait:2.4});
+    boule3D(tete,0,74,-8,31,27,28,d.cheveux);
+    os3D(tete,[-42,93,-6],[40,58,-2],3,3,0xf2c14e);boule3D(tete,-43,94,-6,8,8,8,0xc8402f,{trait:2});
+    for(const s of[-1,1])anneau(tete,s*22,-3,49,19,2,0xc89a3a);
+    os3D(tete,[-4,-1,50],[4,-1,50],2,2,0xc89a3a);
+  }
+  tout.add(corps);tout.scale.setScalar(METRE*d.haut);
+  /* le visage : clignements, sourire */
+  let etat=null;
+  const visage=(clos,parle)=>{
+    const cle=(clos?1:0)+(parle?2:0);if(cle===etat)return;etat=cle;
     const c=toile.getContext("2d");c.setTransform(2.56,0,0,2.56,128,128);c.clearRect(-50,-50,100,100);c.lineCap=c.lineJoin="round";c.strokeStyle="#1c1016";
+    const trait=(l,couleur,x1,y1,x2,y2)=>{c.strokeStyle=couleur;c.lineWidth=l;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.strokeStyle="#1c1016"};
     for(const s of[-1,1]){const x=s*21,y=2;
       if(clos){c.lineWidth=4;c.beginPath();c.moveTo(x-13,y);c.quadraticCurveTo(x,y+9,x+13,y);c.stroke()}
       else{c.beginPath();c.moveTo(x-14,y-5);c.quadraticCurveTo(x,y-17,x+14,y-5);c.quadraticCurveTo(x+12,y+13,x,y+13);c.quadraticCurveTo(x-12,y+13,x-14,y-5);c.fillStyle="#fff";c.fill();c.lineWidth=2;c.stroke();
-        c.save();c.clip();c.fillStyle="#5b3a1e";c.beginPath();c.ellipse(x,y+1,9,12,0,0,7);c.fill();c.fillStyle="#1c1016";c.beginPath();c.ellipse(x,y+2,4.5,6.5,0,0,7);c.fill();
+        c.save();c.clip();c.fillStyle=d.oeil;c.beginPath();c.ellipse(x,y+1,9,12,0,0,7);c.fill();c.fillStyle="#1c1016";c.beginPath();c.ellipse(x,y+2,4.5,6.5,0,0,7);c.fill();
         c.fillStyle="#fff";c.beginPath();c.ellipse(x-3.5,y-4,3.4,4,0,0,7);c.fill();c.restore();
-        c.lineWidth=5;c.beginPath();c.moveTo(x-15,y-5);c.quadraticCurveTo(x,y-18,x+15,y-5);c.stroke()}
-      c.fillStyle="#66543f";c.lineWidth=2.6;c.beginPath();c.moveTo(x-s*13,-22);c.quadraticCurveTo(x,-30,x+s*17,-21);c.lineTo(x+s*16,-15);c.quadraticCurveTo(x,-21,x-s*13,-15);c.closePath();c.fill();c.stroke();
+        c.lineWidth=5;c.beginPath();c.moveTo(x-15,y-5);c.quadraticCurveTo(x,y-18,x+15,y-5);c.stroke();
+        if(femme)trait(3.5,"#1c1016",x+s*13,y-6,x+s*19,y-10)}
+      c.fillStyle=hex(d.sourcils);c.lineWidth=2.6;c.beginPath();c.moveTo(x-s*13,-22);c.quadraticCurveTo(x,-30,x+s*17,-21);c.lineTo(x+s*16,-15);c.quadraticCurveTo(x,-21,x-s*13,-15);c.closePath();c.fill();c.stroke();
+      if(femme)for(let i=0;i<3;i++)trait(1.8,"#e2786a",s*(27+i*6),19,s*(24+i*6),25);
     }
+    if(nom==="marcel"){trait(3.5,"#9a5a4a",-34,-16,-25,22);trait(2,"#c08664",-34,27,-24,33);trait(2,"#c08664",26,29,35,24)}
+    if(nom==="brunhild"){c.fillStyle="rgba(60,40,30,.35)";c.beginPath();c.ellipse(-28,24,8,4,-.4,0,7);c.fill()}
+    if(!barbu&&!parle){c.lineWidth=4;c.beginPath();c.moveTo(-12,36);c.quadraticCurveTo(0,46,12,35);c.stroke()}
     tex.needsUpdate=true;
   };
-  visage(false);
-  return{tout,corps,tete,bras,bouche,visage};
+  visage(false,false);bouche.visible=false;
+  return{tout,corps,tete,bras,leve,cote,bouche,visage};
 }
-function habitant3D(nom){
-  const g=new THREE.Group(),m=gaspard3D();g.add(m.tout);
+function habitant(nom,pose,tenir){
+  const g=new THREE.Group(),m=personnage3D(nom,pose,tenir);g.add(m.tout);
   g.userData={nom,modele:m,cap:0};return g;
 }
-function animerHabitant(g,camera){
+function dessinerHabitant(g,camera){
   const u=g.userData,m=u.modele,t=performance.now()/1000;
   /* il se tourne doucement vers le chasseur quand celui-ci est devant lui ; derrière, il reste à sa place */
   let cap=Math.atan2(camera.position.x-g.position.x,camera.position.z-g.position.z)-g.rotation.y;
@@ -2531,39 +2620,12 @@ function animerHabitant(g,camera){
   m.corps.position.y=souffle*1.6;
   m.tete.rotation.set(Math.sin(t*1.1)*.02+(voix>.05?Math.sin(t*8)*.05:0),Math.sin(t*.55)*.09,Math.sin(t*1.3)*.025);
   m.bras.forEach((b,i)=>{const s=i?1:-1;
-    if(salue&&s>0)b.rotation.set(0,0,2.1+Math.sin(t*11)*.32);
-    else if(parle)b.rotation.set(-.25+Math.sin(t*3.5+i*2)*.22,0,s*(.18+Math.sin(t*5+i)*.1));
+    b.visible=!(salue&&i===m.cote);
+    if(parle)b.rotation.set(-.2+Math.sin(t*3.5+i*2)*.18,0,s*(.1+Math.sin(t*5+i)*.08));
     else b.rotation.set(0,0,s*souffle*.02)});
-  m.bouche.scale.y=1;m.bouche.visible=voix>.06;
-  m.visage(t%3.7<.13);
-}
-/* ---------- Les habitants : les mêmes dessins animés que dans l'histoire, toujours tournés vers le chasseur ---------- */
-const TOILE={l:560,h:600,pied:40},METRE=2.2/460,signes={};
-function habitant(nom,pose,tenir){
-  if(nom==="gaspard")return habitant3D(nom);
-  const toile=document.createElement("canvas");toile.width=TOILE.l;toile.height=TOILE.h;
-  const tex=new THREE.CanvasTexture(toile);tex.encoding=THREE.sRGBEncoding;tex.minFilter=THREE.LinearFilter;tex.generateMipmaps=false;
-  const image=new THREE.Mesh(new THREE.PlaneGeometry(TOILE.l*METRE,TOILE.h*METRE),new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.06,toneMapped:false,side:THREE.DoubleSide}));
-  image.position.y=(TOILE.h/2-TOILE.pied)*METRE;image.visible=false;
-  const g=new THREE.Group();g.add(image);
-  g.userData={nom,pose,tenir,image,tex,toile,dessin:0};return g;
-}
-function dessinerHabitant(g,camera){
-  if(g.userData.modele){animerHabitant(g,camera);return}
-  const u=g.userData,p=g.position;
-  u.image.rotation.y=Math.atan2(camera.position.x-p.x,camera.position.z-p.z)-g.rotation.y;
-  if(typeof Anime==="undefined")return;
-  /* de près le dessin bouge à 25 images par seconde, de loin beaucoup moins */
-  const t=performance.now()/1000,ecart=t-u.dessin,loin=Math.hypot(camera.position.x-p.x,camera.position.z-p.z);
-  if(ecart<(loin<22?.04:loin<50?.15:1))return;
-  u.dessin=t;
-  const c=u.toile.getContext("2d"),signe=performance.now()<(signes[u.nom]||0),depuis=parleDepuis(u.nom);
-  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,TOILE.l,TOILE.h);
-  Anime.debut(c,t,Math.min(.05,ecart),{l:TOILE.l/2,h:TOILE.h/2});
-  c.translate(TOILE.l/2,TOILE.h-TOILE.pied-260);
-  const pose=signe?"salut":depuis<0?u.pose:(depuis/2.6|0)%2?"parle":"explique";
-  Anime.perso(u.nom,{x:0,y:260,sol:262,id:"jeu-"+u.nom,pose,bouche:bouche(u.nom),tenir:pose===u.pose?u.tenir:undefined});
-  u.tex.needsUpdate=true;u.image.visible=true;
+  m.leve.visible=salue;m.leve.rotation.z=Math.sin(t*11)*.22;
+  m.bouche.visible=voix>.06;
+  m.visage((t+u.nom.length*.7)%3.7<.13,voix>.06);
 }
 const gaspard=habitant("gaspard","hanches");
 gaspard.position.set(MARCHAND.x+Math.sin(.8)*.45,0,MARCHAND.z+Math.cos(.8)*.45);gaspard.rotation.y=.8;scene.add(gaspard);
