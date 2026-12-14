@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Installer Hunter Evolution</title>
+<meta name="description" content="Jeu de chasse aux monstres en 3D pour Windows et iPhone. Bêta privée.">
+<meta property="og:title" content="Hunter Evolution">
+<meta property="og:description" content="La forêt a faim. Jeu de chasse aux monstres en 3D, pour Windows et iPhone.">
+<meta property="og:image" content="https://mrarkani.github.io/hunter-evolution/installer/menu.jpg">
+<link rel="icon" type="image/png" href="../favicon.png?v=52">
+<style>
+:root{color-scheme:dark;--fond:#0b0a10;--carte:#15131d;--trait:#2b2736;--texte:#f1ece2;--doux:#aaa3b5;--or:#f2c14e;--rouge:#c93a3a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--texte);font:17px/1.55 system-ui,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:0 18px 48px}
+header{text-align:center;padding:12px 0 8px}
+header img{width:min(68vw,300px);display:block;margin:0 auto;-webkit-mask-image:radial-gradient(ellipse,#000 58%,transparent 74%);mask-image:radial-gradient(ellipse,#000 58%,transparent 74%)}
+h1{font-size:clamp(24px,5vw,36px);margin:0 0 4px;line-height:1.2;text-wrap:balance}
+h2{font-size:23px;margin:44px 0 14px;color:var(--or)}
+p{margin:0 0 10px}.doux{color:var(--doux)}
+.badge{display:inline-block;border:1px solid var(--rouge);color:#ff9b9b;border-radius:99px;padding:3px 14px;font-size:14px;margin-bottom:12px}
+.boutons{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:20px 0 8px}
+.bouton{display:inline-block;background:var(--or);color:#1d1606;font-weight:800;text-decoration:none;border-radius:10px;padding:15px 26px}
+.bouton.second{background:transparent;color:var(--texte);border:1px solid var(--trait)}
+.bouton:focus-visible{outline:3px solid #fff;outline-offset:2px}
+figure{margin:0;background:var(--carte);border:1px solid var(--trait);border-radius:12px;overflow:hidden}
+figure img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+figcaption{padding:9px 13px;font-size:15px;color:var(--doux)}
+.grande{margin-top:26px}
+.galerie{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+ol{list-style:none;counter-reset:e;margin:0;padding:0;display:grid;gap:12px}
+li{counter-increment:e;background:var(--carte);border:1px solid var(--trait);border-radius:12px;padding:15px 16px 15px 62px;position:relative;min-width:0}
+li::before{content:counter(e);position:absolute;left:15px;top:15px;width:32px;height:32px;border-radius:50%;background:var(--or);color:#1d1606;font-weight:800;display:grid;place-items:center}
+li b{display:block}
+.alerte{display:block;margin-top:8px;border:1px dashed var(--trait);border-radius:8px;padding:9px 12px;font-size:15px;color:var(--doux)}
+.alerte strong{color:var(--texte)}
+footer{margin-top:40px;text-align:center;font-size:14px;color:var(--doux)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <img src="../logo-v52.jpg" alt="Hunter Evolution">
+  <span class="badge">Bêta privée</span>
+  <h1>La forêt a faim. À toi de chasser.</h1>
+  <p class="doux">Un jeu de chasse aux monstres en 3D, créé par MrArkani.</p>
+  <div class="boutons">
+    <a class="bouton" href="https://raw.githubusercontent.com/MrArkani/hunter-evolution/installateur/Hunter-Evolution-Installation.exe">Télécharger pour Windows (98 Mo)</a>
+    <a class="bouton second" href="#iphone">Jouer sur iPhone</a>
+  </div>
+</header>
+
+<figure class="grande"><img src="menu.jpg" alt="Le menu du jeu : le village, la nuit, avec un loup-garou près du feu"></figure>
+
+<h2>Installer sur ton PC</h2>
+<ol>
+  <li><b>Télécharge le fichier</b>Clique sur le bouton jaune. Tu obtiens « Hunter-Evolution-Installation.exe ».</li>
+  <li><b>Ouvre-le</b>Double-clique dessus dans ton dossier Téléchargements.
+    <span class="alerte">Si Windows affiche <strong>« Windows a protégé votre ordinateur »</strong>, clique sur <strong>Informations complémentaires</strong>, puis <strong>Exécuter quand même</strong>. Ce message apparaît parce que le jeu n'a pas de signature payante.</span></li>
+  <li><b>Laisse l'installation se terminer</b>Une icône « Hunter Evolution » apparaît sur ton bureau. Les mises à jour se font ensuite toutes seules.</li>
+  <li><b>Demande ton accès</b>Lance le jeu, écris ton pseudo, puis copie ton <strong>ID</strong> et envoie-le à MrArkani. Dès qu'il t'a invité, tu peux jouer.</li>
+</ol>
+
+<h2 id="iphone">Sur iPhone</h2>
+<ol>
+  <li><b>Ouvre le jeu dans Safari</b><a class="bouton" style="margin-top:8px" href="../">Ouvrir Hunter Evolution</a></li>
+  <li><b>Ajoute-le à ton écran d'accueil</b>Touche le bouton Partager, puis « Sur l'écran d'accueil ».</li>
+  <li><b>Demande ton accès</b>Lance le jeu depuis l'icône, écris ton pseudo et envoie ton ID à MrArkani.</li>
+</ol>
+
+<h2>Ce qui t'attend</h2>
+<div class="galerie">
+  <figure><img src="passeur.jpg" alt="Le Passeur au volant, sous la lune" loading="lazy"><figcaption>Le Passeur te conduit au village.</figcaption></figure>
+  <figure><img src="village.jpg" alt="Les habitants réunis autour du feu" loading="lazy"><figcaption>Les habitants comptent sur toi.</figcaption></figure>
+  <figure><img src="gaspard.jpg" alt="Gaspard à son étal" loading="lazy"><figcaption>Gaspard achète ton butin.</figcaption></figure>
+  <figure><img src="desert.jpg" alt="Des scorpions géants dans le désert" loading="lazy"><figcaption>Le désert toxique.</figcaption></figure>
+  <figure><img src="ville.jpg" alt="La Mort dans une ville grise" loading="lazy"><figcaption>La ville fantôme.</figcaption></figure>
+  <figure><img src="neige.jpg" alt="Un géant de glace dans la neige" loading="lazy"><figcaption>Les montagnes glacées.</figcaption></figure>
+</div>
+<footer>Pour Windows 10 et 11, et pour iPhone.</footer>
+</main>
+</body>
+</html>
