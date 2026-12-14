@@ -1,9 +1,11 @@
 {
-  "version": 57,
-  "taille": 13989353,
-  "sha256": "47f4c737575ec3c02c13adcae62ec9e9809a9f36c3d725949a12ae6795e2b34e",
+  "version": 58,
+  "taille": 17176174,
+  "sha256": "fa89ad98f456f2a9b9b4feec0f11f19e524cb4293bc294d7a184bc88c0a60afe",
   "nouveautes": [
-    "Intro au premier lancement : les terres et leurs chefs, façon bande-annonce (Aide > Revoir l'intro)"
+    "Nouvelle histoire d'introduction : la nuit de la météorite",
+    "Des voix différentes et plus naturelles pour chaque personnage",
+    "Les bulles des personnages restent affichées tant que tu es près d'eux"
   ],
   "lanceur": {
     "taille": 554315,

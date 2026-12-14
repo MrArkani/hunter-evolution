@@ -73,7 +73,7 @@ def enregistrer(qui, texte, tmp):
     dire = texte.replace("«", "").replace("»", "").replace("PAR-DESSOUS", "par-dessous")
     meilleur = (-1, None)
     # les phrases très courtes sortent parfois avalées : on essaie plus lentement, puis avec des points de suspension
-    for essai, (lent, fin) in enumerate([(1, ""), (.92, ""), (.9, " ..."), (.84, " ..."), (.8, ""), (1, " ..."), (.88, ""), (.76, " ..."), (.95, ""), (.7, " ...")]):
+    for essai, (lent, fin) in enumerate([(.95, ""), (.86, " ..."), (.78, " ..."), (.9, " ...")]):
         g = sherpa_onnx.GenerationConfig()
         g.sid, g.speed, g.num_steps = sid, debit * lent, 20 + essai % 3 * 4
         g.extra["lang"] = "fr"
