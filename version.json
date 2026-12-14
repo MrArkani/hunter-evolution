@@ -1,10 +1,10 @@
 {
-  "version": 54,
-  "taille": 13974032,
-  "sha256": "36211a82eba85b0b3e2dcccaf9c408e4ba2e8c5ecbce3c523481190d57bf184c",
+  "version": 55,
+  "taille": 13975270,
+  "sha256": "53e5ab401e0c66570f104ccaeb17dcb91834451257e81e528f3e914e8a56409b",
   "nouveautes": [
-    "Les personnages du village parlent à voix haute, en français",
-    "Réglages > Son : la voix peut être coupée"
+    "Ponts corrigés : les berges arrivent à hauteur des planches sur les 10 cartes",
+    "Les monstres ne grimpent plus sur les ponts depuis l'eau, ils passent par les bouts"
   ],
   "lanceur": {
     "taille": 554315,

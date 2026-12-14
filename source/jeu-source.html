@@ -780,6 +780,8 @@ function relief(x,z){
   for(const p of PICS){const d=Math.hypot(x-p.x,z-p.z);if(d<p.r){const k=1-(d/p.r)**2;y+=p.h*k*k}}
   const bord=Math.min(Math.hypot(x,z),184);if(bord>150)y+=((bord-150)/22)**2*9;
   for(const[c,r]of PLATS){const d=Math.hypot(x-c.x,z-c.z);if(d<r+16)y*=doux(r,r+16,d)}
+  /* à l'entrée des ponts, la berge est à la hauteur des planches */
+  for(const p of PONTS){const k=(1-doux(3,11,Math.abs(x-p.x)))*(1-doux(13,24,Math.abs(z-p.z)));if(k>0)y=y*(1-k)+.22*k}
   const dr=Math.abs(z-riviere(x));if(dr<9){const k=1-doux(3,9,dr);y=y*(1-k)-1.7*k}
   const dl=Math.hypot(x-LAC.x,z-LAC.z);if(dl<LAC.r+10){const k=1-doux(LAC.r-12,LAC.r+10,dl);y=y*(1-k)-2.2*k}
   return y;
@@ -5093,10 +5095,36 @@ function copierDiscord(b,lien=DISCORD){
 }
 
 /* ---------- Boucle ---------- */
+/* garde-corps : depuis l'eau on ne grimpe pas sur le pont, et on ne tombe pas par le côté */
+function gardeCorps(o,x0,z0){
+  for(const p of PONTS){
+    if(Math.abs(o.z-p.z)>=9.6||Math.abs(z0-p.z)>=9.6)continue;
+    const avant=Math.abs(x0-p.x),apres=Math.abs(o.x-p.x);
+    if((avant<2.3)!==(apres<2.3))o.x=p.x+(x0<p.x?-1:1)*(avant<2.3?2.29:2.31);
+  }
+}
+/* si un garde-corps barre la route, viser le bout de pont qui rallonge le moins */
+function detour(m,c){
+  for(const p of PONTS){
+    if(Math.abs(m.x-p.x)>30||Math.abs(m.z-p.z)>35)continue;
+    let mur=null,plus=2;
+    for(const x of[p.x-2.3,p.x+2.3]){
+      if((m.x-x)*(c.x-x)>=0)continue;
+      const t=(x-m.x)/(c.x-m.x);
+      if(t<plus&&Math.abs(m.z+t*(c.z-m.z)-p.z)<9.8){mur=x;plus=t}
+    }
+    if(mur===null)continue;
+    const long=b=>Math.hypot(b.x-m.x,b.z-m.z)+Math.hypot(c.x-b.x,c.z-b.z);
+    const a={x:mur,z:p.z-10.9},b={x:mur,z:p.z+10.9};
+    return long(a)<long(b)?a:b;
+  }
+  return c;
+}
 function deplacer(o,dx,dz,r){
-  o.x+=dx;o.z+=dz;chroniques.limiter(o);
+  const x0=o.x,z0=o.z;o.x+=dx;o.z+=dz;chroniques.limiter(o);
   for(const b of voisins(o.x,o.z)){const ex=o.x-b.x,ez=o.z-b.z,d=Math.hypot(ex,ez),min=b.r+r;if(d<min&&d>0){o.x=b.x+ex/d*min;o.z=b.z+ez/d*min}}
   const d=Math.hypot(o.x,o.z);if(d>RAYON){o.x*=RAYON/d;o.z*=RAYON/d}
+  gardeCorps(o,x0,z0);
 }
 function mourir(){
   chroniques.effacer();
@@ -5418,7 +5446,7 @@ function maj(dt){
     if(chasse&&!m.alerte&&d<32){crier(m)}m.alerte=chasse;
     /* de temps en temps un animal tranquille se fait entendre au loin */
     if(!chasse&&d<34&&Math.random()<dt*.012)crier(m);
-    if(chasse){ang=Math.atan2(dx,dz);vit=d>m.t.r+.7?m.t.vit*difficulte().vit:0}
+    if(chasse){const but=detour(m,J);ang=Math.atan2(but.x-m.x,but.z-m.z);vit=d>m.t.r+.7||but!==J?m.t.vit*difficulte().vit:0}
     else{
       if(!m.cible||Math.hypot(m.cible.x-m.x,m.cible.z-m.z)<2)m.cible={x:m.x+hasard(-10,10),z:m.z+hasard(-10,10)};
       ang=Math.atan2(m.cible.x-m.x,m.cible.z-m.z);vit=m.boss?0:1.4;
