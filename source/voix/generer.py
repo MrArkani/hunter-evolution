@@ -5,7 +5,7 @@ Voix de synthèse Chatterbox multilingue (licence MIT), qui imite le timbre de v
 Installation : pip install chatterbox-tts sherpa-onnx soundfile   (voir requirements de chatterbox)
 Usage : python3 source/voix/generer.py DOSSIER_WHISPER [--tout]
 Whisper : sherpa-onnx-whisper-small (releases « asr-models » de k2-fsa/sherpa-onnx)."""
-import base64, difflib, json, pathlib, re, subprocess, sys, tempfile, unicodedata
+import base64, difflib, gc, json, os, pathlib, re, subprocess, sys, tempfile, unicodedata
 import numpy as np, soundfile as sf, sherpa_onnx, torch
 ici = pathlib.Path(__file__).resolve().parent
 jeu = (ici.parent / "jeu-source.html").read_text(encoding="utf-8")
@@ -85,6 +85,10 @@ def enregistrer(qui, texte, tmp):
         torch.manual_seed(1000 + essai)
         a = tts.generate(dire, language_id="fr", audio_prompt_path=str(ici / "references" / (ref + ".wav")),
                          exaggeration=min(.9, expression + (.2 if crie else 0) - essai * .05), cfg_weight=fidelite)
+        # Chatterbox laisse des mouchards à chaque prise : sans ce ménage, la mémoire déborde
+        for couche in tts.t3.tfmr.layers:
+            couche.self_attn._forward_hooks.clear()
+        gc.collect()
         sf.write(brut, a.squeeze().numpy(), tts.sr)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", brut, "-af", coupe + ",loudnorm=I=-18:TP=-2", "-ac", "1", "-ar", "24000", "-b:a", "40k", mp3], check=True)
         duree = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mp3]))
@@ -107,6 +111,9 @@ with tempfile.TemporaryDirectory() as tmp:
         cle = qui + "|" + texte
         voix[cle] = anciennes.get(cle) or enregistrer(qui, texte.lstrip("~"), tmp)
         sortie.write_text(json.dumps({**anciennes, **voix}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        # au cas où la mémoire monterait quand même : on repart à zéro, ce qui est déjà enregistré est gardé
+        if cle not in anciennes and "--tout" not in sys.argv and int(open("/proc/self/statm").read().split()[1]) * os.sysconf("SC_PAGE_SIZE") > 5.5e9:
+            os.execv(sys.executable, [sys.executable, *sys.argv])
 # les bruitages de l'histoire
 for nom in sorted((ici / "bruits").glob("*.mp3")):
     d = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(nom)]))
