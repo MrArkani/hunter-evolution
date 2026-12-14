@@ -1,12 +1,12 @@
 {
-  "version": 27,
-  "taille": 4532639,
-  "sha256": "3256f116008fa52410c3f1287f486c37212fe531479cc7162b8df95eae61359a",
+  "version": 28,
+  "taille": 13232949,
+  "sha256": "8e7590b873f309bc082f49865e876b9c02d25a6144df46f9cf1ec057e82aa6a6",
   "nouveautes": [
-    "Profil du joueur avec ton nom",
-    "Inventaire : casque, torse, bras, jambes",
-    "Coffres d'armure violets, 9 raretés de Novice à Divin",
-    "PV de 100 à 100 000 selon le niveau"
+    "Tous les monstres refaits avec de vrais modèles 3D",
+    "Vraies araignées, ours qui se cabrent, scorpions, loups-garous, zombies",
+    "Nouveau monstre dans la forêt : le grizzly",
+    "Mode difficile beaucoup plus dur"
   ],
   "lanceur": {
     "taille": 225264,

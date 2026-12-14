@@ -226,6 +226,30 @@ espece("drake","dragon","Drake",0x8a3028,0x3a1210,{vole:4.5,modele:"wyvern",r:1.
 espece("garde","brute","Garde mutant",0x5a3a48,0xffb030,{pierre:true});
 espece("cerbere","loup","Cerbère",0x3a1c18,0x160a08,{crete:0xffb030,yeux:0xff5010,ech:1.35,r:1.2,haut:2.4});
 chef("dragon","dragon","Dragon mutant",0x6a1c20,0x24080a,2.8,3.4,7,600);TYPES.dragon.vole=6;TYPES.dragon.modele="rouge";
+espece("grizzly","sanglier","Grizzly",0x6a4a30,0x3a2818,{pv:110,deg:22,vit:3.8,r:1.3,haut:2.1,xp:48});
+/* les vrais modèles 3D (source/monstres/). anime : avec leur propre marche ; bete : os ajoutés pour le jeu.
+   taille : hauteur du modèle ; peau : teinte ; lueur : éclat propre ; genre : façon d'attaquer */
+for(const[id,o]of Object.entries({
+  alpha:{anime:"garou",peau:0xd8c8ff,lueur:0x3a2a4a},
+  yeti:{anime:"yeti",peau:0xdfe6f0,lueur:0x1c1e22},yetiroi:{anime:"yeti",peau:0xaac8f8,lueur:0x243450},
+  gardienpierre:{anime:"golem"},golemlave:{anime:"golem",peau:0xffa070,lueur:0x8a2a08},volcan:{anime:"golem",peau:0xff7a50,lueur:0xa03008},
+  golemcristal:{anime:"golem",peau:0xc8a0ff,lueur:0x4a2080},garde:{anime:"golem",peau:0xd0a080,lueur:0x402010},
+  loup:{bete:"loup",taille:1.45},hyene:{bete:"hyene",taille:1.4,peau:0xe0ff90},loupneige:{bete:"loupblanc",taille:1.45,lueur:0x262a30},
+  chacal:{bete:"chacal",taille:1.3},chienbraise:{bete:"loup",taille:1.45,peau:0xff6838,lueur:0x701400},
+  loupspectre:{bete:"loupblanc",taille:1.45,peau:0x80c8b8,lueur:0x207868},cerbere:{bete:"cerbere",taille:1.8,peau:0xd08878,lueur:0x501808},
+  sanglier:{bete:"sanglier",taille:1.4,genre:"sanglier"},phacochere:{bete:"phacochere",taille:1.4,genre:"sanglier"},
+  ours:{bete:"ourspolaire",taille:1.7,lueur:0x202428,genre:"ours"},grizzly:{bete:"grizzly",taille:2,genre:"ours"},
+  bete:{bete:"grizzly",taille:1.8,peau:0x7a50a8,lueur:0x300848,genre:"ours"},
+  croco:{bete:"croco",taille:.95},crocotitan:{bete:"croco",taille:.95,peau:0x90b080},leviathan:{bete:"croco",taille:.95,peau:0x8870d0,lueur:0x280860},
+  salamandre:{bete:"komodo",taille:.95,peau:0xff8850,lueur:0x701800},
+  araignee:{bete:"tarentule",taille:1},crapaudaraignee:{bete:"araigneeloup",taille:.8,peau:0xc0d890},
+  aracristal:{bete:"tarentule",taille:1.05,peau:0xc0a0ff,lueur:0x502890},reine:{bete:"araigneegeante",taille:1.15,lueur:0x602030},
+  scorpion:{bete:"scorpion",taille:1.6},scorpionroi:{bete:"scorpion",taille:1.6,peau:0xc85040,lueur:0x400800},
+  scorpcristal:{bete:"scorpion",taille:1.6,peau:0xb090ff,lueur:0x402080},rodeur:{bete:"scorpion",taille:1.6,peau:0x7060b0,lueur:0x381060},
+  scarabee:{bete:"scarabee",taille:1.05,peau:0x50a888,lueur:0x04120c},
+  noye:{bete:"zombie",taille:2.4,peau:0x9ac8a8,lueur:0x203828,genre:"zombie"},goule:{bete:"zombiefemme",taille:2.3,genre:"zombie"},
+  demon:{bete:"demon",taille:2.9,peau:0xffc0b0,lueur:0x701818},faucheur:{bete:"faucheur",taille:2.7,lueur:0x1c3830},
+  pharaon:{bete:"pharaon",taille:2.6,lueur:0x403010},corbeau:{bete:"harpie",taille:2.4,peau:0x707088,lueur:0x181828}}))Object.assign(TYPES[id],o);
 /* force des zones : points de vie et dégâts des monstres, points de vie du chef, prix de vente */
 const PV_ZONE=[1,12,26,48,80,130,210,330,520,800],PV_CHEF=[1,7,14,25,42,68,110,170,270,480],VENTE=[1,2.5,5,9,15,24,38,60,95,150];
 const CLE="hunter-evolution-v1";
@@ -263,9 +287,10 @@ try{const d=JSON.parse(localStorage.getItem(CLE));if(d&&d.niv){
 }}catch(e){}
 const niveauMax=()=>Math.min(100,(s.chapitre+1)*10);
 /* vie, dégâts et vitesse des monstres ; expérience et argent gagnés */
-const MODES={facile:{nom:"Facile",detail:"Monstres plus faibles",pv:.65,deg:.5,vit:.9,xp:1,or:1},
-  normal:{nom:"Normal",detail:"Le jeu tel qu'il est",pv:1,deg:1,vit:1,xp:1,or:1},
-  difficile:{nom:"Difficile",detail:"Monstres plus forts, +25 % d'argent et d'expérience",pv:1.6,deg:1.7,vit:1.12,xp:1.25,or:1.25}};
+/* portee : distance où les monstres te repèrent ; delai : temps entre deux attaques ; nombre : monstres autour de toi ; regen : vie qui revient */
+const MODES={facile:{nom:"Facile",detail:"Monstres plus faibles et plus lents",pv:.65,deg:.5,vit:.9,xp:1,or:1,portee:.85,delai:1.3,nombre:22,regen:1.5},
+  normal:{nom:"Normal",detail:"Le jeu tel qu'il est",pv:1,deg:1,vit:1,xp:1,or:1,portee:1,delai:1,nombre:26,regen:1},
+  difficile:{nom:"Difficile",detail:"Sans pitié : ils frappent 3 fois plus fort et te repèrent de loin. +60 % d'argent et d'expérience",pv:2.6,deg:3,vit:1.28,xp:1.6,or:1.6,portee:1.8,delai:.6,nombre:34,regen:.3}};
 const difficulte=()=>MODES[R.mode]||MODES.normal;
 const prixRess=i=>Math.round(RESS[i][1]*VENTE[Math.min(9,s.chapitre)]*difficulte().or);
 /* mode test (F8) : tout est débloqué et rien n'est enregistré, la vraie partie ne bouge pas */
@@ -516,7 +541,7 @@ function gerbe(x,y,z,c,n,force,taillePt){for(let i=0;i<n;i++){const s=halo(c,tai
 
 /* ---------- Décors des différentes zones ---------- */
 const ZONES=[
- {nom:"La forêt abandonnée",court:"Forêt",brume:0xa9aea0,haut:[.30,.45,.62],bas:[.663,.682,.627],soleil:0xffd2a0,ciel:0xb9d0e6,terre:0x3a3424,roche:0xffffff,sol:"foret",decor:"sapins",herbe:0xffffff,monstres:["loup","araignee","sanglier"],chef:"alpha"},
+ {nom:"La forêt abandonnée",court:"Forêt",brume:0xa9aea0,haut:[.30,.45,.62],bas:[.663,.682,.627],soleil:0xffd2a0,ciel:0xb9d0e6,terre:0x3a3424,roche:0xffffff,sol:"foret",decor:"sapins",herbe:0xffffff,monstres:["loup","araignee","sanglier","grizzly"],chef:"alpha"},
  {nom:"Le désert toxique",court:"Désert toxique",brume:0xc4b36a,haut:[.42,.55,.30],bas:[.77,.70,.42],soleil:0xffe39a,ciel:0xe2e8a0,terre:0x8a6a30,roche:0xd89a62,sol:"sable",decor:"cactus",herbe:0xffd27a,flaque:0x8dff3a,bord:true,monstres:["hyene","scorpion","phacochere"],chef:"scorpionroi"},
  {nom:"Les montagnes glacées",court:"Montagnes glacées",brume:0xc3d2e0,haut:[.36,.52,.74],bas:[.76,.83,.88],soleil:0xeaf2ff,ciel:0xdcecff,terre:0x8494aa,roche:0xb9cbe0,sol:"neige",decor:"sapins",meteo:[0xffffff,1.6,.12],bord:true,monstres:["loupneige","yeti","ours"],chef:"yetiroi"},
  {nom:"Le marais maudit",court:"Marais maudit",brume:0x6f8268,haut:[.20,.30,.24],bas:[.44,.51,.40],soleil:0xc8e0a0,ciel:0x9ac09a,terre:0x26301c,roche:0x8aa080,sol:"boue",decor:"morts",herbe:0x9ab070,flaque:0x4a8a50,meteo:[0xb8ff70,-.35,.09],monstres:["croco","crapaudaraignee","noye"],chef:"crocotitan"},
@@ -1287,12 +1312,247 @@ function animerDragon(m,dt,virage){
   }
   d.braise.visible=inspire>.3||jet>0;d.braise.scale.setScalar((.3+.7*Math.max(inspire,jet))*(1+Math.sin(m.anim*40)*.12));
 }
+/* les monstres animés (source/monstres/) : de vrais modèles 3D avec leur squelette, leur marche et leur course */
+const gabarits={};
+function gabarit(nom){
+  if(gabarits[nom])return gabarits[nom];
+  const d=MODELES[nom],o=Uint8Array.from(atob(d.bin),c=>c.charCodeAt(0)).buffer,[n,ni]=new Uint32Array(o,0,2),R_=d.rig;
+  let p=8;const P=Float32Array.from(new Int16Array(o,p,n*3),v=>v/R_.ech);p+=n*6;
+  const U=Float32Array.from(new Uint16Array(o,p,n*2),v=>v/65535);p+=n*4;
+  const I=new Uint16Array(o.slice(p,p+ni*2));p+=ni*2;
+  const si=Uint16Array.from(new Uint8Array(o,p,n*4));p+=n*4;
+  const sw=Float32Array.from(new Uint8Array(o,p,n*4),v=>v/255);
+  const g=new THREE.BufferGeometry();
+  g.setAttribute("position",new THREE.BufferAttribute(P,3));g.setAttribute("uv",new THREE.BufferAttribute(U,2));
+  g.setAttribute("skinIndex",new THREE.BufferAttribute(si,4));g.setAttribute("skinWeight",new THREE.BufferAttribute(sw,4));
+  g.setIndex(new THREE.BufferAttribute(I,1));g.computeVertexNormals();
+  const img=new Image(),tx=new THREE.Texture(img);tx.flipY=false;tx.encoding=THREE.sRGBEncoding;tx.anisotropy=4;img.onload=()=>tx.needsUpdate=true;img.src="data:image/jpeg;base64,"+d.img;
+  /* la marche, la course, et une pose d'attente : le moment de la marche où les pieds sont le plus rapprochés */
+  const clip=(nomClip,a,instant)=>new THREE.AnimationClip(nomClip,instant===undefined?a.d:1,a.p.map(x=>{
+    const taille=x.q==="r"?4:3,Piste=x.q==="r"?THREE.QuaternionKeyframeTrack:THREE.VectorKeyframeTrack;
+    let t=x.t,v=x.v;
+    if(instant!==undefined){let i=0;while(i<t.length-1&&t[i+1]<=instant)i++;v=v.slice(i*taille,(i+1)*taille);t=[0]}
+    return new Piste(R_.os[x.b].n+(x.q==="r"?".quaternion":".position"),t,v)}));
+  const pieds=R_.os.map((q,i)=>/Foot$/.test(q.n)?i:-1).filter(i=>i>=0);
+  const essai=squelette(R_),m0=new THREE.AnimationMixer(essai.racine);m0.clipAction(clip("m",R_.anims.walk)).play();
+  let mieux=1e9,instant=0;
+  for(let t=0;t<R_.anims.walk.d;t+=R_.anims.walk.d/32){
+    m0.setTime(t);essai.racine.updateMatrixWorld(true);
+    const[a,b]=pieds.map(i=>essai.os[i].getWorldPosition(new THREE.Vector3()));
+    const e=a.distanceTo(b);if(e<mieux){mieux=e;instant=t}
+  }
+  return gabarits[nom]={g,tx,R_,clips:{attente:clip("attente",R_.anims.walk,instant),marche:clip("marche",R_.anims.walk),course:clip("course",R_.anims.run)}};
+}
+function squelette(R_){
+  const os=R_.os.map(q=>{const b=new THREE.Bone();b.name=q.n;b.position.fromArray(q.t);b.quaternion.fromArray(q.r);b.scale.fromArray(q.s);return b}),racine=new THREE.Group();
+  R_.os.forEach((q,i)=>(q.p<0?racine:os[q.p]).add(os[i]));
+  return{os,racine};
+}
+const matieres={};
+function fabriquerAnime(g,c,e){
+  const nom=e.anime,T=gabarit(nom),R_=T.R_,{os,racine}=squelette(R_),cle=nom+e.peau+e.lueur;
+  const m=matieres[cle]||(matieres[cle]=new THREE.MeshLambertMaterial({map:T.tx,color:e.peau||0xffffff,emissive:e.lueur||0x333333,emissiveMap:T.tx,skinning:true}));
+  const corps=new THREE.SkinnedMesh(T.g,m);corps.frustumCulled=false;corps.castShadow=true;
+  racine.updateMatrixWorld(true);
+  corps.bind(new THREE.Skeleton(R_.joints.map(i=>os[i]),R_.inv.map(x=>new THREE.Matrix4().fromArray(x))),new THREE.Matrix4());
+  /* à la bonne taille, les pieds posés au sol */
+  const k=e.haut/e.ech/(R_.max[1]-R_.min[1])*(e.carrure||1),dedans=new THREE.Group();
+  dedans.scale.setScalar(k);dedans.position.set(-(R_.min[0]+R_.max[0])/2*k,-R_.min[1]*k,-(R_.min[2]+R_.max[2])/2*k);
+  dedans.add(racine,corps);c.add(dedans);
+  const mixer=new THREE.AnimationMixer(racine),actions={};
+  for(const[q,clip]of Object.entries(T.clips)){actions[q]=mixer.clipAction(clip);actions[q].play();actions[q].setEffectiveWeight(q==="attente"?1:0)}
+  const parNom=x=>os.find(b=>b.name===x);
+  g.userData.anime={mixer,actions,dos:parNom("Spine01"),tete:parNom("Head"),bras:[parNom("RightArm"),parNom("LeftArm")],coudes:[parNom("RightForeArm"),parNom("LeftForeArm")]};
+  mixer.update(Math.random());
+}
+/* tourne un os autour d'un axe du monstre (et non de l'os), en plus de son mouvement */
+const qm=new THREE.Quaternion(),qparent=new THREE.Quaternion(),axe_=new THREE.Vector3();
+function pencher(os,monstre,x,y,z,angle){
+  if(!os||!angle)return;
+  monstre.getWorldQuaternion(qm);os.parent.getWorldQuaternion(qparent);
+  axe_.set(x,y,z).normalize().applyQuaternion(qm).applyQuaternion(qparent.invert());
+  os.quaternion.premultiply(qm.setFromAxisAngle(axe_,angle));os.updateMatrixWorld(true);
+}
+/* oriente un os (vers son enfant) dans une direction donnée en repère du monstre ; « côté » suit le bras */
+const brasA=new THREE.Vector3(),brasB=new THREE.Vector3(),qv=new THREE.Quaternion(),qi=new THREE.Quaternion();
+function viserBras(os,bout,monstre,cote,y,z,poids){
+  if(!os||!bout||poids<.01)return;
+  os.getWorldPosition(brasA);bout.getWorldPosition(brasB).sub(brasA).normalize();
+  monstre.getWorldQuaternion(qm);
+  /* de quel côté du corps est ce bras */
+  monstre.getWorldPosition(brasA);const cx=os.getWorldPosition(axe_).sub(brasA).applyQuaternion(qi.copy(qm).invert()).x;
+  axe_.set(Math.sign(cx)*cote,y,z).normalize().applyQuaternion(qm);
+  qv.setFromUnitVectors(brasB,axe_);qi.identity().slerp(qv,Math.min(1,poids));
+  os.parent.getWorldQuaternion(qparent);
+  os.quaternion.premultiply(qparent).premultiply(qi).premultiply(qparent.invert());os.updateMatrixWorld(true);
+}
+function animerAnime(m,vit,u,a,avantA,reculA,crie){
+  const k=m.allure,r=m.course,act=u.actions;
+  act.attente.setEffectiveWeight(1-k);act.marche.setEffectiveWeight(k*(1-r));act.course.setEffectiveWeight(k*r);
+  /* les pas suivent la vitesse réelle, pour ne pas glisser */
+  act.marche.timeScale=Math.max(.6,Math.min(2,vit/1.6/m.t.ech));act.course.timeScale=Math.max(.7,Math.min(1.7,vit/4.2));
+  u.mixer.update(m.dt);
+  const corps=m.g.children[0];
+  m.g.updateMatrixWorld(true);
+  const souffle=Math.sin(m.anim*2.2);
+  pencher(u.dos,corps,1,0,0,souffle*.03*(1-k)-reculA*.35+avantA*.55-crie*.3);
+  pencher(u.tete,corps,1,0,0,-crie*.45-avantA*.2);
+  /* il lève les bras au-dessus de la tête, puis les abat sur sa proie */
+  u.bras.forEach((bras,i)=>{
+    const coude=u.coudes[i],haut=Math.min(1,reculA*1.6),bas=Math.min(1,avantA*1.3);
+    for(const[os_,bout]of[[bras,coude],[coude,coude&&coude.children[0]]]){
+      viserBras(os_,bout,corps,.45,1,-.1,haut);viserBras(os_,bout,corps,.12,-.15,1,bas);viserBras(os_,bout,corps,.9,.55,.35,crie*.75);
+      /* les zombies marchent les bras tendus vers leur proie */
+      if(m.t.anime==="zombie")viserBras(os_,bout,corps,.18,-.08,1,.85*k*(1-haut)*(1-bas));
+    }
+  });
+  corps.position.z=avantA*.35-reculA*.15;
+}
+/* ---- les modèles immobiles à qui on a donné des os ---- */
+function maillage(d){
+  const o=Uint8Array.from(atob(d.bin),c=>c.charCodeAt(0)).buffer,[n,ni]=new Uint32Array(o,0,2),R_=d.rig;
+  let p=8;const P=Float32Array.from(new Int16Array(o,p,n*3),v=>v/R_.ech);p+=n*6;
+  const U=Float32Array.from(new Uint16Array(o,p,n*2),v=>v/65535);p+=n*4;
+  const I=new Uint16Array(o.slice(p,p+ni*2));p+=ni*2;
+  const si=Uint16Array.from(new Uint8Array(o,p,n*4));p+=n*4;
+  const sw=Float32Array.from(new Uint8Array(o,p,n*4),v=>v/255);
+  const g=new THREE.BufferGeometry();
+  g.setAttribute("position",new THREE.BufferAttribute(P,3));g.setAttribute("uv",new THREE.BufferAttribute(U,2));
+  g.setAttribute("skinIndex",new THREE.BufferAttribute(si,4));g.setAttribute("skinWeight",new THREE.BufferAttribute(sw,4));
+  g.setIndex(new THREE.BufferAttribute(I,1));g.computeVertexNormals();
+  const img=new Image(),tx=new THREE.Texture(img);tx.flipY=false;tx.encoding=THREE.sRGBEncoding;tx.anisotropy=4;img.onload=()=>tx.needsUpdate=true;img.src="data:image/jpeg;base64,"+d.img;
+  return{g,tx,R_};
+}
+const moules={};
+function fabriquerBete(g,c,e){
+  const nom=e.bete;
+  if(!moules[nom]){moules[nom]=maillage(MODELES[nom]);const g_=moules[nom].g;g_.computeBoundingSphere();g_.boundingSphere.radius*=1.6}
+  const T=moules[nom],R_=T.R_,cle=nom+e.peau+e.lueur;
+  const m=matieres[cle]||(matieres[cle]=new THREE.MeshLambertMaterial({map:T.tx,color:e.peau||0xffffff,emissive:e.lueur||0x363636,emissiveMap:T.tx,skinning:true,side:THREE.DoubleSide}));
+  const corps=new THREE.SkinnedMesh(T.g,m);corps.castShadow=true;
+  const os=R_.os.map(q=>{const b=new THREE.Bone();b.name=q[0];return b});
+  R_.os.forEach(([,p,x,y,z],i)=>{const q=p<0?[0,0,0,0,0]:R_.os[p];os[i].position.set(x-q[2],y-q[3],z-q[4]);if(p>=0)os[p].add(os[i])});
+  corps.add(os[0]);corps.updateMatrixWorld(true);corps.bind(new THREE.Skeleton(os));
+  const dedans=new THREE.Group();dedans.scale.setScalar(e.taille);dedans.add(corps);c.add(dedans);
+  g.userData.bete={famille:R_.famille,roles:R_.roles,os,R_,taille:e.taille,dedans};
+}
+/* fait pivoter tout le corps autour d'un point (les hanches pour se cabrer) */
+const pivot_=new THREE.Vector3(),tourne_=new THREE.Vector3();
+function cabrer(u,angle,y,z){
+  const r=u.os[0],q=u.R_.os[0];r.rotation.x=angle;
+  pivot_.set(0,y-q[3],z-q[4]);tourne_.copy(pivot_).applyEuler(r.rotation);
+  r.position.set(q[2],q[3]+pivot_.y-tourne_.y,q[4]+pivot_.z-tourne_.z);
+}
+function animerBete(m,vit,u,avantA,reculA,crie){
+  const{os,roles,famille}=u,k=m.allure,r=m.course,genre=m.t.genre,t=m.anim,corps=m.g.children[0];
+  for(let i=1;i<os.length;i++)os[i].rotation.set(0,0,0);
+  const pas=m.pas*(famille==="insecte"?3:1.55)/Math.max(.8,Math.sqrt(m.t.ech)),souffle=Math.sin(t*(2+r*4)),chasse=m.alerte?1:0;
+  if(famille==="quad"){
+    const hanche=u.R_.os[roles.pattes[2][0]];
+    for(const[haut,bas,avant,cote]of roles.pattes){
+      /* au pas, les pattes en diagonale vont ensemble ; au galop, l'avant puis l'arrière */
+      const marche=pas*2+((avant===1)===(cote>0)?0:Math.PI),galop=pas*1.7+(avant?0:2.4)+(cote>0?0:.35),ph=r>.5?galop:marche;
+      const A=(.42+r*.38)*k*(genre==="ours"?.8:1),leve=Math.max(0,-Math.cos(ph))*k;
+      os[haut].rotation.x=Math.sin(ph)*A;os[bas].rotation.x=leve*(avant?1.1:-.5)*(1+r*.3);
+    }
+    let cabre=0;
+    if(genre==="ours")cabre=-reculA*.95-crie*.75-avantA*.15;
+    else if(genre==="sanglier")cabre=avantA*.1-crie*.15;
+    else cabre=-reculA*.42-crie*.12+avantA*.08;
+    cabrer(u,cabre+Math.sin(pas*3.4)*.07*r,hanche[3],hanche[4]);
+    /* debout, les pattes arrière restent au sol et les griffes avant frappent */
+    for(const[haut,bas,avant,cote]of roles.pattes){
+      if(!avant)os[haut].rotation.x-=cabre;
+      else{const coup=genre==="ours"?(cote>0?1:.75):genre==="sanglier"?0:.8;
+        os[haut].rotation.x+=(-reculA*.9-avantA*1.1-crie*.4)*coup;os[bas].rotation.x+=(reculA*1.2-crie*-.5)*coup;os[haut].rotation.z=cote*(reculA*.25+crie*.2)*coup}
+    }
+    const nuque=os[roles.nuque],tete=os[roles.tete];
+    nuque.rotation.x=chasse*.16+souffle*.03+Math.sin(pas*4)*.05*k;
+    nuque.rotation.y=(1-chasse)*Math.sin(t*.6)*.3*(1-k);
+    if(genre==="sanglier")nuque.rotation.x+=reculA*.55-avantA*.65;
+    else{nuque.rotation.x-=crie*.35+avantA*.15;tete.rotation.x=-crie*.35+reculA*.2+avantA*.25}
+    roles.queue.forEach((q,i)=>{os[q].rotation.y=Math.sin(t*(chasse?6:2)-i*1.1)*(.14+chasse*.12);os[q].rotation.x=r*.25+chasse*.12});
+  }else if(famille==="reptile"){
+    for(const[haut,bas,avant,cote]of roles.pattes){
+      const ph=pas*2.4+((avant===1)===(cote>0)?0:Math.PI);
+      os[haut].rotation.y=-cote*Math.sin(ph)*.5*k;os[haut].rotation.z=cote*Math.max(0,Math.cos(ph))*.32*k;os[bas].rotation.x=Math.sin(ph)*.25*k;
+    }
+    os[0].rotation.x=0;os[0].rotation.y=Math.sin(pas*2.4)*.1*k;
+    os[roles.nuque].rotation.y=-Math.sin(pas*2.4)*.14*k+Math.sin(t*.7)*.12*(1-chasse);
+    os[roles.nuque].rotation.x=-reculA*.45-crie*.4+avantA*.12;os[roles.tete].rotation.x=-reculA*.3-crie*.2+avantA*.3;
+    roles.queue.forEach((q,i)=>{os[q].rotation.y=Math.sin(pas*2.4-1.3*(i+1))*(.22*k+.06)+Math.sin(t*1.4-i)*.06+(avantA-reculA)*.28});
+    corps.position.z=avantA*.7-reculA*.3;
+  }else if(famille==="insecte"){
+    for(const[haut,bas,i,cote]of roles.pattes){
+      const ph=pas*2+((i+(cote>0?0:1))%2)*Math.PI;
+      os[haut].rotation.y=-cote*Math.sin(ph)*.38*k;
+      os[haut].rotation.z=cote*(Math.max(0,Math.cos(ph))*.3*k+Math.sin(t*3+i*2+cote)*.025*(1-k));
+      /* les pattes avant se dressent pour menacer */
+      if(i===0&&!roles.pinces){const menace=reculA+crie*.9;os[haut].rotation.z+=cote*menace*.95;os[haut].rotation.y-=cote*menace*.3;os[bas].rotation.z=-cote*menace*.5;os[haut].rotation.x=avantA*.3}
+    }
+    cabrer(u,(roles.pinces?0:-reculA*.4-crie*.3+avantA*.18)+Math.sin(pas*4)*.02*k,.45,-.3);
+    if(roles.tete)os[roles.tete].rotation.x=Math.sin(t*5)*.04*(1+chasse*2)+reculA*-.3+avantA*.4;
+    if(roles.pinces)for(const[bras,pince,cote]of roles.pinces){
+      os[bras].rotation.y=cote*(reculA*.55+crie*.4-avantA*.35+Math.sin(t*2.2+cote)*.05);os[bras].rotation.x=-reculA*.25-crie*.2;
+      os[pince].rotation.y=cote*(reculA*.4-avantA*.4+Math.sin(t*4+cote)*.06*chasse);
+    }
+    /* le dard s'arme en arrière puis frappe par-dessus la tête */
+    if(roles.queue)roles.queue.forEach((q,i)=>{os[q].rotation.x=-reculA*.2+avantA*.34+Math.sin(t*2.4-i*.8)*.05-crie*.08;os[q].rotation.y=Math.sin(t*1.7-i)*.06});
+    corps.position.z=avantA*.5-reculA*.2;corps.position.y=Math.abs(Math.sin(pas*4))*.03*k;
+  }else{
+    const marche=pas*2,mort_vivant=genre==="zombie",geant=m.t.bete==="demon"||m.t.bete==="pharaon"?1.6:1;
+    for(const[haut,bas,cote]of roles.jambes){
+      const ph=marche+(cote>0?0:Math.PI);
+      os[haut].rotation.x=Math.sin(ph)*(.5+r*.2)*k;os[bas].rotation.x=Math.max(0,-Math.cos(ph))*.9*k;
+    }
+    os[0].rotation.x=0;
+    os[roles.torse].rotation.set((mort_vivant?.16:.05)*chasse+r*.12+(-reculA*.3+avantA*.5-crie*.25)*geant,Math.sin(marche)*.1*k,mort_vivant?Math.sin(marche)*.09*k:0);
+    os[roles.tete].rotation.set(-crie*.4-avantA*.2+Math.sin(t*1.3)*.05,Math.sin(t*.8)*.2*(1-chasse),mort_vivant?.18+Math.sin(t*2.3)*.08:0);
+    if(roles.faux!==undefined){const f=os[roles.faux];f.rotation.set(-reculA*.55+avantA*.7-crie*.3,(reculA-avantA)*.45,Math.sin(t*1.8)*.05)}
+    if(roles.ailes)for(const[a,cote]of roles.ailes){
+      if(m.t.bete==="harpie")os[a].rotation.set(0,-cote*(reculA+crie)*.4,cote*(reculA*1.5+crie*1.2+k*.25*(1+Math.sin(t*14))));
+      else os[a].rotation.y=-cote*(Math.sin(t*2)*.1+crie*.8+reculA*.7-avantA*.4);
+    }
+    corps.position.y=roles.jambes&&roles.jambes.length?Math.abs(Math.cos(marche))*.05*k:(.18+Math.sin(t*2)*.08);
+    corps.position.z=(avantA*.4-reculA*.15)*geant*geant;
+    if(roles.bras.length){
+      m.g.updateMatrixWorld(true);
+      roles.bras.forEach(([haut,bas,bout,cote],i)=>{
+        const h_=Math.min(1,reculA*1.6),b_=Math.min(1,avantA*1.3);
+        os[haut].rotation.x=-Math.sin(marche+(cote>0?0:Math.PI))*.4*k*(mort_vivant?0:1);os[haut].updateMatrixWorld(true);
+        for(const[a,b]of[[os[haut],os[bas]],[os[bas],os[bout]]]){
+          viserBras(a,b,corps,.45,1,-.1,h_);viserBras(a,b,corps,.12,-.15,1,b_);viserBras(a,b,corps,.9,.55,.35,crie*.75);
+          if(mort_vivant)viserBras(a,b,corps,.16,-.06+Math.sin(t*2.6+i*2)*.07,1,.9*chasse*(1-h_)*(1-b_));
+        }
+      });
+    }
+  }
+}
+function mortBete(c,u,dt,corps,tombe,rebond){
+  const{os,roles,famille,taille}=u,large=(u.R_.max[0]-u.R_.min[0])*taille;
+  if(famille==="insecte"){
+    /* il se retourne sur le dos, les pattes repliées */
+    for(const[haut,bas,i,cote]of roles.pattes){os[haut].rotation.set(0,0,-cote*tombe*(.5+Math.sin(c.t*18+i)*Math.max(0,1-c.t*.7)*.3));os[bas].rotation.z=-cote*tombe*.9}
+    corps.rotation.set(0,0,c.cote*(tombe*3.1-rebond));corps.position.set(0,tombe*taille*(famille==="insecte"?.85:.5),0);
+  }else if(famille==="homme"){
+    corps.rotation.set(-tombe*1.52-rebond,0,c.cote*tombe*.12);corps.position.set(0,tombe*.22,0);
+    for(const[haut,,,cote]of roles.bras)os[haut].rotation.z=cote*tombe*1.1;
+  }else{
+    /* il s'effondre sur le flanc */
+    for(const[haut,bas,avant,cote]of roles.pattes){os[haut].rotation.x=(avant?-.5:.45)*tombe;os[bas].rotation.x=(avant?.7:-.3)*tombe}
+    os[roles.nuque].rotation.x=tombe*.35;os[0].rotation.x=0;
+    corps.rotation.set(0,0,c.cote*(tombe*(famille==="reptile"?2.9:1.45)-rebond));
+    corps.position.set(0,tombe*(famille==="reptile"?taille*.8:Math.min(large,taille)*.3),0);
+  }
+}
 function modele(type){
   const e=TYPES[type],forme=e.forme,g=new THREE.Group(),c=new THREE.Group();g.add(c);const pattes=[],ailes=[];
   const oeil=lueurMat(e.yeux||0xffc830),ivoire=mat(0xe8dfc4,null,.4),noir=mat(0x141212,null,.4);
   const yeux=(y,z,ec,r)=>{for(const x of[-ec,ec])piece(c,gBoule,oeil,r,r,r,x,y,z)};
   const cone=(m,x,y,z,r,h,rx,rz)=>{const o=piece(c,gCone,m,r,h,r,x,y,z);o.rotation.set(rx||0,0,rz||0);return o};
   const poil=mat(e.c1,txPoil,1),sombre=mat(e.c2,txPoil,1);
+  if(e.bete){fabriquerBete(g,c,e);g.scale.setScalar(e.ech);g.userData.oeil=oeil;g.userData.pattes=pattes;g.userData.ailes=ailes;return g}
+  if(e.anime){fabriquerAnime(g,c,e);g.scale.setScalar(e.ech);g.userData.oeil=oeil;g.userData.pattes=pattes;g.userData.ailes=ailes;return g}
   if(forme==="loup"){
     piece(c,gFourrure,poil,.36,.42,.55,0,1.02,.3);piece(c,gFourrure,poil,.3,.33,.55,0,1,-.3);piece(c,gFourrure,sombre,.25,.2,.7,0,1.28,0);
     const cou=piece(c,gFourrure,poil,.24,.26,.42,0,1.27,.75);cou.rotation.x=-.6;
@@ -1413,6 +1673,8 @@ function animer(m,vit){
   m.frappe=m.frappe>=0?m.frappe+dt:-1;if(m.frappe>.8)m.frappe=-1;
   m.choc=Math.max(0,(m.choc||0)-dt*5);m.cri=Math.max(0,(m.cri||0)-dt);
   const a=m.frappe>=0?elan(m.frappe):0,avantA=Math.max(0,a),reculA=Math.max(0,-a),crie=m.cri>0?Math.min(1,m.cri*2,(m.duree-m.cri)*4):0;
+  if(u.anime){corps.position.set(0,0,0);corps.rotation.set(0,0,0);animerAnime(m,vit,u.anime,a,avantA,reculA,crie);return}
+  if(u.bete){corps.position.set(0,0,0);corps.rotation.set(0,0,0);corps.scale.set(1,1,1);animerBete(m,vit,u.bete,avantA,reculA,crie);return}
   const souffle=Math.sin(m.anim*(2+r*5));
   corps.position.set(0,0,0);corps.rotation.set(0,0,0);corps.scale.set(1+souffle*.012,1+souffle*.02,1);
   const tete=u.tete,queue=u.queue;
@@ -1480,7 +1742,15 @@ function animer(m,vit){
 function animerMort(c,dt){
   c.t+=dt;const u=c.g.userData,corps=c.g.children[0],k=Math.min(1,c.t*1.7),q=k*k,rebond=c.t>.6&&c.t<.85?Math.sin((c.t-.6)/.25*Math.PI)*.05:0;
   corps.scale.set(1,1,1);
-  if(u.dragon){
+  if(u.bete){mortBete(c,u.bete,dt,corps,Math.max(0,Math.min(1,(c.t-.1)*1.7))**2,rebond)}
+  else if(u.anime){
+    /* il vacille, puis s'écroule de tout son long */
+    const tombe=Math.max(0,Math.min(1,(c.t-.15)*1.6))**2;
+    for(const[q_,x]of Object.entries(u.anime.actions)){x.setEffectiveWeight(q_==="attente"?1:0)}
+    u.anime.mixer.update(dt*.2);c.g.updateMatrixWorld(true);
+    u.anime.bras.forEach((b,i)=>pencher(b,corps,0,0,1,(i?1:-1)*tombe*1.3));pencher(u.anime.tete,corps,1,0,0,-tombe*.5);
+    corps.position.set(0,tombe*.25,0);corps.rotation.set(-tombe*1.5-rebond,0,c.cote*tombe*.12);
+  }else if(u.dragon){
     /* abattu en plein vol : les ailes battent en désordre et se relèvent pendant la chute, puis s'étalent au sol */
     const d=u.dragon,tombe=c.air>0?1:0,k_=Math.min(1,dt*5);
     c.sol=lisse(c.sol||0,tombe?0:1,k_);
@@ -1536,7 +1806,7 @@ function volerDragon(m,dt,d,chasse,sauf){
     nx+=Math.sin(m.cap)*m.v*dt;nz+=Math.cos(m.cap)*m.v*dt;
     if(m.etat==="monte"&&m.temps>1.2)passer(m,"tourne");
     if(chasse&&!sauf&&m.etat==="tourne"){
-      m.attente-=dt*rapide;
+      m.attente-=dt*rapide/difficulte().delai;
       if(m.attente<=0&&d<32){
         if(Math.random()<.35){passer(m,"pique");m.touche=false;m.duree=Math.max(1.6,Math.min(2.8,d*2/pointe));
           const vx=(J.x-m.x)/(d||1),vz=(J.z-m.z)/(d||1);m.p0={x:m.x,y:m.y,z:m.z};m.p2={x:J.x+vx*13,z:J.z+vz*13};cri(m,"attack",.9)}
@@ -1737,14 +2007,14 @@ function ajouter(type,x,z){
 /* le chef apparaît dans la zone la plus avancée, au niveau 10, 20, 30… */
 const chefAttendu=()=>test?!battus.has(s.ici):s.ici===s.chapitre&&s.chapitre<10&&s.niv>=niveauMax();
 function peupler(){
-  const[a1,a2,a3]=zone().monstres;
+  const[a1,a2,a3,a4]=zone().monstres;
   /* ceux qui sont très loin s'en vont, d'autres arrivent autour du chasseur */
   for(const m of monstres.slice())if(!m.boss&&Math.hypot(m.x-J.x,m.z-J.z)>135)retirer(m);
   let n=monstres.filter(m=>!m.boss).length;
-  for(let essai=0;n<26&&essai<80;essai++){
+  for(let essai=0;n<difficulte().nombre&&essai<80;essai++){
     const a=hasard(0,6.283),d=hasard(34,95),x=J.x+Math.cos(a)*d,z=J.z+Math.sin(a)*d;
     if(Math.hypot(x,z)<BASE+12||Math.hypot(x,z)>RAYON-6||relief(x,z)<EAU||Math.hypot(x-GROTTE.x,z-GROTTE.z)<11)continue;
-    const r=Math.random(),m=ajouter(r<.45?a1:r<.75?a2:a3,x,z);m.y=sol(x,z);m.g.position.y=m.y;n++;
+    const r=Math.random(),m=ajouter(a4&&Math.random()<.12?a4:r<.45?a1:r<.75?a2:a3,x,z);m.y=sol(x,z);m.g.position.y=m.y;n++;
   }
   if(chefAttendu()&&!alpha){alpha=ajouter(zone().chef,ARENE.x,ARENE.z);alpha.y=sol(ARENE.x,ARENE.z);alpha.g.position.y=alpha.y;dire(TYPES[zone().chef].nom+" est apparu dans son arène, au nord !",4)}
 }
@@ -2346,7 +2616,7 @@ contenu.addEventListener("click",e=>{
   const[a,v]=(b.dataset.a||"").split(":");
   if(a==="jouer"){initAudio();if(!s.nom){demanderNom("jouer");return}fermer()}
   else if(a==="nom"){
-    s.nom=$("champNom").value.trim().slice(0,16)||"Chasseur";sauver();
+    s.nom=$("champNom").value.trim().slice(0,16)||"Chasseur";$("champNom").blur();sauver();
     if(v==="jouer")fermer();else if(v==="menu")accueil();else personnage();return}
   else if(a==="renommer"){demanderNom("profil");return}
   else if(a==="profil"){ongletP="profil";personnage();return}
@@ -2499,11 +2769,11 @@ function maj(dt){
   if(J.rech>0){J.rech-=dt;if(J.rech<=0)J.balles=arme().charg}
   if(feu||enfonce("tirer"))tirer();
   const sauf=Math.hypot(J.x,J.z)<BASE;
-  J.vie=Math.min(vieMax(),J.vie+vieMax()*(s.stats.regen*.00027+(sauf?.15:0))*dt);
+  J.vie=Math.min(vieMax(),J.vie+vieMax()*(s.stats.regen*.00027*difficulte().regen+(sauf?.15:0))*dt);
 
   for(const m of monstres){
     m.anim+=dt;m.attaque-=dt;m.dt=dt;
-    const dx=J.x-m.x,dz=J.z-m.z,d=Math.hypot(dx,dz),chasse=!sauf&&(d<(m.t.vole?30:17)||m.colere);
+    const dx=J.x-m.x,dz=J.z-m.z,d=Math.hypot(dx,dz),chasse=!sauf&&(d<(m.t.vole?30:17)*difficulte().portee||m.colere);
     if(m.t.vole){volerDragon(m,dt,d,chasse,sauf);continue}
     let ang=m.g.rotation.y,vit=0;
     if(chasse&&!m.alerte&&d<32){crier(m)}m.alerte=chasse;
@@ -2530,7 +2800,7 @@ function maj(dt){
     m.barre.position.set(m.x,m.y+m.t.haut+.5,m.z);m.barre.quaternion.copy(cam.quaternion);
     const f=Math.max(.001,m.pv/m.max);m.jauge.scale.x=f;m.jauge.position.x=(f-1)/2;
     /* il prend son élan, puis le coup porte : on a le temps de reculer */
-    if(chasse&&d<m.t.r+1.15&&m.attaque<=0){m.attaque=1.3;m.frappe=0;m.porte=false;cri(m,"attack",.8)}
+    if(chasse&&d<m.t.r+1.15&&m.attaque<=0){m.attaque=1.3*difficulte().delai;m.frappe=0;m.porte=false;cri(m,"attack",.8)}
     if(m.frappe>=.4&&!m.porte){m.porte=true;
       if(!sauf&&d<m.t.r+1.5&&J.invu<=0){J.invu=.35;blesser(m.deg,1);degatsFlash=.6;son("blesse",.55)}}
   }
@@ -2568,6 +2838,14 @@ let gardien=null,modeNuit=null;
 const lumGardien=new THREE.PointLight(lin(0x9db8ff),0,13,2);lumGardien.position.set(2.8,3.8,-2.8);lumGardien.visible=false;scene.add(lumGardien);
 /* le Loup alpha du menu : il respire, regarde autour de lui, hurle et gratte le sol */
 function animerGardien(t){
+  if(gardien.userData.anime){
+    /* le loup-garou veille près du feu : il respire, et hurle de temps en temps */
+    const u=gardien.userData.anime,c_=gardien.children[0],cycle=t%12,hurle=cycle>5&&cycle<8.4?Math.min(1,Math.sin((cycle-5)/3.4*Math.PI)*1.7):0;
+    if(hurle>0&&!gardien.userData.crie&&Math.floor(t/12)%2===0)hurlement();gardien.userData.crie=hurle>0;
+    u.mixer.update(1/60);gardien.updateMatrixWorld(true);
+    pencher(u.dos,c_,1,0,0,Math.sin(t*2.2)*.035-hurle*.25);pencher(u.tete,c_,1,0,0,-hurle*.7);
+    u.bras.forEach((b,i)=>pencher(b,c_,0,0,1,(i?1:-1)*hurle*.7));return;
+  }
   const corps=gardien.children[0],tete=gardien.userData.tete,pattes=gardien.userData.pattes;
   const cycle=t%12,fenetre=(a,b)=>cycle>a&&cycle<b?Math.sin((cycle-a)/(b-a)*Math.PI):0;
   const hurle=Math.min(1,fenetre(5,8.4)*1.7),gratte=fenetre(10,11.6);

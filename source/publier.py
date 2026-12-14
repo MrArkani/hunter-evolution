@@ -28,6 +28,9 @@ for f in sorted((src / "sons").glob("*.mp3")):
 remplacer("const ENREGISTREMENTS={}", "const ENREGISTREMENTS=" + json.dumps(cris, separators=(",", ":")))
 # les dragons en 3D aussi
 dragons = {n: {e: base64.b64encode((src / "dragons" / f"{n}.{x}").read_bytes()).decode() for e, x in (("bin", "bin"), ("img", "jpg"))} | {"rig": json.loads((src / "dragons" / f"{n}.ailes.json").read_text())} for n in ("rouge", "wyvern")}
+for n in ("garou", "yeti", "golem", "loup", "hyene", "loupblanc", "chacal", "cerbere", "sanglier", "phacochere", "ourspolaire", "grizzly", "croco", "komodo",
+          "tarentule", "araigneeloup", "araigneegeante", "scorpion", "scarabee", "zombie", "zombiefemme", "demon", "faucheur", "pharaon", "harpie"):
+    dragons[n] = {e: base64.b64encode((src / "monstres" / f"{n}.{x}").read_bytes()).decode() for e, x in (("bin", "bin"), ("img", "jpg"))} | {"rig": json.loads((src / "monstres" / f"{n}.os.json").read_text())}
 remplacer("const MODELES={}", "const MODELES=" + json.dumps(dragons, separators=(",", ":")))
 # bouton « Quitter », propre à l'application
 remplacer('${bouton("aide","Comment jouer")}', '${bouton("aide","Comment jouer")}${bouton("quitter","Quitter le jeu")}')
