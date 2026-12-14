@@ -6,3 +6,5 @@ Ne reconstruire l'installateur (`lanceur/construire.sh`) que si `lanceur/` chang
 
 Version téléphone : même `jeu.html`. La page `mobile/index.html` (branche `gh-pages`, https://mrarkani.github.io/hunter-evolution/) télécharge la dernière version de `main`.
 Ne republier `gh-pages` que si `mobile/` change.
+
+Si un texte parlé change (présentations, saluts, histoire du début), relancer `source/voix/generer.py` (mode d’emploi en tête du fichier) avant de publier.

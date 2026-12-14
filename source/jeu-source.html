@@ -364,6 +364,10 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .invitation .bouton-discord.violet{background:#9146ff}
 /* la première rencontre : le personnage à l'image, sa bulle en bas */
 #panneau.rencontre,.tel #panneau.rencontre:not(.principal):not(.flou){background:linear-gradient(#0000 55%,#000a);backdrop-filter:none;-webkit-backdrop-filter:none;overflow:hidden}
+#parole{position:absolute;z-index:4;transform:translate(-50%,-100%);width:max-content;max-width:min(300px,70vw);background:#fdf6e3;color:#231a10;border:2px solid var(--or);border-radius:16px;padding:7px 14px;text-align:left;box-shadow:0 6px 18px #0009;pointer-events:none}
+#parole::after{content:"";position:absolute;left:50%;bottom:-11px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:var(--or)}
+#parole b{display:block;color:#8a4a12;font-size:13px}#parole p{margin:1px 0;font-size:15px;line-height:1.35;color:#231a10}#parole small{font-size:11px;color:#6b5a45}
+.tel #parole{padding:5px 10px}.tel #parole p{font-size:13px}
 #contenu.rencontre{margin:auto auto 0;width:min(640px,100%);text-align:left;animation:bulle-entre .45s cubic-bezier(.2,1.6,.4,1) both}
 .bulle-pres{position:relative;background:#fdf6e3;color:#231a10;border:3px solid var(--or);border-radius:22px;padding:14px 18px;box-shadow:0 10px 30px #000a}
 .bulle-pres::before{content:"";position:absolute;left:50%;top:-17px;margin-left:-14px;border:14px solid transparent;border-top:0;border-bottom-color:var(--or)}
@@ -376,19 +380,23 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 #jeu.presente #etatJ,#jeu.presente #droite,#jeu.presente #actions,#jeu.presente #viseur,#jeu.presente #lunette,#jeu.presente #tactile,#jeu.presente #message{display:none}
 @media(prefers-reduced-motion:reduce){#contenu.rencontre{animation:none}}
 /* la bande-annonce du premier lancement */
-#intro{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:space-between;text-align:center;color:#fff;font-family:"Teko","Chakra Petch",sans-serif;text-transform:uppercase}
-#intro .bande{position:relative;z-index:2;background:#000;height:10%;min-height:34px}
-#intro .voile{position:absolute;inset:0;background:#000;pointer-events:none;animation:intro-voile 1.1s ease-out both}
-#intro .texte{position:relative;z-index:1;margin-top:auto;padding:8vh 16px 3vh;background:linear-gradient(#0000,#000c);animation:intro-titre 1.2s cubic-bezier(.2,.8,.2,1) both;text-shadow:0 3px 18px #000,0 0 4px #000}
-#intro .texte b{display:block;font-size:clamp(38px,9vmin,96px);line-height:.95;letter-spacing:.05em;color:#f8d477}
-#intro .texte span{display:block;font-family:Inter,sans-serif;text-transform:none;font-size:clamp(14px,2.8vmin,24px);line-height:1.4}
-#intro .passer{position:absolute;z-index:3;top:max(8px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));width:auto;margin:0;padding:6px 16px;background:#000a;color:#fff;border:1px solid #fff6;border-radius:20px;font:600 14px Inter,sans-serif}
-#intro.carte{background:radial-gradient(ellipse at 50% 40%,#2a0f14,#000 70%);justify-content:center;align-items:center;gap:min(2.5vh,18px)}
-#intro.final{justify-content:center;align-items:center;gap:min(2.5vh,18px);background:radial-gradient(ellipse,#000a,#000e)}
+#intro{position:absolute;inset:0;z-index:20;text-align:center;color:#fff;font-family:"Teko","Chakra Petch",sans-serif;text-transform:uppercase;overflow:hidden}
+#intro .bande{position:absolute;left:0;right:0;background:#000;z-index:2}#intro .haut{top:0;height:8%;min-height:30px}
+#intro .bas{bottom:0;min-height:17%;display:flex;align-items:center;justify-content:center;padding:6px max(16px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#iTexte{font-family:Inter,sans-serif;text-transform:none;font-size:clamp(14px,2.9vmin,24px);line-height:1.4;max-width:900px;margin:0;letter-spacing:0}
+#iTexte.narrateur{font-style:italic;color:#e8dcc0}#iTexte b{font-style:normal;margin-right:6px}#iTexte .gaspard{color:#8fd672}#iTexte .marcel{color:#f2c14e}#iTexte .brunhild{color:#ff8a5a}#iTexte .mireille{color:#7ec8ff}
+#iFlash,#iNoir{position:absolute;inset:0;pointer-events:none;opacity:0}#iFlash{background:#fff4dc}#iNoir{background:#000;opacity:1;z-index:1}
+#iTitre{position:absolute;left:0;right:0;top:38%;z-index:2;opacity:0;transition:opacity .8s;pointer-events:none}#iTitre.visible{opacity:1}
+#iTitre b{font-size:clamp(34px,9vmin,90px);letter-spacing:.08em;color:#f8d477;text-shadow:0 3px 18px #000,0 0 4px #000}
+#iSac{position:absolute;z-index:2;right:max(12px,env(safe-area-inset-right,0px));top:14%;background:#0a0814e6;border:2px solid #f8d477;border-radius:14px;padding:8px 14px;text-align:left;font-family:Inter,sans-serif;text-transform:none;font-size:clamp(11px,2.4vmin,16px);opacity:0;transform:translateX(30px);transition:.6s}
+#iSac.visible{opacity:1;transform:none}#iSac b{color:#f8d477}#iSac ul{list-style:none;margin:4px 0 0;padding:0}#iSac li{display:flex;align-items:center;gap:8px;line-height:1.7}#iSac i{width:10px;height:10px;border-radius:3px}#iSac .inconnu{color:#777f92}
+#intro .passer{position:absolute;z-index:3;top:max(8px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));width:auto;margin:0;padding:6px 16px;background:#000a;color:#fff;border:1px solid #ffffff55}
+#intro.carte,#intro.final{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:min(2.5vh,18px)}
+#intro.carte{background:radial-gradient(ellipse at 50% 40%,#2a0f14,#000 70%)}#intro.final{background:radial-gradient(ellipse,#000a,#000e)}
 #intro.carte img,#intro.final img{width:min(44vh,340px,70vw);mask-image:radial-gradient(ellipse,#000 58%,transparent 73%);animation:intro-titre 1.4s both}
-#intro p{margin:0;font-size:clamp(18px,3.6vmin,28px);letter-spacing:.2em;color:#dbe4ee}
+#intro p#iTexte{font-size:clamp(14px,2.9vmin,24px);letter-spacing:0;color:#fff}#intro p#iTexte.narrateur{color:#e8dcc0}
+#intro.carte p,#intro.final p{margin:0;font-size:clamp(18px,3.6vmin,28px);letter-spacing:.2em;color:#dbe4ee}
 #intro.carte button:not(.passer),#intro.final button{width:auto;margin:0;padding:12px 30px;font:700 18px "Chakra Petch",sans-serif}
-@keyframes intro-voile{from{opacity:1}to{opacity:0}}
 @keyframes intro-titre{from{opacity:0;transform:translateY(30px) scale(1.12)}}
 .signature{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 #contenu.journal{box-sizing:border-box;width:min(760px,100%);height:min(690px,100%);gap:10px;background:linear-gradient(145deg,#19362ff7,#0a1616fa);border:1px solid #c0e0ca47;border-radius:16px;padding:clamp(10px,2vw,22px);box-shadow:0 12px 64px #0008;overflow:auto}
@@ -2371,7 +2379,7 @@ let salut=0,presDeGaspard=false;
 function animerMarchand(dt){
   const t=performance.now()/1000,dx=J.x-gaspard.position.x,dz=J.z-gaspard.position.z,d=Math.hypot(dx,dz);
   const pres=d<7&&!auMenu;
-  if(pres&&!presDeGaspard){salut=2.4;dire("Gaspard : « Salut, chasseur ! Montre-moi ton butin. »",3);parlerVoix("Salut, chasseur ! Montre-moi ton butin.","gaspard")}
+  if(pres&&!presDeGaspard){salut=2.4;saluer("gaspard","Salut, chasseur ! Montre-moi ton butin.")}
   presDeGaspard=d<(presDeGaspard?9:7)&&!auMenu;
   /* il respire et suit le chasseur du regard */
   buste.scale.z=1+Math.sin(t*2)*.012;buste.rotation.z=Math.sin(t*.7)*.012;
@@ -2729,7 +2737,8 @@ function jouerMusique(){
 }
 /* quelle musique, et le crépitement du feu selon la distance */
 function reglerAmbiance(){
-  if(auMenu)ambianceSon=intro&&intro.plan>=0?"boss":"menu";
+  if(intro&&intro.plan>=0)ambianceSon=intro.musique;
+  else if(auMenu)ambianceSon="menu";
   else{
     let proche=false,boss=false;
     for(const m of monstres){const d=Math.hypot(m.x-J.x,m.z-J.z);if(m.boss&&d<30)boss=true;else if(d<15||(m.colere&&d<28))proche=true}
@@ -2752,32 +2761,56 @@ addEventListener("message",e=>{if(e.data&&typeof e.data.muet==="boolean"){muet=e
 
 function dire(t,d=1.5){$("message").textContent=t;tMsg=d}
 
-/* ---------- La voix des personnages : la synthèse vocale de l'appareil, toujours en français ----------
-   h = hauteur, v = vitesse ; « femme » sert à choisir une voix quand l'appareil en a plusieurs. */
-const TIMBRES={gaspard:{h:.85,v:1},brunhild:{h:.95,v:1,femme:true},mireille:{h:1.2,v:1.05,femme:true},marcel:{h:.65,v:.9},narrateur:{h:.6,v:.92}};
-const synthese=window.speechSynthesis||null;
-function voixFrancaise(femme){
-  const fr=synthese.getVoices().filter(v=>/^fr/i.test(v.lang));
-  const genre=femme?/hortense|julie|am[eé]lie|marie|audrey|aurelie|denise|female|femme/i:/paul|thomas|claude|henri|nicolas|daniel|\bmale|homme/i;
-  const note=v=>(genre.test(v.name)?4:0)+(/fr[-_]FR/i.test(v.lang)?2:0)+(v.localService?1:0);
-  return fr.sort((a,b)=>note(b)-note(a))[0]||null;
+/* Les voix sont enregistrées (voir source/voix) : une par personnage, les mêmes sur tous les appareils.
+   Une réplique qui dépend de la partie (prix, noms) n'est pas enregistrée : le personnage lance alors une petite réaction. */
+const REPLIQUES={},clips={};
+let voixSource=null,voixJeton=0,gVoix=null;
+function decoder(cle){
+  if(!ac||!REPLIQUES[cle])return Promise.resolve(null);
+  return clips[cle]||(clips[cle]=new Promise(ok=>{const b=atob(REPLIQUES[cle][1]),o=new Uint8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b.charCodeAt(i);ac.decodeAudioData(o.buffer,ok,()=>ok(null))}));
 }
-function taire(){if(synthese)synthese.cancel()}
+function jouerClip(cle,volume){
+  if(!gVoix){gVoix=ac.createGain();gVoix.connect(ac.destination)}
+  return decoder(cle).then(t=>{if(!t)return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=t;g.gain.value=volume;s.connect(g).connect(gVoix);s.start();return s});
+}
+function taire(){voixJeton++;if(voixSource){try{voixSource.stop()}catch(e){}voixSource=null}}
 function parlerVoix(texte,pnj){
-  if(!synthese||!R.voix||muet||!R.general)return;
-  const t=String(texte).replace(/^[^«]*«\s*|\s*»\s*$/g,"").replace(/[«»]/g,"").replace(/\bniv\./g,"niveau").replace(/\bXP\b/g,"points d'expérience").replace(/(\d)\s*\$/g,"$1 dollars").trim();
-  const voix=voixFrancaise(TIMBRES[pnj].femme);
-  /* des voix installées mais aucune française : mieux vaut se taire que parler avec un accent */
-  if(!t||(!voix&&synthese.getVoices().length))return;
-  const u=new SpeechSynthesisUtterance(t),T=TIMBRES[pnj];
-  u.lang="fr-FR";if(voix)u.voice=voix;u.pitch=T.h;u.rate=T.v;u.volume=Math.min(1,R.general);
-  synthese.cancel();synthese.speak(u);
+  taire();
+  if(!ac||!R.voix||muet||!R.general)return;
+  const t=String(texte).replace(/^(?:Gaspard|Brunhild|Mireille|Marcel) : « (.*) »$/,"$1");
+  let cle=pnj+"|"+t;
+  if(!REPLIQUES[cle]){const l=Object.keys(REPLIQUES).filter(k=>k.startsWith(pnj+"|~"));cle=l[Math.random()*l.length|0]}
+  if(!cle)return;
+  const jeton=voixJeton;
+  jouerClip(cle,Math.min(1.5,R.general*1.25)).then(s=>{if(!s)return;if(jeton!==voixJeton){s.stop();return}voixSource=s});
 }
-if(synthese){
-  synthese.getVoices(); /* la liste se charge en arrière-plan */
-  /* iPhone : la voix n'est autorisée qu'après un premier toucher */
-  addEventListener("pointerup",()=>synthese.speak(new SpeechSynthesisUtterance("")),{once:true});
-  addEventListener("pagehide",taire);
+addEventListener("pagehide",taire);
+
+/* La bulle de salut reste au-dessus du personnage tant qu'on est près de lui */
+let parole=null;
+const paroleEl=document.createElement("div");paroleEl.id="parole";paroleEl.hidden=true;$("jeu").appendChild(paroleEl);
+function saluer(pnj,texte){
+  const t=texte.replace(/^[^«]*« (.*) »$/,"$1");
+  parole={pnj,dedans};
+  paroleEl.innerHTML=`<b>${PNJ[pnj].nom}</b><p>${t}</p><small>${MOBILE?"Touche « Parler »":"T pour parler"}</small>`;
+  parlerVoix(t,pnj);
+}
+const posParole=new THREE.Vector3();
+function placerParole(){
+  if(!parole){paroleEl.hidden=true;return}
+  const P=parole,o=P.pnj==="marcel"?marcel:gaspard;
+  if(P.dedans!==dedans){parole=null;paroleEl.hidden=true;return}
+  if(!dedans&&Math.hypot(J.x-o.position.x,J.z-o.position.z)>8){parole=null;paroleEl.hidden=true;return}
+  if(enPause||auMenu||intro){paroleEl.hidden=true;return}
+  let cible=o,c=cam;
+  if(dedans){cible=salles[dedans].perso;c=salles[dedans].cam}
+  posParole.set(cible.position.x,cible.position.y+2.45,cible.position.z);
+  c.updateMatrixWorld();posParole.project(c);
+  if(posParole.z>1){paroleEl.hidden=true;return}
+  paroleEl.hidden=false;
+  const w=$("jeu").clientWidth,hh=$("jeu").clientHeight,l=paroleEl.offsetWidth/2,ht=paroleEl.offsetHeight;
+  paroleEl.style.left=Math.max(l+8,Math.min(w-l-8,(posParole.x+1)/2*w))+"px";
+  paroleEl.style.top=Math.max(ht+56,Math.min(hh*.62,(1-posParole.y)/2*hh))+"px";
 }
 
 /* ---------- Tir ---------- */
@@ -4892,7 +4925,7 @@ function entrer(id){
   if(dedans)return;
   dehorsAvant={x:J.x,z:J.z};dedans=id;pieds={x:0,z:2.7};J.yaw=Math.PI;J.pitch=-.04;feu=false;
   const S=salles[id]||fabriquerSalle(id);habillerMannequins(S);
-  $("jeu").classList.add("dedans");$("bMarchand").hidden=true;renvoyerCompagnon();son("chargeurEntre",.4);dire(PNJ[LIEUX[id].pnj].salut,3);parlerVoix(PNJ[LIEUX[id].pnj].salut,LIEUX[id].pnj);boutonsLieu();
+  $("jeu").classList.add("dedans");$("bMarchand").hidden=true;renvoyerCompagnon();son("chargeurEntre",.4);saluer(LIEUX[id].pnj,PNJ[LIEUX[id].pnj].salut);boutonsLieu();
 }
 function sortir(){
   if(!dedans)return;
@@ -5143,97 +5176,271 @@ const presMarcel=()=>Math.hypot(J.x-5.9,J.z-7.6)<4.5;
 let marcelVu=false;
 function animerVillageois(){
   const pres=presMarcel()&&!auMenu,t=performance.now()/1000,u=marcel.userData;
-  if(pres&&!marcelVu){dire(PNJ.marcel.salut,3);parlerVoix(PNJ.marcel.salut,"marcel")}marcelVu=pres||marcelVu&&Math.hypot(J.x-5.9,J.z-7.6)<8;
+  if(pres&&!marcelVu){saluer("marcel",PNJ.marcel.salut)}marcelVu=pres||marcelVu&&Math.hypot(J.x-5.9,J.z-7.6)<8;
   u.buste.scale.z=1+Math.sin(t*1.8)*.015;
   let a=Math.atan2(J.x-5.9,J.z-7.6)-marcel.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));
   u.tete.rotation.y+=((pres?Math.max(-1,Math.min(1,a)):Math.sin(t*.4)*.3)-u.tete.rotation.y)*.08;
 }
 
-/* ---------- La bande-annonce : au premier lancement, les terres et leurs chefs, façon grande extension ----------
-   Tout est filmé en direct dans le jeu. Rien de la partie n'est modifié. */
+/* ---------- L'histoire du début : une cinématique jouée en direct dans le jeu ----------
+   Rien de la partie n'est modifié : acteurs, monstres et décors sont retirés à la fin. */
 const CLE_INTRO="hunter-intro";
-const PLANS=[
-  {zone:0,duree:5.5,nuit:true,titre:"Un village",sous:"Il fut un temps où notre village vivait en paix."},
-  {zone:0,duree:5.5,chef:"alpha",suite:["loup","loup"],titre:"La forêt abandonnée",sous:"Puis, une nuit, les bêtes sont sorties de la forêt."},
-  {zone:1,duree:4.8,chef:"scorpionroi",suite:["scorpion","hyene"],titre:"Le désert toxique",sous:"Le poison a rongé les sables."},
-  {zone:2,duree:4.8,chef:"yetiroi",suite:["loupneige","ours"],titre:"Les montagnes glacées",sous:"Des géants se sont réveillés sous la neige."},
-  {zone:4,duree:4.8,chef:"volcan",suite:["chienbraise","golemlave"],titre:"Les terres volcaniques",sous:"La terre elle-même s'est mise à brûler."},
-  {zone:7,duree:4.8,chef:"faucheur",suite:["goule","loupspectre"],titre:"La ville fantôme",sous:"Les morts ne dorment plus."},
-  {zone:9,duree:6.5,chef:"dragon",suite:["drake","cerbere"],titre:"La citadelle du dragon",sous:"Et tout au bout du chemin, le Dragon attend."},
-  {zone:0,duree:4.8,nuit:true,titre:"À toi de jouer",sous:"Dix terres à reconquérir. Lève-toi, chasseur !"}
+const HISTOIRE=[
+ {decor:"soir",zone:0,nuit:true,musique:"menu",avant:3.5,apres:.6,repliques:[
+  ["narrateur","C'était un soir comme les autres. Il faisait doux, et personne n'avait envie d'aller se coucher."],
+  ["gaspard","Trois peaux pour une lanterne neuve ? Marcel, tu vas me ruiner."],
+  ["marcel","Toi, ruiné ? Le jour où ça arrive, j'offre la tournée."],
+  ["mireille","Chut. Taisez-vous deux secondes. Vous entendez ?"],
+  ["gaspard","Entendre quoi ? Il n'y a rien."],
+  ["mireille","Justement. Les oiseaux se sont tus."],
+  ["brunhild","Là-haut. Regardez là-haut !"]]},
+ {decor:"chute",zone:0,nuit:true,musique:"calme",avant:2.6,apres:5.5,repliques:[
+  ["gaspard","C'est quoi, ce machin ?!"],
+  ["marcel","À terre ! Tout le monde à terre !"]]},
+ {decor:"cratere",zone:0,nuit:true,musique:"boss",avant:2.5,apres:1.2,repliques:[
+  ["narrateur","La pierre tombée du ciel ne s'est pas arrêtée au sol. Elle a percé la roche, loin, très loin en dessous."],
+  ["narrateur","Là où dormaient des choses que personne n'aurait dû réveiller."]]},
+ {decor:"terre",zone:0,nuit:true,musique:"boss",titre:"Trois nuits plus tard",avant:3.4,apres:2,repliques:[
+  ["brunhild","Ça bouge. Ça bouge sous mes pieds !"],
+  ["mireille","Ils sortent de terre ! Il y en a partout !"],
+  ["gaspard","Fermez les portes ! Vite !"],
+  ["brunhild","Les portes ? Ils passent par-dessous, tes portes !"],
+  ["marcel","Au feu ! Ils ont peur du feu ! Restez près du feu !"]]},
+ {decor:"terres",zone:1,chef:"scorpionroi",suite:["scorpion","hyene"],musique:"boss",avant:1,apres:.8,repliques:[
+  ["narrateur","En une saison, ils ont tout pris. Au sud, les sables se sont empoisonnés."]]},
+ {decor:"terres",zone:2,chef:"yetiroi",suite:["loupneige","ours"],musique:"boss",avant:.6,apres:.8,repliques:[
+  ["narrateur","Au nord, quelque chose de très grand s'est levé sous la neige."]]},
+ {decor:"terres",zone:4,chef:"volcan",suite:["chienbraise","golemlave"],musique:"boss",avant:.6,apres:1,repliques:[
+  ["narrateur","Et à l'est, la terre elle-même s'est mise à brûler."]]},
+ {decor:"matin",zone:0,musique:"menu",titre:"Au village",avant:3,apres:.6,repliques:[
+  ["marcel","J'ai chassé quarante ans. Des bêtes comme ça, je n'en avais jamais vu."],
+  ["gaspard","Alors on fait quoi ? On attend qu'elles reviennent ?"],
+  ["marcel","Non. Il nous faut quelqu'un qui aille les chercher chez elles."],
+  ["marcel","Toi. Oui, toi. Approche. Tu sais tenir une arme ?"],
+  ["marcel","Non ? Eh bien, tu vas apprendre vite."]]},
+ {decor:"armes",zone:0,musique:"menu",avant:1.2,apres:.8,repliques:[
+  ["gaspard","Tiens. C'est le vieux pistolet de Marcel. Il ne paye pas de mine, mais il tire droit."],
+  ["gaspard","Rapporte-moi ce que tu trouves sur ces bestioles, et je te sortirai du plus gros calibre."]]},
+ {decor:"armure",zone:0,musique:"menu",avant:.8,apres:.6,repliques:[
+  ["brunhild","Et quand ton armure craquera, parce qu'elle craquera, tu viens me voir."],
+  ["mireille","J'ai deux ou trois pièces qui t'iraient bien. Reviens vivant, et on en parlera."]]},
+ {decor:"allie",zone:0,nuit:true,musique:"calme",avant:1,apres:1.4,repliques:[
+  ["marcel","On raconte que certains chasseurs arrivent à appeler des alliés. Moi, je n'ai jamais réussi. Toi, peut-être."]]},
+ {decor:"citadelle",zone:9,chef:"dragon",suite:[],nuit:true,musique:"boss",avant:2.5,apres:4.5,repliques:[
+  ["narrateur","La nuit de la chute, au fond de la citadelle, une chose n'a pas eu besoin qu'on la réveille."],
+  ["narrateur","Elle ne dormait pas. Elle attendait."]]},
+ {decor:"depart",zone:0,musique:"menu",avant:1.4,apres:2.5,repliques:[
+  ["marcel","Debout, chasseur. C'est à toi, maintenant."]]}
 ];
+const NOMS_HISTOIRE={narrateur:"",gaspard:"Gaspard",marcel:"Marcel",brunhild:"Brunhild",mireille:"Mireille"};
 let intro=null;
 function ouvrirIntro(){
   if(intro)return;
-  quitterPresentation();
-  intro={plan:-1,t:0,bêtes:[],avant:{x:J.x,z:J.z,yaw:J.yaw},el:document.createElement("div")};
+  quitterPresentation();parole=null;initAudio();
+  intro={plan:-1,t:0,musique:"menu",avant:{x:J.x,z:J.z,yaw:J.yaw,pitch:J.pitch},el:document.createElement("div"),acteurs:{},objets:[],betes:[],deplaces:[],bruits:[]};
   intro.el.id="intro";$("jeu").appendChild(intro.el);$("jeu").classList.add("presente");panneau.hidden=true;
   intro.el.className="carte";
-  intro.el.innerHTML=`<img src="${logoJeu}" alt="Hunter Evolution"><p>Monte le son</p><button type="button" class="go" data-i="voir">▶ Découvrir le jeu</button><button type="button" class="passer" data-i="fin">Passer</button>`;
-  intro.el.onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;initAudio();if(b.dataset.i==="voir")planSuivant();else finirIntro()};
+  intro.el.innerHTML=`<img src="${logoJeu}" alt="Hunter Evolution"><p>Monte le son</p><button type="button" class="go" data-i="voir">▶ Voir l'histoire</button><button type="button" class="passer" data-i="fin">Passer</button>`;
+  intro.el.onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;initAudio();if(b.dataset.i==="voir")commencerHistoire();else finirIntro()};
 }
-function viderIntro(){for(const m of intro.bêtes)retirer(m);intro.bêtes=[]}
+function commencerHistoire(){
+  if(!intro||intro.plan>=0||intro.charge)return;
+  intro.charge=true;initAudio();intro.loin=cam.far;cam.far=420;cam.updateProjectionMatrix(); /* la météorite arrive de très haut */
+  for(const m of monstres.slice())retirer(m);
+  intro.el.className="";
+  intro.el.innerHTML=`<div class="bande haut"></div><div id="iFlash"></div><div id="iNoir"></div><div id="iTitre"></div><div id="iSac" hidden></div><div class="bande bas"><p id="iTexte" aria-live="polite"></p></div><button type="button" class="passer" data-i="fin">Passer ⏭</button>`;
+  if(gMusique)gMusique.gain.value*=.4;
+  const actuel=intro;
+  /* les voix sont décodées avant de commencer, pour qu'elles tombent juste */
+  const attente=Promise.all(Object.keys(REPLIQUES).filter(k=>k.startsWith("bruit|")||HISTOIRE.some(P=>P.repliques.some(([q,t])=>k===q+"|"+t))).map(decoder));
+  Promise.race([attente,new Promise(ok=>setTimeout(ok,6000))]).then(()=>{if(intro===actuel)planSuivant()});
+}
+const dureeReplique=(q,t)=>(REPLIQUES[q+"|"+t]?REPLIQUES[q+"|"+t][0]:1.2+t.length*.062)+.45;
+function bruitage(nom,volume=1){const actuel=intro;if(!muet&&R.general)jouerClip("bruit|"+nom,volume*R.general).then(s=>{if(!s)return;if(intro===actuel)actuel.bruits.push(s);else s.stop()})}
+function viderScene(){
+  for(const m of intro.betes)retirer(m);intro.betes=[];
+  for(const o of intro.objets){o.parent&&o.parent.remove(o)}intro.objets=[];
+  for(const[o,p,r]of intro.deplaces){o.position.copy(p);o.rotation.y=r}intro.deplaces=[];
+  intro.acteurs={};
+}
+function acteur(nom,x,z,yaw){
+  let o;
+  if(nom==="gaspard"||nom==="marcel"){o=nom==="gaspard"?gaspard:marcel;intro.deplaces.push([o,o.position.clone(),o.rotation.y])}
+  else{o=personne(nom==="brunhild"?{peau:0xc08a62,habit:0x5a3428,tablier:0x6a4a30,cheveux:0xb8451c,tresse:1}:{peau:0xe0b48c,habit:0x2f5a78,tablier:0xe8dcc0,cheveux:0x6a6a74,chignon:1});scene.add(o);intro.objets.push(o)}
+  o.position.set(x,sol(x,z),z);o.rotation.y=yaw;intro.acteurs[nom]=o;return o;
+}
+/* les quatre du village, derrière le feu, face à nous */
+function troupe(){acteur("gaspard",1.9,-3.9,.45);acteur("mireille",3.3,-4.7,.15);acteur("brunhild",4.9,-4.6,-.15);acteur("marcel",6.2,-3.7,-.5)}
+function objet(o,x,y,z){o.position.set(x,y,z);scene.add(o);intro.objets.push(o);return o}
+function boule(c,t,additif=true){const s=halo(c,t,additif);s.material.fog=false;return s}
+function bete(type,x,z){const m=ajouter(type,x,z);m.y=sol(x,z);m.anim=hasard(0,6);m.sens=1;m.etat="vise";m.temps=0;m.avance=0;m.g.position.set(x,m.y,z);m.barre.visible=false;intro.betes.push(m);return m}
+function cratereDe(S){
+  const x=ARENE.x,z=ARENE.z,y=sol(x,z),g=new THREE.Group(),roche=mat(0x6a4a3a,txRoche),vert=lueurMat(0x8dff6a);
+  for(let i=0;i<22;i++){const a=i/22*6.283,d=4.6+(i%3)*.5,h=.7+(i*7%5)*.28,o=piece(g,gBoite,roche,1.3,h*1.5,.9,Math.cos(a)*d,.15,Math.sin(a)*d);o.rotation.set(Math.sin(i)*.7,-a,Math.cos(i*3)*.7)}
+  S.coeur=piece(g,gBoule,vert,1.25,1,1.2,0,.55,0);
+  for(let i=0;i<9;i++){const a=i/9*6.283+.3,l=4+(i*5%4)*1.3;const f=piece(g,gBoite,vert,.14,.05,l,Math.sin(a)*(1+l/2),.08,Math.cos(a)*(1+l/2));f.rotation.y=a}
+  S.halos=[];for(let i=0;i<26;i++){const h=boule(i%3?0x7dff5a:0xb070ff,hasard(.5,1.6));h.userData.p=Math.random();g.add(h);S.halos.push(h)}
+  const l=new THREE.PointLight(0x8dff6a,3,26,1.5);l.position.set(0,2,0);g.add(l);
+  objet(g,x,y,z);
+}
+/* chaque décor : ce qu'on met en place, et comment on filme le plan large */
+const DECORS={
+ soir:{mise(S){troupe();bruitage("nuit",.9);S.nuit=0},
+   anime(S){if(S.t>9&&S.nuit===0){S.nuit=1;bruitage("nuit",.6)}},
+   camera(S,k){return{p:[4.6-k*1.2,3.3-k*1.5,6.5-k*5],v:[4,1.5,-3.6]}}},
+ chute:{mise(S){troupe();const g=new THREE.Group();S.meteore=g;g.add(boule(0xfff2c0,14),boule(0xff7a20,34));const coeur=piece(g,gBoule,lueurMat(0xffe0a0),2.4,2.4,2.4,0,0,0);coeur.material.fog=false;objet(g,0,-50,0);
+     S.queue=[];for(let i=0;i<46;i++){const h=boule(i<14?0xffd060:i<30?0xff6a20:0x6a4a60,9*(1-i/52));objet(h,0,-50,0);S.queue.push(h)}
+     S.impact=dureeScene(S)-5.2;S.sifflement=false},
+   anime(S){
+     const vol=S.impact-.3,k=Math.min(1,Math.max(0,(S.t-.4)/vol)),pos=q=>[95-100*q,112-108*q*q,-210+95*q];
+     if(!S.sifflement&&S.t>S.impact-5){S.sifflement=true;bruitage("chute",.9)}
+     const e=k*k*.45+k*.55;
+     S.meteore.position.set(...pos(e));S.meteore.visible=S.t<S.impact;
+     S.queue.forEach((h,i)=>{const q=e-(i+1)*.006;h.visible=S.t<S.impact&&q>0;h.position.set(...pos(Math.max(0,q)));h.material.opacity=1-i/48});
+     if(S.t>=S.impact&&!S.boum){S.boum=true;bruitage("impact",1.2);
+       S.colonne=[];for(let i=0;i<110;i++){const h=boule(i%4?0xff8030:0xfff0c0,hasard(8,20));objet(h,-5,0,-115);h.userData={a:Math.random()*6.283,d:Math.random(),v:Math.random()};S.colonne.push(h)}
+       const a=new THREE.Mesh(new THREE.TorusGeometry(1,.06,8,64),new THREE.MeshBasicMaterial({color:0xffc080,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));a.rotation.x=Math.PI/2;S.onde=objet(a,-5,2.5,-115)}
+     if(S.boum){const d=S.t-S.impact;
+       S.colonne.forEach(h=>{const u=h.userData,r=u.d*(6+d*4)*(u.v>.7?2.6:1);h.position.set(-5+Math.cos(u.a)*r,2+u.v*Math.min(46,d*26),-115+Math.sin(u.a)*r);h.material.opacity=Math.max(0,1-Math.max(0,d-1.5)/6)});
+       S.onde.scale.setScalar(1+d*42);S.onde.material.opacity=Math.max(0,1-d/3);
+       S.flash=Math.max(0,1-d/1.1);S.secousse=Math.max(0,.55-d*.14)}},
+   camera(S,k){
+     const d=S.t-S.impact,q=Math.min(1,Math.max(0,(S.t-.4)/(S.impact-.3))),m=S.meteore.position;
+     if(S.boum)return{p:[5,2.6+Math.min(5,d*1.6),6+d*.4],v:[-3,13,-70]};
+     return{p:[5,2.2,5.5],v:[4+(m.x-4)*.8,8+(Math.max(2,m.y)-8)*.8,-60+(m.z+60)*.8]}}},
+ cratere:{mise(S){cratereDe(S);bruitage("grondement",.7)},
+   anime(S){S.coeur.scale.setScalar(1+Math.sin(S.t*3)*.07);for(const h of S.halos){const q=(S.t*.22+h.userData.p)%1,a=h.userData.p*44;h.position.set(Math.sin(a)*(.6+q*2.4),.6+q*7,Math.cos(a*1.3)*(.6+q*2.4));h.material.opacity=1-q}},
+   camera(S,k){const a=-.5+k*1.1,d=15-k*6,y=sol(ARENE.x,ARENE.z);return{p:[ARENE.x+Math.sin(a)*d,y+7-k*3.4,ARENE.z+Math.cos(a)*d],v:[ARENE.x,y+1,ARENE.z]}}},
+ terre:{mise(S){troupe();S.sorties=[];bruitage("grondement",.9);
+     const lieux=[["loup",-1.5,-9],["sanglier",4.5,-10],["loup",9,-8],["araignee",11.5,-3],["loup",-3.5,-6],["sanglier",2,-12],["loup",7,-12.5]];
+     lieux.forEach(([type,x,z],i)=>{const t=TYPES[type]?type:zone().monstres[0],m=bete(t,x,z);S.sorties.push({m,x,z,debut:.6+i*.75,v:0});
+       const f=new THREE.Group();for(let j=0;j<6;j++){const c=piece(f,gBoite,lueurMat(0x8dff6a),.1,.04,1.6+j%3*.5,Math.sin(j*1.05)*.8,0,Math.cos(j*1.05)*.8);c.rotation.y=j*1.05}objet(f,x,sol(x,z)+.06,z);S.sorties[i].f=f});
+     S.poussiere=[];for(let i=0;i<70;i++){const h=boule(0x8a7050,hasard(.7,1.7),false);objet(h,0,-20,0);h.userData={s:i%7,p:Math.random()};S.poussiere.push(h)}},
+   anime(S,dt){
+     for(const o of S.sorties){const k=Math.min(1,Math.max(0,(S.t-o.debut)/1.5)),m=o.m;o.f.visible=S.t>o.debut-.6;
+       const vers=Math.atan2(4-m.x,-3.5-m.z),avance=k>=1&&Math.hypot(4-m.x,-3.5-m.z)>5.4?1.1:0;
+       if(avance){m.x+=Math.sin(vers)*avance*dt;m.z+=Math.cos(vers)*avance*dt}
+       m.y=sol(m.x,m.z)-(1-k)*(m.t.haut+.4);m.g.rotation.y=vers;m.g.position.set(m.x,m.y,m.z);m.g.visible=k>0;animer(m,avance);
+       if(k>0&&!o.crie&&k>.9){o.crie=true;m.duree=m.cri=1.6;cri(m,"call",.7)}}
+     for(const h of S.poussiere){const o=S.sorties[h.userData.s],q=(S.t-o.debut)/2.4-h.userData.p*.3;h.visible=q>0&&q<1;const a=h.userData.p*50;
+       h.position.set(o.x+Math.sin(a)*q*1.8,sol(o.x,o.z)+q*2.2*h.userData.p,o.z+Math.cos(a)*q*1.8);h.material.opacity=.75*(1-q)}
+     S.secousse=S.t<6?.05:0},
+   camera(S,k){return{p:[4.5-k*3,5.5-k*2.3,6-k*3],v:[4,.9,-7]}}},
+ terres:{mise(S){const P=S.P,c=ARENE;bete(P.chef,c.x,c.z);P.suite.forEach((t,i)=>bete(t,c.x+(i?5.5:-5.5),c.z+2.5))},
+   anime(S,dt){animerBetes(S,dt);if(S.t>1.1&&!S.crie){S.crie=true;const m=S.betes[0];if(m){m.duree=m.cri=2.4;cri(m,"call",1)}}},
+   camera(S,k){const chef=S.betes[0],haut=chef?chef.t.haut:3,d=Math.max(8,haut*2.7)-k*3,a=-.5+k*.9,y=sol(ARENE.x,ARENE.z);
+     return{p:[ARENE.x+Math.sin(a)*d,y+1.2+haut*.25+k,ARENE.z+Math.cos(a)*d],v:[ARENE.x,y+haut*.6,ARENE.z]}}},
+ matin:{mise(S){troupe()},camera(S,k){return{p:[1+k*1.5,2.8-k*.6,3.5-k*1.5],v:[4.2,1.5,-3.8]}},
+   /* « Toi. Oui, toi. » : il nous regarde dans les yeux */
+   visage(S){if(S.k>=3){const o=S.acteurs.marcel;o.rotation.y=-.2;o.position.z=-3.7+Math.min(1,(S.k-3)*.6+S.tl*.35)*.9;return{acteur:"marcel",d:1.9-Math.min(.35,S.tl*.12),cote:0}}}},
+ armes:{mise(S){acteur("gaspard",-4.2,-3,.8);const o=S.acteurs.gaspard,a=.8,x=o.position.x+Math.sin(a)*2.1,z=o.position.z+Math.cos(a)*2.1,y=sol(x,z)+1.45;
+     S.centre=[x,y,z];S.armes=[0,1,3,6,11,13].map((n,i)=>{const g=fabriquerArme(n).g;g.scale.setScalar(1.05);
+       /* les armes à venir ne sont que des ombres */
+       if(i>1){const noir=new THREE.MeshBasicMaterial({color:0x0a1018,fog:false});g.traverse(q=>{if(q.isMesh)q.material=noir});const h=boule(0x6fb8e0,1.1);h.material.opacity=.55;h.material.depthTest=true;h.position.x=-.2;g.add(h)}
+       const dx=Math.cos(a),dz=-Math.sin(a),lig=i<2?0:i<4?1:2,col=(i%2?.75:-.75);return objet(g,x+dx*col,y+.65-lig*.55,z+dz*col)});
+     $("iSac").hidden=false;$("iSac").innerHTML=`<b>Ton sac</b><ul>${[0,1,2].map(i=>`<li><i style="background:#${RESS[i][4].toString(16).padStart(6,"0")}"></i>${RESS[i][0]}</li>`).join("")}${"<li class='inconnu'>???</li>".repeat(4)}</ul>`},
+   anime(S){S.armes.forEach((g,i)=>{g.rotation.y=.8+Math.PI/2+Math.sin(S.t*.8+i)*.25;g.visible=S.t>i*.3+(i>1?3:0)});$("iSac").classList.toggle("visible",S.k>=1)},
+   camera(S,k){const[x,y,z]=S.centre,d=4.2-k*.7;return{p:[x+Math.sin(.8)*d,y+.3,z+Math.cos(.8)*d],v:[x,y+.05,z]}},visage(){return null}},
+ armure:{mise(S){acteur("brunhild",3.3,-4.6,.15);acteur("mireille",5.1,-4.4,-.2);
+     const l=offres();S.pieces=[["casque",0],["torse",5],["gants",9]].map(([k,i])=>{const g=fabriquerArmure(k,l[i%l.length].m);g.scale.setScalar(.65);return objet(g,0,-20,0)})},
+   anime(S){const n=S.k===1?"mireille":"brunhild",o=S.acteurs[n];S.pieces.forEach((g,i)=>{const a=o.rotation.y,dx=Math.cos(a),dz=-Math.sin(a),c=i===0?-.62:i===1?.62:-.75;
+       g.position.set(o.position.x+dx*c+Math.sin(a)*.2,o.position.y+(i===2?.95:1.55)+Math.sin(S.t*2+i)*.04,o.position.z+dz*c+Math.cos(a)*.2);g.rotation.y=S.t*.9+i*2})},
+   camera(S,k){return{p:[4.2,2,-.5],v:[4.2,1.4,-4.5]}},visage(S){return{acteur:S.k===1?"mireille":"brunhild",d:2.5,cote:.25}}},
+ allie:{mise(S){acteur("marcel",6.2,-3.7,-.5);const id=LISTE_ALLIES.find(i=>ALLIES[i].rang>=2)||LISTE_ALLIES[0],g=fabriquerAllie(id);
+     const noir=new THREE.MeshBasicMaterial({color:0x061018,fog:false});g.traverse(q=>{if(q.isMesh)q.material=noir;if(q.isSprite||q.isPoints)q.visible=false});S.allie=objet(g,1.6,sol(1.6,-4.5),-4.5);g.rotation.y=.5;
+     S.lueurs=[];for(let i=0;i<34;i++){const h=boule(i%3?0x60d8ff:0xc0a0ff,hasard(.2,.7));objet(h,0,-20,0);h.userData.p=Math.random();S.lueurs.push(h)}},
+   anime(S){const q=Math.min(1,Math.max(0,(S.t-2.2)/2));S.allie.visible=q>0;S.allie.scale.setScalar(Math.max(.01,q));
+     for(const h of S.lueurs){const u=(S.t*.35+h.userData.p)%1,a=h.userData.p*60+S.t;h.position.set(1.6+Math.cos(a)*(1.3-u*.6),sol(1.6,-4.5)+u*2.8,-4.5+Math.sin(a)*(1.3-u*.6));h.visible=S.t>1.2;h.material.opacity=1-u}},
+   camera(S,k){return{p:[4.4-k,2.1,1.5-k],v:[3.2,1.2,-4.2]}},visage(){return null}},
+ citadelle:{mise(S){bete("dragon",ARENE.x,ARENE.z);S.rouge=objet(new THREE.PointLight(0xff3a20,2.2,30,1.4),ARENE.x,sol(ARENE.x,ARENE.z)+5,ARENE.z+5)},
+   anime(S,dt){animerBetes(S,dt);const fin=dureeScene(S)-4.4;if(S.t>fin&&!S.crie){S.crie=true;const m=S.betes[0];if(m){m.duree=m.cri=2.8;cri(m,"call",1.4)}bruitage("impact",.6)}
+     S.secousse=S.crie?Math.max(0,.25-(S.t-fin)*.09):0},
+   camera(S,k){const m=S.betes[0],h=m?m.t.haut:6,d=Math.max(9,h*3.2)-k*h*1.9,a=.5-k*.5,y=m?m.y:sol(ARENE.x,ARENE.z);
+     return{p:[ARENE.x+Math.sin(a)*d,y+1+h*.35,ARENE.z+Math.cos(a)*d],v:[ARENE.x,y+h*.65,ARENE.z]}}},
+ depart:{mise(S){acteur("marcel",4.6,-3.9,0)},camera(S,k){return{p:[4.6,1.75,-1.9-k*.4],v:[4.6,1.6,-3.9]}},visage(){return null}}
+};
+function animerBetes(S,dt){
+  S.betes.forEach((m,i)=>{
+    m.anim+=dt;m.dt=dt;m.temps+=dt;const vers=Math.atan2(cam.position.x-m.x,cam.position.z-m.z),sol0=sol(m.x,m.z);
+    if(m.t.vole){m.y=sol0+(i?4.5:1.6)+Math.sin(m.anim*1.3)*.4;m.g.rotation.y=vers;m.g.position.set(m.x,m.y,m.z);animerDragon(m,dt,0)}
+    else{const v=i&&S.t<3.5?1.2:0;m.x+=Math.sin(vers)*v*dt;m.z+=Math.cos(vers)*v*dt;m.y=sol(m.x,m.z);m.g.rotation.y=vers;m.g.position.set(m.x,m.y,m.z);animer(m,v)}
+    m.g.visible=true;m.barre.visible=false;
+  });
+}
+const dureeScene=S=>S.P.avant+S.P.apres+S.P.repliques.reduce((t,[q,x])=>t+dureeReplique(q,x),0);
 function planSuivant(){
-  viderIntro();
-  const P=PLANS[++intro.plan];intro.t=0;
+  viderScene();taire();
+  const P=HISTOIRE[++intro.plan];
+  $("iSac").hidden=true;
   if(!P){
+    intro.fini=true;intro.plan=HISTOIRE.length-1;
     intro.el.className="final";
     intro.el.innerHTML=`<img src="${logoJeu}" alt="Hunter Evolution"><p>Un jeu créé par MrArkani</p><button type="button" class="go" data-i="fin">Commencer la chasse</button>`;
+    DECORS.depart.mise(intro.S={P:HISTOIRE[intro.plan],t:0,k:-1,tl:0,betes:intro.betes,acteurs:intro.acteurs});
     return;
   }
-  if(!intro.plan)for(const m of monstres.slice())retirer(m);
+  intro.musique=P.musique;
   const ici=s.ici;s.ici=P.zone;appliquerZone();
-  if(P.chef){
-    const c=ARENE,boss=ajouter(P.chef,c.x,c.z);intro.bêtes.push(boss);
-    P.suite.forEach((type,i)=>intro.bêtes.push(ajouter(type,c.x+(i?5.5:-5.5),c.z+2.5)));
-    for(const m of intro.bêtes){m.y=sol(m.x,m.z);m.anim=hasard(0,6);m.sens=1;m.etat="vise";m.temps=0;m.avance=0}
-  }
+  const S=intro.S={P,t:0,k:-1,tl:0,betes:intro.betes,acteurs:intro.acteurs};
+  DECORS[P.decor].mise(S);
   s.ici=ici;
-  intro.el.className="";
-  intro.el.innerHTML=`<div class="bande"></div><div class="voile"></div><div class="texte"><b>${P.titre}</b><span>${P.sous}</span></div><div class="bande"></div><button type="button" class="passer" data-i="fin">Passer ⏭</button>`;
-  parlerVoix(P.sous,"narrateur");intro.crie=false;
+  $("iTexte").textContent="";
+  $("iTitre").innerHTML=P.titre?`<b>${P.titre}</b>`:"";$("iTitre").classList.toggle("visible",!!P.titre);
 }
 function finirIntro(){
   if(!intro)return;
-  viderIntro();taire();intro.el.remove();
-  const a=intro.avant;intro=null;J.x=a.x;J.z=a.z;J.yaw=a.yaw;J.y=sol(J.x,J.z);
+  viderScene();taire();for(const b of intro.bruits){try{b.stop()}catch(e){}}intro.el.remove();
+  const a=intro.avant;if(intro.loin)cam.far=intro.loin;intro=null;J.x=a.x;J.z=a.z;J.yaw=a.yaw;J.pitch=a.pitch;J.y=sol(J.x,J.z);
   $("jeu").classList.remove("presente");
   try{localStorage.setItem(CLE_INTRO,"1")}catch(e){}
-  appliquerZone();peupler();accueil();
+  reglerVolumes();taille();appliquerZone();peupler();accueil();
+}
+/* celui qui parle fait un geste et hoche la tête */
+function jouerActeurs(S,qui){
+  for(const nom in S.acteurs){
+    const o=S.acteurs[nom],parle=nom===qui,t=S.t;
+    if(nom==="gaspard"){tete.rotation.x=parle?Math.sin(t*7)*.07:0;tete.rotation.y*=.9;const l=parle?Math.min(1,S.tl*3)*.55:0;brasSalut.rotation.z=l*(1+Math.sin(t*5)*.2);brasSalut.userData.avant.rotation.z=l*Math.sin(t*9)*.6;brasSalut.userData.avant.rotation.x=-l}
+    else{const u=o.userData;u.tete.rotation.x=parle?Math.sin(t*7)*.08:0;u.bras.rotation.z=parle?Math.min(1,S.tl*3)*(.7+Math.sin(t*6)*.3):u.bras.rotation.z*.85;u.buste.scale.z=1+Math.sin(t*1.8+o.position.x)*.015}
+  }
 }
 function dessinerIntro(dt){
-  const P=PLANS[intro.plan];
-  if(P){intro.t+=dt;if(intro.t>=P.duree){planSuivant();return}}
-  const Q=P||PLANS[PLANS.length-1],ici=s.ici;s.ici=Q.zone;
-  const k=Math.min(1,intro.t/Q.duree),temps=performance.now()/1000;
-  ambiance(!!Q.nuit);arsenal.visible=false;
-  if(Q.chef){
-    const chef=intro.bêtes[0],c=ARENE,haut=chef?chef.t.haut:3,d=Math.max(8,haut*2.7)-k*2.5,a=-.45+k*.9,base=sol(c.x,c.z);
-    cam.position.set(c.x+Math.sin(a)*d,base+1.2+haut*.25+k,c.z+Math.cos(a)*d);
-    cam.lookAt(c.x,base+haut*.6,c.z);
-  }else{
-    const a=(intro.plan?2.4:.5)+k*.7,d=23-k*6;
-    cam.position.set(Math.sin(a)*d,6.5-k*2.5,Math.cos(a)*d);cam.lookAt(0,1.6,0);
-  }
-  J.x=cam.position.x;J.z=cam.position.z;J.yaw=Math.atan2(-J.x,-J.z);
-  intro.bêtes.forEach((m,i)=>{
-    m.anim+=dt;m.dt=dt;m.temps+=dt;
-    const vers=Math.atan2(cam.position.x-m.x,cam.position.z-m.z);
-    if(m.t.vole){m.y=sol(m.x,m.z)+(i?4.5:2.2)+Math.sin(m.anim*1.3)*.4;m.g.rotation.y=vers;m.g.position.set(m.x,m.y,m.z);animerDragon(m,dt,0)}
-    else{
-      const v=i?1.2:0;
-      if(v&&intro.t<3.5){m.x+=Math.sin(vers)*v*dt;m.z+=Math.cos(vers)*v*dt}
-      m.y=sol(m.x,m.z);m.g.rotation.y=vers;m.g.position.set(m.x,m.y,m.z);animer(m,intro.t<3.5?v:0);
-    }
-    m.g.visible=true;m.barre.visible=false;
-  });
-  /* le chef rugit */
-  if(Q.chef&&!intro.crie&&intro.t>1.6){intro.crie=true;const m=intro.bêtes[0];m.duree=m.cri=2.4;cri(m,"call",1)}
+  const S=intro.S,P=S.P,D=DECORS[P.decor];
+  const ici=s.ici;s.ici=P.zone;
+  if(!intro.fini){
+    S.t+=dt;
+    if(S.t>=dureeScene(S)){s.ici=ici;planSuivant();return}
+    /* quelle réplique ? */
+    let debut=P.avant,k=-1;for(let i=0;i<P.repliques.length;i++){const d=dureeReplique(...P.repliques[i]);if(S.t>=debut&&S.t<debut+d){k=i;break}debut+=d}
+    if(k>=0&&k!==S.k){const[q,t]=P.repliques[k];parlerVoix(t,q);$("iTexte").innerHTML=(NOMS_HISTOIRE[q]?`<b class="${q}">${NOMS_HISTOIRE[q]}</b> `:"")+t;$("iTexte").className=q}
+    if(k<0&&S.k>=0&&S.t>debut)$("iTexte").textContent="";
+    if(k>=0){S.k=k;S.tl=S.t-debut}
+    if(P.titre&&S.t>P.avant-.2)$("iTitre").classList.remove("visible");
+  }else S.t+=dt;
+  const qui=!intro.fini&&S.k>=0&&$("iTexte")&&$("iTexte").textContent?P.repliques[S.k][0]:null;
+  S.flash=0;S.secousse=S.secousse||0;
+  const k=Math.min(1,S.t/dureeScene(S)),temps=performance.now()/1000;
+  ambiance(!!P.nuit);arsenal.visible=false;if(gardien)gardien.visible=false; /* le loup de l'accueil n'est pas de l'histoire */
+  if(D.anime&&!intro.fini)D.anime(S,dt);
+  jouerActeurs(S,qui);
+  /* gros plan sur celui qui parle, sinon plan d'ensemble */
+  let visage=D.visage?D.visage(S):qui&&S.acteurs[qui]&&P.decor!=="chute"&&!(P.decor==="soir"&&S.k<2)?{acteur:qui,d:2.6,cote:S.k%2?.3:-.3}:null;
+  if(visage&&!S.acteurs[visage.acteur])visage=null;
+  let vue;
+  if(visage){const o=S.acteurs[visage.acteur],a=o.rotation.y+visage.cote,d=visage.d-Math.min(.25,S.tl*.06);
+    vue={p:[o.position.x+Math.sin(a)*d,o.position.y+1.95,o.position.z+Math.cos(a)*d],v:[o.position.x,o.position.y+1.68,o.position.z]}}
+  else vue=D.camera(S,k);
+  const sec=S.secousse;
+  cam.position.set(vue.p[0]+hasard(-sec,sec),vue.p[1]+hasard(-sec,sec),vue.p[2]+hasard(-sec,sec));cam.lookAt(...vue.v);
+  /* en hauteur (téléphone tenu droit), on élargit le champ pour garder la scène entière */
+  const fov=cam.aspect<1?Math.min(88,R.champ/Math.sqrt(cam.aspect)):R.champ;if(Math.abs(cam.fov-fov)>.5){cam.fov=fov;cam.updateProjectionMatrix()}
+  J.x=cam.position.x;J.z=cam.position.z;J.yaw=Math.atan2(vue.v[0]-J.x,vue.v[2]-J.z);
+  if($("iFlash"))$("iFlash").style.opacity=S.flash;
+  if($("iNoir")){const reste=dureeScene(S)-S.t;$("iNoir").style.opacity=intro.fini?0:Math.max(0,1-S.t/.8,1-reste/.5)}
   semerHerbe(cam.position.x,cam.position.z);tomberNeige(dt);
   const porte=QUALITES[niveauQ].arbres;
   for(const groupe of secteursDecor.children)if(groupe.visible)for(const m of groupe.children){const b=m.geometry.boundingSphere;m.visible=Math.hypot(b.center.x-cam.position.x,b.center.z-cam.position.z)-b.radius+8<porte}
   ciel.position.copy(cam.position);
-  soleil.target.position.set(Q.chef?ARENE.x:0,0,Q.chef?ARENE.z:0);soleil.position.copy(soleil.target.position).addScaledVector(dirSoleil,50);
+  soleil.target.position.set(vue.v[0],0,vue.v[2]);soleil.position.copy(soleil.target.position).addScaledVector(dirSoleil,50);
   lueur.intensity=2.2+Math.sin(temps*11)*.25;
   for(const f of flammes){const p=(temps*.9+f.userData.p)%1,a=f.userData.p*40;f.position.set(4+Math.sin(a+temps*3)*.22*(1-p),.25+p*1.5,-3+Math.cos(a*1.7+temps*2)*.22*(1-p));f.scale.setScalar(.75*(1-p)+.08);f.material.opacity=1-p}
   rendu.render(scene,cam);
@@ -5836,6 +6043,7 @@ function boucle(t){
   const ecart=t-avant,dt=Math.min(.05,Math.max(0,ecart/1000));avant=t;
   if(invocation){dessinerInvocation(dt);requestAnimationFrame(boucle);return}
   if(intro&&intro.plan>=0){dessinerIntro(dt);requestAnimationFrame(boucle);return}
+  placerParole();
   if(dedans){
     if(auMenu||J.vie<=0)sortir();
     else{if(!enPause)majDedans(dt);if(presentation)animerPresentation(dt);boutonsLieu();if(!enPause||presentation||t-dernierDessin>250){dessinerDedans(dt);dernierDessin=t}requestAnimationFrame(boucle);return}

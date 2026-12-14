@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Fabrique les bruitages de l'histoire (chute de la météorite, impact, grondement, nuit)."""
+import pathlib, subprocess, numpy as np
+R = 32000
+ici = pathlib.Path(__file__).resolve().parent / "bruits"
+alea = np.random.default_rng(7)
+
+def bruit(d): return alea.standard_normal(int(R * d))
+def temps(d): return np.arange(int(R * d)) / R
+def grave(x, hz):
+    f = np.fft.rfft(x); q = np.fft.rfftfreq(len(x), 1 / R)
+    return np.fft.irfft(f / (1 + (q / hz) ** 4), len(x))
+def norme(x, c=.8): return x / np.abs(x).max() * c
+def ecrire(nom, x):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(R), "-ac", "1", "-i", "-", "-b:a", "48k", str(ici / (nom + ".mp3"))],
+                   input=x.astype("float32").tobytes(), check=True)
+
+# sifflement qui grossit
+d = 5.2; t = temps(d)
+x = norme(grave(bruit(d), 900), 1) * (t / d) ** 2 + .25 * np.sin(2 * np.pi * np.cumsum(900 - 700 * t / d) / R) * (t / d) ** 3
+x += norme(grave(bruit(d), 120), 1) * (t / d) ** 1.5
+ecrire("chute", norme(x, .75) * np.minimum(1, (d - t) * 20))
+# impact
+d = 4.5; t = temps(d)
+x = np.sin(2 * np.pi * np.cumsum(70 * np.exp(-t * .9) + 24) / R) * np.exp(-t * 1.1) + norme(grave(bruit(d), 240), 1.4) * np.exp(-t * .9) + bruit(d) * np.exp(-t * 14) * .35
+ecrire("impact", norme(np.tanh(x * 1.6), .95) * np.minimum(1, (d - t) * 2))
+# la terre qui gronde
+d = 5.0; t = temps(d)
+x = norme(grave(bruit(d), 70), 1) * (.6 + .4 * np.sin(2 * np.pi * 3.1 * t)) + norme(grave(bruit(d), 400), .5) * (alea.random(len(t)) > .9995).astype(float).cumsum() % 2 * .4
+ecrire("grondement", norme(x, .85) * np.minimum(1, t * 2) * np.minimum(1, (d - t) * 2))
+# nuit paisible : grillons et vent léger
+d = 9.0; t = temps(d)
+grillon = np.sin(2 * np.pi * 4300 * t) * (np.sin(2 * np.pi * 27 * t) > .3) * ((t * 1.7) % 1 < .32)
+autre = np.sin(2 * np.pi * 3900 * t) * (np.sin(2 * np.pi * 31 * t) > .3) * ((t * 1.3 + .4) % 1 < .25)
+x = .09 * grillon + .05 * autre + norme(grave(bruit(d), 300), .08)
+ecrire("nuit", x * np.minimum(1, t) * np.minimum(1, (d - t)))

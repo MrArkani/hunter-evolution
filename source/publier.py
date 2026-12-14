@@ -27,6 +27,8 @@ cris = {}
 for f in sorted((src / "sons").glob("*.mp3")):
     cris.setdefault(f.stem.rsplit("-", 1)[0], []).append(base64.b64encode(f.read_bytes()).decode())
 remplacer("const ENREGISTREMENTS={}", "const ENREGISTREMENTS=" + json.dumps(cris, separators=(",", ":")))
+# les voix enregistrées et les bruitages
+remplacer("const REPLIQUES={},", "const REPLIQUES=" + (src / "voix" / "voix.json").read_text(encoding="utf-8") + ",")
 # les dragons en 3D aussi
 dragons = {n: {e: base64.b64encode((src / "dragons" / f"{n}.{x}").read_bytes()).decode() for e, x in (("bin", "bin"), ("img", "jpg"))} | {"rig": json.loads((src / "dragons" / f"{n}.ailes.json").read_text())} for n in ("rouge", "wyvern")}
 for n in ("garou", "yeti", "golem", "loup", "hyene", "loupblanc", "chacal", "cerbere", "sanglier", "phacochere", "ourspolaire", "grizzly", "croco", "komodo",
