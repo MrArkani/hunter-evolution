@@ -296,8 +296,8 @@ function depart(S){
   g.save();g.translate(0,110);g.rotate(S.t*.05);for(let i=0;i<22;i++){g.rotate(TAU/22);A.poly("rgba(255,240,180,.2)",[[0,0],[1800,-90],[1800,90]],0)}g.restore();
   A.halo(0,110,500,"rgba(255,220,130,.8)");A.rond("#fff0c0",0,130,130,130,0);
   A.collines(150,"#7a4a70",170,.0034);A.sapins(195,"#3a2448",120,210,2);g.fillStyle="#2a1a34";g.fillRect(-2000,190,4000,900);
-  P(S,"marcel",{x:-220,e:.82,y:265,pose:"tend",emo:S.t>3&&!S.final?"malin":"decide",regard:.6,tenir:{g:"torche"}});
-  A.chasseur(150,330,.95,leve,0);
+  P(S,"marcel",{x:S.final?-390:-220,e:.82,y:265,pose:"tend",emo:S.t>3&&!S.final?"malin":"decide",regard:.6,tenir:{g:"torche"}});
+  A.chasseur(S.final?mel(150,390,doux(0,1.2,S.t)):150,330,.95,leve,0);
   if(leve>0&&leve<1)A.debris(150,320,leve*.6,10,"#4a2a48",300);
 }
 

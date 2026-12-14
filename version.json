@@ -1,9 +1,11 @@
 {
-  "version": 59,
-  "taille": 17176322,
-  "sha256": "a9d2acf8d1475f43f708f616687821e73c3d4be1446a0b6cd1c22f64bcd6dbac",
+  "version": 60,
+  "taille": 18005834,
+  "sha256": "c4eb3043fd7e3f5d480fb5e4dc0d6573e9e96e7a7e1166c96ac4e284755cce26",
   "nouveautes": [
-    "« Nouvelle partie » toujours visible dans les réglages, et elle relance l'histoire du début"
+    "Nouvelle introduction en dessin animé manga, avec des personnages qui marchent, courent, sautent et parlent",
+    "Toutes les voix refaites, en français et plus humaines",
+    "La bulle de salut de Marcel et des autres personnages ne disparaît plus quand tu te retournes"
   ],
   "lanceur": {
     "taille": 554315,
