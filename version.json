@@ -1,10 +1,9 @@
 {
-  "version": 45,
-  "taille": 13381938,
-  "sha256": "d6a9ae38f2408ef87cbea6cade26bbdc66595d685bd94ee8dd7d95e750e20b69",
+  "version": 46,
+  "taille": 13393428,
+  "sha256": "43f467d5094528aa5fc7da03dc074ec60f159bb4605ef34f75cdd291d2110e7b",
   "nouveautes": [
-    "Appui long sur une créature (ou clic long sur PC) pour la voir en grand",
-    "Chaque créature a maintenant sa description"
+    "40 nouvelles créatures légendaires : 90 créatures en tout"
   ],
   "lanceur": {
     "taille": 128601,
