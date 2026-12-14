@@ -582,7 +582,7 @@ for(const[id,o]of Object.entries({
 const PV_ZONE=[1,12,26,48,80,130,210,330,520,800],PV_CHEF=[1,7,14,25,42,68,110,170,270,480],VENTE=[1,2.5,5,9,15,24,38,60,95,150];
 const CLE="hunter-evolution-v1";
 /* Réglages : chaque touche est [emplacement physique, nom affiché] ; les noms par défaut sont ceux d'un clavier AZERTY */
-const ACTIONS={avant:"Avancer",arriere:"Reculer",gauche:"Aller à gauche",droite:"Aller à droite",courir:"Courir",sauter:"Sauter",tirer:"Tirer (en plus du clic)",viser:"Viser (en plus du clic droit)",recharger:"Recharger",marchand:"Marchand",perso:"Profil et inventaire",carte:"Carte",menu:"Ouvrir les réglages"};
+const ACTIONS={avant:"Avancer",arriere:"Reculer",gauche:"Aller à gauche",droite:"Aller à droite",courir:"Courir",sauter:"Sauter",tirer:"Tirer",viser:"Viser",recharger:"Recharger",marchand:"Marchand",perso:"Profil et inventaire",carte:"Carte",menu:"Ouvrir les réglages"};
 const defauts=()=>({touches:{avant:["KeyW","Z"],arriere:["KeyS","S"],gauche:["KeyA","Q"],droite:["KeyD","D"],courir:["ShiftLeft","Maj"],sauter:["Space","Espace"],tirer:["KeyF","F"],viser:["KeyV","V"],recharger:["KeyR","R"],marchand:["KeyE","E"],perso:["KeyI","I"],carte:["KeyC","C"],menu:["Semicolon","M"]},mode:"normal",sens:1,inverser:false,volume:.8,musique:.6,general:.8,voix:true,champ:65,ips:false});
 const CLE_R="hunter-reglages";
 let R=defauts();
@@ -3030,7 +3030,7 @@ function reglages(){
   const curseur=(id,nom,detail,min,max,pas,val,texte)=>option(nom,detail,`<span class="curseur"><input type="range" id="${id}" min="${min}" max="${max}" step="${pas}" value="${val}" aria-label="${nom}" style="--p:${(val-min)/(max-min)*100}%"><output id="${id}V">${texte}</output></span>`);
   let corps="";
   if(ongletR==="commandes"){
-    corps=`<p class="aide">${attente?"Appuie sur la nouvelle touche. Échap pour annuler.":"Clique sur une touche pour la changer."}</p>`+
+    corps=`<p class="aide">${attente?"Appuie sur une touche ou un bouton de la souris. Pour le clic gauche, clique sur la case « … ». Échap pour annuler.":"Clique sur une case pour la changer. Le clic gauche tire et le clic droit vise, sauf si tu les donnes à une autre action."}</p>`+
       Object.entries(GROUPES).map(([titre,l])=>`<h3>${titre}</h3>`+l.map(k=>option(ACTIONS[k],"",`<button type="button" class="touche${attente===k?" ecoute":""}" data-a="k:${k}" aria-label="${ACTIONS[k]} : ${R.touches[k][1]}">${attente===k?"…":R.touches[k][1]}</button>`)).join("")).join("");
   }else if(ongletR==="souris"){
     corps=curseur("sens","Sensibilité","Vitesse à laquelle la vue tourne",.2,3,.1,R.sens,R.sens.toFixed(1))+
@@ -3054,7 +3054,7 @@ function reglages(){
 }
 function quitterReglages(){attente=null;if(origine==="jeu")fermer();else if(origine==="pause")pause();else accueil()}
 function nomTouche(e){
-  const noms={Space:"Espace",ShiftLeft:"Maj",ShiftRight:"Maj droite",ControlLeft:"Ctrl",ControlRight:"Ctrl droit",AltLeft:"Alt",AltRight:"Alt Gr",ArrowUp:"Flèche haut",ArrowDown:"Flèche bas",ArrowLeft:"Flèche gauche",ArrowRight:"Flèche droite",Enter:"Entrée",Tab:"Tab",CapsLock:"Verr. maj",Backspace:"Retour arrière"};
+  const noms={Mouse0:"Clic gauche",Mouse1:"Clic molette",Mouse2:"Clic droit",Mouse3:"Souris 4",Mouse4:"Souris 5",Space:"Espace",ShiftLeft:"Maj",ShiftRight:"Maj droite",ControlLeft:"Ctrl",ControlRight:"Ctrl droit",AltLeft:"Alt",AltRight:"Alt Gr",ArrowUp:"Flèche haut",ArrowDown:"Flèche bas",ArrowLeft:"Flèche gauche",ArrowRight:"Flèche droite",Enter:"Entrée",Tab:"Tab",CapsLock:"Verr. maj",Backspace:"Retour arrière"};
   return noms[e.code]||(e.key.length===1?e.key.toUpperCase():e.code);
 }
 function assigner(e){
@@ -3417,7 +3417,6 @@ const toile=rendu.domElement;let glisse=null;
 toile.addEventListener("pointerdown",e=>{
   if(e.pointerType==="mouse"){
     if(!document.pointerLockElement&&toile.requestPointerLock)verrouiller(toile);
-    if(e.button===0)feu=true;
   }
   glisse={id:e.pointerId,x:e.clientX,y:e.clientY};
   try{toile.setPointerCapture(e.pointerId)}catch(_){}
@@ -3432,8 +3431,26 @@ addEventListener("pointermove",e=>{
   if(document.pointerLockElement||e.pointerType==="mouse"){const fin_=1/(1+((J.zoom||1)-1)*.8);const sens_=R.sens*fin_*(atteint("miroir")?-1:1);J.yaw-=e.movementX*.0026*sens_;incline(e.movementY*.0022*sens_*(R.inverser?-1:1))}
   else if(glisse&&e.pointerId===glisse.id){const sens_=R.sens*(atteint("miroir")?-1:1)/(1+((J.zoom||1)-1)*.8);J.yaw-=(e.clientX-glisse.x)*.006*sens_;incline((e.clientY-glisse.y)*.004*sens_*(R.inverser?-1:1));glisse.x=e.clientX;glisse.y=e.clientY}
 });
-toile.addEventListener("mousedown",e=>{if(enPause||MOBILE)return;if(e.button===2){clicDroit=true;e.preventDefault()}else if(e.button===0)feu=true});
-addEventListener("mouseup",e=>{if(e.button===2)clicDroit=false;else if(e.button===0)feu=false});
+/* un bouton de souris donné à une action se comporte comme sa touche ; sinon gauche = tirer, droit = viser */
+toile.addEventListener("mousedown",e=>{
+  if(enPause||MOBILE)return;
+  if(e.button)e.preventDefault();
+  const code="Mouse"+e.button;
+  if(Object.values(R.touches).some(t=>t[0]===code))dispatchEvent(new KeyboardEvent("keydown",{code,key:code,cancelable:true}));
+  else if(e.button===2)clicDroit=true;else if(e.button===0)feu=true;
+});
+addEventListener("mouseup",e=>{touches["Mouse"+e.button]=false;if(e.button>2)e.preventDefault();if(e.button===2)clicDroit=false;else if(e.button===0)feu=false});
+/* dans les réglages, le prochain bouton de souris devient la nouvelle commande */
+let clicPris=false;
+addEventListener("mousedown",e=>{
+  clicPris=false;
+  if(!attente||!dansReglages)return;
+  const bouton_=e.target.closest&&e.target.closest("button");
+  if(e.button===0&&bouton_&&bouton_.dataset.a!=="k:"+attente){attente=null;return} /* un autre bouton : on annule */
+  e.preventDefault();e.stopImmediatePropagation();clicPris=true;
+  assigner({code:"Mouse"+e.button,key:""});
+},true);
+for(const t of["click","auxclick"])addEventListener(t,e=>{if(clicPris){clicPris=false;e.preventDefault();e.stopImmediatePropagation()}},true);
 addEventListener("contextmenu",e=>e.preventDefault());
 for(const t of["pointerup","pointercancel"])addEventListener(t,e=>{if(e.pointerType==="mouse")feu=false;if(glisse&&e.pointerId===glisse.id)glisse=null});
 document.addEventListener("pointerlockchange",()=>{if(document.pointerLockElement){verrou=true;ignorerSouris=performance.now()+300}else{if(verrou&&!enPause&&performance.now()-dernierEchap>800)reglages();verrou=false}});
