@@ -136,8 +136,8 @@ for n,o in O.items():
             elif o['tete'](x,y,z):a,b,w=11,11,0
             elif z>o['zcou'] and y>o['ycou']-.25 and abs(x-o['cx'])<1 and (n!='rouge' or y<3.25):
                 c=o['cou']
-                if y<c[1][1]-.15:a,b,w=0,9,doux(c[0][1]-.25,c[0][1]+.25,y)
-                elif y<c[2][1]-.35:a,b,w=9,10,doux(c[1][1]-.15,c[1][1]+.15,y)
+                if y<c[1][1]-.3:a,b,w=0,9,doux(c[0][1]-.45,c[0][1]+.4,y)
+                elif y<c[2][1]-.35:a,b,w=9,10,doux(c[1][1]-.3,c[1][1]+.25,y)
                 else:a,b,w=10,11,doux(c[2][1]-.35,c[2][1],y)
             elif y<o['yp']+.15 and o['patte'](x,y,z) and not(abs(x-o['cx'])<.22 and y>.55):
                 # une jambe = une cuisse et un bas de patte ; arrière G, arrière D, avant G, avant D
@@ -162,6 +162,22 @@ for n,o in O.items():
         t=sorted(q.items(),key=lambda kv:-kv[1])[:2]
         if len(t)<2:t.append((t[0][0],0))
         W[i]=(t[0][0],t[1][0],round(t[1][1]/max(1e-9,t[0][1]+t[1][1])*255))
+    if n=='rouge':
+        # le modèle regarde de côté : on redresse la tête dans la forme elle-même, en répartissant la rotation
+        # sur le haut du cou (la tordre avec les os vrillait les écailles)
+        x0,z0=-.07,1.0;fixe={}
+        for i,(p,l) in enumerate(pts):
+            x,y,z=p
+            tete_=W[i][0]==11 and W[i][2]<128 or W[i][1]==11 and W[i][2]>=128
+            if l!='corps' or y<2.0 or z<.3 or abs(x-x0)>1.7 or y>3.7: fixe[i]=0.
+            elif tete_ and (y>2.75 or x>.3): fixe[i]=1.
+        t=[fixe.get(i,1. if pts[i][0][1]>2.6 else 0.) for i in range(len(pts))]
+        for _ in range(600):
+            for i in range(len(pts)):
+                if i not in fixe and adj[i]: t[i]=sum(t[v] for v in adj[i])/len(adj[i])
+        for i in range(N):
+            a_=-1.40*t[rep[i]];c_,s_=math.cos(a_),math.sin(a_);x,z=P[3*i]-x0,P[3*i+2]-z0
+            P[3*i]=x0+x*c_+z*s_;P[3*i+2]=z0-x*s_+z*c_
     U=d['uv'];print(n,N,len(I)//3,'uv',min(U),max(U),{k:sum(1 for r in rep if W[r][1]==k) for k in range(23)})
     buf=struct.pack('<II',N,len(I))
     buf+=struct.pack('<%dh'%(3*N),*[round(v*5000) for v in P])

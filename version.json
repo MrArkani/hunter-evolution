@@ -1,9 +1,9 @@
 {
-  "version": 25,
-  "taille": 4522273,
-  "sha256": "efa86ab759a694b6da9ef596f53d385b1f1251066350995349379f46d89d25e6",
+  "version": 26,
+  "taille": 4522262,
+  "sha256": "82ac689cfa69842f84c4663a0a67299aab58d43e8221af818077a0fe72cb624f",
   "nouveautes": [
-    "Dragons : la tête du boss reste droite quand il crache, et les pattes bougent"
+    "Dragon mutant : le cou n'est plus tordu, la tête regarde droit devant"
   ],
   "lanceur": {
     "taille": 225264,

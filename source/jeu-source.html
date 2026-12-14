@@ -1115,9 +1115,9 @@ const DRAGONS={
   wyvern:{k:.85,centre:[0,2.6,1.1],gueule:[0,4.3,2.7],croisiere:1.15,debout:.35,pique:1.45,regle:.95,cadence:1.5,
     os:[[0,0,2.9,1.65],[9,0,3.7,1.75],[10,0,4.45,1.85],[0,-.1,1.5,.55],[12,0,.5,-.75],[13,.9,.45,-1.85]],tete:{f:[0,0,1],h:[-.05,.999,0],nez:.5},
     cou:[[-.35,0],[-.3,0]],queue:[[-.45,.35],[0,.2],[.1,0]]},
-  rouge:{k:1.15,centre:[-.1,1.7,0],gueule:[.85,2.35,1.2],croisiere:.2,debout:-.45,pique:.6,regle:.12,cadence:.85,
-    os:[[0,-.1,1.9,.8],[9,-.1,2.35,.95],[10,-.05,2.8,1.05],[0,-.07,1.2,-.85],[12,.5,.6,-1.75],[13,1.35,.7,-2.25]],tete:{f:[.985,0,.17],h:[-.02,.995,.1],nez:.55},
-    cou:[[.05,-.45],[0,-.55]],queue:[[.1,.6],[0,.3],[0,0]]}
+  rouge:{k:1.15,centre:[-.1,1.7,0],gueule:[-.08,2.35,1.9],croisiere:.2,debout:-.45,pique:.6,regle:.12,cadence:.85,
+    os:[[0,-.1,1.9,.8],[9,-.1,2.35,.95],[10,-.05,2.8,1.05],[0,-.07,1.2,-.85],[12,.5,.6,-1.75],[13,1.35,.7,-2.25]],tete:{f:[0,0,1],h:[-.1,.995,0],nez:.55},
+    cou:[[.05,0],[0,0]],queue:[[.1,.6],[0,.3],[0,0]]}
 };
 const prets={};
 function dragonPret(nom){
@@ -1237,7 +1237,7 @@ function animerDragon(m,dt,virage){
   const inspire=etat==="vise"?doux(0,.75,m.temps):0,jet=etat==="souffle"?doux(0,.18,m.temps):0;
   const redresse=(D.regle-m.penche)/3,bas=(surPlace||pique)?m.regard||0:0;
   D.cou.forEach(([x,y],i)=>tourner(d.os[9+i],x+redresse+[-.4,-.25][i]*inspire+[.12,.1][i]*jet+bas*[.2,.25][i]-Math.sin((u-i*.08)*6.283)*.05*vol,
-    y+Math.sin(m.anim*1.1-i*.6)*.06*(1-jet)-m.roulis*.15));
+    y+Math.sin(m.anim*1.1-i*.6)*.025*(1-jet)-m.roulis*.08));
   /* le museau : vers l'avant en vol, sur sa proie quand il crache, levé quand il inspire ; jamais de travers */
   const nez=(surPlace||pique?-bas:-.08)+.45*inspire+(m.cri>0?.3*Math.min(1,m.cri*2):0)+Math.sin(u*6.283-1)*.03*vol,
     cap=surPlace||pique?0:-m.roulis*.35;
