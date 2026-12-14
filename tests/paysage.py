@@ -83,7 +83,7 @@ with sync_playwright() as pw:
     assert not f.evaluate("feu")
     f.locator('#bPause').tap()
     assert f.evaluate('enPause')
-    f.evaluate("parler('gaspard')")
+    f.evaluate("s.vus={gaspard:1};parler('gaspard')")
     f.locator("#champDial").tap()
     assert clavier.is_visible()
     assert "Rubis" in palette.text_content()

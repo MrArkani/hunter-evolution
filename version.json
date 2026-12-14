@@ -1,10 +1,9 @@
 {
-  "version": 55,
-  "taille": 13975270,
-  "sha256": "53e5ab401e0c66570f104ccaeb17dcb91834451257e81e528f3e914e8a56409b",
+  "version": 56,
+  "taille": 13981106,
+  "sha256": "192bc32379f994fd596c0b3284db2c3e44174174d4fe1d1d7bf148ceb044f0dd",
   "nouveautes": [
-    "Ponts corrigés : les berges arrivent à hauteur des planches sur les 10 cartes",
-    "Les monstres ne grimpent plus sur les ponts depuis l'eau, ils passent par les bouts"
+    "Première rencontre : chaque personnage se présente avec une bulle animée et une voix"
   ],
   "lanceur": {
     "taille": 554315,

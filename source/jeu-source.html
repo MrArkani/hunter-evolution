@@ -362,6 +362,19 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .tel #contenu.accueil>.rond-discord{width:46px;height:46px;padding:10px}
 #contenu.accueil>.rond-discord.rond-twitch{margin-right:66px;background:#9146ff}.tel #contenu.accueil>.rond-discord.rond-twitch{margin-right:56px}
 .invitation .bouton-discord.violet{background:#9146ff}
+/* la première rencontre : le personnage à l'image, sa bulle en bas */
+#panneau.rencontre,.tel #panneau.rencontre:not(.principal):not(.flou){background:linear-gradient(#0000 55%,#000a);backdrop-filter:none;-webkit-backdrop-filter:none;overflow:hidden}
+#contenu.rencontre{margin:auto auto 0;width:min(640px,100%);text-align:left;animation:bulle-entre .45s cubic-bezier(.2,1.6,.4,1) both}
+.bulle-pres{position:relative;background:#fdf6e3;color:#231a10;border:3px solid var(--or);border-radius:22px;padding:14px 18px;box-shadow:0 10px 30px #000a}
+.bulle-pres::before{content:"";position:absolute;left:50%;top:-17px;margin-left:-14px;border:14px solid transparent;border-top:0;border-bottom-color:var(--or)}
+.bulle-pres strong{font-size:20px;color:#8a4a12}.bulle-pres strong small{font-size:13px;color:#6b5a45;font-weight:600;margin-left:6px}
+.bulle-pres p{margin:6px 0 10px;min-height:3em;color:#231a10;font-size:17px;line-height:1.45}
+.bulle-pres footer{display:flex;align-items:center;gap:8px}.bulle-pres footer span{margin-right:auto;letter-spacing:4px;color:#8a4a12}
+#contenu.rencontre .bulle-pres button{width:auto;margin:0;padding:9px 18px}#contenu.rencontre .bulle-pres button:not(.go){background:#0000;color:#6b5a45;border-color:#c9b896}
+.tel .bulle-pres{padding:8px 14px}.tel .bulle-pres p{font-size:14px;margin:4px 0 6px}
+@keyframes bulle-entre{from{transform:translateY(40px) scale(.7);opacity:0}}
+#jeu.presente #etatJ,#jeu.presente #droite,#jeu.presente #actions,#jeu.presente #viseur,#jeu.presente #lunette,#jeu.presente #tactile,#jeu.presente #message{display:none}
+@media(prefers-reduced-motion:reduce){#contenu.rencontre{animation:none}}
 .signature{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 #contenu.journal{box-sizing:border-box;width:min(760px,100%);height:min(690px,100%);gap:10px;background:linear-gradient(145deg,#19362ff7,#0a1616fa);border:1px solid #c0e0ca47;border-radius:16px;padding:clamp(10px,2vw,22px);box-shadow:0 12px 64px #0008;overflow:auto}
 .journal header,.journal article{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -2805,7 +2818,7 @@ function tirer(){
 let enPause=true,onglet="vendre";
 const panneau=$("panneau"),contenu=$("contenu");
 function ouvrir(html){
-  quitterInvocation();enPause=true;dansReglages=false;contenu.className="";panneau.classList.remove("flou","principal","choix-zone");contenu.innerHTML=html;panneau.hidden=false;lacher();
+  quitterInvocation();enPause=true;dansReglages=false;contenu.className="";quitterPresentation();panneau.classList.remove("flou","principal","choix-zone");contenu.innerHTML=html;panneau.hidden=false;lacher();
   if(document.pointerLockElement)document.exitPointerLock();
 }
 /* la souris est capturée dès qu'on lance ou reprend la partie ; si le navigateur refuse, elle dirige quand même la vue */
@@ -2824,7 +2837,7 @@ function verrouiller(el){
 }
 let dernierMouv=0,dernierEchap=-1e9,clicDroit=false;
 let ignorerSouris=0;
-function fermer(){taire();ignorerSouris=performance.now()+200;capturer();auMenu=false;$("jeu").classList.remove("au-menu");attente=null;dansReglages=false;enPause=false;panneau.hidden=true;J.balles=Math.min(J.balles,arme().charg)}
+function fermer(){quitterPresentation();taire();ignorerSouris=performance.now()+200;capturer();auMenu=false;$("jeu").classList.remove("au-menu");attente=null;dansReglages=false;enPause=false;panneau.hidden=true;J.balles=Math.min(J.balles,arme().charg)}
 const ligne=(titre,detail,bouton)=>`<div class="ligne"><span>${titre}<small>${detail}</small></span>${bouton}</div>`;
 const bouton=(a,texte,off,cls="")=>`<button type="button" class="${cls}" data-a="${a}" ${off?"disabled":""}>${texte}</button>`;
 const prixAm=(n)=>Math.round(Math.max(100*(s.arme+1),ARMES[s.arme].prix*.1))*Math.pow(2,n);
@@ -3201,6 +3214,7 @@ contenu.addEventListener("click",e=>{
   if(a==="ongletF"){ongletF=v;forge();return}
   if(a==="entrainer"){entrainer(v,+b.dataset.a.split(":")[2]);sauver();return}
   if(a==="discord"){pageDiscord();return}
+  if(a==="pres"){suitePresentation(v==="passer");return}
   if(a==="twitch"){pageTwitch();return}
   if(a==="copierTwitch"){copierDiscord(b,TWITCH);return}
   if(a==="copierDiscord"){copierDiscord(b);return}
@@ -3287,7 +3301,7 @@ addEventListener("keydown",e=>{
   if(enPause&&contenu.classList.contains("amis")){if(e.code==="Escape"){e.preventDefault();fermerAmis()}return}
   if(e.code==="Enter"&&!enPause){e.preventDefault();if(!e.repeat)ouvrirAmis();return}
   if(e.target&&e.target.id==="champDial"){if(e.key==="Enter"){e.preventDefault();if(!e.repeat)dire_(e.target.value)}else if(e.key==="Escape"){e.preventDefault();fermer()}return}
-  if(enPause&&["dialogue","armurerie","forge","discord"].includes(contenu.className)){if(e.code==="Escape"){e.preventDefault();if(auMenu)accueil();else fermer()}return}
+  if(enPause&&["dialogue","armurerie","forge","discord","rencontre"].includes(contenu.className)){if(e.code==="Escape"){e.preventDefault();if(presentation)suitePresentation(true);else if(auMenu)accueil();else fermer()}return}
   if(e.code==="KeyT"&&!enPause&&!auMenu&&!e.repeat&&!Object.values(R.touches).some(t=>t[0]==="KeyT")&&voisin()){e.preventDefault();parler(voisin());return}
   if(dedans&&!enPause){
     if(e.code==="Escape"){e.preventDefault();sortir();return}
@@ -3309,7 +3323,7 @@ addEventListener("keydown",e=>{
   if(e.code==="KeyP"){if(enPause)fermer();else pause();return}
   if(est(e,"perso")){if(enPause)fermer();else personnage();return}
   if(est(e,"carte")){if(!e.repeat){if(enPause)fermer();else ouvrirCarte()}return}
-  if(est(e,"marchand")&&!e.repeat){if(enPause)fermer();else if(actionLieu()){}else if(presMarchand())boutique();else if(presMarcel())parler("marcel");else dire("Retourne voir Gaspard au village");return}
+  if(est(e,"marchand")&&!e.repeat){if(enPause)fermer();else if(actionLieu()){}else if(presMarchand())presenter("gaspard",boutique);else if(presMarcel())parler("marcel");else dire("Retourne voir Gaspard au village");return}
   if(enPause)return;
   /* si la souris s'est libérée (fréquent avec deux écrans), la première touche la reprend */
   if(e.code!=="Escape")capturer();
@@ -3385,7 +3399,7 @@ $("bReglages").onclick=e=>{e.target.blur();reglages()};
 $("bPause").onclick=e=>{e.target.blur();pause()};
 $("bCarte").addEventListener("click",ouvrirCarte);
 $("bPerso").onclick=e=>{e.target.blur();personnage()};
-$("bMarchand").onclick=e=>{e.target.blur();boutique()};
+$("bMarchand").onclick=e=>{e.target.blur();if(presMarchand())presenter("gaspard",boutique);else boutique()};
 
 /* ---------- Invocations : des éclats achetés au marchand font venir une créature qui combat avec toi ---------- */
 const RANGS=[
@@ -4794,7 +4808,8 @@ function personne(o){
   for(const x of[-.14,.14]){p(g,gMembre,botte,.12,.85,.12,x,.88,0);p(g,gBoule,botte,.13,.09,.2,x,.08,.05)}
   const buste=new THREE.Group();g.add(buste);
   p(buste,gBoule,habit,.34,.46,.24,0,1.24,0);p(buste,gCyl,habit,.3,.3,.21,0,.92,0);p(buste,gBoite,tablier,.34,.6,.03,0,.98,.215);p(buste,gCyl,noir,.315,.07,.225,0,1.06,0);
-  for(const x of[-1,1]){p(buste,gMembre,habit,.11,.34,.11,x*.36,1.52,0,0,0,x*.35);p(buste,gMembre,peau,.085,.36,.085,x*.48,1.2,.04,-1,0,-x*.15);p(buste,gBoule,peau,.09,.08,.1,x*.44,1.02,.36)}
+  const bras=new THREE.Group();bras.position.set(.36,1.52,0);buste.add(bras);
+  for(const x of[-1,1]){const parent=x>0?bras:buste,ox=x>0?.36:0,oy=x>0?1.52:0;p(parent,gMembre,habit,.11,.34,.11,x*.36-ox,1.52-oy,0,0,0,x*.35);p(parent,gMembre,peau,.085,.36,.085,x*.48-ox,1.2-oy,.04,-1,0,-x*.15);p(parent,gBoule,peau,.09,.08,.1,x*.44-ox,1.02-oy,.36)}
   const tete=new THREE.Group();tete.position.set(0,1.8,0);buste.add(tete);
   p(tete,gCyl,peau,.1,.14,.1,0,-.06,0);p(tete,gBoule,peau,.21,.24,.21,0,.17,0);
   for(const x of[-1,1]){p(tete,gBoule,blanc,.045,.032,.022,x*.075,.21,.195);p(tete,gBoule,noir,.022,.024,.012,x*.075,.21,.216);p(tete,gBoite,poil,.085,.022,.025,x*.08,.27,.2,0,0,-x*.1);p(tete,gBoule,peau,.04,.065,.035,x*.21,.17,0)}
@@ -4802,7 +4817,7 @@ function personne(o){
   p(tete,gBoule,poil,.235,.17,.235,0,.3,-.04);p(tete,gBoule,poil,.23,.22,.16,0,.18,-.11);
   if(o.tresse)for(let i=0;i<6;i++)p(tete,gBoule,poil,.085-i*.007,.09,.085-i*.007,.2+i*.012,.04-i*.12,-.02+i*.022);
   if(o.chignon){p(tete,gBoule,poil,.13,.13,.13,0,.46,-.1);p(tete,gCyl,mat(o.tablier),.015,.34,.015,0,.48,-.1,0,0,1.2)}
-  g.userData={tete,buste};return g;
+  g.userData={tete,buste,bras};return g;
 }
 
 /* --- l'intérieur : une petite salle à part, avec son comptoir et son personnage --- */
@@ -4905,13 +4920,13 @@ const texteParler=pnj=>MOBILE?"Parler":"Parler à "+PNJ[pnj].nom+" (T)";
 const voisin=()=>dedans?LIEUX[dedans].pnj:presMarcel()?"marcel":presMarchand()?"gaspard":null;
 /* la touche « marchand » : boutique, porte, ou service */
 function actionLieu(){
-  if(dedans){LIEUX[dedans].ouvrir();return true}
+  if(dedans){presenter(LIEUX[dedans].pnj,LIEUX[dedans].ouvrir);return true}
   const id=lieuProche();if(id){entrer(id);return true}
   return false;
 }
 $("bEntrer").onclick=e=>{e.target.blur();const id=lieuProche();if(id)entrer(id)};
 $("bSortir").onclick=e=>{e.target.blur();sortir()};
-$("bService").onclick=e=>{e.target.blur();LIEUX[dedans].ouvrir()};
+$("bService").onclick=e=>{e.target.blur();presenter(LIEUX[dedans].pnj,LIEUX[dedans].ouvrir)};
 $("bParler").onclick=e=>{e.target.blur();parler(voisin()||"gaspard")};
 
 /* ---------- Parler aux personnages : une intelligence intégrée au jeu, sans connexion ----------
@@ -5024,7 +5039,61 @@ function comprendre(q,pnj,memoire){
   return r(`${P.bouf}, je ne suis pas sûr de comprendre. Parle-moi d'armes, d'armures, de réparations, de monstres, du chef, de ton butin ou des invocations.`);
 }
 const fils={};let interlocuteur="gaspard",memoire="";
-function parler(pnj){interlocuteur=pnj;memoire="";if(!fils[pnj])fils[pnj]=[{q:"",r:PNJ[pnj].accueil,actions:[]}];vueDialogue();parlerVoix(fils[pnj][fils[pnj].length-1].r,pnj);if(!MOBILE)$("champDial").focus()}
+/* ---------- La première rencontre : chacun se présente, une seule fois par partie ---------- */
+const PRESENTATIONS={
+  gaspard:["Salut, chasseur ! Moi, c'est Gaspard, le marchand du village.","Rapporte-moi ton butin, je te le rachète. Je vends aussi des armes, des améliorations et des éclats d'invocation.","Et si tu cherches du travail, j'ai des contrats chaque jour et chaque semaine."],
+  brunhild:["Hé ! Moi c'est Brunhild, la forgeronne.","Quand ton armure est abîmée ou cassée, apporte-la-moi : je la remets à neuf.","Je peux aussi améliorer chaque pièce jusqu'au niveau 10."],
+  mireille:["Bienvenue ! Je suis Mireille, l'armurière.","Dans ma vitrine, tu trouves douze armures. Elles changent chaque nuit à minuit.","Porte quatre pièces de la même famille : leurs bonus sont doublés."],
+  marcel:["Assieds-toi, petit. Moi, c'est Marcel. J'ai chassé quarante ans.","Je connais les bêtes d'ici et leurs chefs. Demande-moi ce que tu veux savoir.","Et si tu es perdu, demande-moi un conseil."]
+};
+let presentation=null,frappe=0;
+function presenter(pnj,suite){
+  if(s.vus&&s.vus[pnj]){suite();return}
+  if(presentation)return;
+  ouvrir(`<div class="bulle-pres"><strong>${PNJ[pnj].nom}<small>${PNJ[pnj].metier}</small></strong><p id="presTexte" aria-live="polite"></p><footer><span id="presPoints"></span>${bouton("pres:passer","Passer")}${bouton("pres:suite","Suivant",false,"go")}</footer></div>`);
+  contenu.className="rencontre";panneau.classList.add("rencontre");$("jeu").classList.add("presente");
+  presentation={pnj,suite,n:0,t:0,avant:{x:J.x,z:J.z,yaw:J.yaw,pitch:J.pitch,pieds:{...pieds}}};
+  /* on se place face à lui */
+  if(dedans){pieds={x:0,z:.3};J.yaw=Math.PI;J.pitch=-.17}
+  else{
+    const o=pnj==="marcel"?marcel:gaspard,d=pnj==="marcel"?2.9:3.6,a=o.rotation.y;
+    J.x=o.position.x+Math.sin(a)*d;J.z=o.position.z+Math.cos(a)*d;J.yaw=a+Math.PI;J.pitch=-.2;J.y=sol(J.x,J.z);
+    presDeGaspard=true;marcelVu=true;arsenal.visible=false;
+  }
+  bulle();
+}
+/* le texte s'écrit lettre par lettre, et le personnage le dit */
+function bulle(){
+  const P=presentation,texte=PRESENTATIONS[P.pnj][P.n],total=PRESENTATIONS[P.pnj].length;
+  P.t=0;let i=0;clearInterval(frappe);
+  frappe=setInterval(()=>{const z=$("presTexte");if(!z){clearInterval(frappe);return}z.textContent=texte.slice(0,i+=2);if(i>=texte.length)clearInterval(frappe)},30);
+  $("presPoints").textContent=Array.from({length:total},(_,k)=>k===P.n?"●":"○").join("");
+  contenu.querySelector('[data-a="pres:suite"]').textContent=P.n===total-1?"C'est parti !":"Suivant";
+  parlerVoix(texte,P.pnj);
+}
+function quitterPresentation(){
+  if(!presentation)return;
+  const a=presentation.avant;presentation=null;clearInterval(frappe);taire();
+  J.x=a.x;J.z=a.z;J.yaw=a.yaw;J.pitch=a.pitch;J.y=sol(J.x,J.z);pieds=a.pieds;
+  panneau.classList.remove("rencontre");$("jeu").classList.remove("presente");
+}
+function suitePresentation(passer){
+  const P=presentation;if(!P)return;
+  if(!passer&&++P.n<PRESENTATIONS[P.pnj].length){bulle();return}
+  (s.vus||(s.vus={}))[P.pnj]=1;sauver();fermer();P.suite();
+}
+/* il fait signe et se balance en parlant */
+function animerPresentation(dt){
+  const P=presentation;P.t+=dt;
+  const signe=2.2+Math.sin(P.t*9)*.35,lever=Math.min(1,P.t*3)*(P.t<2.4?1:Math.max(0,1-(P.t-2.4)*3));
+  if(P.pnj==="gaspard"){if(salut<=0&&P.t<.1)salut=2.4;animerMarchand(dt)}
+  else{
+    const g=P.pnj==="marcel"?marcel:salles[dedans].perso,u=g.userData;
+    u.bras.rotation.z=lever*signe;u.tete.rotation.x=Math.sin(P.t*7)*.06*(P.t<4?1:0);u.tete.rotation.y*=.85;
+  }
+}
+function parler(pnj){presenter(pnj,()=>discuter(pnj))}
+function discuter(pnj){interlocuteur=pnj;memoire="";if(!fils[pnj])fils[pnj]=[{q:"",r:PNJ[pnj].accueil,actions:[]}];vueDialogue();parlerVoix(fils[pnj][fils[pnj].length-1].r,pnj);if(!MOBILE)$("champDial").focus()}
 function vueDialogue(){
   const P=PNJ[interlocuteur],f=fils[interlocuteur];
   ouvrir(`<header><h2>${P.nom} <small>${P.metier}</small></h2>${bouton("fermer","Fermer")}</header>
@@ -5659,12 +5728,13 @@ function boucle(t){
   if(invocation){dessinerInvocation(dt);requestAnimationFrame(boucle);return}
   if(dedans){
     if(auMenu||J.vie<=0)sortir();
-    else{if(!enPause)majDedans(dt);boutonsLieu();if(!enPause||t-dernierDessin>250){dessinerDedans(dt);dernierDessin=t}requestAnimationFrame(boucle);return}
+    else{if(!enPause)majDedans(dt);if(presentation)animerPresentation(dt);boutonsLieu();if(!enPause||presentation||t-dernierDessin>250){dessinerDedans(dt);dernierDessin=t}requestAnimationFrame(boucle);return}
   }
   if(!enPause){maj(dt);surveiller(ecart)}
+  if(presentation)animerPresentation(dt);
   const anime=auMenu&&(contenu.className==="accueil"||contenu.className==="zones"||FOND_LANCEUR)&&!matchMedia("(prefers-reduced-motion:reduce)").matches;
   if(anime)angleMenu+=dt*.08;
-  if(!enPause||anime||t-dernierDessin>250){dessiner(enPause?0:dt);dernierDessin=t}
+  if(!enPause||anime||presentation||t-dernierDessin>250){dessiner(enPause?0:dt);dernierDessin=t}
   requestAnimationFrame(boucle);
 }
 </script>

@@ -47,7 +47,7 @@ with sync_playwright() as pw:
       s.chroniques.sceaux=3;s.chroniques.titre='Pisteur';sauver();
       return JSON.parse(localStorage.getItem(CLE))
     }""")
-    v=52
+    v=99  # la version publiée aujourd'hui
     page.reload()
     frame=game()
     assert frame.evaluate("""async() => {
@@ -55,6 +55,6 @@ with sync_playwright() as pw:
       return img.naturalWidth===800 && !document.getElementById('demarrage');
     }""")
     assert frame.evaluate("() => {sauver();return JSON.parse(localStorage.getItem(CLE))}")==saved
-    assert page.evaluate("""async()=> (await (await caches.open("hunter-evolution")).match("https://hunter.invalid/jeu")).headers.get("x-version")""")=="52"
+    assert page.evaluate("""async()=> (await (await caches.open("hunter-evolution")).match("https://hunter.invalid/jeu")).headers.get("x-version")""")==str(json.loads(Path("version.json").read_text())["version"])
     assert not errors,errors
     print("V51 → V52 mobile : logo, cache, progression, journal et sauvegarde OK")

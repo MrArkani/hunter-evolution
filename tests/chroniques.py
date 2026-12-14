@@ -18,7 +18,7 @@ with sync_playwright() as pw:
             const b=contenu.querySelector('[data-a="journal:'+id+'"]');
             check(b&&!b.disabled,id);b.click();
           };
-          auMenu=false;s.nom="V50";sauver();parler("gaspard");click51("gaspard");
+          auMenu=false;s.nom="V50";s.vus={gaspard:1};sauver();parler("gaspard");click51("gaspard");
           check(contenu.scrollWidth<=contenu.clientWidth+1,"débordement");
           for(const q of [...s.chroniques.jour.contrats,...s.chroniques.semaine.contrats])click51(q.id);
         }""")
