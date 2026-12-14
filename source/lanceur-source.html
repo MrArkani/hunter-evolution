@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Hunter Evolution</title>
-<style>
+<link rel="icon" href="../mobile/favicon.png"><style>
 FACES
 :root{--or:#f2c14e;--doux:#aab8c9}
 body{margin:0;width:100vw;height:100vh;overflow:hidden;background:#05090f url(FOND) center/cover;color:#fff;font:14px/1.45 Inter,system-ui,sans-serif;user-select:none;display:flex;flex-direction:column}
@@ -12,12 +12,11 @@ header,section,footer{position:relative}
 #jouer:not(:disabled){animation:eclat 2.6s ease-in-out infinite}@keyframes eclat{50%{filter:brightness(1.18) drop-shadow(0 0 14px #ffab3d)}}
 header,section li{animation:entre .7s ease-out backwards}section li:nth-child(2){animation-delay:.12s}section li:nth-child(3){animation-delay:.24s}section li:nth-child(4){animation-delay:.36s}@keyframes entre{from{opacity:0;transform:translateX(-24px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.braises{display:none}}
-header{padding:34px 40px 0}
-h1{margin:0;font:700 92px/.8 Teko,sans-serif;text-transform:uppercase;letter-spacing:.04em}
-h1 b{display:block;font-weight:500;font-size:40px;letter-spacing:.42em;color:var(--or);text-shadow:0 0 22px #ff8a2a99;margin-top:10px}
-.signature{margin:14px 0 0;font:500 18px Teko,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#dbe4ee}
+header{padding:12px 40px 0}
+h1{margin:0;line-height:0}h1 img{width:242px;mask-image:radial-gradient(ellipse,#000 58%,transparent 74%)}
+.signature{margin:4px 0 0;font:500 18px Teko,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#dbe4ee}
 .signature strong{font-size:34px;font-weight:700;letter-spacing:.08em;text-transform:none;margin-left:6px;color:#f2c14e;text-shadow:0 0 14px #ff8a2acc}
-section{margin:30px 40px 0;width:340px;flex:1;min-height:0;overflow:auto}
+section{margin:15px 40px 0;width:340px;flex:1;min-height:0;overflow:auto}
 h2{margin:0 0 8px;font:600 13px "Chakra Petch",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--or)}
 ul{margin:0;padding:0;list-style:none}li{padding:8px 0;border-bottom:1px solid #ffffff1c;color:#dbe4ee}
 footer{display:flex;align-items:flex-end;gap:28px;padding:18px 40px 30px}
@@ -33,7 +32,7 @@ footer{display:flex;align-items:flex-end;gap:28px;padding:18px 40px 30px}
 </style></head><body>
 <iframe id="scene" src="jeu.html#lanceur" tabindex="-1" aria-hidden="true"></iframe><div id="voile"></div>
 <button id="son" type="button" aria-pressed="false">Son : oui</button>
-<header><h1>Hunter<b>Evolution</b></h1><p class="signature">Un jeu créé par <strong>MrArkani</strong></p></header>
+<header><h1><img src="../mobile/logo-v52.jpg" alt="Hunter Evolution"></h1><p class="signature">Un jeu créé par <strong>MrArkani</strong></p></header>
 <section><h2>Nouveautés</h2><ul id="liste"></ul></section>
 <footer>
   <div class="suivi"><div class="ligne"><span id="message" role="status">Démarrage…</span><span id="version"></span></div><div class="barre recherche" id="barre"><i></i></div></div>

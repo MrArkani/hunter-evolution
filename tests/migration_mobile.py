@@ -1,4 +1,4 @@
-"""Depuis la racine, python tests/migration_mobile.py. Nécessite le commit V50 a1511c7."""
+"""Depuis la racine, python tests/migration_mobile.py. Nécessite le commit V50 a1511c7 et le tag v51."""
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import subprocess,json
@@ -15,10 +15,12 @@ with sync_playwright() as pw:
         headers={'access-control-allow-origin':'*'}
         if url=='https://test.invalid/':
             route.fulfill(path='mobile/index.html')
+        elif url.endswith('logo-v52.jpg'):
+            route.fulfill(path='mobile/logo-v52.jpg')
         elif url.endswith('version.json'):
-            route.fulfill(json=json.loads(subprocess.check_output(['git','show','a1511c7:version.json']) if v==50 else Path('version.json').read_bytes()),headers=headers)
+            route.fulfill(json=json.loads(subprocess.check_output(['git','show','a1511c7:version.json']) if v==50 else subprocess.check_output(['git','show','v51:version.json']) if v==51 else Path('version.json').read_bytes()),headers=headers)
         elif url.endswith('jeu.html'):
-            route.fulfill(body=old if v==50 else Path('jeu.html').read_bytes(),headers=headers)
+            route.fulfill(body=old if v==50 else subprocess.check_output(['git','show','v51:jeu.html']) if v==51 else Path('jeu.html').read_bytes(),headers=headers)
         else:
             route.abort()
     page.route('**/*',server)
@@ -40,3 +42,19 @@ with sync_playwright() as pw:
     assert apres.pop('chroniques')['jour']['contrats'][0]['actif']
     assert partie==apres and not errors,errors
     print("V50 → V51 mobile : jeu complet, cache, sauvegarde et champs inconnus OK")
+    saved=page.frames[1].evaluate("""() => {
+      chroniques.compter('chasse',2);
+      s.chroniques.sceaux=3;s.chroniques.titre='Pisteur';sauver();
+      return JSON.parse(localStorage.getItem(CLE))
+    }""")
+    v=52
+    page.reload()
+    frame=game()
+    assert frame.evaluate("""async() => {
+      const img=document.querySelector('.logo img');await img.decode();
+      return img.naturalWidth===800 && !document.getElementById('demarrage');
+    }""")
+    assert frame.evaluate("() => {sauver();return JSON.parse(localStorage.getItem(CLE))}")==saved
+    assert page.evaluate("""async()=> (await (await caches.open("hunter-evolution")).match("https://hunter.invalid/jeu")).headers.get("x-version")""")=="52"
+    assert not errors,errors
+    print("V51 → V52 mobile : logo, cache, progression, journal et sauvegarde OK")

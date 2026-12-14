@@ -6,6 +6,7 @@ mkdir -p base && cp ../jeu.html ../lanceur.html ../version.json base/
 ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm install --no-audit --no-fund
 npx electron-builder --win --x64
 python3 -c "from PIL import Image;Image.open('icone.png').convert('RGBA').save('out/win-unpacked/icone.ico',sizes=[(256,256),(64,64),(48,48),(32,32),(16,16)])"
+node icone.js
 # Le mode "dir" ne télécharge pas NSIS. Résoudre le compilateur de la
 # version installée de builder, y compris si son cache est encore vide.
 node <<'JS'

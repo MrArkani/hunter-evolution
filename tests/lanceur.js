@@ -15,24 +15,28 @@ test('installation, réparation, hors ligne et refus de rétrogradation', async 
   const infos = require('../version.json');
   // Une installation antérieure doit pouvoir récupérer le vrai fichier construit.
   const ancien = Buffer.from('<p>Ancienne version</p>');
+  const pageLanceur = fs.readFileSync('lanceur.html');
   const precedent = {...infos, version: infos.version - 1, taille: ancien.length,
     sha256: require('node:crypto').createHash('sha256').update(ancien).digest('hex')};
   fs.writeFileSync(path.join(root,'base','jeu.html'),ancien);
   fs.writeFileSync(path.join(root,'base','version.json'),JSON.stringify(precedent));
+  fs.writeFileSync(path.join(root,'base','lanceur.html'),ancien);
   let version = infos.version, contenu = 'incomplet';
   const contexte = vm.createContext({
     require: n => n==='electron'?{app}:require(n), __dirname:root, Buffer, AbortSignal,
     fetch: async url => new Response(url.includes('version.json')?JSON.stringify({...infos,version}):
-      url.includes('jeu.html')?contenu:''),
+      url.includes('jeu.html')?contenu:url.includes('lanceur.html')?pageLanceur:''),
   });
   const lancer = code => vm.runInContext(code,contexte);
   lancer(fs.readFileSync('lanceur/main.js','utf8'));
   const fichier = nom => path.join(root,'jeu',nom);
-  lancer('preparer()');
+  lancer('preparer(); let rechargements=0; lanceur={isDestroyed:()=>false,webContents:{send(){}},reload(){rechargements++}}');
   await lancer('mettreAJour()');
   assert.equal(lancer('etat.version'),precedent.version);
   contenu = fs.readFileSync('jeu.html');
   await lancer('mettreAJour()');
+  assert.equal(lancer('rechargements'),1);
+  assert.deepEqual(fs.readFileSync(fichier('lanceur.html')),pageLanceur);
   fs.unlinkSync(fichier('lanceur.html'));
   assert.equal(lancer('preparer().version'),version);
   fs.writeFileSync(fichier('jeu.html'),'tronqué');

@@ -121,7 +121,7 @@ async function mettreAJour() {
 
 function jouer() {
   if (jeu || etat.phase !== 'pret') return;
-  jeu = new BrowserWindow({ width: 1600, height: 900, fullscreen: true, show: false, backgroundColor: '#10201d', title: 'Hunter Evolution' });
+  jeu = new BrowserWindow({ icon: path.join(__dirname, "icone.png"), width: 1600, height: 900, fullscreen: true, show: false, backgroundColor: '#10201d', title: 'Hunter Evolution' });
   jeu.webContents.on('before-input-event', (e, saisie) => {
     if (saisie.type === 'keyDown' && saisie.key === 'F11') { jeu.setFullScreen(!jeu.isFullScreen()); e.preventDefault(); }
   });
@@ -137,7 +137,7 @@ else {
   app.on('second-instance', () => (jeu || lanceur)?.focus());
   app.whenReady().then(() => {
     Menu.setApplicationMenu(null);
-    lanceur = new BrowserWindow({
+    lanceur = new BrowserWindow({ icon: path.join(__dirname, "icone.png"),
       width: 1000, height: 600, resizable: false, useContentSize: true, backgroundColor: '#05090f',
       title: 'Hunter Evolution', webPreferences: { preload: path.join(__dirname, 'preload.js') },
     });

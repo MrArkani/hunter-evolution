@@ -120,11 +120,13 @@ p{margin:0;color:var(--doux)}
 .au-menu #lunette,.au-menu #etatJ,.au-menu #droite,.au-menu #actions,.au-menu #viseur,.au-menu #tactile,.au-menu #message{display:none}
 #panneau.principal{background:radial-gradient(ellipse at 70% 45%,transparent 35%,#02050acc 100%),linear-gradient(90deg,#03070df5 0,#03070dd0 30%,transparent 62%);padding:max(20px,4vh) max(24px,6vw);overflow-x:hidden}
 #contenu.accueil{margin:auto auto auto 0;width:min(460px,100%);gap:clamp(14px,3.5vh,30px);position:relative;z-index:1}
-.logo h1{display:flex;flex-direction:column;font-family:"Teko","Chakra Petch",sans-serif;text-transform:uppercase;line-height:.78}
-.logo span{font-size:clamp(66px,min(12vw,17vh),128px);font-weight:700;letter-spacing:.04em;background:linear-gradient(#fff 30%,#8fa3b8 75%,#e8eef5);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 14px #000c);padding-top:.08em}
-.logo b{font-size:clamp(30px,min(5.4vw,7.6vh),58px);font-weight:500;letter-spacing:.42em;color:var(--or);text-shadow:0 0 24px #ff8a2a99}
 .signature{margin-top:12px;display:inline-flex;align-items:baseline;gap:10px;font-family:"Teko","Chakra Petch",sans-serif;text-transform:uppercase;letter-spacing:.2em;font-size:clamp(15px,2.4vh,19px);color:#dbe4ee;border-left:3px solid var(--or);padding:4px 16px 0 12px;background:linear-gradient(90deg,#0009,transparent)}
 .signature strong{font-size:clamp(24px,4.2vh,34px);font-weight:700;letter-spacing:.08em;text-transform:none;background:linear-gradient(#fff3c4,#f2c14e 45%,#e07b1f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px #ff8a2a99)}
+.logo h1{line-height:0}
+.logo h1 img{width:min(30vh,300px,100%);height:auto;mask-image:radial-gradient(ellipse,#000 58%,transparent 73%)}
+.tel .logo h1 img{width:min(36vh,180px,100%)}
+#demarrage{position:fixed;inset:0;background:#08080b;display:grid;place-items:center;z-index:20}
+#demarrage img{width:min(64vmin,420px)}
 .logo p{margin-top:14px;display:flex;align-items:center;gap:12px;text-transform:uppercase;letter-spacing:.28em;font-size:12px;color:#b9c6d6}
 .logo p::before{content:"";width:46px;height:2px;background:var(--or)}
 .accueil .difficulte{display:flex;flex-wrap:wrap;gap:6px}
@@ -154,7 +156,7 @@ p{margin:0;color:var(--doux)}
 @media(prefers-reduced-motion:reduce){.braises{display:none}}
 /* fenêtre peu haute : tout le menu doit tenir sans défiler */
 @media(max-height:860px) and (min-width:601px){#panneau.principal{padding-block:14px}#contenu.accueil{gap:12px}
-  .logo span{font-size:clamp(48px,11vh,96px)}.logo b{font-size:clamp(22px,5vh,42px)}.logo p{margin-top:6px}.signature{margin-top:6px}.signature strong{font-size:clamp(20px,3.6vh,30px)}
+  .logo p{margin-top:6px}.signature{margin-top:6px}.signature strong{font-size:clamp(20px,3.6vh,30px)}
   .accueil nav button{font-size:clamp(19px,3.3vh,27px);padding-block:2px 0}.accueil nav .principal-btn{font-size:clamp(26px,4.6vh,38px);padding:5px 34px 1px 20px;margin-bottom:4px}
   .fiche{padding-top:8px}.niveau{width:46px;height:46px;font-size:27px}}
 @media(max-width:600px){#panneau.principal{background:linear-gradient(#03070de6 0,transparent 38%,#03070df2 68%)}#contenu.accueil{margin:0;min-height:100%}.accueil nav{margin-top:auto}}
@@ -233,7 +235,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
   .tel #contenu.accueil:not(:has(>.logo)){width:min(640px,100%);margin:0;font-size:13px;background:#05090fe6;padding:10px 14px;border-radius:12px}
   .tel .accueil:not(:has(>.logo)) nav .principal-btn{margin:0}
   .tel .accueil .logo{grid-area:logo}.tel .accueil nav{grid-area:nav;margin:0;gap:0}.tel .accueil .difficulte{grid-area:diff}.tel .accueil .fiche{grid-area:fiche;padding-top:6px}
-  .tel .logo span{font-size:52px}.tel .logo b{font-size:23px}.tel .logo p{margin-top:5px;font-size:10px}.tel .signature{margin-top:5px;font-size:12px}.tel .signature strong{font-size:19px}
+  .tel .logo p{margin-top:5px;font-size:10px}.tel .signature{margin-top:5px;font-size:12px}.tel .signature strong{font-size:19px}
   .tel .accueil nav button{font-size:21px;padding:6px 10px 3px 0}.tel .accueil nav .principal-btn{font-size:28px;padding:6px 30px 2px 16px;margin-bottom:3px}
   .tel .accueil .difficulte button{padding:6px 11px}
   .tel #contenu.zones h2{margin-bottom:0}.tel .zones .cartes button{height:58px;font-size:17px}.tel .zones .cartes{grid-template-columns:repeat(5,1fr);gap:6px}
@@ -374,6 +376,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .tel .journal article{padding:7px;font-size:13px}
 .tel .journal small{font-size:11px}
 </style>
+<div id="demarrage"><img src="../mobile/logo-v52.jpg" alt="Chargement de Hunter Evolution"></div>
 <div id="jeu">
 <div id="scene"></div>
 <div id="degats"></div>
@@ -3110,11 +3113,12 @@ const LOGO_DISCORD=`<svg viewBox="0 0 640 512" aria-hidden="true"><path fill="cu
 function ecranPrincipal(html){
   auMenu=true;ouvrir(html);if(compagnon)compagnon.g.visible=false;contenu.className="accueil";panneau.classList.add("principal");$("jeu").classList.add("au-menu");
 }
+const logoJeu=$("demarrage").firstElementChild.src;
 function accueil(){
   confirmeEffacer=false;
   const commence=s.niv>1||s.xp>0||s.argent>0||remplissage()>0;
   const xp=s.niv>=niveauMax()?100:s.xp/xpRequise()*100;
-  ecranPrincipal(`<div class="logo"><h1><span>Hunter</span><b>Evolution</b></h1><div class="signature">Un jeu créé par <strong>MrArkani</strong></div><p>${zone().nom}</p></div>
+  ecranPrincipal(`<div class="logo"><h1><img src="${logoJeu}" alt="Hunter Evolution"></h1><div class="signature">Un jeu créé par <strong>MrArkani</strong></div><p>${zone().nom}</p></div>
   <nav>${bouton("jouer",commence?"Continuer":"Jouer",false,"principal-btn")}${bouton("profil","Profil")}${bouton("collection","Invocations")}${bouton("zones","Carte du monde")}${bouton("soc:ouvrir",texteAmis())}<div class="liens">${bouton("grimoire","Grimoire")}${bouton("aide","Aide")}${bouton("reglages","Réglages")}</div></nav>
   <button type="button" class="rond-discord" data-a="discord" aria-label="Discord de MrArkani" title="Discord">${LOGO_DISCORD}</button>
   <div class="difficulte" role="group" aria-label="Difficulté">${Object.entries(MODES).map(([k,m])=>`<button type="button" class="${difficulte()===m?"actif":""}" data-a="d:${k}" aria-pressed="${difficulte()===m}">${m.nom}</button>`).join("")}<small>${difficulte().detail}</small></div>
@@ -5593,6 +5597,7 @@ function boucle(t){
 <script>
 "use strict";
 appliquerZone();qualite(niveauQ);majLibelles();peupler();accueil();
+$("demarrage").remove();
 if(FOND_LANCEUR){choixQ="1";qualite(1);panneau.hidden=true;contenu.className="lanceur"}
 requestAnimationFrame(boucle);
 /* dans le lanceur et l'application, la musique démarre sans attendre un clic */

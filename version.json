@@ -1,14 +1,14 @@
 {
-  "version": 51,
-  "taille": 13505018,
-  "sha256": "c5b9298aabccc716fcddba6a9d1768cd07bfb98aca6f5c255e76e9ab696c7dba",
+  "version": 52,
+  "taille": 13964127,
+  "sha256": "2cc5bff95c90d9ead5e0f68f03aa8c2419d76f484bbbcfa503ea9bedf368269d",
   "nouveautes": [
-    "Contrats quotidiens et hebdomadaires de Gaspard",
-    "Cryptes secrètes, invasions, légendes et boss errants",
-    "Succès, titres et prestige sans remise à zéro"
+    "Nouvelle identité Hunter Evolution sur PC et mobile",
+    "Logo du loup et nouvelles icônes",
+    "Progression et sauvegardes V51 conservées"
   ],
   "lanceur": {
-    "taille": 128601,
-    "sha256": "e07e97da3c12a8bd859eb294a7c6dc83045ea2daa5b23355b926728ba15029ce"
+    "taille": 554315,
+    "sha256": "0d7d2c73610996efeda0bb7e0e779c6277b5fae01647fccabef535dabf1ec62e"
   }
 }

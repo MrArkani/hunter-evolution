@@ -38,10 +38,16 @@ remplacer('${bouton("reglages","Réglages")}</div></nav>', '${bouton("reglages",
 remplacer('else if(a==="aide"){aide();return}', 'else if(a==="aide"){aide();return}\n  else if(a==="quitter"){sauver();window.close();return}')
 # iPhone : plein écran depuis l'écran d'accueil, avec son icône
 icone = "data:image/png;base64," + base64.b64encode((src / "icone-180.png").read_bytes()).decode()
+def image_mobile(nom, mime):
+    return "data:image/" + mime + ";base64," + base64.b64encode((racine / "mobile" / nom).read_bytes()).decode()
+
+logo = image_mobile("logo-v52.jpg", "jpeg")
+favicon = image_mobile("favicon.png", "png")
+h = h.replace("../mobile/logo-v52.jpg", logo)
 tete = ('<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">'
         '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
         '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hunter">'
-        f'<link rel="apple-touch-icon" href="{icone}">')
+        f'<link rel="apple-touch-icon" href="{icone}"><link rel="icon" href="{favicon}">')
 page = ('<!doctype html><html lang="fr"><head>' + tete + '</head><body>\n'
         + h + "\n</body></html>\n").encode("utf-8")
 
@@ -52,6 +58,7 @@ for famille, fichier, g in [("Chakra Petch", "chakra-petch", 600), ("Inter", "in
     d = base64.b64encode((src / "polices" / f"{fichier}-latin-{g}-normal.woff2").read_bytes()).decode()
     polices += f'@font-face{{font-family:"{famille}";font-weight:{g};src:url(data:font/woff2;base64,{d})}}\n'
 fond = "data:image/jpeg;base64," + base64.b64encode((racine / "lanceur" / "fond.jpg").read_bytes()).decode()
+lanceur = lanceur.replace("../mobile/logo-v52.jpg", logo).replace("../mobile/favicon.png", favicon)
 lanceur = lanceur.replace("FACES", polices).replace("url(FOND)", f"url({fond})").encode("utf-8")
 (racine / "lanceur.html").write_bytes(lanceur)
 fichier_version = racine / "version.json"
