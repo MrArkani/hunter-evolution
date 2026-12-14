@@ -19,6 +19,7 @@ for famille, fichier, graisses in [("Chakra Petch", "chakra-petch", [600, 700]),
         d = base64.b64encode((src / "polices" / f"{fichier}-latin-{g}-normal.woff2").read_bytes()).decode()
         faces += f'@font-face{{font-family:"{famille}";font-weight:{g};src:url(data:font/woff2;base64,{d}) format("woff2")}}\n'
 h = h[:i] + "<style>\n" + faces + "</style>" + h[h.index("\n", i):]
+remplacer('<script src="chroniques.js"></script>', "<script>" + (src / "chroniques.js").read_text(encoding="utf-8") + "</script>")
 three = (src / "three.min.js").read_text(encoding="utf-8")
 remplacer('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>', "<script>" + three + "</script>")
 # les cris des animaux sont rangés dans la page
