@@ -352,6 +352,12 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
   .tel .articles{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}.tel .article img{width:80%}.tel #contenu.dialogue{gap:5px}.tel .bulle{font-size:13px;padding:6px 10px}.tel .puces button{padding:5px 9px;font-size:12px}
   .tel #contenu.discord h2{margin:0}.tel .invitation svg{width:150px}
 }
+.accueil nav .liens{display:flex;gap:16px;margin-top:12px;border-top:1px solid #ffffff22;padding-top:6px}
+.accueil nav .liens button,.tel .accueil nav .liens button{width:auto;font-size:19px;color:#93a1b2;padding:4px 0 2px}
+.accueil nav .liens button:hover:not(:disabled),.accueil nav .liens button:focus-visible{color:#fff;padding-left:0;background:none;box-shadow:none}
+#contenu.accueil>.rond-discord{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));width:54px;height:54px;margin:0;padding:12px;border:0;border-radius:50%;background:#5865f2;color:#fff;box-shadow:0 4px 14px #0008;display:grid;place-items:center;z-index:2}
+.rond-discord svg{width:100%;height:100%}#contenu.accueil>.rond-discord:hover{filter:brightness(1.15)}
+.tel #contenu.accueil>.rond-discord{width:46px;height:46px;padding:10px}
 .signature{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 </style>
 <div id="jeu">
@@ -570,9 +576,9 @@ try{const d=JSON.parse(localStorage.getItem(CLE));if(d&&d.niv){
 const niveauMax=()=>Math.min(100,(s.chapitre+1)*10);
 /* vie, dégâts et vitesse des monstres ; expérience et argent gagnés */
 /* portee : distance où les monstres te repèrent ; delai : temps entre deux attaques ; nombre : monstres autour de toi ; regen : vie qui revient */
-const MODES={facile:{nom:"Facile",detail:"Monstres plus faibles et plus lents",pv:.65,deg:.5,vit:.9,xp:1,or:1,portee:.85,delai:1.3,nombre:22,regen:1.5},
-  normal:{nom:"Normal",detail:"Le jeu tel qu'il est",pv:1,deg:1,vit:1,xp:1,or:1,portee:1,delai:1,nombre:26,regen:1},
-  difficile:{nom:"Difficile",detail:"Sans pitié : ils frappent 3 fois plus fort et te repèrent de loin. +60 % d'argent et d'expérience",pv:2.6,deg:3,vit:1.28,xp:1.6,or:1.6,portee:1.8,delai:.6,nombre:34,regen:.3}};
+const MODES={facile:{nom:"Facile",detail:"Monstres plus faibles",pv:.65,deg:.5,vit:.9,xp:1,or:1,portee:.85,delai:1.3,nombre:22,regen:1.5},
+  normal:{nom:"Normal",detail:"Le jeu normal",pv:1,deg:1,vit:1,xp:1,or:1,portee:1,delai:1,nombre:26,regen:1},
+  difficile:{nom:"Difficile",detail:"Sans pitié, +60 % de gains",pv:2.6,deg:3,vit:1.28,xp:1.6,or:1.6,portee:1.8,delai:.6,nombre:34,regen:.3}};
 const difficulte=()=>MODES[R.mode]||MODES.normal;
 const prixRess=i=>Math.round(RESS[i][1]*VENTE[Math.min(9,s.chapitre)]*(s.orSac||1));
 /* mode test (F8) : tout est débloqué et rien n'est enregistré, la vraie partie ne bouge pas */
@@ -2877,7 +2883,7 @@ function reglages(){
   ouvrir(`<header><h2>Réglages</h2><span>${origine==="accueil"?"":"Partie en pause"}</span></header>
     <div class="milieu"><nav>${Object.entries(ONGLETS).map(([k,n])=>`<button type="button" data-a="t:${k}" class="${ongletR===k?"actif":""}">${n}</button>`).join("")}</nav>
     <div id="corps" data-o="${ongletR}">${corps}</div></div>
-    <footer>${bouton("defaut","Réglages par défaut")}${bouton("principal","Menu principal")}${bouton("retour",origine==="jeu"?"Reprendre la partie":"Retour",false,"go")}</footer>`);
+    <footer>${origine!=="jeu"&&!test&&(s.niv>1||s.xp>0||s.argent>0||remplissage()>0)?bouton("effacer","Nouvelle partie"):""}${bouton("defaut","Réglages par défaut")}${bouton("principal","Menu principal")}${bouton("retour",origine==="jeu"?"Reprendre la partie":"Retour",false,"go")}</footer>`);
   dansReglages=true;contenu.className="menu";panneau.classList.add("flou");
   if(memeOnglet)$("corps").scrollTop=defile;
 }
@@ -3047,6 +3053,8 @@ function tournerPage(n){
   livre.page[livre.chap]=p;grimoire(p-avant_);son("chargeurEntre",.1,{ton:2});
 }
 const fermerGrimoire=()=>{if(livre.retour==="pause")pause();else accueil()};
+/* logo Discord : Font Awesome Free 6.7.2, fontawesome.com (icônes sous licence CC BY 4.0) */
+const LOGO_DISCORD=`<svg viewBox="0 0 640 512" aria-hidden="true"><path fill="currentColor" d="M524.531,69.836a1.5,1.5,0,0,0-.764-.7A485.065,485.065,0,0,0,404.081,32.03a1.816,1.816,0,0,0-1.923.91,337.461,337.461,0,0,0-14.9,30.6,447.848,447.848,0,0,0-134.426,0,309.541,309.541,0,0,0-15.135-30.6,1.89,1.89,0,0,0-1.924-.91A483.689,483.689,0,0,0,116.085,69.137a1.712,1.712,0,0,0-.788.676C39.068,183.651,18.186,294.69,28.43,404.354a2.016,2.016,0,0,0,.765,1.375A487.666,487.666,0,0,0,176.02,479.918a1.9,1.9,0,0,0,2.063-.676A348.2,348.2,0,0,0,208.12,430.4a1.86,1.86,0,0,0-1.019-2.588,321.173,321.173,0,0,1-45.868-21.853,1.885,1.885,0,0,1-.185-3.126c3.082-2.309,6.166-4.711,9.109-7.137a1.819,1.819,0,0,1,1.9-.256c96.229,43.917,200.41,43.917,295.5,0a1.812,1.812,0,0,1,1.924.233c2.944,2.426,6.027,4.851,9.132,7.16a1.884,1.884,0,0,1-.162,3.126,301.407,301.407,0,0,1-45.89,21.83,1.875,1.875,0,0,0-1,2.611,391.055,391.055,0,0,0,30.014,48.815,1.864,1.864,0,0,0,2.063.7A486.048,486.048,0,0,0,610.7,405.729a1.882,1.882,0,0,0,.765-1.352C623.729,277.594,590.933,167.465,524.531,69.836ZM222.491,337.58c-28.972,0-52.844-26.587-52.844-59.239S193.056,219.1,222.491,219.1c29.665,0,53.306,26.82,52.843,59.239C275.334,310.993,251.924,337.58,222.491,337.58Zm195.38,0c-28.971,0-52.843-26.587-52.843-59.239S388.437,219.1,417.871,219.1c29.667,0,53.307,26.82,52.844,59.239C470.715,310.993,447.538,337.58,417.871,337.58Z"/></svg>`;
 function ecranPrincipal(html){
   auMenu=true;ouvrir(html);if(compagnon)compagnon.g.visible=false;contenu.className="accueil";panneau.classList.add("principal");$("jeu").classList.add("au-menu");
 }
@@ -3055,7 +3063,8 @@ function accueil(){
   const commence=s.niv>1||s.xp>0||s.argent>0||remplissage()>0;
   const xp=s.niv>=niveauMax()?100:s.xp/xpRequise()*100;
   ecranPrincipal(`<div class="logo"><h1><span>Hunter</span><b>Evolution</b></h1><div class="signature">Un jeu créé par <strong>MrArkani</strong></div><p>${zone().nom}</p></div>
-  <nav>${bouton("jouer",commence?"Continuer":"Jouer",false,"principal-btn")}${commence&&!test?bouton("effacer","Nouvelle partie"):""}${bouton("grimoire","Grimoire")}${bouton("collection","Invocations")}${bouton("profil","Profil et inventaire")}${bouton("soc:ouvrir",texteAmis())}${bouton("zones","Carte du monde")}${bouton("reglages","Réglages")}${bouton("aide","Comment jouer")}${bouton("discord","Discord")}</nav>
+  <nav>${bouton("jouer",commence?"Continuer":"Jouer",false,"principal-btn")}${bouton("profil","Profil")}${bouton("collection","Invocations")}${bouton("zones","Carte du monde")}${bouton("soc:ouvrir",texteAmis())}<div class="liens">${bouton("grimoire","Grimoire")}${bouton("aide","Aide")}${bouton("reglages","Réglages")}</div></nav>
+  <button type="button" class="rond-discord" data-a="discord" aria-label="Discord de MrArkani" title="Discord">${LOGO_DISCORD}</button>
   <div class="difficulte" role="group" aria-label="Difficulté">${Object.entries(MODES).map(([k,m])=>`<button type="button" class="${difficulte()===m?"actif":""}" data-a="d:${k}" aria-pressed="${difficulte()===m}">${m.nom}</button>`).join("")}<small>${difficulte().detail}</small></div>
   <div class="fiche"><div class="niveau"><small>Niv.</small>${s.niv}</div><div class="details"><strong>${test?(MOBILE?"MODE TEST (rien n'est enregistré)":"MODE TEST (F8 pour quitter)"):s.nom?propre(s.nom):s.chapitre>=10?"Légende":s.boss?"Tueur d'Alpha":"Chasseur"}</strong><span>${ARMES[s.arme].nom} · ${argent(s.argent)}</span><div class="barre"><i style="width:${xp}%"></i></div></div></div>
   <div class="braises" aria-hidden="true">${Array.from({length:28},()=>`<i style="left:${hasard(35,100).toFixed(1)}%;animation-duration:${hasard(5,11).toFixed(1)}s;animation-delay:-${hasard(0,11).toFixed(1)}s;--d:${hasard(-60,60).toFixed(0)}px;--t:${hasard(2,4).toFixed(1)}px"></i>`).join("")}</div>`);
@@ -3076,7 +3085,7 @@ function aide(){
   <nav>${bouton("principal","Retour",false,"principal-btn")}</nav>`);
 }
 function pause(){
-  ouvrir(`<h2>Pause</h2>${bouton("fermer","Reprendre",false,"go")}${bouton("profil","Profil et inventaire")}${bouton("carte","Carte")}${bouton("collection","Invocations")}${bouton("grimoire","Grimoire")}${bouton("soc:ouvrir",texteAmis())}${bouton("reglages","Réglages")}${bouton("discord","Discord")}${bouton("principal","Menu principal")}`);
+  ouvrir(`<h2>Pause</h2>${bouton("fermer","Reprendre",false,"go")}${bouton("profil","Profil et inventaire")}${bouton("carte","Carte")}${bouton("collection","Invocations")}${bouton("grimoire","Grimoire")}${bouton("soc:ouvrir",texteAmis())}${bouton("reglages","Réglages")}${bouton("principal","Menu principal")}`);
   contenu.className="pause";
 }
 let confirmeEffacer=false;
@@ -3090,6 +3099,7 @@ contenu.addEventListener("click",e=>{
 contenu.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   const[a,v]=(b.dataset.a||"").split(":");
+  if(a!=="effacer")confirmeEffacer=false;
   if(a==="soc"){social(v,b.dataset.a.split(":")[2],b);return}
   if(a==="dl"){initAudio();if(v==="parler")parler(b.dataset.a.split(":")[2]||"gaspard");else dialogue(v,b.dataset.a.split(":")[2]);sauver();return}
   if(a==="ar"){acheterArmure(v,b.dataset.a.split(":")[2]);sauver();return}

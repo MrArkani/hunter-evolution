@@ -33,7 +33,7 @@ for n in ("garou", "yeti", "golem", "loup", "hyene", "loupblanc", "chacal", "cer
     dragons[n] = {e: base64.b64encode((src / "monstres" / f"{n}.{x}").read_bytes()).decode() for e, x in (("bin", "bin"), ("img", "jpg"))} | {"rig": json.loads((src / "monstres" / f"{n}.os.json").read_text())}
 remplacer("const MODELES={}", "const MODELES=" + json.dumps(dragons, separators=(",", ":")))
 # bouton « Quitter », propre à l'application
-remplacer('${bouton("aide","Comment jouer")}', '${bouton("aide","Comment jouer")}${MOBILE?"":bouton("quitter","Quitter le jeu")}')
+remplacer('${bouton("reglages","Réglages")}</div></nav>', '${bouton("reglages","Réglages")}${MOBILE?"":bouton("quitter","Quitter")}</div></nav>')
 remplacer('else if(a==="aide"){aide();return}', 'else if(a==="aide"){aide();return}\n  else if(a==="quitter"){sauver();window.close();return}')
 # iPhone : plein écran depuis l'écran d'accueil, avec son icône
 icone = "data:image/png;base64," + base64.b64encode((src / "icone-180.png").read_bytes()).decode()
