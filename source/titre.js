@@ -174,12 +174,13 @@ const TITRE=(()=>{
   /* toutes les neuf secondes, il gronde : la gueule s'ouvre, la tête avance, les yeux s'enflamment */
   /* l'ouverture du jeu : le loup au milieu, qui se tourne vite vers nous ; puis il laisse la place au menu */
   let decalage=9.9,depart=0,centre=0,vise=0;
-  function ouvrir(){depart=performance.now()/1000;decalage=(3.6-depart%11+11)%11;centre=vise=1}
+  function ouvrir(){depart=-1;centre=vise=1}
   function liberer(){vise=0}
-  function age(){return temps-depart}
+  function age(){return depart<0?0:temps-depart}
   function dessiner(rendu,instant=performance.now()/1000){
     if(!scene)construire();
     const dt=Math.min(.1,Math.max(0,instant-temps));temps=instant;uTemps.value=temps;
+    if(depart<0){depart=instant;decalage=(3.6-depart%11+11)%11}
     const L=rendu.domElement.clientWidth||16,H=rendu.domElement.clientHeight||9,a=L/H;
     if(Math.abs(cam.aspect-a)>.01){cam.aspect=a;cam.updateProjectionMatrix()}
     cam.position.set(Math.sin(temps*.17)*.14,Math.sin(temps*.23)*.07-.12,8);cam.lookAt(0,0,0);

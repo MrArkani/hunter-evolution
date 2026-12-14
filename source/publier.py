@@ -45,7 +45,7 @@ for famille, fichier, graisses in [("Chakra Petch", "chakra-petch", [600, 700]),
 h = h[:i] + "<style>\n" + faces + "</style>" + h[h.index("\n", i):]
 # bouton « Quitter », propre à l'application
 remplacer('${bouton("reglages","Réglages")}</div></nav>', '${bouton("reglages","Réglages")}${MOBILE?"":bouton("quitter","Quitter")}</div></nav>')
-remplacer('else if(a==="aide"){aide();return}', 'else if(a==="aide"){aide();return}\n  else if(a==="quitter"){sauver();window.close();return}')
+remplacer('else if(a==="aide"){aide();return}', 'else if(a==="aide"){aide();return}\n  else if(a==="quitter"){sauver();window.top.close();return}')
 # les textes affichés passent par TR(...) pour pouvoir être traduits (voir source/langues/)
 anglais = src / "langues" / "anglais.json"
 def traduisible(code):
