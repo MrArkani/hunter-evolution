@@ -1,9 +1,10 @@
 {
-  "version": 40,
-  "taille": 13301408,
-  "sha256": "a1ad7cc732fbfc6919c0f7e51d009ef0f9a252a24bc97bf2214137f16811f5c0",
+  "version": 41,
+  "taille": 13347232,
+  "sha256": "0267169d835cc4b5d8f9de88fa4a113e6ee619d13e943f1561049a7d08bb9560",
   "nouveautes": [
-    "Téléphone : image bien plus nette, et la qualité ne tombe plus au minimum toute seule"
+    "Invocations : 50 nouvelles créatures qui combattent avec toi (30 rares, 15 épiques, 5 légendaires)",
+    "Trois éclats chez le marchand, avec les chances affichées et une animation d'invocation"
   ],
   "lanceur": {
     "taille": 128601,

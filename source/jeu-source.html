@@ -247,6 +247,41 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
   .tel .feuille .sommaire button{font-size:13px;padding:5px 3px}
   .tel .tourner{padding-top:4px;font-size:12px}.tel .tourner button{font-size:13px;padding:5px 16px}
 }
+/* invocations */
+#panneau.invo{background:none!important;padding:0!important}
+/* pendant l'invocation, on ne voit que la scène */
+#jeu:has(#panneau.invo)>:not(#scene):not(#panneau){visibility:hidden}
+#contenu.invocation{position:absolute;inset:0;width:auto;max-width:none;max-height:none;background:none;border:0;box-shadow:none;padding:0;margin:0;display:block;overflow:hidden}
+.invo-titre{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:0;right:0;text-align:center;font-weight:800;letter-spacing:.34em;text-transform:uppercase;font-size:15px}
+#invoFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}#invoFlash.actif{animation:eclair .7s ease-out}
+@keyframes eclair{0%{opacity:.95}100%{opacity:0}}
+#invoFiche{position:absolute;left:calc(env(safe-area-inset-left,0px) + 4%);bottom:76px;max-width:300px;background:#0a0814d9;border:1px solid #ffffff2a;border-radius:14px;padding:14px 18px;display:flex;flex-direction:column;gap:5px;text-align:left;animation:monte .45s ease-out}
+#invoFiche[hidden]{display:none}
+#invoFiche em{font-style:normal;font-weight:800;letter-spacing:.2em;text-transform:uppercase;font-size:12px}#invoFiche strong{font-size:30px;line-height:1.1}#invoFiche span{font-size:13px;line-height:1.45}#invoFiche small{color:var(--or);font-weight:700;font-size:13px}
+@keyframes monte{from{opacity:0;transform:translateY(18px)}}
+.invo-boutons{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:0 10px}
+.invo-boutons button{width:auto;margin:0;padding:10px 20px}
+.eclats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.eclat{border:1px solid var(--r);border-radius:12px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;background:radial-gradient(circle at 50% 18%,color-mix(in srgb,var(--r) 26%,transparent),transparent 68%)}
+.eclat i{width:26px;height:44px;background:linear-gradient(135deg,#fff,var(--r) 45%,#1a1030);clip-path:polygon(50% 0,100% 36%,50% 100%,0 36%)}
+.eclat strong{font-size:14px}.chances{display:flex;flex-direction:column;font-size:11px;line-height:1.5;min-height:50px;justify-content:center}.eclat button{width:100%;margin:2px 0 0;font-size:13px;padding:8px 4px}
+#contenu.collection{width:min(860px,100%);height:100%;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden}
+.collection header{display:flex;align-items:center;justify-content:space-between;gap:10px}.collection header h2{margin:0}.collection header button{width:auto;margin:0;padding:8px 18px}
+.compagnon{display:flex;align-items:center;gap:14px;background:#ffffff0d;border-radius:12px;padding:8px 14px;text-align:left}
+.compagnon img{width:120px;height:90px}.compagnon div{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.compagnon em{font-style:normal;font-size:12px;font-weight:700}.compagnon strong{font-size:20px}.compagnon span{font-size:12px;color:var(--doux)}
+.compagnon button{width:auto;margin:0;padding:10px 14px}
+#corpsInvo{flex:1;overflow:auto;min-height:0;-webkit-overflow-scrolling:touch;touch-action:pan-y}#corpsInvo h4{margin:8px 0 5px;text-align:left}
+.bestioles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.bestioles button{width:auto;margin:0;padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid color-mix(in srgb,var(--r) 45%,transparent);background:#0a0f16cc}
+.bestioles button.actif{border-color:var(--r);box-shadow:0 0 0 2px var(--r) inset}.bestioles img{width:100%;aspect-ratio:4/3}
+.bestioles i{font-style:normal;width:100%;aspect-ratio:4/3;display:grid;place-items:center;font-size:30px;color:var(--r);opacity:.5}.bestioles small{font-size:11px}
+@media(max-height:500px){
+  .tel #contenu.collection{width:100%;gap:5px}.tel .compagnon{padding:4px 10px}.tel .compagnon img{width:84px;height:63px}.tel .compagnon strong{font-size:16px}.tel .compagnon span{font-size:11px}
+  .tel #invoFiche{bottom:62px;padding:8px 14px;max-width:250px;gap:3px}.tel #invoFiche strong{font-size:23px}.tel #invoFiche span{font-size:11px}.tel .invo-boutons{bottom:8px}.tel .invo-boutons button{padding:8px 14px;font-size:13px}
+  .tel #contenu.pause{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tel #contenu.pause h2,.tel #contenu.pause .go{grid-column:1/-1}.tel #contenu.pause button{margin:0}
+  .tel .eclat i{width:18px;height:30px}.tel .eclat{padding:6px;gap:2px}.tel .chances{font-size:10px;line-height:1.3;min-height:40px}
+  .tel .accueil nav button{font-size:18px;padding:4px 10px 2px 0}.tel .accueil nav .principal-btn{font-size:26px;padding:5px 30px 2px 16px}
+}
 </style>
 <div id="jeu">
 <div id="scene"></div>
@@ -411,7 +446,7 @@ const RARETES=[
 const PIECES={casque:{nom:"Casque",icone:"⛑",bonus:"crit",par:.0075,texte:"coups critiques"},torse:{nom:"Torse",icone:"🦺",bonus:"pv",par:.05,texte:"points de vie"},
   bras:{nom:"Bras",icone:"💪",bonus:"deg",par:.03,texte:"dégâts"},jambes:{nom:"Jambes",icone:"🦵",bonus:"vit",par:.01,texte:"vitesse"}};
 const PROTECTION=.005,SAC_ARMURES=40;
-const neuf=()=>({nom:"",inv:[],equip:{casque:null,torse:null,bras:null,jambes:null},niv:1,xp:0,argent:0,points:0,stats:Object.fromEntries(Object.keys(STATS).map(k=>[k,0])),armes:[0],arme:0,am:ARMES.map(()=>({deg:0,cad:0,rech:0,charg:0,crit:0})),sac:RESS.map(()=>0),grandSac:0,boss:false,chapitre:0,ici:0});
+const neuf=()=>({nom:"",inv:[],equip:{casque:null,torse:null,bras:null,jambes:null},niv:1,xp:0,argent:0,points:0,stats:Object.fromEntries(Object.keys(STATS).map(k=>[k,0])),armes:[0],arme:0,am:ARMES.map(()=>({deg:0,cad:0,rech:0,charg:0,crit:0})),sac:RESS.map(()=>0),grandSac:0,boss:false,chapitre:0,ici:0,invoc:{},allie:""});
 let s=neuf();
 try{const d=JSON.parse(localStorage.getItem(CLE));if(d&&d.niv){
   s=Object.assign(s,d);
@@ -2183,7 +2218,7 @@ function retirer(m){scene.remove(m.g);scene.remove(m.barre);monstres.splice(mons
 
 /* ---------- Les armures et leurs coffres ---------- */
 function blesser(degats,usure){
-  J.vie-=degats*Math.max(.25,1-s.stats.resist*.015)*(1-protection())*(atteint("fragile")?1.5:1);
+  J.vie-=degats*Math.max(.25,1-s.stats.resist*.015)*(1-protection())*(atteint("fragile")?1.5:1)*reductionGardien();
   for(const[k,p]of equipees()){
     const r=RARETES[p.r];if(!r.solide)continue;
     p.u+=usure;
@@ -2342,6 +2377,8 @@ const SONS={
   blesse:[.4,()=>{const b=passeBas(420);return t=>Math.tanh((b(bruit())*3+Math.sin(6.283*(110-120*t)*t)*1.4)*fin(t,.09))}],
   butin:[.5,()=>t=>(Math.sin(6.283*1318*t)+(t>.07?Math.sin(6.283*1976*(t-.07))*.8:0))*fin(t,.12)],
   vente:[.7,()=>{const coups=[0,.06,.11,.19,.24].map((q,i)=>[q,2600+i*370+Math.random()*200]);return t=>coups.reduce((y,[q,f])=>t>q?y+(Math.sin(6.283*f*(t-q))+.6*Math.sin(6.283*f*1.48*(t-q)))*fin(t-q,.07):y,0)}],
+  invoMontee:[2.6,()=>t=>{const e=Math.min(1,t*1.5)*Math.min(1,(2.6-t)*5);return(Math.sin(6.283*(130*t+75*t*t))*.6+Math.sin(6.283*(196*t+112*t*t))*.35+Math.sin(6.283*1760*t)*.12*(Math.sin(6.283*(3*t+2.5*t*t))>.6?1:0))*e}],
+  invoBrise:[1.6,()=>t=>bruit()*fin(t,.07)*.9+[1047,1319,1568,2093].reduce((y,f,i)=>{const q=t-i*.05;return q>0?y+Math.sin(6.283*f*q)*fin(q,.4)*.3:y},0)],
   niveau:[1.4,()=>{const n=[523,659,784,1047];return t=>n.reduce((y,f,i)=>{const q=t-i*.11;return q>0?y+(Math.sin(6.283*f*q)+.3*Math.sin(12.566*f*q))*fin(q,.35)*Math.min(1,q*90):y},0)}],
 
 };
@@ -2555,7 +2592,7 @@ function tirer(){
 let enPause=true,onglet="vendre";
 const panneau=$("panneau"),contenu=$("contenu");
 function ouvrir(html){
-  enPause=true;dansReglages=false;contenu.className="";panneau.classList.remove("flou","principal","choix-zone");contenu.innerHTML=html;panneau.hidden=false;lacher();
+  quitterInvocation();enPause=true;dansReglages=false;contenu.className="";panneau.classList.remove("flou","principal","choix-zone");contenu.innerHTML=html;panneau.hidden=false;lacher();
   if(document.pointerLockElement)document.exitPointerLock();
 }
 /* la souris est capturée dès qu'on lance ou reprend la partie ; si le navigateur refuse, elle dirige quand même la vue */
@@ -2600,8 +2637,11 @@ function photo(i){
 const vignette=i=>photo(i)?`<img src="${photo(i)}" alt="" width="168" height="70" style="display:block">`:"";
 function boutique(){
   let h=`<h2>Marchand</h2><p>Argent : <b style="color:var(--or)">${argent(s.argent)}</b></p><div class="onglets">`+
-    [["vendre","Vendre"],["armes","Armes"],["amelio","Améliorations"]].map(([k,n])=>bouton("o:"+k,n,false,onglet===k?"actif":"")).join("")+`</div>`;
-  if(onglet==="vendre"){
+    [["vendre","Vendre"],["armes","Armes"],["amelio","Améliorations"],["invoc","Invocations"]].map(([k,n])=>bouton("o:"+k,n,false,onglet===k?"actif":"")).join("")+`</div>`;
+  if(onglet==="invoc"){
+    h+=`<div class="eclats">`+RANGS.map((r,i)=>{const prix=prixEclat(i);
+      return`<div class="eclat" style="--r:${r.css}"><i></i><strong>Éclat ${r.nom.toLowerCase()}</strong><div class="chances">${texteChances(i)}</div>${bouton("inv:"+i,"Invoquer · "+argent(prix),s.argent<prix,"go")}</div>`}).join("")+`</div>`+bouton("collection","Voir mes créatures");
+  }else if(onglet==="vendre"){
     const total=s.sac.reduce((a,n,i)=>a+n*prixRess(i),0);
     h+=RESS.map((r,i)=>s.sac[i]?ligne(`${r[0]} × ${s.sac[i]}`,`${r[3]} · ${argent(prixRess(i))} pièce`,bouton("v:"+i,argent(prixRess(i)*s.sac[i]))):"").join("");
     h+=total?bouton("tout","Tout vendre pour "+argent(total),false,"go"):`<p>Ton sac est vide. Va chasser dans la forêt.</p>`;
@@ -2888,14 +2928,14 @@ function tournerPage(n){
 }
 const fermerGrimoire=()=>{if(livre.retour==="pause")pause();else accueil()};
 function ecranPrincipal(html){
-  auMenu=true;ouvrir(html);contenu.className="accueil";panneau.classList.add("principal");$("jeu").classList.add("au-menu");
+  auMenu=true;ouvrir(html);if(compagnon)compagnon.g.visible=false;contenu.className="accueil";panneau.classList.add("principal");$("jeu").classList.add("au-menu");
 }
 function accueil(){
   confirmeEffacer=false;
   const commence=s.niv>1||s.xp>0||s.argent>0||remplissage()>0;
   const xp=s.niv>=niveauMax()?100:s.xp/xpRequise()*100;
   ecranPrincipal(`<div class="logo"><h1><span>Hunter</span><b>Evolution</b></h1><div class="signature">Un jeu créé par <strong>MrArkani</strong></div><p>${zone().nom}</p></div>
-  <nav>${bouton("jouer",commence?"Continuer":"Jouer",false,"principal-btn")}${commence&&!test?bouton("effacer","Nouvelle partie"):""}${bouton("grimoire","Grimoire")}${bouton("profil","Profil et inventaire")}${bouton("zones","Carte du monde")}${bouton("reglages","Réglages")}${bouton("aide","Comment jouer")}</nav>
+  <nav>${bouton("jouer",commence?"Continuer":"Jouer",false,"principal-btn")}${commence&&!test?bouton("effacer","Nouvelle partie"):""}${bouton("grimoire","Grimoire")}${bouton("collection","Invocations")}${bouton("profil","Profil et inventaire")}${bouton("zones","Carte du monde")}${bouton("reglages","Réglages")}${bouton("aide","Comment jouer")}</nav>
   <div class="difficulte" role="group" aria-label="Difficulté">${Object.entries(MODES).map(([k,m])=>`<button type="button" class="${difficulte()===m?"actif":""}" data-a="d:${k}" aria-pressed="${difficulte()===m}">${m.nom}</button>`).join("")}<small>${difficulte().detail}</small></div>
   <div class="fiche"><div class="niveau"><small>Niv.</small>${s.niv}</div><div class="details"><strong>${test?"MODE TEST (F8 pour quitter)":s.nom?propre(s.nom):s.chapitre>=10?"Légende":s.boss?"Tueur d'Alpha":"Chasseur"}</strong><span>${ARMES[s.arme].nom} · ${argent(s.argent)}</span><div class="barre"><i style="width:${xp}%"></i></div></div></div>
   <div class="braises" aria-hidden="true">${Array.from({length:28},()=>`<i style="left:${hasard(35,100).toFixed(1)}%;animation-duration:${hasard(5,11).toFixed(1)}s;animation-delay:-${hasard(0,11).toFixed(1)}s;--d:${hasard(-60,60).toFixed(0)}px;--t:${hasard(2,4).toFixed(1)}px"></i>`).join("")}</div>`);
@@ -2910,11 +2950,12 @@ function aide(){
   ecranPrincipal(`<div class="titre"><h2>Comment jouer</h2></div>
   <p>Chasse les monstres, ramasse leur butin et vends-le au marchand de la base. Achète de meilleures armes. Au niveau 10, 20, 30… le chef de la zone apparaît au nord : bats-le pour ouvrir la zone suivante. Il y a 10 zones et 100 niveaux.</p>
   <p><b>Pouvoirs des monstres :</b> chaque monstre a une attaque spéciale, annoncée à l'écran. Bouge sur le côté pour éviter les projectiles et les charges, sors des cercles, saute par-dessus les ondes de choc. Le village soigne tous les effets. Le Grimoire, dans le menu, décrit chaque monstre.</p>
+  <p><b>Invocations :</b> chez le marchand, achète un éclat pour faire venir une créature. Elle te suit et combat avec toi ; si elle tombe, elle revient un peu après. Choisis-la dans Invocations. Un doublon la rend plus forte, jusqu'à 5 étoiles.</p>
   ${MOBILE?"<p><b>Au doigt :</b> la manette à gauche pour bouger (pousse à fond pour courir), glisse sur l'écran ou sur le bouton Tirer pour regarder. Boutons : Tirer, Sauter, Viser et Recharger. Touche la minicarte pour la grande carte, Pause pour le profil et les réglages. Pour le marchand, approche-toi de Gaspard et touche Marchand.</p>":`<p><b>Clavier et souris :</b> ${["avant","gauche","arriere","droite"].map(t).join(" ")} pour bouger, souris pour regarder, clic gauche pour tirer, ${t("courir")} pour courir, ${t("sauter")} pour sauter, clic droit pour viser, ${t("recharger")} pour recharger, ${t("carte")} pour la carte, ${t("marchand")} pour le marchand, ${t("perso")} pour ton personnage, ${t("menu")} pour les réglages.</p>`}
   <nav>${bouton("principal","Retour",false,"principal-btn")}</nav>`);
 }
 function pause(){
-  ouvrir(`<h2>Pause</h2>${bouton("fermer","Reprendre",false,"go")}${bouton("profil","Profil et inventaire")}${bouton("carte","Carte")}${bouton("grimoire","Grimoire")}${bouton("reglages","Réglages")}${bouton("principal","Menu principal")}`);
+  ouvrir(`<h2>Pause</h2>${bouton("fermer","Reprendre",false,"go")}${bouton("profil","Profil et inventaire")}${bouton("carte","Carte")}${bouton("collection","Invocations")}${bouton("grimoire","Grimoire")}${bouton("reglages","Réglages")}${bouton("principal","Menu principal")}`);
   contenu.className="pause";
 }
 let confirmeEffacer=false;
@@ -2957,6 +2998,14 @@ contenu.addEventListener("click",e=>{
   else if(a==="k"){attente=v;reglages();return}
   else if(a==="defaut"){const mode=R.mode;R=defauts();R.mode=mode;attente=null;sauverReglages();reglerVolumes();majLibelles();taille();reglages();return}
   else if(a==="o"){onglet=v;boutique()}
+  else if(a==="inv"){initAudio();invoquer(+v)}
+  else if(a==="invoPasser"){passerInvocation();return}
+  else if(a==="invoFin"){onglet="invoc";boutique();return}
+  else if(a==="collection"){retourCollection=contenu.className==="pause"?"pause":auMenu?"menu":"marchand";collection();return}
+  else if(a==="voir"){vueAllie=v;collection();return}
+  else if(a==="choisir"){s.allie=v;sauver();if((b.dataset.a||"").endsWith(":invo")){b.disabled=true;b.textContent="Ton compagnon";b.classList.remove("go")}else collection();return}
+  else if(a==="laisser"){s.allie="";renvoyerCompagnon();collection()}
+  else if(a==="collFin"){fermerCollection();return}
   else if(a==="v"){s.argent+=s.sac[v]*prixRess(v);s.sac[v]=0;son("vente",.3);boutique()}
   else if(a==="tout"){s.argent+=s.sac.reduce((t,n,i)=>t+n*prixRess(i),0);s.sac.fill(0);son("vente",.4);boutique()}
   else if(a==="a"){const p=ARMES[v].prix;if(s.argent>=p){s.argent-=p;s.armes.push(+v);s.arme=+v;J.balles=arme().charg;J.rech=0}boutique()}
@@ -2989,6 +3038,8 @@ addEventListener("keydown",e=>{
   if(e.code==="Escape")dernierEchap=performance.now();
   if(attente){e.preventDefault();if(!e.repeat)assigner(e);return}
   if(e.target&&e.target.id==="champNom"){if(e.key==="Enter"){e.preventDefault();contenu.querySelector('[data-a^="nom:"]').click()}return}
+  if(invocation){e.preventDefault();if(!e.repeat&&(e.code==="Escape"||e.code==="Enter"||e.code==="Space")){if(invocation.fini&&e.code==="Escape"){onglet="invoc";boutique()}else passerInvocation()}return}
+  if(enPause&&contenu.className==="collection"){if(e.code==="Escape"){e.preventDefault();fermerCollection()}return}
   if(e.code==="F8"){e.preventDefault();if(!e.repeat&&!dansReglages)basculerTest();return}
   if(dansReglages){if(e.code==="Escape"||e.code==="KeyP"||(est(e,"menu")&&!e.repeat))quitterReglages();return}
   if(enPause&&contenu.className==="grimoire"){
@@ -3077,6 +3128,469 @@ $("bPause").onclick=e=>{e.target.blur();pause()};
 $("bCarte").addEventListener("click",ouvrirCarte);
 $("bPerso").onclick=e=>{e.target.blur();personnage()};
 $("bMarchand").onclick=e=>{e.target.blur();boutique()};
+
+/* ---------- Invocations : des éclats achetés au marchand font venir une créature qui combat avec toi ---------- */
+const RANGS=[
+ {nom:"Rare",pluriel:"Rares",c:0x4aa8ff,css:"#5bb8ff",prix:500,force:.2,vie:.8,retour:20,soin:.04,garde:.88,ech:.66},
+ {nom:"Épique",pluriel:"Épiques",c:0xb45cff,css:"#c58bff",prix:2000,force:.35,vie:1.2,retour:16,soin:.07,garde:.8,ech:.76},
+ {nom:"Légendaire",pluriel:"Légendaires",c:0xffb020,css:"#f2c14e",prix:8000,force:.6,vie:2,retour:12,soin:.1,garde:.68,ech:.86}
+];
+const ROLES={
+ griffes:["Griffes","fonce sur les monstres et les frappe"],tir:["Tireur","lance des projectiles de loin"],
+ soin:["Soigneur","te rend de la vie régulièrement"],garde:["Gardien","réduit les dégâts que tu subis"],
+ zone:["Explosion","touche plusieurs monstres à la fois"],gel:["Givre","ralentit les monstres qu'il touche"]
+};
+/* ce que chaque éclat (ligne) peut donner : chances en % de Rare, Épique, Légendaire */
+const CHANCES=[[94,5.5,.5],[35,62,3],[0,90,10]];
+const tirerRang=eclat=>{let x=Math.random()*100;for(let i=0;i<3;i++){x-=CHANCES[eclat][i];if(x<0)return i}return eclat};
+const pourCent=n=>String(n).replace(".",",")+" %";
+const texteChances=eclat=>CHANCES[eclat].map((c,i)=>c?`<span style="color:${RANGS[i].css}">${RANGS[i].nom} <b>${pourCent(c)}</b></span>`:"").join("");
+const ALLIES={},LISTE_ALLIES=[];
+/* id, nom, rang, silhouette, couleur, 2e couleur, lueur, détails (o oreilles, k cornes, q queue, d dos, x en plus), rôles */
+function allie(id,nom,rang,plan,c1,c2,lu,det,roles){ALLIES[id]={id,nom,rang,plan,c1,c2,lu,det,roles:roles.split(" ")};LISTE_ALLIES.push(id)}
+/* 30 rares */
+allie("flambichou","Flambichou",0,"bete",0xe8702a,0xfff0d8,0xffa020,{o:"pointe",q:"flamme"},"griffes");
+allie("moussuron","Moussuron",0,"bete",0x6a8a4a,0x3f5a30,0xd8ff70,{d:"carapace",q:"pointe",bas:1},"garde");
+allie("voltinou","Voltinou",0,"bete",0xf2d23a,0xfff8d0,0x80e0ff,{o:"long",q:"touffe"},"tir");
+allie("givrelin","Givrelin",0,"bete",0xbfe4ff,0xffffff,0x60d0ff,{o:"pointe",q:"cristal",d:"cristaux"},"gel");
+allie("cailloton","Cailloton",0,"bipede",0x8c8a82,0x5e5c56,0x7affc0,{roc:1},"garde");
+allie("feuillard","Feuillard",0,"bete",0xb08a58,0xe8d8b0,0x90ff60,{o:"pointe",k:"bois",q:"feuille",haut:1},"soin");
+allie("nuagille","Nuagille",0,"esprit",0xf4f8ff,0xbfd8f8,0x80c8ff,{forme:"nuage"},"soin");
+allie("piquebulle","Piquebulle",0,"bete",0xa8765a,0xf0d8c0,0x80f0ff,{o:"rond",d:"piques",bas:1},"griffes");
+allie("ombrechat","Ombrechat",0,"bete",0x34304a,0x1c1a2c,0xc070ff,{o:"pointe",q:"touffe",long:1},"griffes");
+allie("champirou","Champirou",0,"bipede",0xf0e2c8,0xc8402a,0xffd860,{chapeau:1},"soin");
+allie("libellame","Libellame",0,"insecte",0x2aa8a0,0x146058,0xa0ffe0,{d:"ailesInsecte",vole:1},"tir");
+allie("carapouf","Carapouf",0,"insecte",0xb03a3a,0x2a1a1a,0xffe060,{d:"carapace",k:"une"},"garde");
+allie("ondulin","Ondulin",0,"serpent",0x3a90d8,0xbfe8ff,0x80f8ff,{d:"crete"},"tir");
+allie("hiboulune","Hiboulune",0,"volant",0x7a6a9a,0xe8e0f0,0xffe880,{o:"pointe",d:"plumes",bec:1},"tir");
+allie("chauvrillon","Chauvrillon",0,"volant",0x4a3448,0x8a4a60,0xff5080,{o:"long",d:"ailes"},"griffes");
+allie("dunelin","Dunelin",0,"serpent",0xd8b060,0x8a6830,0xffa040,{k:"deux"},"griffes");
+allie("lucioline","Lucioline",0,"insecte",0x4a4a38,0xd8f860,0xeaff60,{d:"ailesInsecte",vole:1,ventre:1},"soin");
+allie("rochibou","Rochibou",0,"bete",0x7a6a5a,0x4a3e34,0xff9040,{o:"rond",k:"deux",d:"rocs",bas:1},"garde");
+allie("ronceval","Ronceval",0,"bipede",0x4a7a3a,0x2c4a24,0xff6a90,{d:"piques",feuilles:1},"zone");
+allie("pyrocrabe","Pyrocrabe",0,"insecte",0xd84a20,0x7a2008,0xffc030,{pinces:1,d:"flammes"},"zone");
+allie("flocombe","Flocombe",0,"esprit",0xe0f4ff,0x90c8f0,0x50c0ff,{forme:"flocon"},"gel");
+allie("cendrelin","Cendrelin",0,"bete",0x5a5650,0x2e2a28,0xff5a20,{o:"pointe",q:"pointe",d:"crete"},"griffes");
+allie("mielzig","Mielzig",0,"insecte",0xf0b820,0x2a2010,0xfff0a0,{d:"ailesInsecte",vole:1,rayures:1,dard:1},"tir");
+allie("gobelune","Gobelune",0,"bete",0x58b868,0xd8f0b0,0x90ffd0,{yeuxHauts:1,bas:1,gros:1},"zone");
+allie("viperille","Vipérille",0,"serpent",0x7ab830,0x3a5810,0xe0ff30,{capuche:1},"griffes");
+allie("pterozin","Ptérozin",0,"volant",0xa86a48,0xe0b080,0x70ffb0,{d:"ailes",bec:1,k:"une",q:"pointe"},"tir");
+allie("lanterneau","Lanterneau",0,"esprit",0x6a4a30,0xffc860,0xffb040,{forme:"lanterne"},"soin");
+allie("grelot","Grelot",0,"bipede",0xf0f4f8,0x90a8c0,0x70d8ff,{o:"rond",k:"deux"},"gel");
+allie("tonnerillon","Tonnerillon",0,"bete",0xe8e4f0,0x4a4868,0xfff060,{k:"belier",q:"touffe",laine:1},"griffes");
+allie("quartzin","Quartzin",0,"bete",0x9a78d0,0x584090,0xf0a0ff,{o:"pointe",d:"cristaux",q:"cristal"},"tir");
+/* 15 épiques */
+allie("pyrogriffe","Pyrogriffe",1,"bete",0xd85a18,0x2a1408,0xffa818,{o:"rond",q:"flamme",d:"flammes",rayures:1,crocs:1},"griffes");
+allie("sylvecorne","Sylvecorne",1,"bete",0x3a6a48,0xd8e8c0,0x80ffa0,{o:"pointe",k:"bois",d:"feuilles",q:"feuille",haut:1,x:"orbes"},"soin");
+allie("glacedrake","Glacedrake",1,"volant",0x70b8e8,0xe8f8ff,0x40d8ff,{d:"ailes",k:"deux",q:"cristal",grand:1},"gel");
+allie("obsidor","Obsidor",1,"bipede",0x262030,0x141018,0xff4a10,{roc:1,d:"cristaux",k:"deux",grand:1},"garde");
+allie("foudrailes","Foudrailes",1,"volant",0x3a4a9a,0xf0f0ff,0xfff040,{d:"plumes",bec:1,k:"couronne",q:"pointe",grand:1},"tir");
+allie("venimantis","Venimantis",1,"insecte",0x6ab820,0x2a4a10,0xff40a0,{lames:1,d:"ailesInsecte",haut:1},"griffes");
+allie("abyssile","Abyssile",1,"serpent",0x1a2a60,0x30d0c0,0x40fff0,{d:"crete",k:"une",barbillons:1,grand:1},"tir");
+allie("luminelle","Luminelle",1,"esprit",0xfff4c8,0xffd870,0xffe890,{forme:"fee",x:"halo"},"soin");
+allie("magmator","Magmator",1,"bete",0x3a2420,0x1c100c,0xff6a10,{d:"volcan",k:"deux",bas:1,gros:1,q:"flamme"},"zone");
+allie("spectrelame","Spectrelame",1,"bipede",0x52607a,0x2a3044,0x60f8d0,{spectre:1,lame:1,k:"couronne"},"griffes");
+allie("crinisable","Crinisable",1,"bete",0xd8a850,0x8a4a20,0xffd040,{o:"rond",criniere:1,q:"touffe",crocs:1},"zone");
+allie("cristarane","Cristarane",1,"insecte",0x8a78c0,0x3a3068,0x90f8ff,{d:"cristaux",huit:1,grand:1},"gel");
+allie("ombraile","Ombraile",1,"volant",0x2a1c3a,0x5a2a70,0xd040ff,{d:"ailes",k:"deux",q:"pointe",grand:1,x:"orbes"},"tir");
+allie("racinor","Racinor",1,"bipede",0x6a4a2c,0x3c2a18,0xa0ff50,{feuilles:1,k:"bois",grand:1},"garde");
+allie("tempestin","Tempestin",1,"bete",0x58b0b8,0xe8ffff,0xa0fff8,{o:"pointe",q:"touffe",criniere:1,d:"crete",x:"anneau"},"griffes");
+/* 5 légendaires */
+allie("solarion","Solarion",2,"bete",0xffc838,0xfff2c0,0xffa000,{o:"rond",k:"couronne",criniere:1,q:"flamme",d:"ailesLumiere",x:"halo",crocs:1,haut:1},"griffes zone");
+allie("nyxaria","Nyxaria",2,"serpent",0x1c1848,0x8a70ff,0xc0b0ff,{d:"crete",k:"couronne",barbillons:1,x:"lunes",grand:1},"tir gel");
+allie("yggdrok","Yggdrok",2,"bipede",0x5a4028,0x2e5a30,0x70ffb0,{roc:1,k:"bois",feuilles:1,x:"orbes",grand:1,d:"cristaux"},"garde soin");
+allie("voltharion","Voltharion",2,"volant",0x24306a,0x8ab0ff,0x40f0ff,{d:"ailes",k:"couronne",q:"cristal",x:"anneau",grand:1,quadruple:1},"tir zone");
+allie("eternis","Éternis",2,"volant",0xe8401a,0xffc030,0xfff080,{d:"plumes",bec:1,k:"couronne",q:"phenix",x:"halo",grand:1,quadruple:1},"soin tir");
+
+/* ---------- Leur apparence ---------- */
+const gDisque=new THREE.CircleGeometry(1,40),gAnneau=new THREE.TorusGeometry(1,.04,8,56),gCristal=new THREE.OctahedronGeometry(1);
+function fabriquerAllie(id){
+  const a=ALLIES[id],d=a.det,g=new THREE.Group(),c=new THREE.Group();g.add(c);
+  const u={corps:c,pattes:[],ailes:[],queue:null,orbes:[],anneaux:[],segments:[],tete:null,vole:!!(d.vole||a.plan==="volant"||a.plan==="esprit")};
+  const m1=mat(a.c1),m2=mat(a.c2),lu=lueurMat(a.lu),noir=mat(0x141014,null,.3),blanc=mat(0xfff4e0,null,.4);
+  const p=(parent,geo,m,sx,sy,sz,x,y,z,rx=0,ry=0,rz=0)=>{const o=piece(parent,geo,m,sx,sy,sz,x,y,z);o.rotation.set(rx,ry,rz);return o};
+  const groupe=(parent,x,y,z)=>{const o=new THREE.Group();o.position.set(x,y,z);parent.add(o);return o};
+  const jambe=(x,y,z,long,ep,phase,m=m1)=>{const h=groupe(c,x,y,z);p(h,gMembre,m,ep,long,ep,0,0,0);p(h,gBoule,m2,ep*1.15,ep*.7,ep*1.4,0,-long,ep*.4);u.pattes.push({o:h,phase});return h};
+  const tete=groupe(c,0,0,0);u.tete=tete;
+  let dos=[],queue=[0,.8,-.7],flanc=[.35,1,0],t=.3; /* t : taille de la tête */
+
+  if(a.plan==="bete"){
+    const h=d.bas?.42:d.haut?.95:.66,gros=d.gros?1.2:1,y=h+.22;
+    p(c,gBoule,m1,.4*gros,.38*gros,d.long?.72:.6,0,y,0);p(c,gBoule,m2,.3*gros,.28*gros,.34,0,y-.1,.34);
+    for(const[x,z,f]of[[-.27,.34,0],[.27,.34,Math.PI],[-.27,-.34,Math.PI],[.27,-.34,0]])jambe(x*gros,y-.1,z,h-.04,d.bas?.14:.12,f);
+    if(d.laine)for(let i=0;i<14;i++){const an=i*2.4,r=.34;p(c,gBoule,m1,.2,.2,.2,Math.cos(an)*r,y+.12+Math.sin(an)*.14,(i/14-.5)*1.05)}
+    tete.position.set(0,y+(d.bas?.16:.36),.62);t=.32*(d.gros?1.15:1);
+    if(!d.bas)p(c,gBoule,m1,.22,.34,.24,0,y+.18,.46,.5);
+    dos=[[0,y+.34*gros,.28],[0,y+.38*gros,0],[0,y+.34*gros,-.3]];queue=[0,y+.08,-.58];flanc=[.34*gros,y+.2,.05];
+  }else if(a.plan==="bipede"){
+    const k=d.grand?1.12:1;
+    if(!d.spectre)for(const[x,f]of[[-.2,0],[.2,Math.PI]])jambe(x*k,.6,0,.55,.15,f);
+    else{p(c,gCone,m1,.4,.8,.34,0,.5,0,Math.PI);u.vole=true}
+    p(c,d.roc?gCristal:gBoule,m1,.45*k,.5*k,.36*k,0,.98,0);p(c,gBoule,m2,.32,.3,.24,0,.9,.18);
+    for(const[x,f]of[[-.5,Math.PI],[.5,0]]){const b=groupe(c,x*k,1.2,0);p(b,gMembre,m1,.12*k,.62,.12*k,0,0,0,0,0,x*.45);p(b,d.roc?gCristal:gBoule,m2,.17*k,.19*k,.17*k,x*.55,-.62,0);u.pattes.push({o:b,phase:f})
+      if(d.lame&&x>0){p(b,gBoite,lu,.07,1.15,.16,.3,-.55,.3,1.1);p(b,gBoite,m2,.3,.07,.1,.3,-.62,.12,1.1)}}
+    tete.position.set(0,1.6*(d.grand?1.05:1),.06);t=.32;
+    dos=[[0,1.35,-.26],[-.24,1.15,-.3],[.24,1.15,-.3]];queue=[0,.7,-.34];flanc=[.3,1.25,-.25];
+    if(d.chapeau){p(tete,gBoule,m2,.62,.34,.62,0,.24,-.02);for(let i=0;i<7;i++){const an=i*.9;p(tete,gBoule,blanc,.08,.05,.08,Math.cos(an)*.4,.47-((i%2)*.04),Math.sin(an)*.4)}}
+    if(d.feuilles)for(let i=0;i<9;i++){const an=i*.7;p(c,gBoule,mat(0x4f9a3a),.2,.05,.11,Math.cos(an)*.42,1.3+(i%3)*.1,Math.sin(an)*.32,0,-an,.5)}
+  }else if(a.plan==="volant"){
+    const k=d.grand?1.15:1;
+    p(c,gBoule,m1,.34*k,.34*k,.48*k,0,1.1,0);p(c,gBoule,m2,.25*k,.24*k,.34*k,0,.98,.14);
+    for(const x of[-.14,.14]){p(c,gMembre,m2,.05,.3,.05,x,.85,0,.3);p(c,gCone,noir,.06,.1,.06,x,.55,-.06,Math.PI)}
+    tete.position.set(0,1.46*(d.grand?1.03:1),.42);t=.28*k;
+    dos=[[0,1.44,.04],[0,1.42,-.18],[0,1.36,-.36]];queue=[0,1.05,-.48*k];flanc=[.3*k,1.22,.02];
+  }else if(a.plan==="serpent"){
+    const k=d.grand?1.15:1;
+    for(let i=0;i<11;i++){const r=(.27-i*.019)*k,s_=groupe(c,0,.34+Math.max(0,3-i)*.24,.42-i*.21);p(s_,gBoule,m1,r,r,r*1.2,0,0,0);p(s_,gBoule,m2,r*.72,r*.6,r,0,-r*.45,0);u.segments.push({o:s_,i,y:s_.position.y})
+      if(d.d==="crete"&&i>0&&i<9)p(s_,gCone,lu,.045,.22*(1-i*.06),.09,0,r+.05,0,-.4)}
+    tete.position.set(0,1.34,.56);t=.29*k;
+    dos=[];queue=[0,.3,-1.8];flanc=[.24,1,.25];
+    if(d.capuche)p(tete,gBoule,m2,.5,.42,.1,0,-.05,-.16);
+  }else if(a.plan==="insecte"){
+    const h=d.haut?.62:.38,k=d.grand?1.12:1;
+    p(c,gBoule,d.ventre?lu:m1,.36*k,.3*k,.46*k,0,h+.2,-.4);p(c,gBoule,m2,.24,.22,.26,0,h+.22,.06);
+    if(d.rayures)for(const z of[-.25,-.55])p(c,gBoule,m2,.375,.312,.07,0,h+.2,z);
+    const n=d.huit?4:3;
+    for(let i=0;i<n;i++)for(const x of[-1,1]){const pt=groupe(c,x*.2,h+.18,.2-i*(n>3?.18:.25));p(pt,gMembre,m2,.05,.36,.05,0,0,0,0,0,x*1.9);p(pt,gMembre,m2,.04,h+.3,.04,x*.34,.12,0,0,0,x*.25);u.pattes.push({o:pt,phase:(i+(x>0?1:0))*Math.PI,court:1})}
+    tete.position.set(0,h+(d.haut?.62:.32),.4);t=.26;
+    if(d.haut)p(c,gMembre,m1,.1,.55,.1,0,h+.72,.26,-.4);
+    dos=[[0,h+.5,-.25],[0,h+.52,-.45],[0,h+.46,-.66]];queue=[0,h+.2,-.84*k];flanc=[.22,h+.4,-.05];
+    if(d.dard)p(c,gCone,noir,.07,.26,.07,0,h+.18,-.93,-Math.PI/2);
+    for(const x of[-.12,.12]){p(tete,gMembre,m2,.02,.36,.02,x,t*.6,.05,2.6,0,-x*2);p(tete,gBoule,lu,.045,.045,.045,x*1.7,t*.6+.3,.22)}
+    if(d.pinces)for(const x of[-1,1]){p(c,gMembre,m1,.08,.4,.08,x*.26,h+.24,.28,-1.6,0,x*.4);p(c,gBoule,m1,.17,.12,.23,x*.46,h+.24,.68);p(c,gCone,m2,.06,.22,.08,x*.38,h+.24,.92,Math.PI/2)}
+    if(d.lames)for(const x of[-1,1]){const b=groupe(c,x*.2,h+.72,.34);p(b,gMembre,m1,.06,.4,.06,0,0,0,-1.1,0,x*.5);p(b,gCone,lu,.04,.6,.12,x*.22,-.05,.62,1.9);u.pattes.push({o:b,phase:x>0?0:Math.PI,court:1})}
+  }else{ /* esprit : un corps qui flotte, sans pattes */
+    tete.position.set(0,1.25,.04);t=.4;dos=[];queue=[0,.8,-.2];flanc=[.45,1.3,0];
+    if(d.forme==="nuage")for(const[x,y,z,r]of[[-.34,-.08,0,.27],[.34,-.08,0,.27],[0,.2,-.04,.32],[-.18,-.18,.08,.24],[.2,-.18,.06,.25]])p(tete,gBoule,m2,r,r,r,x,y,z-.06);
+    if(d.forme==="flocon")for(let i=0;i<6;i++){const an=i*Math.PI/3;p(tete,gCristal,lu,.07,.34,.07,Math.sin(an)*.56,Math.cos(an)*.56,-.1,0,0,-an)}
+    if(d.forme==="lanterne"){p(tete,gCyl,m1,.46,.09,.46,0,.44,0);p(tete,gCyl,m1,.34,.09,.34,0,-.43,0);p(tete,gAnneau,m1,.2,.2,.2,0,.68,0);for(let i=0;i<4;i++){const an=i*Math.PI/2+.78;p(tete,gBoite,m1,.05,.86,.05,Math.cos(an)*.42,0,Math.sin(an)*.42)}}
+    if(d.forme==="fee")for(const x of[-1,1])for(const[y,l,r]of[[.2,.5,.55],[-.14,.34,-.5]]){const al=groupe(tete,x*.24,y,-.2);p(al,gDisque,new THREE.MeshBasicMaterial({color:a.lu,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false,toneMapped:false}),l,l*.46,1,x*l,0,0,0,0,x*r);u.ailes.push({o:al,cote:x,amp:.5,v:9})}
+    p(tete,gBoule,d.forme==="nuage"?m1:d.forme==="lanterne"?lu:m1,t*.92,t,t*.9,0,0,0);
+    p(c,gCone,m2,.2,.42,.2,0,.62,0,Math.PI);
+  }
+  /* le visage */
+  const grands=d.yeuxHauts,ey=grands?t*.82:t*.14,ez=grands?t*.5:t*.84;
+  if(a.plan!=="esprit")p(tete,gBoule,m1,t,t*.92,t*.96,0,0,0);
+  for(const x of[-1,1]){
+    if(grands)p(tete,gBoule,m1,t*.36,t*.36,t*.36,x*t*.5,t*.72,t*.3);
+    const clair=d.forme==="lanterne";
+    p(tete,gBoule,clair?noir:blanc,t*.23,t*.27,t*.14,x*t*.42,ey,ez);p(tete,gBoule,clair?noir:lu,t*.15,t*.19,t*.1,x*t*.42,ey,ez+t*.09);p(tete,gBoule,noir,t*.07,t*.11,t*.06,x*t*.42,ey,ez+t*.17);
+  }
+  if(d.bec)p(tete,gCone,mat(0xf0a828),t*.3,t*.65,t*.24,0,-t*.22,t*1.02,Math.PI/2);
+  else if(a.plan==="bete"){p(tete,gBoule,m2,t*.5,t*.36,t*.52,0,-t*.3,t*.76);p(tete,gBoule,noir,t*.14,t*.11,t*.1,0,-t*.18,t*1.25)}
+  if(d.crocs)for(const x of[-.22,.22])p(tete,gCone,blanc,t*.08,t*.34,t*.08,x*t,-t*.62,t*1.02,Math.PI);
+  if(d.o)for(const x of[-1,1]){
+    if(d.o==="pointe"){p(tete,gCone,m1,t*.3,t*.82,t*.18,x*t*.58,t*.95,0,0,0,-x*.3);p(tete,gCone,m2,t*.17,t*.52,t*.1,x*t*.57,t*.9,t*.11,0,0,-x*.3)}
+    if(d.o==="rond"){p(tete,gBoule,m1,t*.36,t*.36,t*.14,x*t*.68,t*.8,0);p(tete,gBoule,m2,t*.22,t*.22,t*.08,x*t*.68,t*.8,t*.11)}
+    if(d.o==="long"){p(tete,gBoule,m1,t*.2,t*.85,t*.12,x*t*.45,t*1.45,-t*.2,-.25,0,-x*.22);p(tete,gBoule,m2,t*.1,t*.6,t*.06,x*t*.45,t*1.45,-t*.09,-.25,0,-x*.22)}
+  }
+  const corne=(x,y,z,r,h,rx,rz,m=blanc)=>p(tete,gCone,m,t*r,t*h,t*r,x*t,y*t,z*t,rx,0,rz);
+  if(d.k==="une")corne(0,1.15,.4,.2,1,.5,0,lu);
+  if(d.k==="deux")for(const x of[-1,1])corne(x*.55,1.05,-.15,.2,.95,-.45,-x*.45);
+  if(d.k==="belier")for(const x of[-1,1])p(tete,gAnneau,m2,t*.5,t*.5,t*2.6,x*t*.92,t*.25,-t*.1,0,Math.PI/2,0);
+  if(d.k==="couronne")for(let i=-2;i<=2;i++)corne(i*.3,1.18-Math.abs(i)*.1,-.05,.11,.75-Math.abs(i)*.14,-.2,-i*.22,lu);
+  if(d.k==="bois")for(const x of[-1,1]){const bois=mat(0xc8a878);p(tete,gMembre,bois,t*.1,t*1.5,t*.1,x*t*.95,t*2,-t*.3,.3,0,x*.55);
+    for(const[h,l]of[[1.25,.8],[1.65,.6]])p(tete,gMembre,bois,t*.075,t*l,t*.075,x*t*(.65+h*.5),t*(h+l*.7),-t*.25,.2,0,-x*.35);p(tete,gBoule,lu,t*.12,t*.12,t*.12,x*t*.95,t*2.05,-t*.3)}
+  if(d.barbillons)for(const x of[-1,1])p(tete,gMembre,lu,t*.07,t*2,t*.07,x*t*.55,-t*.3,t*.75,-.5,0,x*.7);
+  if(d.criniere)for(let i=0;i<13;i++){const an=i/13*6.283;p(tete,gCone,i%2?m2:lu,t*.24,t*.85,t*.16,Math.sin(an)*t*1.02,Math.cos(an)*t*1.02,-t*.3,-.25,0,-an)}
+  /* le dos */
+  if(dos.length){
+    if(d.d==="carapace"){const y=dos[1][1]-.12,z=dos[1][2];p(c,gBoule,m2,.5,.34,.6,0,y,z-.02);for(const[x,dz]of[[0,0],[-.25,.22],[.25,.22],[-.25,-.24],[.25,-.24]])p(c,gCristal,m1,.13,.09,.13,x,y+.3-Math.abs(x)*.25,z+dz)}
+    for(const[i,[x,y,z]]of dos.entries()){
+      if(d.d==="cristaux")p(c,gCristal,lu,.1,.34-i*.04,.1,x+(i%2?.14:-.1),y+.1,z,-.3,0,i%2?-.4:.3);
+      if(d.d==="crete")p(c,gCone,m2,.06,.3,.14,x,y+.06,z,-.5);
+      if(d.d==="piques")for(const dx of[-.22,0,.22])p(c,gCone,m2,.06,.36,.06,x+dx,y+.04-Math.abs(dx)*.3,z,-.55,0,-dx*2.2);
+      if(d.d==="rocs")p(c,gCristal,mat(0x9a9288),.17,.2,.17,x,y+.02,z,i,i*2,0);
+      if(d.d==="flammes"){p(c,gCone,lu,.11,.42-i*.07,.11,x,y+.16,z,-.45);p(c,gCone,m2,.14,.2,.14,x,y,z,-.45)}
+      if(d.d==="feuilles")for(const dx of[-.16,.16])p(c,gBoule,mat(0x5ab048),.19,.04,.1,x+dx,y+.02,z,0,dx*3,dx*2.4);
+      if(d.d==="volcan"&&i===1){p(c,gCone,m2,.42,.55,.42,x,y+.14,z);p(c,gBoule,lu,.17,.09,.17,x,y+.4,z)}
+    }
+  }
+  /* les ailes */
+  if(["ailes","plumes","ailesInsecte","ailesLumiere"].includes(d.d))for(const x of[-1,1])for(let paire=0;paire<(d.quadruple?2:1);paire++){
+    const al=groupe(c,flanc[0]*x*.8,flanc[1]-paire*.14,flanc[2]-paire*.28),k=(d.grand?1.2:1)*(paire?.7:1);
+    if(d.d==="ailes"){p(al,gMembre,m1,.05,.75*k,.05,0,0,0,0,0,x*1.95);for(let i=0;i<4;i++)p(al,gCone,m2,.2*k,(.7-i*.08)*k,.025,x*(.14+i*.19)*k,.04-i*.015,-.1,-1.35,0,x*(-.15-i*.16));p(al,gCone,blanc,.04,.14,.04,x*.72*k,.34*k,0,0,0,-x*.5)}
+    else if(d.d==="plumes")for(let i=0;i<6;i++){p(al,gBoule,i<3?m1:m2,.12*k,.035,(.34-Math.abs(i-2)*.03)*k,x*(.1+i*.15)*k,i*.012,-.1-i*.035,0,-x*i*.14,0);if(i>3)p(al,gBoule,lu,.05,.02,.14*k,x*(.14+i*.15)*k,i*.012+.02,-.36-i*.035,0,-x*i*.14,0)}
+    else{const mt=new THREE.MeshBasicMaterial({color:a.lu,transparent:true,opacity:d.d==="ailesLumiere"?.6:.42,side:THREE.DoubleSide,depthWrite:false,toneMapped:false});
+      if(d.d==="ailesInsecte")for(const[z,l]of[[.04,.5],[-.24,.38]])p(al,gDisque,mt,l*k,l*.34*k,1,x*l*.9*k,.14,z,-Math.PI/2,0,0);
+      else for(let i=0;i<5;i++)p(al,gCristal,mt,.07,(.62-i*.07)*k,.015,x*(.2+i*.2)*k,.26-i*.05,-.15,0,0,x*(-.6-i*.12))}
+    u.ailes.push({o:al,cote:x,amp:d.d==="ailesInsecte"?.35:.6,v:d.d==="ailesInsecte"?38:paire?7:6});
+  }
+  /* la queue */
+  if(d.q){const q=groupe(c,...queue);u.queue=q;
+    if(d.q==="touffe"){p(q,gBoule,m1,.13,.13,.3,0,.1,-.22,.5);p(q,gBoule,m2,.19,.19,.24,0,.26,-.45,.6)}
+    if(d.q==="pointe"){for(let i=0;i<5;i++)p(q,gBoule,m1,.11-i*.015,.11-i*.015,.14,0,i*.04,-i*.16);p(q,gCone,lu,.09,.24,.04,0,.22,-.86,-1.3)}
+    if(d.q==="flamme"){p(q,gBoule,m1,.1,.1,.28,0,.1,-.2,.5);p(q,gCone,lu,.17,.46,.17,0,.4,-.45,-.5);p(q,gCone,blanc,.07,.22,.07,0,.33,-.42,-.5)}
+    if(d.q==="cristal"){for(let i=0;i<3;i++)p(q,gBoule,m1,.1-i*.02,.1-i*.02,.15,0,i*.05,-i*.18);p(q,gCristal,lu,.14,.28,.14,0,.24,-.6,-.9)}
+    if(d.q==="feuille"){p(q,gMembre,m2,.04,.42,.04,0,0,0,1.9);p(q,gBoule,mat(0x6ac850),.24,.05,.34,0,.2,-.5,.5)}
+    if(d.q==="phenix")for(let i=-2;i<=2;i++){p(q,gBoule,i%2?m2:m1,.08,.04,.75,i*.2,-.18-Math.abs(i)*.03,-.62,-.35,i*.26,0);p(q,gBoule,lu,.1,.05,.15,i*.39,-.42,-1.22,-.35,i*.26,0)}
+  }
+  /* ce qui tourne autour des plus puissants */
+  const hautTete=tete.position.y;
+  if(d.x==="halo"){const h=groupe(c,0,hautTete+t*.3,tete.position.z-t*1.2);h.scale.setScalar(t*1.5);p(h,gAnneau,lu,1,1,1,0,0,0);u.anneaux.push({o:h,v:.8,axe:"z"});for(let i=0;i<8;i++){const an=i/8*6.283;p(h,gCristal,lu,.07,.28,.07,Math.sin(an)*1.28,Math.cos(an)*1.28,0,0,0,-an)}}
+  if(d.x==="anneau"){for(const[r,inc]of[[1,.3],[1.18,-.45]]){const pivot=groupe(c,0,1,0);pivot.rotation.x=inc;p(pivot,gAnneau,lu,r,r,r*.5,0,0,0,Math.PI/2);for(let i=0;i<3;i++){const an=i*2.094;p(pivot,gCristal,lu,.08,.16,.08,Math.cos(an)*r,0,Math.sin(an)*r)}u.anneaux.push({o:pivot,v:r>1?-1.6:2.2,axe:"y"})}}
+  if(d.x==="orbes"||d.x==="lunes")for(let i=0;i<(d.x==="lunes"?4:3);i++){const o=groupe(c,0,1,0);p(o,d.x==="lunes"?gBoule:gCristal,lu,.09,d.x==="lunes"?.09:.15,.09,0,0,0);if(d.x==="lunes")p(o,gAnneau,blanc,.153,.153,.09,0,0,0,1.1);u.orbes.push({o,i,n:d.x==="lunes"?4:3})}
+  if(a.rang===2){const h=halo(a.lu,3.2,true);h.position.set(0,1.1,-.1);h.material.opacity=.35;c.add(h);u.aura=h}
+  compacter(g,"allie:"+id);g.userData=u;return g;
+}
+/* le mouvement : pas, ailes, queue, flottement ; « coup » vaut de 1 à 0 pendant une attaque */
+function animerAllie(g,temps,vit,coup){
+  const u=g.userData,k=Math.min(1,vit/2),el=Math.sin(Math.min(1,coup)*Math.PI);
+  u.corps.position.y=(u.vole?.28+Math.sin(temps*2.6)*.13:Math.abs(Math.sin(temps*9))*.06*k+Math.sin(temps*2.2)*.012);
+  u.corps.position.z=el*.45;u.corps.rotation.x=el*.22-(u.vole?.0:0);
+  for(const p of u.pattes)p.o.rotation.x=Math.sin(temps*(p.court?16:9)+p.phase)*(p.court?.35:.65)*k-el*(p.phase?.9:.3);
+  for(const a of u.ailes)a.o.rotation.z=a.cote*Math.sin(temps*a.v*(k?1.3:1))*a.amp;
+  if(u.queue){u.queue.rotation.y=Math.sin(temps*3.4)*.35;u.queue.rotation.x=Math.sin(temps*2.1)*.08}
+  if(u.tete){u.tete.rotation.y=Math.sin(temps*.9)*.18*(1-k);u.tete.rotation.x=Math.sin(temps*1.7)*.05-el*.25}
+  for(const s_ of u.segments){s_.o.position.x=Math.sin(temps*(3+k*4)-s_.i*.7)*.2*Math.min(1,s_.i/4);s_.o.position.y=s_.y+Math.sin(temps*2-s_.i*.5)*.04}
+  for(const r of u.anneaux)r.o.rotation[r.axe]=temps*r.v;
+  for(const o of u.orbes){const an=temps*1.7+o.i/o.n*6.283;o.o.position.set(Math.cos(an)*1,1.15+Math.sin(an*2)*.2,Math.sin(an)*1);o.o.rotation.y=temps*3}
+  if(u.aura)u.aura.material.opacity=.28+Math.sin(temps*3)*.09;
+}
+
+/* ---------- Le compagnon dans la partie ---------- */
+let compagnon=null,tirsAllies=[];
+const etoiles=id=>Math.min(5,s.invoc[id]||0);
+const bonusEtoiles=id=>1+.1*(etoiles(id)-1);
+const aRole=r=>compagnon&&compagnon.a.roles.includes(r);
+/* sa force suit toujours ton arme, pour rester utile sans remplacer le chasseur dans aucune zone */
+const degatsAllie=()=>{const w=arme();return w.deg/w.cad*RANGS[compagnon.a.rang].force*bonusEtoiles(compagnon.a.id)};
+const vieAllie=a=>vieMax()*RANGS[a.rang].vie*(a.roles.includes("garde")?1.6:1);
+const reductionGardien=()=>compagnon&&compagnon.ko<=0&&aRole("garde")?RANGS[compagnon.a.rang].garde:1;
+function renvoyerCompagnon(){
+  if(!compagnon)return;scene.remove(compagnon.g);compagnon=null;tirsAllies.splice(0).forEach(t=>scene.remove(t.s));
+}
+function faireVenir(c){
+  const sy=Math.sin(J.yaw),cy=Math.cos(J.yaw);
+  c.x=J.x+sy*5.6-cy*3.6;c.z=J.z+cy*5.6+sy*3.6;c.y=sol(c.x,c.z);c.g.rotation.y=J.yaw;
+  c.g.position.set(c.x,c.y,c.z);gerbe(c.x,c.y+1,c.z,RANGS[c.a.rang].c,26,3.5,.35);
+}
+function preparerCompagnon(){
+  const id=s.invoc[s.allie]?s.allie:"";
+  if(compagnon&&compagnon.a.id!==id)renvoyerCompagnon();
+  if(id&&!compagnon){
+    const a=ALLIES[id],g=fabriquerAllie(id);g.scale.setScalar(RANGS[a.rang].ech);scene.add(g);
+    compagnon={a,g,pv:vieAllie(a),ko:0,attente:1,soin:4,temps:0,coup:0,x:0,z:0,y:0};faireVenir(compagnon);
+  }
+}
+function frapperMonstre(m,degats){
+  if(!monstres.includes(m))return;
+  m.pv-=degats;m.colere=true;m.barre.visible=true;
+  if(!(m.choc>.5)){m.sensChoc=Math.random()<.5?-1:1;m.choc=m.boss?.3:.6}
+  if(aRole("gel"))m.lent=2;
+  if(m.pv<=0)tuer(m);
+}
+function toucher(m,degats){
+  const r=RANGS[compagnon.a.rang],y=(m.y||0)+m.t.haut*.6;
+  gerbe(m.x,y,m.z,compagnon.a.lu,aRole("zone")?22:9,aRole("zone")?5:2.5,.26);
+  son("impact",.14,{ton:1.4,varie:.2});
+  if(aRole("zone")){for(const n of monstres.filter(n=>n!==m&&Math.hypot(n.x-m.x,n.z-m.z)<4+r.force*4))frapperMonstre(n,degats*.6)}
+  frapperMonstre(m,degats);
+}
+function majCompagnon(dt,sauf){
+  preparerCompagnon();
+  for(let i=tirsAllies.length-1;i>=0;i--){
+    const t=tirsAllies[i],m=t.m,vise=monstres.includes(m);
+    if(!vise){scene.remove(t.s);tirsAllies.splice(i,1);continue}
+    const v=new THREE.Vector3(m.x,(m.y||0)+m.t.haut*.6,m.z).sub(t.s.position),d=v.length();
+    if(d<28*dt+m.t.r*.6){scene.remove(t.s);tirsAllies.splice(i,1);if(compagnon)toucher(m,t.degats)}
+    else t.s.position.addScaledVector(v,28*dt/d);
+  }
+  const c=compagnon;if(!c)return;
+  const a=c.a,r=RANGS[a.rang],max=vieAllie(a);
+  c.temps+=dt;c.attente-=dt;c.coup=Math.max(0,c.coup-dt*2.6);
+  if(c.ko>0){
+    c.ko-=dt;c.g.visible=false;
+    if(c.ko<=0){c.pv=max;faireVenir(c);c.g.visible=true;dire(a.nom+" est de retour !",2)}
+    return;
+  }
+  c.g.visible=true;
+  if(Math.hypot(c.x-J.x,c.z-J.z)>32)faireVenir(c);
+  /* la cible : le monstre le plus proche du chasseur, s'il est en colère ou assez près */
+  let cible=null,meilleur=1e9;
+  if(!sauf)for(const m of monstres){const d=Math.hypot(m.x-J.x,m.z-J.z);if(d<(m.colere?26:15)&&d<meilleur&&!(m.t.vole&&m.g.position.y-sol(m.x,m.z)>2.5&&!(a.roles.includes("tir")||a.roles.includes("gel")))){cible=m;meilleur=d}}
+  const distant=a.roles.includes("tir")||a.roles.includes("soin")||(a.roles.includes("gel")&&a.plan!=="insecte");
+  const sy=Math.sin(J.yaw),cy=Math.cos(J.yaw);
+  let bx=J.x+sy*5.6-cy*3.6,bz=J.z+cy*5.6+sy*3.6,arret=.6,vit=0;
+  if(cible&&!distant){bx=cible.x;bz=cible.z;arret=cible.t.r+1}
+  const dx=bx-c.x,dz=bz-c.z,d=Math.hypot(dx,dz);
+  if(d>arret){vit=Math.min(cible?10:d>6?11:6,(d-arret)*5);const pas=Math.min(d-arret,vit*dt);deplacer(c,dx/d*pas,dz/d*pas,.4)}
+  const regard=cible?Math.atan2(cible.x-c.x,cible.z-c.z):vit>.5?Math.atan2(dx,dz):J.yaw;
+  c.g.rotation.y+=Math.atan2(Math.sin(regard-c.g.rotation.y),Math.cos(regard-c.g.rotation.y))*Math.min(1,dt*8);
+  if(cible&&c.attente<=0){
+    const dm=Math.hypot(cible.x-c.x,cible.z-c.z),zone_=a.roles.includes("zone"),cad=distant?.9:zone_?1.6:.8;
+    if(distant?dm<24:dm<cible.t.r+1.8){
+      c.attente=cad;c.coup=1;
+      const degats=degatsAllie()*cad*(a.roles.includes("soin")&&a.roles.length<2?.5:a.roles.includes("garde")?.7:1);
+      if(distant){const t=halo(a.lu,.75,true);t.position.set(c.x,c.y+1.2*r.ech,c.z);scene.add(t);tirsAllies.push({s:t,m:cible,degats});son("impact",.1,{ton:2.2,varie:.2})}
+      else toucher(cible,degats);
+    }
+  }
+  if(a.roles.includes("soin")){
+    c.soin-=dt;
+    if(c.soin<=0){c.soin=5;if(J.vie<vieMax()*.98){J.vie=Math.min(vieMax(),J.vie+vieMax()*r.soin*bonusEtoiles(a.id));gerbe(J.x+sy*1.6,sol(J.x,J.z)+.7,J.z+cy*1.6,0x80ff90,12,1.5,.2);son("butin",.12,{ton:.7});c.coup=1}}
+  }
+  /* les monstres qui l'entourent le blessent ; au calme, il récupère */
+  let subi=0;for(const m of monstres)if(m.colere&&!m.t.vole&&Math.hypot(m.x-c.x,m.z-c.z)<m.t.r+1.6)subi+=m.deg*.35;
+  c.pv=subi?c.pv-subi*dt:Math.min(max,c.pv+max*.08*dt);
+  if(c.pv<=0){c.ko=r.retour;c.g.visible=false;gerbe(c.x,c.y+1,c.z,r.c,22,3,.3);dire(a.nom+" est tombé ! Il revient dans "+r.retour+" s",2.5);return}
+  c.y+=(sol(c.x,c.z)-c.y)*Math.min(1,dt*12);c.g.position.set(c.x,c.y,c.z);
+  animerAllie(c.g,c.temps,vit,c.coup);
+}
+
+/* ---------- L'animation d'invocation ---------- */
+let invocation=null,sceneInvo=null;
+function prixEclat(r){return Math.round(RANGS[r].prix*VENTE[Math.min(9,s.chapitre)])}
+function invoquer(eclat){
+  const prix=prixEclat(eclat);if(s.argent<prix)return;
+  const rang=tirerRang(eclat),choix=LISTE_ALLIES.filter(i=>ALLIES[i].rang===rang),id=choix[Math.floor(Math.random()*choix.length)],avant=s.invoc[id]||0;
+  s.argent-=prix;
+  let note="Nouvelle créature !";
+  if(avant>=5){const rendu_=Math.round(prix/2);s.argent+=rendu_;note="Déjà au maximum : "+argent(rendu_)+" rendus"}
+  else{s.invoc[id]=avant+1;if(avant)note=`Doublon : ${"★".repeat(avant+1)} (+10 % de force)`}
+  if(!s.invoc[s.allie])s.allie=id;
+  sauver();jouerInvocation(id,note,eclat);
+}
+function creerSceneInvo(){
+  const sc=new THREE.Scene();sc.background=new THREE.Color(0x07060f);
+  sc.add(new THREE.HemisphereLight(0xfff6e8,0x302848,.85));const l=new THREE.DirectionalLight(0xffffff,.8);l.position.set(3,6,5);sc.add(l);
+  const cam_=new THREE.PerspectiveCamera(40,1,.1,80);
+  const add=(o)=>{sc.add(o);return o};
+  const lum=()=>new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,toneMapped:false,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
+  /* le cercle magique au sol */
+  const cercle=add(new THREE.Group()),mc=lum();
+  for(const[r,e]of[[2.6,1],[2.3,.5],[1.35,.7]]){const o=new THREE.Mesh(gAnneau,mc);o.scale.set(r,r,e);o.rotation.x=Math.PI/2;cercle.add(o)}
+  for(let i=0;i<12;i++){const an=i/12*6.283,o=new THREE.Mesh(gCristal,mc);o.scale.set(.09,.02,.28);o.position.set(Math.sin(an)*1.95,0,Math.cos(an)*1.95);o.rotation.y=an;cercle.add(o)}
+  for(const dec of[0,Math.PI])for(let i=0;i<3;i++){const a0=dec+i*2.094,a1=a0+2.094,x0=Math.sin(a0)*2.3,z0=Math.cos(a0)*2.3,x1=Math.sin(a1)*2.3,z1=Math.cos(a1)*2.3,o=new THREE.Mesh(gBoite,mc);o.scale.set(.035,.01,Math.hypot(x1-x0,z1-z0));o.position.set((x0+x1)/2,0,(z0+z1)/2);o.rotation.y=Math.atan2(x1-x0,z1-z0);cercle.add(o)}
+  const colonne=add(new THREE.Mesh(new THREE.CylinderGeometry(1,1,12,28,1,true),lum()));colonne.position.y=6;
+  const eclat=add(new THREE.Group()),me=new THREE.MeshPhongMaterial({color:0xffffff,emissive:0x333333,shininess:90,specular:0xffffff,flatShading:true});
+  const coeur=new THREE.Mesh(gCristal,me);coeur.scale.set(.55,1,.55);eclat.add(coeur);
+  for(let i=0;i<3;i++){const o=new THREE.Mesh(gCristal,me);o.scale.set(.16,.34,.16);o.position.set(Math.cos(i*2.1)*.78,-.3+i*.3,Math.sin(i*2.1)*.78);eclat.add(o)}
+  const lueur_=add(halo(0xffffff,4,true));
+  const debris=[],etincelles=[];
+  for(let i=0;i<22;i++){const o=add(new THREE.Mesh(gCristal,me));debris.push(o)}
+  for(let i=0;i<70;i++){const h=add(halo(0xffffff,.16,true));etincelles.push({s:h,a:hasard(0,6.283),r:hasard(.6,3.4),h:hasard(0,3.6),v:hasard(.4,1.3)})}
+  const anneaux=[0,1,2].map(()=>{const o=add(new THREE.Mesh(gAnneau,lum()));o.rotation.x=Math.PI/2;return o});
+  return{sc,cam:cam_,cercle,mc,colonne,eclat,me,lueur:lueur_,debris,etincelles,anneaux};
+}
+/* la scène prend la couleur d'un rang : celle de l'éclat d'abord, celle de la créature quand il se brise */
+function teinterInvo(rang){
+  const S=sceneInvo,couleur=new THREE.Color(RANGS[rang].c);
+  for(const m of[S.mc,S.colonne.material,S.me,...S.anneaux.map(o=>o.material)])m.color.copy(couleur);
+  S.me.emissive.copy(couleur).multiplyScalar(.45);S.lueur.material.color.copy(couleur);
+  S.etincelles.forEach((e,i)=>e.s.material.color.copy(i%4?couleur:new THREE.Color(0xffffff)));
+}
+function jouerInvocation(id,note,eclat){
+  const a=ALLIES[id],r=RANGS[eclat];
+  if(!sceneInvo)sceneInvo=creerSceneInvo();
+  const S=sceneInvo,g=fabriquerAllie(id);
+  /* la créature est ajustée pour tenir au milieu de l'écran */
+  animerAllie(g,0,0,0);g.updateMatrixWorld(true);
+  const boite=new THREE.Box3();g.traverse(o=>{if(o.isMesh)boite.expandByObject(o)});
+  const t=boite.getSize(new THREE.Vector3()),ech=Math.min(2.5/t.y,3.6/Math.max(t.x,t.z));
+  g.visible=false;S.sc.add(g);
+  teinterInvo(eclat);
+  S.debris.forEach(o=>o.userData={v:new THREE.Vector3(hasard(-1,1),hasard(-.4,1.2),hasard(-1,1)).normalize().multiplyScalar(hasard(3,7.5)),t:hasard(.06,.17)});
+  const suivante={id,note,g,ech,bas:boite.min.y,t:0,brise:[2,2.5,3][Math.max(a.rang,eclat)],fini:false,rang:a.rang,eclat};
+  ouvrir(`<div class="invo-titre" style="color:${r.css}">Éclat ${r.nom.toLowerCase()}</div><div id="invoFlash"></div>
+    <div id="invoFiche" hidden><em style="color:${RANGS[a.rang].css}">${"✦".repeat(a.rang+1)} ${RANGS[a.rang].nom} ✦</em><strong>${a.nom}</strong><span>${a.roles.map(k=>`<b>${ROLES[k][0]}</b> : ${ROLES[k][1]}`).join("<br>")}</span><small>${note}</small></div>
+    <div class="invo-boutons">${bouton("invoPasser","Passer",false)}</div>`);
+  contenu.className="invocation";panneau.classList.add("invo");invocation=suivante;
+  son("invoMontee",.5);
+}
+function finInvocation(){
+  const I=invocation;if(!I||I.fini)return;
+  I.fini=true;
+  const f=$("invoFiche");if(!f)return;f.hidden=false;
+  const deja=s.allie===I.id;
+  contenu.querySelector(".invo-boutons").innerHTML=(deja?bouton("","Ton compagnon",true):bouton("choisir:"+I.id+":invo","Prendre avec moi",false,"go"))+
+    bouton("inv:"+I.eclat,"Encore · "+argent(prixEclat(I.eclat)),s.argent<prixEclat(I.eclat))+bouton("invoFin","Retour");
+}
+function passerInvocation(){const I=invocation;if(I&&!I.fini){if(I.t<I.brise){I.t=I.brise;briser()}I.t=Math.max(I.t,I.brise+1.1)}}
+function briser(){
+  const I=invocation;if(!I||I.casse)return;I.casse=true;
+  teinterInvo(I.rang);
+  son("invoBrise",.7);if(I.rang===2)son("niveau",.35,{echo:.5,varie:0});
+  const f=$("invoFlash");if(f){f.classList.remove("actif");void f.offsetWidth;f.classList.add("actif")}
+}
+function quitterInvocation(){
+  if(!invocation)return;sceneInvo.sc.remove(invocation.g);invocation=null;panneau.classList.remove("invo");
+}
+function dessinerInvocation(dt){
+  const I=invocation,S=sceneInvo,w=$("jeu").clientWidth,h=$("jeu").clientHeight,T=I.brise;
+  I.t+=dt;const t=I.t,apres=t-T,monte=Math.min(1,t/T);
+  if(apres>=0)briser();
+  S.cam.aspect=w/h;
+  /* sur un écran peu haut (téléphone), la créature est montrée à droite de sa fiche */
+  const large=w/h>1.6;
+  if(large)S.cam.setViewOffset(w,h,-w*.14*Math.min(1,Math.max(0,apres*2)),0,w,h);else S.cam.clearViewOffset();
+  S.cam.updateProjectionMatrix();
+  const tremble=apres>-.5&&apres<0?.05:I.rang===2&&apres>0&&apres<.7?.09*(1-apres/.7):0;
+  const dist=(apres<0?8.6-monte*1.4:7.6)*(w<h?1.5:1);
+  S.cam.position.set(Math.sin(t*.25)*.7+hasard(-tremble,tremble),2.5+hasard(-tremble,tremble),dist);S.cam.lookAt(0,large?1.15:.85,0);
+  S.cercle.rotation.y=t*(.5+monte*monte*2.2);S.cercle.scale.setScalar(Math.min(1,t*1.5));S.mc.opacity=Math.min(1,t)*(.75+Math.sin(t*7)*.15);
+  S.eclat.visible=apres<0;S.eclat.position.set(hasard(-1,1)*monte**3*.07,4.4-Math.min(1,t/(T*.6))*2.8,0);S.eclat.rotation.y=t*(1.5+monte**3*16);
+  S.eclat.scale.setScalar(.85+monte*.2+Math.sin(t*18)*.03*monte);
+  S.lueur.position.set(0,apres<0?S.eclat.position.y:1.3,-.4);S.lueur.scale.setScalar(apres<0?2+monte*monte*3.5:Math.max(3.4,11-apres*11));S.lueur.material.opacity=apres<0?.25+monte*.5:Math.max(.28,.95-apres);
+  S.colonne.visible=apres>0;const col=Math.max(0,1-apres/1.6);S.colonne.scale.set(.25+col*1.5,1,.25+col*1.5);S.colonne.material.opacity=col*.55;
+  for(const o of S.debris){const u=o.userData;o.visible=apres>0&&apres<1.4;o.position.set(u.v.x*apres,1.6+u.v.y*apres-4*apres*apres,u.v.z*apres);o.rotation.set(apres*7,apres*5,0);o.scale.setScalar(u.t*Math.max(0,1-apres/1.4))}
+  for(const e of S.etincelles){
+    if(apres<0){const k=(e.h/3.6+t*e.v*.45)%1,r=e.r*(1-k*monte);e.s.position.set(Math.cos(e.a+t*(1+monte*3))*r,k*2.6,Math.sin(e.a+t*(1+monte*3))*r);e.s.material.opacity=Math.min(1,t)*(1-k*.4)}
+    else{e.s.position.set(Math.cos(e.a+t*.4)*(e.r+Math.max(0,.6-apres)*3),(e.h+t*e.v*.5)%3.8,Math.sin(e.a+t*.4)*e.r);e.s.material.opacity=.7}
+  }
+  S.anneaux.forEach((o,i)=>{const k=apres-i*.22;o.visible=apres>0&&(I.rang===2||i<=I.rang)&&k>0&&k<1.3;o.position.y=.1;o.scale.setScalar(.4+k*4.5);o.material.opacity=Math.max(0,1-k/1.3)});
+  if(apres>0){
+    const k=Math.min(1,apres/.9),elastique=1-Math.pow(1-k,3)+Math.sin(k*Math.PI)*.18;
+    I.g.visible=true;I.g.scale.setScalar(I.ech*elastique);
+    I.g.position.set(0,.05-I.bas*I.ech*elastique+Math.max(0,1-k)*.6,0);
+    I.g.rotation.y=apres<1.6?(1-Math.min(1,apres/1.6))**2*9:Math.sin((apres-1.6)*.6)*.7;
+    animerAllie(I.g,t,0,apres>1.2&&apres<1.7?1-(apres-1.2)*2:0);
+    if(apres>1)finInvocation();
+  }
+  rendu.render(S.sc,S.cam);
+}
+
+/* ---------- La collection ---------- */
+let vueAllie="",retourCollection="menu";
+const vignettes={};let fileAllies=Promise.resolve();
+function vignetteAllie(id){
+  if(vignettes[id]!==undefined)return;vignettes[id]=null;
+  fileAllies=fileAllies.then(async()=>{
+    await new Promise(f=>setTimeout(f,10));
+    try{
+      if(!atelier){const rn=new THREE.WebGLRenderer({antialias:true,alpha:true});rn.setSize(520,390);rn.outputEncoding=THREE.sRGBEncoding;atelier=rn}
+      const sc=new THREE.Scene(),g=fabriquerAllie(id);
+      sc.add(new THREE.HemisphereLight(0xfff6e0,0x4a3a58,1));const l=new THREE.DirectionalLight(0xffffff,.8);l.position.set(3,5,4);sc.add(l,g);
+      animerAllie(g,.4,0,0);if(g.userData.aura)g.userData.aura.visible=false;g.updateMatrixWorld(true);
+      const boite=new THREE.Box3(),v=new THREE.Vector3();g.traverse(o=>{if(o.isMesh)boite.expandByObject(o)});
+      const c=boite.getCenter(v.clone()),dir=new THREE.Vector3(.62,.3,1).normalize(),cam_=new THREE.PerspectiveCamera(30,4/3,.05,100);
+      let d=boite.getSize(v.clone()).length();
+      for(let e=0;e<4;e++){cam_.position.copy(c).addScaledVector(dir,d);cam_.lookAt(c);cam_.updateMatrixWorld(true);
+        let bord=0;for(let i=0;i<8;i++){v.set(i&1?boite.max.x:boite.min.x,i&2?boite.max.y:boite.min.y,i&4?boite.max.z:boite.min.z).project(cam_);bord=Math.max(bord,Math.abs(v.x),Math.abs(v.y))}
+        d*=bord/.96}
+      atelier.setSize(200,150,false);atelier.render(sc,cam_);vignettes[id]=atelier.domElement.toDataURL();atelier.setSize(520,390,false);
+    }catch(e){console.warn("vignette",id,e);vignettes[id]=""}
+    for(const img of contenu.querySelectorAll(`img[data-allie="${id}"]`))if(vignettes[id]){img.src=vignettes[id];img.hidden=false}
+  });
+}
+const imageAllie=id=>{vignetteAllie(id);return`<img data-allie="${id}" alt="" ${vignettes[id]?`src="${vignettes[id]}"`:"hidden"}>`};
+function collection(){
+  const n=LISTE_ALLIES.filter(i=>s.invoc[i]).length;
+  if(!s.invoc[vueAllie])vueAllie=s.invoc[s.allie]?s.allie:LISTE_ALLIES.find(i=>s.invoc[i])||"";
+  const a=ALLIES[vueAllie];
+  const fiche=a?`<div class="compagnon">${imageAllie(a.id)}<div><em style="color:${RANGS[a.rang].css}">${RANGS[a.rang].nom} ${"★".repeat(etoiles(a.id))}</em><strong>${a.nom}</strong><span>${a.roles.map(k=>`<b>${ROLES[k][0]}</b> : ${ROLES[k][1]}`).join("<br>")}</span></div>${s.allie===a.id?bouton("laisser","Laisser à la base"):bouton("choisir:"+a.id,"Prendre avec moi",false,"go")}</div>`
+    :`<p>Tu n'as pas encore de créature. Achète un éclat chez le marchand, à la base.</p>`;
+  const rangs=[2,1,0].map(r=>{const l=LISTE_ALLIES.filter(i=>ALLIES[i].rang===r);
+    return`<h4 style="color:${RANGS[r].css}">${RANGS[r].pluriel} · ${l.filter(i=>s.invoc[i]).length} / ${l.length}</h4><div class="bestioles">${l.map(i=>s.invoc[i]
+      ?`<button type="button" data-a="voir:${i}" class="${i===vueAllie?"actif":""}" style="--r:${RANGS[r].css}">${imageAllie(i)}<small>${s.allie===i?"✔ ":""}${ALLIES[i].nom}</small></button>`
+      :`<button type="button" disabled style="--r:${RANGS[r].css}"><i>?</i><small>Inconnu</small></button>`).join("")}</div>`}).join("");
+  const haut=contenu.className==="collection"?contenu.querySelector("#corpsInvo").scrollTop:0;
+  ouvrir(`<header><h2>Invocations · ${n} / ${LISTE_ALLIES.length}</h2>${bouton("collFin","Fermer")}</header>${fiche}<div id="corpsInvo">${rangs}</div>`);
+  contenu.className="collection";panneau.classList.add("flou");$("corpsInvo").scrollTop=haut;
+}
+function fermerCollection(){
+  if(retourCollection==="marchand"){onglet="invoc";boutique()}else if(retourCollection==="pause")pause();else accueil();
+}
 
 /* ---------- Boucle ---------- */
 function deplacer(o,dx,dz,r){
@@ -3421,6 +3935,7 @@ function maj(dt){
       else if(m.charge.t<=0)m.charge=null;
     }else if(utiliserPouvoir(m,dt,d,chasse))vit=0;
     if(sol(m.x,m.z)<EAU)vit*=.6;
+    if(m.lent>0){m.lent-=dt;vit*=.45}
     deplacer(m,Math.sin(ang)*vit*dt,Math.cos(ang)*vit*dt,m.t.r*.6);
     /* les monstres ne se traversent pas, ni entre eux ni avec le chasseur */
     for(const n of monstres.concat(J)){if(n===m||(n.t&&n.t.vole))continue;const ex=m.x-n.x,ez=m.z-n.z,e=Math.hypot(ex,ez),min=(m.t.r+(n.t?n.t.r:.5))*.85;if(e<min&&e>0){const p=(min-e)*(n.t?.5:1);m.x+=ex/e*p;m.z+=ez/e*p}}
@@ -3435,7 +3950,7 @@ function maj(dt){
     if(m.frappe>=.4&&!m.porte){m.porte=true;
       if(!sauf&&d<m.t.r+1.5&&J.invu<=0&&!(J.h>2.5)){J.invu=.35;blesser(m.deg,1);degatsFlash=.6;son("blesse",.55)}}
   }
-  volerFeu(dt,sauf);majPouvoirs(dt,sauf);
+  volerFeu(dt,sauf);majPouvoirs(dt,sauf);majCompagnon(dt,sauf);
   sacPlein-=dt;
   for(let i=butins.length-1;i>=0;i--){
     const b=butins[i],dx=J.x-b.m.position.x,dz=J.z-b.m.position.z,d=Math.hypot(dx,dz);
@@ -3604,6 +4119,7 @@ function dessiner(dt){
 let avant=performance.now(),dernierDessin=0;
 function boucle(t){
   const ecart=t-avant,dt=Math.min(.05,Math.max(0,ecart/1000));avant=t;
+  if(invocation){dessinerInvocation(dt);requestAnimationFrame(boucle);return}
   if(!enPause){maj(dt);surveiller(ecart)}
   const anime=auMenu&&(contenu.className==="accueil"||contenu.className==="zones"||FOND_LANCEUR)&&!matchMedia("(prefers-reduced-motion:reduce)").matches;
   if(anime)angleMenu+=dt*.08;
