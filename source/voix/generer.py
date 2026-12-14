@@ -5,8 +5,12 @@ Voix de synthèse Chatterbox multilingue (licence MIT), qui imite le timbre de v
 Installation : pip install chatterbox-tts sherpa-onnx soundfile   (voir requirements de chatterbox)
 Usage : python3 source/voix/generer.py DOSSIER_WHISPER [--tout]
 Whisper : sherpa-onnx-whisper-small (releases « asr-models » de k2-fsa/sherpa-onnx)."""
-import base64, difflib, gc, json, os, pathlib, re, subprocess, sys, tempfile, unicodedata
+import base64, ctypes, difflib, gc, json, os, pathlib, re, subprocess, sys, tempfile, unicodedata
 import numpy as np, soundfile as sf, sherpa_onnx, torch
+# sous Linux, ces réglages de mémoire évitent environ 1 Go de gaspillage
+if sys.platform.startswith("linux") and "MALLOC_ARENA_MAX" not in os.environ:
+    os.environ.update(MALLOC_ARENA_MAX="2", MALLOC_MMAP_THRESHOLD_="131072")
+    os.execv(sys.executable, [sys.executable, *sys.argv])
 ici = pathlib.Path(__file__).resolve().parent
 jeu = (ici.parent / "jeu-source.html").read_text(encoding="utf-8")
 
@@ -58,6 +62,37 @@ torch.load = lambda *a, **k: _charger(*a, **{**k, "map_location": "cpu"})
 from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 tts = ChatterboxMultilingualTTS.from_pretrained(device=torch.device("cpu"))
 
+# une prise qui déraille peut durer 40 s et faire déborder la mémoire : on plafonne (25 jetons = 1 s de son)
+plafond = [1000]
+_inference = tts.t3.inference
+tts.t3.inference = lambda *a, **k: _inference(*a, **{**k, "max_new_tokens": plafond[0]})
+
+def morceaux(texte):
+    """Les longues répliques sont dites phrase par phrase : plus naturel, et bien moins de mémoire."""
+    l = []
+    for p in re.split(r"(?<=[.!?…:])\s+", texte.strip()):
+        if l and (len(l[-1]) < 24 or len(p) < 12) and len(l[-1]) + len(p) < 90:
+            l[-1] += " " + p
+        else:
+            l.append(p)
+    return l
+
+def parler(dire, **options):
+    blancs, sons = np.zeros(int(tts.sr * .22), dtype="float32"), []
+    for p in morceaux(dire):
+        plafond[0] = int((2.2 + len(p) * .1) * 25)
+        a = tts.generate(p, **options).squeeze().numpy().astype("float32")
+        forts = np.flatnonzero(np.abs(a) > .006)
+        if len(forts):
+            a = a[max(0, forts[0] - 600):forts[-1] + 1800]
+        sons += [a, blancs]
+        for couche in tts.t3.tfmr.layers:  # Chatterbox laisse des mouchards à chaque prise
+            couche.self_attn._forward_hooks.clear()
+        gc.collect()
+        if sys.platform.startswith("linux"):
+            ctypes.CDLL("libc.so.6").malloc_trim(0)
+    return np.concatenate(sons[:-1])
+
 # contrôle : chaque enregistrement est réécouté par Whisper ; s'il se comprend mal ou traîne, on le refait
 W = pathlib.Path(sys.argv[1])
 ecoute = sherpa_onnx.OfflineRecognizer.from_whisper(encoder=str(W / "small-encoder.int8.onnx"), decoder=str(W / "small-decoder.int8.onnx"), tokens=str(W / "small-tokens.txt"), language="fr", num_threads=2)
@@ -83,13 +118,9 @@ def enregistrer(qui, texte, tmp):
     meilleur = (-9, None, 0)
     for essai in range(5):
         torch.manual_seed(1000 + essai)
-        a = tts.generate(dire, language_id="fr", audio_prompt_path=str(ici / "references" / (ref + ".wav")),
-                         exaggeration=min(.9, expression + (.2 if crie else 0) - essai * .05), cfg_weight=fidelite)
-        # Chatterbox laisse des mouchards à chaque prise : sans ce ménage, la mémoire déborde
-        for couche in tts.t3.tfmr.layers:
-            couche.self_attn._forward_hooks.clear()
-        gc.collect()
-        sf.write(brut, a.squeeze().numpy(), tts.sr)
+        a = parler(dire, language_id="fr", audio_prompt_path=str(ici / "references" / (ref + ".wav")),
+                   exaggeration=min(.9, expression + (.2 if crie else 0) - essai * .05), cfg_weight=fidelite)
+        sf.write(brut, a, tts.sr)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", brut, "-af", coupe + ",loudnorm=I=-18:TP=-2", "-ac", "1", "-ar", "24000", "-b:a", "40k", mp3], check=True)
         duree = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mp3]))
         juste = note(mp3, texte)
@@ -112,7 +143,7 @@ with tempfile.TemporaryDirectory() as tmp:
         voix[cle] = anciennes.get(cle) or enregistrer(qui, texte.lstrip("~"), tmp)
         sortie.write_text(json.dumps({**anciennes, **voix}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         # au cas où la mémoire monterait quand même : on repart à zéro, ce qui est déjà enregistré est gardé
-        if cle not in anciennes and "--tout" not in sys.argv and int(open("/proc/self/statm").read().split()[1]) * os.sysconf("SC_PAGE_SIZE") > 5.5e9:
+        if cle not in anciennes and "--tout" not in sys.argv and int(open("/proc/self/statm").read().split()[1]) * os.sysconf("SC_PAGE_SIZE") > 4.8e9:
             os.execv(sys.executable, [sys.executable, *sys.argv])
 # les bruitages de l'histoire
 for nom in sorted((ici / "bruits").glob("*.mp3")):
