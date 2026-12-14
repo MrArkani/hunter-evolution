@@ -37,6 +37,15 @@ button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
 #bandeauNox i{width:28px;height:28px;background:url(NOXIRA_IMG) center/cover}#bandeauNox small{font:inherit;color:#6ea2ff}#bandeauNox b{font:700 22px/1 Teko,sans-serif}#bandeauNox em{font-style:normal;color:#dbe4ee;letter-spacing:.06em}
 #jeu.au-menu:has(#contenu.accueil>.logo) #bandeauNox{display:block}
 #jeu.au-menu:has(#contenu.accueil>.logo) #panneau{padding-top:40px}
+#jeu.ouverture #panneau{opacity:0;visibility:hidden}#jeu.ouverture #bandeauNox{display:none!important}
+#jeu.apres-ouverture #panneau{animation:paraitre 1.1s ease both}@keyframes paraitre{from{opacity:0;transform:translateX(-30px)}}
+#ouverture{position:absolute;inset:0;z-index:8;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;text-align:center;transition:opacity .7s}
+#ouverture.partie{opacity:0}
+#ouverture>div{width:100%;padding:12vh 12px max(3vh,env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,#000c 55%,#000e);opacity:0;transform:scale(1.7);filter:blur(12px)}
+#ouverture.nom>div{opacity:1;transform:none;filter:none;transition:opacity .35s,transform .5s cubic-bezier(.2,.9,.25,1),filter .45s}
+#ouverture>div>strong,#ouverture>div>em{display:block;font-family:"Teko","Chakra Petch",sans-serif;font-style:normal;font-weight:700;line-height:.82}
+#ouverture>div>strong{font-size:min(19vw,25vh);letter-spacing:.06em;color:#fff;text-shadow:0 0 18px #ff1a0a,0 0 60px #c40000,0 4px 0 #5a0000}
+#ouverture>div>em{font-size:min(7vw,9vh);letter-spacing:.62em;padding-left:.62em;color:#ff3b28;text-shadow:0 0 22px #a00000,0 2px 0 #000}
 #panneau{position:absolute;inset:0;display:flex;background:rgba(6,14,12,.78);overflow:auto;padding:16px;z-index:5}
 #contenu{margin:auto;width:min(620px,100%);display:flex;flex-direction:column;gap:12px}
 #contenu h2{font-size:28px;color:var(--or)}
@@ -4536,7 +4545,9 @@ async function codeDe(sig,dh){
   const h=new Uint8Array(await crypto.subtle.digest("SHA-256",octets(sig+"|"+dh)));
   return[...h.slice(0,10)].map(x=>ALPHABET[x%ALPHABET.length]).join("");
 }
-const joli=c=>c.slice(0,5)+"-"+c.slice(5);
+/* numéros spéciaux : un surnom affiché à la place du vrai code, qui reste celui qui sert aux messages et à l'invitation */
+const SPECIAUX={HRFKYTF7AY:"0000000001",MY4ZAYXKVS:"0000000002"};
+const joli=c=>{c=SPECIAUX[c]||c;return c.slice(0,5)+"-"+c.slice(5)};
 const SIGN={name:"ECDSA",namedCurve:"P-256"},ECH={name:"ECDH",namedCurve:"P-256"},H={name:"ECDSA",hash:"SHA-256"};
 async function identite(){
   if(moi)return moi;
@@ -4663,6 +4674,7 @@ const filtrer=t=>t.replace(/[\u0000-\u001f‪-‮⁦-⁩]/g," ").replace(GROS,x=
 /* --- ce que fait le joueur --- */
 async function demanderAmi(c,infos){
   c=String(c).toUpperCase().replace(/[^A-Z0-9]/g,"");
+  c=Object.keys(SPECIAUX).find(k=>SPECIAUX[k]===c)||c;
   if(c.length!==10||[...c].some(x=>!ALPHABET.includes(x))){noteSoc="Ce code n'existe pas : un code ami a 10 lettres et chiffres.";return false}
   if(c===moi.code){noteSoc="C'est ton propre code !";return false}
   if(soc.amis[c]){noteSoc="Vous êtes déjà amis.";return false}
@@ -6003,6 +6015,24 @@ function surveillerSouris(){
   else if(t-libreDepuis>800){libreDepuis=t;dire("Souris libre : clique sur le jeu",1.2)}
 }
 const FOND_LANCEUR=location.hash==="#lanceur";
+/* l'ouverture : le loup nous fixe, le nom du jeu s'affiche en grand, puis le menu arrive (un clic ou une touche la passe) */
+let ouverture=null;
+function lancerOuverture(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const el=document.createElement("div");el.id="ouverture";
+  el.innerHTML=`<div><strong>HUNTER</strong><em>EVOLUTION</em>${contenu.querySelector(".signature").outerHTML}</div>`;
+  $("jeu").appendChild(el);$("jeu").classList.add("ouverture");TITRE.ouvrir();
+  const finir=()=>{
+    if(!ouverture)return;ouverture=null;clearTimeout(secours);TITRE.liberer();el.classList.add("partie");setTimeout(()=>el.remove(),800);
+    $("jeu").classList.remove("ouverture");$("jeu").classList.add("apres-ouverture");setTimeout(()=>$("jeu").classList.remove("apres-ouverture"),1200);
+    removeEventListener("keydown",passer,true);removeEventListener("pointerdown",passer,true);
+  };
+  /* la touche ou le clic qui passe l'ouverture ne doit rien déclencher d'autre ; Alt+F4 reste libre */
+  const passer=e=>{if(barriere||e.altKey)return;e.preventDefault();e.stopImmediatePropagation();finir()};
+  addEventListener("keydown",passer,true);addEventListener("pointerdown",passer,true);
+  const secours=setTimeout(finir,9000);
+  ouverture={suivre(){const t=TITRE.age();if(t>3.4)el.classList.add("nom");if(t>6.4||!auMenu||contenu.className!=="accueil")finir()}};
+}
 /* mode visée : l'arme vient au centre et la vue se rapproche ; les armes à lunette zooment fort */
 const A_LUNETTE=[5,6,10,13];
 function hauteurArme(m){
@@ -6076,7 +6106,7 @@ function dessiner(dt){
   const vis=$("viseur");
   const a=arme();vis.classList.toggle("cible",!!cibleVisee(a.portee));
   /* au menu principal (et derrière le lanceur), c'est l'écran titre : le loup du logo en 3D */
-  if(auMenu&&(contenu.className==="accueil"||FOND_LANCEUR))TITRE.dessiner(rendu,matchMedia("(prefers-reduced-motion:reduce)").matches?1:undefined);
+  if(auMenu&&(contenu.className==="accueil"||FOND_LANCEUR)){TITRE.dessiner(rendu,matchMedia("(prefers-reduced-motion:reduce)").matches?1:undefined);if(ouverture)ouverture.suivre()}
   else rendu.render(scene,cam);
   const majInfos=dt===0||performance.now()-dernierHud>100;
   if(majInfos){dernierHud=performance.now();
@@ -6121,6 +6151,7 @@ function boucle(t){
 "use strict";
 appliquerZone();qualite(niveauQ);majLibelles();peupler();accueil();
 $("demarrage").remove();
+if(!FOND_LANCEUR)lancerOuverture();
 if(FOND_LANCEUR){choixQ="1";qualite(1);panneau.hidden=true;contenu.className="lanceur"}
 requestAnimationFrame(boucle);
 /* la toute première fois, la bande-annonce passe avant le menu */

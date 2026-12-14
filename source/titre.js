@@ -172,17 +172,23 @@ const TITRE=(()=>{
     creerDecor();creerTete();creerFace();
   }
   /* toutes les neuf secondes, il gronde : la gueule s'ouvre, la tête avance, les yeux s'enflamment */
+  /* l'ouverture du jeu : le loup au milieu, qui se tourne vite vers nous ; puis il laisse la place au menu */
+  let decalage=9.9,depart=0,centre=0,vise=0;
+  function ouvrir(){depart=performance.now()/1000;decalage=(3.6-depart%11+11)%11;centre=vise=1}
+  function liberer(){vise=0}
+  function age(){return temps-depart}
   function dessiner(rendu,instant=performance.now()/1000){
     if(!scene)construire();
     const dt=Math.min(.1,Math.max(0,instant-temps));temps=instant;uTemps.value=temps;
     const L=rendu.domElement.clientWidth||16,H=rendu.domElement.clientHeight||9,a=L/H;
     if(Math.abs(cam.aspect-a)>.01){cam.aspect=a;cam.updateProjectionMatrix()}
     cam.position.set(Math.sin(temps*.17)*.14,Math.sin(temps*.23)*.07-.12,8);cam.lookAt(0,0,0);
-    const c=(temps+9.9)%11,g=c<2.1?Math.sin(Math.min(1,c/.35)*Math.PI/2)*(c<1.45?1:Math.max(0,1-(c-1.45)/.65)):0;
+    const c=(temps+decalage)%11,g=c<2.1?Math.sin(Math.min(1,c/.35)*Math.PI/2)*(c<1.45?1:Math.max(0,1-(c-1.45)/.65)):0;
     const tremble=g*Math.sin(temps*61)*.014,souffle=Math.sin(temps*1.8);
     /* à droite de l'écran (le menu est à gauche), le museau près du bord ; au milieu si l'écran est étroit */
     const demi=8*Math.tan(cam.fov*Math.PI/360)*a,bas=a>1.9&&innerHeight<500,taille=a<1?demi/3.4:bas?.82:1;
-    const x=a<1?-.2:demi-(bas?2.75:3.45);
+    centre+=(vise-centre)*Math.min(1,dt*2.5);
+    const x=(a<1?-.2:demi-(bas?2.75:3.45))*(1-centre);
     tete.scale.setScalar(taille);
     tete.position.set(x+tremble+g*.1,-.36+souffle*.08+tremble,g*.8);
     tete.rotation.set(souffle*.025,-.12+Math.sin(temps*.55)*.27-g*.08,souffle*.018-g*.06+tremble);
@@ -195,8 +201,8 @@ const TITRE=(()=>{
     tete.rotation.y+=tour*1.25;tete.visible=vu<1;matLoup.uniforms.uVoir.value=1-vu;
     lueurs.forEach(l=>l.material.opacity=1-vu);
     face.visible=vu>0;matFace.uniforms.uVoir.value=vu;
-    face.scale.setScalar(taille*(.94+proche*.1+rage*.05));
-    face.position.set(x-.15*taille+Math.sin(temps*47)*.018*rage,-.32+souffle*.05+Math.sin(temps*61)*.015*rage,.2+proche*.35+rage*.35);
+    face.scale.setScalar(taille*(.94+proche*.1+rage*.05)*(1-.05*centre));
+    face.position.set(x-.15*taille+Math.sin(temps*47)*.018*rage,-.32+.25*centre+souffle*.05+Math.sin(temps*61)*.015*rage,.2+proche*.35+rage*.35);
     face.rotation.set(.04+rage*.09+souffle*.015,(tour-1)*1.25+Math.sin(temps*.7)*.07*vu,Math.sin(temps*.5)*.02);
     uRage.value=rage*(.85+Math.sin(temps*23)*.08);
     yeuxFace.forEach(l=>{const f=.85+doux(5.5,6.3)*.35+rage*.6+Math.sin(temps*13)*.07;l.scale.set(f,f*.62,1);l.material.opacity=vu});
@@ -213,5 +219,5 @@ const TITRE=(()=>{
     uEclair.value=Math.max(uEclair.value,Math.pow(Math.sin(tour*Math.PI),4)*.7);
     rendu.render(scene,cam);
   }
-  return{dessiner};
+  return{dessiner,ouvrir,liberer,age};
 })();

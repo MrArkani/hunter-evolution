@@ -1,12 +1,16 @@
 {
-  "version": 68,
-  "taille": 18316328,
-  "sha256": "21724ab833580738a76c6e27f127c109bac4d66e8e0e3ad6360a9929e107a3e6",
+  "version": 69,
+  "taille": 21298068,
+  "sha256": "35f6a08c44a8b9be169230f52763a261420278c3d890684545049886f13f113a",
   "nouveautes": [
-    "Les bulles des habitants restent plus longtemps et ne disparaissent plus dès qu'on tourne la tête"
+    "Nouvel écran titre : le loup du logo en 3D te fixe",
+    "Le jeu existe en anglais",
+    "Partenaire Noxira dans le menu",
+    "Nouveau Discord",
+    "Nouveaux saluts et histoires au village"
   ],
   "lanceur": {
-    "taille": 568259,
-    "sha256": "5a207e3363b6c216b4e93362c621047966c74a7b08065bd163654145506012f0"
+    "taille": 639803,
+    "sha256": "901367e2193ca58a813b1dafb384e2bf0159631100ca01643bb1d4209b8613c4"
   }
 }
