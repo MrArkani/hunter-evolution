@@ -1,11 +1,9 @@
 {
-  "version": 52,
-  "taille": 13964127,
-  "sha256": "2cc5bff95c90d9ead5e0f68f03aa8c2419d76f484bbbcfa503ea9bedf368269d",
+  "version": 53,
+  "taille": 13971596,
+  "sha256": "a441b42b11f3c47719ef4b592aff4d98e14b3a238513c2a5be88a91b7fe9c2db",
   "nouveautes": [
-    "Nouvelle identité Hunter Evolution sur PC et mobile",
-    "Logo du loup et nouvelles icônes",
-    "Progression et sauvegardes V51 conservées"
+    "Bouton Twitch sur l'accueil, à côté de Discord"
   ],
   "lanceur": {
     "taille": 554315,
