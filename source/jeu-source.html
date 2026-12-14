@@ -460,8 +460,8 @@ const MOBILE=matchMedia("(pointer:coarse)").matches;
 if(MOBILE&&window.top===window&&location.hostname.endsWith("github.io"))try{
   if(!sessionStorage.getItem("hunter-recharge")){sessionStorage.setItem("hunter-recharge","1");location.reload()}
 }catch(e){}
-const rendu=new THREE.WebGLRenderer({antialias:false,powerPreference:"high-performance"});
-rendu.setPixelRatio(Math.min(MOBILE?1.4:1.75,devicePixelRatio||1));
+const rendu=new THREE.WebGLRenderer({antialias:MOBILE,powerPreference:"high-performance"});
+rendu.setPixelRatio(Math.min(MOBILE?1.6:1.75,devicePixelRatio||1));
 rendu.outputEncoding=THREE.sRGBEncoding;rendu.toneMapping=THREE.NoToneMapping;
 rendu.shadowMap.enabled=true;rendu.shadowMap.type=THREE.PCFShadowMap;
 const CARTE=(()=>{const gl=rendu.getContext(),x=gl.getExtension("WEBGL_debug_renderer_info");return String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)||"inconnue").replace(/[<>&]/g,"")})();
@@ -498,6 +498,8 @@ scene.add(ciel);
 function taille(){const w=$("jeu").clientWidth,h=$("jeu").clientHeight;rendu.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?R.champ+12:R.champ;cam.updateProjectionMatrix()}
 new ResizeObserver(taille).observe($("jeu"));taille();
 const QUALITES=[{nom:"basse",px:.7,ombre:0,herbe:0,brume:.019,loin:120,vue:50,arbres:60},{nom:"moyenne",px:.9,ombre:0,herbe:900,brume:.0105,loin:180,vue:70,arbres:95},{nom:"haute",px:1,ombre:1024,herbe:4000,brume:.0065,loin:330,vue:110,arbres:170}];
+/* un écran de téléphone a des points très serrés : il faut en calculer davantage pour que l'image reste nette */
+if(MOBILE)[1.2,1.6,2].forEach((px,i)=>QUALITES[i].px=px);
 let echelle=1;
 /* jamais plus de 2560 × 1440 points calculés, même sur un écran 4K */
 function resolution(){
@@ -2667,13 +2669,27 @@ function qualite(n){
 }
 /* mesure les images par seconde ; en automatique, réduit d'abord la netteté puis la qualité */
 function surveiller(ecart){
-  if(ecart>500)return;
+  if(ecart>500){chauffe=0;lents=rapides=0;return}
   mesure+=ecart;images++;
   if(mesure<1000)return;
   const ips=images*1000/mesure;mesure=0;images=0;
   $("ips").textContent=Math.round(ips)+" images/s";
-  if(choixQ!=="auto"||ips>=50)return;
+  if(choixQ!=="auto")return;
+  if(MOBILE){ajusterTel(ips);return}
+  if(ips>=50)return;
   if(echelle>.65){echelle-=.15;resolution()}else if(niveauQ>0)qualite(niveauQ-1);
+}
+/* téléphone : on ne baisse que si ça rame vraiment plusieurs secondes de suite, on garde une image lisible, et on remonte ensuite */
+let chauffe=0,lents=0,rapides=0,baisses=0;
+function ajusterTel(ips){
+  if(++chauffe<=4)return; /* les premières secondes, l'appareil prépare encore le décor */
+  const economie=ips>27&&ips<32; /* mode économie d'énergie : bloqué à 30, baisser la qualité n'y changerait rien */
+  lents=ips<45&&!economie?lents+1:0;
+  rapides=ips>=57?rapides+1:0;
+  if(lents>=3){lents=0;
+    if(echelle>.9){echelle=.85;resolution();baisses++}else if(niveauQ>0){qualite(niveauQ-1);baisses++}}
+  else if(rapides>=6&&baisses<3){rapides=0;
+    if(echelle<1){echelle=1;resolution()}else if(niveauQ<1)qualite(niveauQ+1)}
 }
 let attente=null,dansReglages=false,origine="jeu",ongletR=MOBILE?"souris":"commandes";
 const ONGLETS=MOBILE?{souris:"Tactile",image:"Image",son:"Son"}:{commandes:"Commandes",souris:"Souris",image:"Image",son:"Son"};

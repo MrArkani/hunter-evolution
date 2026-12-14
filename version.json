@@ -1,9 +1,9 @@
 {
-  "version": 39,
-  "taille": 13300411,
-  "sha256": "c6e9ed12cc3c115f6b9d24d4307d389371ea23f4a848acafd11b823621ac12c8",
+  "version": 40,
+  "taille": 13301408,
+  "sha256": "a1ad7cc732fbfc6919c0f7e51d009ef0f9a252a24bc97bf2214137f16811f5c0",
   "nouveautes": [
-    "Téléphone : l'ancienne page gardée en mémoire est remplacée toute seule"
+    "Téléphone : image bien plus nette, et la qualité ne tombe plus au minimum toute seule"
   ],
   "lanceur": {
     "taille": 128601,
