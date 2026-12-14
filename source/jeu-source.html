@@ -471,9 +471,10 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 </div>
 <script id="langues">
 /* ---------- Langues : le jeu est écrit en français ; publier.py entoure les textes de TR(...) et fournit les traductions ---------- */
-let LANGUE="fr";try{if(localStorage.getItem("hunter-langue")==="en")LANGUE="en"}catch(e){}
+const LANGUES={fr:"Français",en:"English",es:"Español"};
+let LANGUE="fr";try{const l=localStorage.getItem("hunter-langue");if(LANGUES[l])LANGUE=l}catch(e){}
 const TRADUCTIONS={};
-const DICO=LANGUE==="en"&&TRADUCTIONS.textes||null;
+const DICO=TRADUCTIONS[LANGUE]&&TRADUCTIONS[LANGUE].textes||null;
 function TR(m,...v){
   const gabarit=typeof m!=="string",cle=gabarit?"`"+m.map((q,i)=>(i?"{"+(i-1)+"}":"")+q).join(""):m;
   if(DICO&&Object.prototype.hasOwnProperty.call(DICO,cle))return gabarit?DICO[cle].replace(/\{(\d+)\}/g,(_,i)=>String(v[i])):DICO[cle];
@@ -481,14 +482,16 @@ function TR(m,...v){
 }
 /* ce qu'on écrit en anglais aux habitants est ramené aux mots qu'ils comprennent */
 function versFrancais(t){
-  const net=String(t).toLowerCase().replace(/[’']/g," ");
-  return(TRADUCTIONS.mots||[]).reduce((x,[re,fr])=>x.replace(new RegExp("\\b(?:"+re+")\\b","g"),fr),net);
+  const net=String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’'¿¡]/g," ");
+  return(TRADUCTIONS[LANGUE]&&TRADUCTIONS[LANGUE].mots||[]).reduce((x,[re,fr])=>x.replace(new RegExp("\\b(?:"+re+")\\b","g"),fr),net);
 }
-const boutonLangue=()=>`<button type="button" data-langue>${LANGUE==="en"?"🌐 Français":"🌐 English"}</button>`;
+/* chaque appui passe à la langue suivante : le bouton annonce laquelle */
+const langueSuivante=()=>{const l=Object.keys(LANGUES);return l[(l.indexOf(LANGUE)+1)%l.length]};
+const boutonLangue=()=>`<button type="button" data-langue>🌐 ${LANGUES[langueSuivante()]}</button>`;
 window.addEventListener("click",e=>{
   if(!e.target.closest||!e.target.closest("[data-langue]"))return;
   e.stopImmediatePropagation();e.preventDefault();
-  try{localStorage.setItem("hunter-langue",LANGUE==="en"?"fr":"en")}catch(_){}
+  try{localStorage.setItem("hunter-langue",langueSuivante())}catch(_){}
   relancerJeu();
 },true);
 /* L'appli PC interdit de recharger sa page : le jeu repart alors dans un cadre qui couvre la fenêtre
@@ -507,7 +510,7 @@ function relancerJeu(){
   document.body.append(f);
 }
 if(DICO){
-  document.documentElement.lang="en";
+  document.documentElement.lang=LANGUE;
   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   for(let n;n=w.nextNode();){const t=n.nodeValue.trim();if(t&&DICO[t]&&!/SCRIPT|STYLE/.test(n.parentNode.nodeName))n.nodeValue=n.nodeValue.replace(t,DICO[t])}
   document.querySelectorAll("[aria-label]").forEach(x=>{const t=DICO[x.getAttribute("aria-label")];if(t)x.setAttribute("aria-label",t)});
@@ -5282,7 +5285,7 @@ function vueDialogue(){
 }
 function dire_(texte){
   const t=texte.trim().slice(0,120);if(!t)return;
-  const rep=comprendre(simple(LANGUE==="en"?versFrancais(t):t),interlocuteur,memoire);memoire=rep.sujet||memoire;
+  const rep=comprendre(simple(LANGUE!=="fr"?versFrancais(t):t),interlocuteur,memoire);memoire=rep.sujet||memoire;
   const f=fils[interlocuteur];f.push({q:t,r:rep.texte,actions:rep.actions||[]});if(f.length>20)f.shift();
   son("vente",.12);vueDialogue();parlerVoix(rep.texte,interlocuteur);if(!MOBILE)$("champDial").focus();
 }

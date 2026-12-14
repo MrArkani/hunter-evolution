@@ -55,7 +55,7 @@ def traduisible(code):
 h = re.sub(r"<script>([\s\S]*?)</script>", lambda m: "<script>" + traduisible(m.group(1)) + "</script>", h)
 for f in ("anime.js", "scenes.js", "chroniques.js"):
     remplacer(f'<script src="{f}"></script>', "<script>" + traduisible((src / f).read_text(encoding="utf-8")) + "</script>")
-remplacer("const TRADUCTIONS={}", "const TRADUCTIONS=" + json.dumps(json.loads(anglais.read_text(encoding="utf-8")), ensure_ascii=False, separators=(",", ":")))
+remplacer("const TRADUCTIONS={}", "const TRADUCTIONS=" + json.dumps({code: json.loads((src / "langues" / nom).read_text(encoding="utf-8")) for code, nom in (("en", "anglais.json"), ("es", "espagnol.json"))}, ensure_ascii=False, separators=(",", ":")))
 # l'écran titre et la tête du loup en 3D
 remplacer('<script src="titre.js"></script>', "<script>" + (src / "titre.js").read_text(encoding="utf-8").replace("const LOUP_TITRE={};", "const LOUP_TITRE=" + (src / "titre" / "loup.json").read_text() + ";") + "</script>")
 three = (src / "three.min.js").read_text(encoding="utf-8")

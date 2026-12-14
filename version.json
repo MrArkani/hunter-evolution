@@ -1,14 +1,12 @@
 {
-  "version": 71,
-  "taille": 21299311,
-  "sha256": "ec2d9ffae9ce9f3e42c6c3d7124a0d1926eb89f50a8ecbc8c415d04af863d49c",
+  "version": 72,
+  "taille": 21442415,
+  "sha256": "3bd2e578ce3645bfcbc43deef4fe72d5f3ff5e95c99a9902f6c6164d56c7aab8",
   "nouveautes": [
+    "Le jeu existe en espagnol",
     "La langue change tout de suite",
     "Le loup et le nom du jeu s'affichent chez tout le monde",
-    "Numéros spéciaux à 4 chiffres",
-    "Nouvel écran titre : le loup du logo en 3D te fixe",
-    "Le jeu existe en anglais",
-    "Partenaire Noxira dans le menu"
+    "Numéros spéciaux à 4 chiffres"
   ],
   "lanceur": {
     "taille": 639803,
