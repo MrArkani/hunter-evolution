@@ -98,5 +98,9 @@ with sync_playwright() as pw:
     page.evaluate("document.querySelector('#marges').style.padding='0'")
     for w,h in [(844,390),(320,568),(375,667),(390,844)]:
         dimensions(w,h)
+        f.locator("#champDial").tap()
+        assert palette.is_visible() and "Couleur" in palette.text_content()
+        assert "Rubis" in palette.text_content()
+        touche("Retour")
     assert f.evaluate("JSON.parse(localStorage.getItem(CLE)).argent===456")
     assert not erreurs,erreurs

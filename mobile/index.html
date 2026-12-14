@@ -53,7 +53,7 @@ function clavierPaysage(d){
   function appliquerTheme(){
     const [nom,...tons]=themes[index];
     ["fond","touche","trait","accent"].forEach((k,i)=>panneau.style.setProperty("--cl-"+k,tons[i]));
-    couleur.textContent="🎨 "+nom;
+    couleur.textContent="🎨 Couleur\n"+nom;
     couleur.setAttribute("aria-label","Changer de couleur, thème "+nom);
   }
   appliquerTheme();
@@ -68,7 +68,7 @@ function clavierPaysage(d){
     #clavierHunter .rangee button{flex:1;padding:0;background:var(--cl-touche);border-color:var(--cl-trait);font-size:clamp(16px,5vh,23px)}
     #clavierHunter header button{background:var(--cl-touche);border-color:var(--cl-trait)}
     #clavierHunter header .go,#clavierHunter .rangee button:active{background:var(--cl-accent);color:#131d19}
-    #clavierHunter [data-action="couleur"]{width:96px;font-size:14px;color:var(--cl-accent)}
+    #clavierHunter [data-action="couleur"]{width:104px;white-space:pre-line;font-size:13px;line-height:1.2;color:var(--cl-accent);border-color:var(--cl-accent)}
     #clavierHunter .rangee .outil{flex:1.55;color:var(--cl-accent);background:var(--cl-fond);font-size:14px}
     #clavierHunter .rangee .espace{flex:4}
   `;
@@ -141,14 +141,15 @@ function clavierPaysage(d){
   // Le pseudo reçoit automatiquement le focus dans le même tour que sa création.
   d.addEventListener("focus",e=>{if(e.target.matches(selecteur))ouvrir(e.target)},true);
   d.addEventListener("click",e=>{if(e.target.matches(selecteur))ouvrir(e.target)},true);
-  return rotation=>{
-    if(actif===rotation)return;
-    actif=rotation;
+  return tactile=>{
+    if(actif===tactile)return;
+    actif=tactile;
     if(!actif&&champ){champ.value=texte;fermer()}
     d.querySelectorAll(selecteur).forEach(preparer);
   };
 }
 
+const tactile=matchMedia("(pointer:coarse)").matches||navigator.maxTouchPoints>1;
 const paysage=(()=>{
   const ecran=document.getElementById("ecran"),marges=document.getElementById("marges");
   const vue=window.visualViewport;
@@ -169,7 +170,7 @@ const paysage=(()=>{
       ?`translate(${x+L}px,${y}px) rotate(90deg)`
       :`translate(${x}px,${y}px)`;
     if(!jeu)return;
-    clavier?.(rotation);
+    clavier?.(tactile);
     const m=getComputedStyle(marges);
     const bords=[m.paddingTop,m.paddingRight,m.paddingBottom,m.paddingLeft];
     ["haut","droite","bas","gauche"].forEach((nom,i)=>{
@@ -281,7 +282,7 @@ const paysage=(()=>{
   document.getElementById("ecran").append(cadre);
   // Le pseudo est focalisé dès son insertion. Empêcher WebKit d'ouvrir son
   // clavier avant même l'événement focus, sans modifier la copie en cache.
-  if(innerHeight>innerWidth){
+  if(tactile){
     page=page.replace('<input type="text" id="champNom"', '<input type="text" id="champNom" readonly inputmode="none"');
   }
   const d=cadre.contentDocument;d.open();d.write(page);d.close();paysage(d);
