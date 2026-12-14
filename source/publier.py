@@ -62,6 +62,7 @@ remplacer('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/thr
 cris = {}
 for f in sorted((src / "sons").glob("*.mp3")):
     cris.setdefault(f.stem.rsplit("-", 1)[0], []).append(base64.b64encode(f.read_bytes()).decode())
+remplacer("url(NOXIRA_IMG)", "url(data:image/jpeg;base64," + base64.b64encode((src / "partenaires" / "noxira.jpg").read_bytes()).decode() + ")")
 remplacer("const ENREGISTREMENTS={}", "const ENREGISTREMENTS=" + json.dumps(cris, separators=(",", ":")))
 # les voix enregistrées et les bruitages
 remplacer("const REPLIQUES={},", "const REPLIQUES=" + (src / "voix" / "voix.json").read_text(encoding="utf-8") + ",")
