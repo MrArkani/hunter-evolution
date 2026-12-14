@@ -1,9 +1,12 @@
 {
-  "version": 26,
-  "taille": 4522262,
-  "sha256": "82ac689cfa69842f84c4663a0a67299aab58d43e8221af818077a0fe72cb624f",
+  "version": 27,
+  "taille": 4532639,
+  "sha256": "3256f116008fa52410c3f1287f486c37212fe531479cc7162b8df95eae61359a",
   "nouveautes": [
-    "Dragon mutant : le cou n'est plus tordu, la tête regarde droit devant"
+    "Profil du joueur avec ton nom",
+    "Inventaire : casque, torse, bras, jambes",
+    "Coffres d'armure violets, 9 raretés de Novice à Divin",
+    "PV de 100 à 100 000 selon le niveau"
   ],
   "lanceur": {
     "taille": 225264,

@@ -45,6 +45,12 @@ p{margin:0;color:var(--doux)}
 .onglets .actif{border-color:var(--or);color:var(--or)}
 .ligne{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--carte);border-radius:6px;padding:7px 10px;font-variant-numeric:tabular-nums}
 .ligne>span{min-width:0}.ligne small{display:block;color:var(--doux)}
+#champNom{font:600 24px Inter,sans-serif;padding:12px 14px;border-radius:8px;border:2px solid var(--or);background:var(--carte);color:var(--texte);text-align:center}
+.mannequin{display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-template-areas:"casque casque" "torse bras" "jambes jambes"}
+.piece{background:var(--carte);border:2px solid var(--trait);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center}
+.piece.casque{grid-area:casque}.piece.torse{grid-area:torse}.piece.bras{grid-area:bras}.piece.jambes{grid-area:jambes}
+.piece small{color:var(--doux)}.piece.vide{border-style:dashed}.piece .barre{width:100%}
+.raretes{font-size:13px;line-height:1.7}
 .rang{display:flex;gap:8px;flex-wrap:wrap}
 #lunette{position:absolute;inset:0;pointer-events:none;display:none;background:linear-gradient(#000,#000) 50% 50%/1px 76vmin no-repeat,linear-gradient(#000,#000) 50% 50%/76vmin 1px no-repeat,radial-gradient(circle,transparent 0 37vmin,#111 37.3vmin 39vmin,#000 39.5vmin)}
 .au-menu #lunette,.au-menu #etatJ,.au-menu #droite,.au-menu #actions,.au-menu #viseur,.au-menu #tactile,.au-menu #message{display:none}
@@ -123,7 +129,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 <div id="degats"></div>
 <div id="lunette"></div><div id="viseur"></div>
 <div id="etatJ" class="boite">
-  <div class="t">Chasseur niveau <span id="hNiv">1</span></div>
+  <div class="t"><span id="hNom">Chasseur</span> · niveau <span id="hNiv">1</span></div>
   <div id="hZone" style="color:var(--doux);font-size:12px"></div>
   <div>Vie <span id="hVie"></span></div><div class="barre"><i id="bVie" style="background:var(--vie)"></i></div>
   <div>Expérience <span id="hXp"></span></div><div class="barre"><i id="bXp" style="background:var(--xp)"></i></div>
@@ -135,7 +141,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 <div id="tactile"><div id="stick"><i></i></div><button id="feu" type="button">Tirer</button></div>
 <div id="actions">
   <div id="munitions" class="boite"></div>
-  <button id="bPerso" type="button">Personnage (I)</button>
+  <button id="bPerso" type="button">Profil (I)</button>
   <button id="bMarchand" type="button" class="go">Marchand (E)</button>
 </div>
 <div id="panneau"><div id="contenu"></div></div>
@@ -174,7 +180,7 @@ const ARMES=[
 ["pistolet","revolver","mitraillette","pompe","assaut"].forEach((n,i)=>ARMES[i].son=n);
 const AMELIOS={deg:["Dégâts","+15 %"],cad:["Cadence de tir","+10 %"],rech:["Rechargement","12 % plus rapide"],charg:["Chargeur","+25 %"],crit:["Coup critique","+6 % de chances"]};
 const STAT_MAX={vie:100,force:100,vitesse:30,resist:50,butin:100,sac:100,regen:100,endur:100};
-const STATS={vie:["Points de vie","+8 PV"],force:["Force","+3 % de dégâts"],vitesse:["Vitesse","+1,5 %"],resist:["Résistance","-1,5 % de dégâts subis"],butin:["Chance de butin","+3 %"],sac:["Capacité du sac","+3 places"],regen:["Régénération","+0,25 PV par seconde"],endur:["Endurance","+10 pour courir"]};
+const STATS={vie:["Points de vie","+1 % de PV"],force:["Force","+3 % de dégâts"],vitesse:["Vitesse","+1,5 %"],resist:["Résistance","-1,5 % de dégâts subis"],butin:["Chance de butin","+3 %"],sac:["Capacité du sac","+3 places"],regen:["Régénération","récupère les PV plus vite"],endur:["Endurance","+10 pour courir"]};
 /* nom, prix, poids de rareté, rareté, couleur */
 const RESS=[
  ["Peau de monstre",5,50,"Commun",0xb9a58a],["Crocs",10,25,"Peu commun",0x8fd672],["Griffes",15,15,"Rare",0x5bb8ff],
@@ -238,7 +244,7 @@ chef("dragon","dragon","Dragon mutant",0x6a1c20,0x24080a,2.8,3.4,7,600);TYPES.dr
 const PV_ZONE=[1,12,26,48,80,130,210,330,520,800],PV_CHEF=[1,7,14,25,42,68,110,170,270,480],VENTE=[1,2.5,5,9,15,24,38,60,95,150];
 const CLE="hunter-evolution-v1";
 /* Réglages : chaque touche est [emplacement physique, nom affiché] ; les noms par défaut sont ceux d'un clavier AZERTY */
-const ACTIONS={avant:"Avancer",arriere:"Reculer",gauche:"Aller à gauche",droite:"Aller à droite",courir:"Courir",sauter:"Sauter",tirer:"Tirer (en plus du clic)",viser:"Viser (en plus du clic droit)",recharger:"Recharger",marchand:"Marchand",perso:"Personnage",carte:"Carte",menu:"Ouvrir les réglages"};
+const ACTIONS={avant:"Avancer",arriere:"Reculer",gauche:"Aller à gauche",droite:"Aller à droite",courir:"Courir",sauter:"Sauter",tirer:"Tirer (en plus du clic)",viser:"Viser (en plus du clic droit)",recharger:"Recharger",marchand:"Marchand",perso:"Profil et inventaire",carte:"Carte",menu:"Ouvrir les réglages"};
 const defauts=()=>({touches:{avant:["KeyW","Z"],arriere:["KeyS","S"],gauche:["KeyA","Q"],droite:["KeyD","D"],courir:["ShiftLeft","Maj"],sauter:["Space","Espace"],tirer:["KeyF","F"],viser:["KeyV","V"],recharger:["KeyR","R"],marchand:["KeyE","E"],perso:["KeyI","I"],carte:["KeyC","C"],menu:["Semicolon","M"]},mode:"normal",sens:1,inverser:false,volume:.8,musique:.6,general:.8,champ:65,ips:false});
 const CLE_R="hunter-reglages";
 let R=defauts();
@@ -246,7 +252,22 @@ try{const d=JSON.parse(localStorage.getItem(CLE_R));if(d&&d.touches){R={...R,...
   /* anciens réglages : Espace tirait, il sert maintenant à sauter */
   if(!d.touches.sauter&&d.touches.tirer&&d.touches.tirer[0]==="Space")R.touches.tirer=["KeyF","F"]}}catch(e){}
 function sauverReglages(){try{localStorage.setItem(CLE_R,JSON.stringify(R))}catch(e){}}
-const neuf=()=>({niv:1,xp:0,argent:0,points:0,stats:Object.fromEntries(Object.keys(STATS).map(k=>[k,0])),armes:[0],arme:0,am:ARMES.map(()=>({deg:0,cad:0,rech:0,charg:0,crit:0})),sac:RESS.map(()=>0),grandSac:0,boss:false,chapitre:0,ici:0});
+/* les armures : neuf raretés. chance en %, force des bonus, nombre de coups encaissés avant de casser (0 : incassable) */
+const RARETES=[
+  {nom:"Novice",c:"#b9b9b9",hex:0xb9b9b9,chance:35,m:1,solide:25,prix:60},
+  {nom:"Bronze",c:"#d08a55",hex:0xd08a55,chance:25,m:2,solide:50,prix:160},
+  {nom:"Argent",c:"#e3ebf5",hex:0xe3ebf5,chance:16,m:3.5,solide:100,prix:450},
+  {nom:"Or",c:"#ffcb3d",hex:0xffcb3d,chance:10,m:5,solide:180,prix:1300},
+  {nom:"Platine",c:"#4fe0c8",hex:0x4fe0c8,chance:6,m:7,solide:320,prix:3500},
+  {nom:"Diamant",c:"#62b0ff",hex:0x62b0ff,chance:4,m:10,solide:600,prix:9000},
+  {nom:"Master",c:"#b57aff",hex:0xb57aff,chance:2.3,m:14,solide:1200,prix:25000},
+  {nom:"Predator",c:"#ff4545",hex:0xff4545,chance:1.2,m:20,solide:3000,prix:70000},
+  {nom:"Divin",c:"#fff2a8",hex:0xfff2a8,chance:.5,m:40,solide:0,prix:250000}];
+/* quatre emplacements : chaque pièce protège, et apporte son propre bonus (valeur = bonus × force de la rareté) */
+const PIECES={casque:{nom:"Casque",icone:"⛑",bonus:"crit",par:.0075,texte:"coups critiques"},torse:{nom:"Torse",icone:"🦺",bonus:"pv",par:.05,texte:"points de vie"},
+  bras:{nom:"Bras",icone:"💪",bonus:"deg",par:.03,texte:"dégâts"},jambes:{nom:"Jambes",icone:"🦵",bonus:"vit",par:.01,texte:"vitesse"}};
+const PROTECTION=.005,SAC_ARMURES=40;
+const neuf=()=>({nom:"",inv:[],equip:{casque:null,torse:null,bras:null,jambes:null},niv:1,xp:0,argent:0,points:0,stats:Object.fromEntries(Object.keys(STATS).map(k=>[k,0])),armes:[0],arme:0,am:ARMES.map(()=>({deg:0,cad:0,rech:0,charg:0,crit:0})),sac:RESS.map(()=>0),grandSac:0,boss:false,chapitre:0,ici:0});
 let s=neuf();
 try{const d=JSON.parse(localStorage.getItem(CLE));if(d&&d.niv){
   s=Object.assign(s,d);
@@ -265,7 +286,13 @@ const prixRess=i=>Math.round(RESS[i][1]*VENTE[Math.min(9,s.chapitre)]*difficulte
 let test=false;const battus=new Set();
 function sauver(){if(test)return;try{localStorage.setItem(CLE,JSON.stringify(s))}catch(e){}}
 
-const vieMax=()=>100+s.stats.vie*8;
+/* 100 PV au niveau 1, 100 000 au niveau 100 */
+const pvNiveau=n=>Math.round(100*Math.pow(1000,(n-1)/99));
+const equipees=()=>Object.entries(s.equip).filter(([,p])=>p);
+const bonusArmure=quoi=>equipees().reduce((t,[k,p])=>t+(PIECES[k].bonus===quoi?PIECES[k].par*RARETES[p.r].m:0),0);
+const protection=()=>Math.min(.85,equipees().reduce((t,[,p])=>t+PROTECTION*RARETES[p.r].m,0));
+const vieMax=()=>Math.round(pvNiveau(s.niv)*(1+s.stats.vie*.01)*(1+bonusArmure("pv")));
+const nombre=n=>Math.ceil(n).toLocaleString("fr-FR");
 const endMax=()=>100+s.stats.endur*10;
 const capacite=()=>20+s.grandSac*10+s.stats.sac*3;
 const remplissage=()=>s.sac.reduce((a,b)=>a+b,0);
@@ -273,9 +300,9 @@ const xpRequise=()=>40+s.niv*30;
 function arme(){
   const b=ARMES[s.arme],a=s.am[s.arme];
   return{nom:b.nom,portee:b.portee,plombs:b.plombs,
-    deg:b.deg*(1+a.deg*.15)*(1+s.stats.force*.03)*(s.boss?1.2:1),
+    deg:b.deg*(1+a.deg*.15)*(1+s.stats.force*.03)*(s.boss?1.2:1)*(1+bonusArmure("deg")),
     cad:b.cad/(1+a.cad*.1),rech:b.rech*Math.pow(.88,a.rech),
-    charg:Math.round(b.charg*(1+a.charg*.25)),crit:.05+a.crit*.06};
+    charg:Math.round(b.charg*(1+a.charg*.25)),crit:.05+a.crit*.06+bonusArmure("crit")};
 }
 
 /* ---------- Scène ---------- */
@@ -773,6 +800,7 @@ function ouvrirCarte(){
   nom("Village",0,-34,"#f2c14e");nom("Lac",LAC.x,LAC.z);nom("Ruines",RUINES.x,RUINES.z-20);nom("Grotte",GROTTE.x,GROTTE.z-17);nom("Arène du chef",ARENE.x,ARENE.z-22,"#d8b0ff");
   nom("Pic du Guet",PICS[0].x,PICS[0].z-12);nom("Mont du Sud",PICS[1].x,PICS[1].z+20);nom("Colline",PICS[2].x,PICS[2].z+18);nom("Rivière",36,riviere(36)+16,"#bfe4ff");
   for(const c of coffres){g.fillStyle=c.ouvert>0?"#777":"#ffd040";g.fillRect(X(c.x)-6,X(c.z)-5,12,10);g.strokeRect(X(c.x)-6,X(c.z)-5,12,10)}
+  for(const c of coffresArmure)if(c.attente<=0){g.fillStyle="#c58bff";g.beginPath();g.moveTo(X(c.x),X(c.z)-11);g.lineTo(X(c.x)+9,X(c.z));g.lineTo(X(c.x),X(c.z)+11);g.lineTo(X(c.x)-9,X(c.z));g.closePath();g.stroke();g.fill()}
   if(alpha){g.fillStyle="#c58bff";g.beginPath();g.arc(X(alpha.x),X(alpha.z),11,0,6.283);g.fill();g.stroke()}
   g.save();g.translate(X(J.x),X(J.z));g.rotate(Math.PI-J.yaw);g.fillStyle="#6cc6e8";g.beginPath();g.moveTo(0,-17);g.lineTo(11,13);g.lineTo(0,7);g.lineTo(-11,13);g.closePath();g.stroke();g.fill();g.restore();
 }
@@ -1553,7 +1581,7 @@ function volerDragon(m,dt,d,chasse,sauf){
     if(Math.hypot(nx-m.x,nz-m.z)>.01)m.cap=Math.atan2(nx-m.x,nz-m.z);
     m.v=Math.hypot(nx-m.x,nz-m.z)/Math.max(dt,.001);
     if(!m.touche&&!sauf&&Math.hypot(nx-J.x,nz-J.z)<m.t.r+1.1&&Math.abs(hauteur-(J.y||0)-(J.h||0)-1)<2.4&&J.invu<=0){
-      m.touche=true;J.invu=.5;J.vie-=m.deg*Math.max(.25,1-s.stats.resist*.015);degatsFlash=.8;son("blesse",.7)}
+      m.touche=true;J.invu=.5;blesser(m.deg,1);degatsFlash=.8;son("blesse",.7)}
     if(q>=1){passer(m,"monte");m.attente=hasard(2,4);m.v=pointe}
   }
   const c=Math.hypot(nx,nz),lim=BASE+m.t.r;if(c<lim&&c>0){nx*=lim/c;nz*=lim/c}
@@ -1593,7 +1621,7 @@ function cracherFlammes(m,dt,sauf){
   m.brule-=dt;
   const px=J.x-bouche.x,py=(J.y||0)+(J.h||0)+1.1-bouche.y,pz=J.z-bouche.z,t=px*dir.x+py*dir.y+pz*dir.z;
   if(!sauf&&m.brule<=0&&t>0&&t<Math.min(portee,m.temps*vite)&&Math.hypot(px-dir.x*t,py-dir.y*t,pz-dir.z*t)<gros*(.6+t*.05)){
-    m.brule=.28;J.vie-=m.deg*.3*Math.max(.25,1-s.stats.resist*.015);degatsFlash=.6;son("blesse",.45)}
+    m.brule=.28;blesser(m.deg*.3,.34);degatsFlash=.6;son("blesse",.45)}
 }
 function animerJets(dt){
   for(let i=jets.length-1;i>=0;i--){
@@ -1630,7 +1658,7 @@ function volerFeu(dt,sauf){
       gerbe(p.x,Math.max(p.y,sol(p.x,p.z)+.3),p.z,0xff7a10,b.gros?16:10,4,b.gros?.9:.6);
       /* un impact tout près brûle aussi, un peu moins */
       const pres=Math.hypot(p.x-J.x,p.z-J.z)<(b.gros?3:2.2);
-      if(!sauf&&(touche||pres)&&J.invu<=0){J.invu=.2;J.vie-=b.deg*(touche?.8:.35)*Math.max(.25,1-s.stats.resist*.015);degatsFlash=.6;son("blesse",.55)}
+      if(!sauf&&(touche||pres)&&J.invu<=0){J.invu=.2;blesser(b.deg*(touche?.8:.35),1);degatsFlash=.6;son("blesse",.55)}
     }
     eteindre(i);
   }
@@ -1710,7 +1738,7 @@ function animerMarchand(dt){
 function ajouter(type,x,z){
   const t=TYPES[type],boss=!!t.boss,z0=s.ici,L=Math.max(z0*10+1,Math.min(z0*10+10,s.niv)),rang=L-z0*10-1;
   const kv=boss?PV_CHEF[z0]:z0?PV_ZONE[z0]*(1+rang*.05):1+rang*.16;
-  const kd=z0?1.6+z0*.55+(boss?0:rang*.03):boss?1:1+rang*.08;
+  const kd=(z0?1.6+z0*.55+(boss?0:rang*.03):boss?1:1+rang*.08)*pvNiveau(L)/(100+3*(L-1));
   const g=modele(type);g.position.set(x,0,z);scene.add(g);
   const barre=new THREE.Group();
   piece(barre,gPlan,new THREE.MeshBasicMaterial({color:0x111111,fog:false,toneMapped:false}),1.04,.16,1,0,0,0);
@@ -1741,6 +1769,60 @@ function voyager(i){
 }
 function abattre(m){scene.remove(m.barre);monstres.splice(monstres.indexOf(m),1);if(m===alpha)alpha=null;cri(m,"death",.9);cadavres.push({g:m.g,t:0,cote:Math.random()<.5?1:-1,forme:m.t.forme,y0:m.t.vole?sol(m.x,m.z):m.g.position.y,air:m.t.vole?m.g.position.y-sol(m.x,m.z):0,chute:0})}
 function retirer(m){scene.remove(m.g);scene.remove(m.barre);monstres.splice(monstres.indexOf(m),1);if(m===alpha)alpha=null}
+
+/* ---------- Les armures et leurs coffres ---------- */
+function blesser(degats,usure){
+  J.vie-=degats*Math.max(.25,1-s.stats.resist*.015)*(1-protection());
+  for(const[k,p]of equipees()){
+    const r=RARETES[p.r];if(!r.solide)continue;
+    p.u+=usure;
+    if(p.u>=r.solide){s.equip[k]=null;J.vie=Math.min(J.vie,vieMax());son("douilles",.6);dire("Ton équipement "+PIECES[k].nom.toLowerCase()+" "+r.nom+" s'est brisé !",2.5);sauver()}
+  }
+}
+function tirerRarete(){let x=Math.random()*100;for(let i=0;i<RARETES.length;i++){x-=RARETES[i].chance;if(x<=0)return i}return 0}
+const nomPiece=(k,p)=>PIECES[k].nom+" "+RARETES[p.r].nom;
+function recevoirPiece(k,r){
+  const p={k,r,u:0};
+  if(!s.equip[k]){s.equip[k]=p;J.vie=Math.min(vieMax(),J.vie+(PIECES[k].bonus==="pv"?pvNiveau(s.niv)*PIECES[k].par*RARETES[r].m:0));return" (équipé)"}
+  s.inv.push(p);
+  if(s.inv.length>SAC_ARMURES){
+    /* sac plein : la pièce la moins rare est vendue */
+    const i=s.inv.reduce((m,q,i)=>q.r<s.inv[m].r?i:m,0),v=s.inv.splice(i,1)[0];s.argent+=RARETES[v.r].prix;return" (sac plein : "+nomPiece(v.k,v)+" vendu)";
+  }
+  return" (rangé dans l'inventaire)";
+}
+const coffresArmure=[];
+function cachette(c){
+  for(let i=0;i<200;i++){
+    const a=Math.random()*6.283,d=hasard(BASE+10,RAYON-12),x=Math.cos(a)*d,z=Math.sin(a)*d,y=relief(x,z);
+    if(y<EAU+.5||voisins(x,z).some(b=>Math.hypot(b.x-x,b.z-z)<b.r+1.5)||Math.hypot(x-J.x,z-J.z)<25||coffresArmure.some(o=>o!==c&&Math.hypot(o.x-x,o.z-z)<45))continue;
+    if(Math.abs(relief(x+2,z)-y)+Math.abs(relief(x,z+2)-y)>1.4)continue;
+    c.x=x;c.z=z;c.g.position.set(x,y,z);c.g.rotation.y=hasard(0,6.283);c.attente=0;c.g.visible=true;return;
+  }
+  c.attente=5;c.g.visible=false;
+}
+{const metal=mat(0x4a4f6e,null,.3),orne=mat(0xc9a6ff,null,.25);
+ const colonne=new THREE.CylinderGeometry(.12,.3,26,10,1,true);
+ const matColonne=new THREE.MeshBasicMaterial({color:0x9a3dff,transparent:true,opacity:.4,depthWrite:false,side:THREE.DoubleSide,fog:false});
+ for(let i=0;i<5;i++){
+   const g=new THREE.Group();
+   piece(g,gBoite,metal,1.3,.65,.85,0,.33,0);piece(g,gBoite,metal,1.34,.3,.89,0,.8,0);
+   for(const x of[-.5,0,.5]){piece(g,gBoite,orne,.1,.68,.9,x,.33,0);piece(g,gBoite,orne,.1,.34,.94,x,.8,0)}
+   const faisceau=new THREE.Mesh(colonne,matColonne);faisceau.position.y=13.5;g.add(faisceau);
+   const l=halo(0x9a3dff,1.8,false);l.position.set(0,1.3,0);g.add(l);
+   scene.add(g);const c={g,x:0,z:0,attente:0};coffresArmure.push(c);cachette(c);
+ }}
+function ouvrirCoffresArmure(dt){
+  for(const c of coffresArmure){
+    if(c.attente>0){c.attente-=dt;if(c.attente<=0)cachette(c);continue}
+    if(Math.hypot(J.x-c.x,J.z-c.z)<2.4){
+      const cles=Object.keys(PIECES),k=cles[Math.random()*cles.length|0],r=tirerRarete(),suite=recevoirPiece(k,r);
+      c.attente=150;c.g.visible=false;
+      gerbe(c.x,c.g.position.y+1,c.z,RARETES[r].hex,18+r*5,4,.5);son("niveau",.45,{echo:.5,varie:0});
+      dire("Coffre d'armure : "+PIECES[k].nom+" "+RARETES[r].nom+" !"+suite,4);sauver();
+    }
+  }
+}
 
 /* ---------- Butin, progression ---------- */
 function tirage(){
@@ -2121,10 +2203,50 @@ function boutique(){
   }
   ouvrir(h+bouton("fermer","Retourner chasser",false));
 }
+const propre=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nomJoueur=()=>s.nom||"Chasseur";
+const pc=x=>"+"+(Math.round(x*1000)/10).toLocaleString("fr-FR")+" %";
+let ongletP="profil";
+function demanderNom(ensuite){
+  ouvrir(`<h2>Comment tu t'appelles ?</h2><p>C'est le nom de ton chasseur. Tu pourras le changer dans ton profil.</p>
+    <input type="text" id="champNom" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Ton nom" value="${propre(s.nom)}" aria-label="Ton nom">
+    ${bouton("nom:"+ensuite,"Valider",false,"go")}`);
+  $("champNom").focus();
+}
+function cartePiece(k){
+  const p=s.equip[k],P=PIECES[k];
+  if(!p)return`<div class="piece vide ${k}"><b>${P.icone} ${P.nom}</b><small>Vide : cherche un coffre violet</small></div>`;
+  const r=RARETES[p.r];
+  return`<div class="piece ${k}" style="border-color:${r.c}"><b style="color:${r.c}">${P.icone} ${nomPiece(k,p)}</b>
+    <small>${pc(PROTECTION*r.m)} protection · ${pc(P.par*r.m)} ${P.texte}</small>
+    <small>${r.solide?`Solidité ${Math.ceil(r.solide-p.u)}/${r.solide}`:"Incassable"}</small>
+    ${r.solide?`<div class="barre"><i style="width:${Math.max(0,100-p.u/r.solide*100)}%;background:${r.c}"></i></div>`:""}
+    ${bouton("oter:"+k,"Retirer")}</div>`;
+}
 function personnage(){
-  ouvrir(`<h2>Personnage</h2><p>Niveau ${s.niv} · ${s.points} point${s.points>1?"s":""} à dépenser · dégâts de l'arme : ${Math.round(arme().deg)}</p>`+
-   Object.entries(STATS).map(([k,[n,d]])=>{const non=!s.points||s.stats[k]>=STAT_MAX[k];return ligne(`${n} : ${s.stats[k]}/${STAT_MAX[k]}`,d,`<span style="display:flex;gap:6px">${bouton("s:"+k,"+1",non)}<button type="button" data-a="s:${k}" data-n="10" ${non?"disabled":""}>+10</button></span>`)}).join("")+
-   `<h3>Sac ${remplissage()}/${capacite()}</h3><p>${RESS.map((r,i)=>s.sac[i]?r[0]+" × "+s.sac[i]:"").filter(Boolean).join(" · ")||"Vide"}</p>`+bouton("fermer","Fermer",false,"go"));
+  let h=`<h2>${propre(nomJoueur())}</h2><p>Niveau ${s.niv} · ${nombre(Math.max(0,J.vie))}/${nombre(vieMax())} PV</p><div class="onglets">`+
+    [["profil","Profil"],["equip","Inventaire"],["stats",`Compétences${s.points?" ("+s.points+")":""}`]].map(([k,n])=>bouton("p:"+k,n,false,ongletP===k?"actif":"")).join("")+`</div>`;
+  if(ongletP==="profil"){
+    const a=arme(),plein=s.niv>=100;
+    h+=ligne("Nom",propre(nomJoueur()),bouton("renommer","Changer"))+
+      ligne("Niveau "+s.niv,plein?"Niveau maximum":`Expérience ${nombre(s.xp)}/${nombre(xpRequise())}`,"")+
+      [["Points de vie",nombre(vieMax())],["Protection de l'armure",pc(protection())],["Résistance",pc(Math.min(.75,s.stats.resist*.015))],
+       ["Dégâts de l'arme",nombre(a.deg)+" · "+a.nom],["Coups critiques",Math.round(a.crit*100)+" %"],["Vitesse",pc((1+s.stats.vitesse*.015)*(1+bonusArmure("vit"))-1)],["Argent",argent(s.argent)]]
+        .map(([n,v])=>`<div class="ligne"><span>${n}</span><b>${v}</b></div>`).join("")+
+      `<h3>Sac de butin ${remplissage()}/${capacite()}</h3><p>${RESS.map((r,i)=>s.sac[i]?r[0]+" × "+s.sac[i]:"").filter(Boolean).join(" · ")||"Vide"}</p>`;
+  }else if(ongletP==="equip"){
+    const tri=s.inv.map((p,i)=>[p,i]).sort((a,b)=>b[0].r-a[0].r);
+    h+=`<div class="mannequin">${Object.keys(PIECES).map(cartePiece).join("")}</div>
+      <h3>Pièces rangées ${s.inv.length}/${SAC_ARMURES}</h3>`+
+      (tri.map(([p,i])=>{const r=RARETES[p.r],P=PIECES[p.k];return ligne(`<span style="color:${r.c}">${P.icone} ${nomPiece(p.k,p)}</span>`,
+        `${pc(PROTECTION*r.m)} protection · ${pc(P.par*r.m)} ${P.texte}${r.solide?` · solidité ${Math.ceil(r.solide-p.u)}/${r.solide}`:" · incassable"}`,
+        `<span style="display:flex;gap:6px">${bouton("mettre:"+i,"Équiper",false,"go")}${bouton("vendre:"+i,argent(r.prix))}</span>`)}).join("")||"<p>Aucune pièce pour l'instant. Les coffres violets (losanges sur la carte) en contiennent.</p>")+
+      `<h3>Chances dans un coffre d'armure</h3><p class="raretes">${RARETES.map(r=>`<span style="color:${r.c}">${r.nom} ${String(r.chance).replace(".",",")} %</span>`).join(" · ")}</p>`;
+  }else{
+    h+=`<p>${s.points} point${s.points>1?"s":""} à dépenser</p>`+
+      Object.entries(STATS).map(([k,[n,d]])=>{const non=!s.points||s.stats[k]>=STAT_MAX[k];return ligne(`${n} : ${s.stats[k]}/${STAT_MAX[k]}`,d,`<span style="display:flex;gap:6px">${bouton("s:"+k,"+1",non)}<button type="button" data-a="s:${k}" data-n="10" ${non?"disabled":""}>+10</button></span>`)}).join("");
+  }
+  ouvrir(h+bouton("fermer","Fermer",false,"go"));
 }
 function qualite(n){
   niveauQ=n;const q=QUALITES[n];
@@ -2189,7 +2311,7 @@ function assigner(e){
   }
   reglages();
 }
-function majLibelles(){$("ips").hidden=!R.ips;$("bReglages").textContent=`Réglages (${R.touches.menu[1]})`;$("bPerso").textContent=`Personnage (${R.touches.perso[1]})`;$("bMarchand").textContent=`Marchand (${R.touches.marchand[1]})`;$("bCarte").textContent=`Carte (${R.touches.carte[1]})`}
+function majLibelles(){$("ips").hidden=!R.ips;$("bReglages").textContent=`Réglages (${R.touches.menu[1]})`;$("bPerso").textContent=`Profil (${R.touches.perso[1]})`;$("bMarchand").textContent=`Marchand (${R.touches.marchand[1]})`;$("bCarte").textContent=`Carte (${R.touches.carte[1]})`}
 contenu.addEventListener("input",e=>{
   const i=e.target;
   if(i.type==="range")i.style.setProperty("--p",(i.value-i.min)/(i.max-i.min)*100+"%");
@@ -2211,9 +2333,9 @@ function accueil(){
   const commence=s.niv>1||s.xp>0||s.argent>0||remplissage()>0;
   const xp=s.niv>=niveauMax()?100:s.xp/xpRequise()*100;
   ecranPrincipal(`<div class="logo"><h1><span>Hunter</span><b>Evolution</b></h1><p>${zone().nom}</p></div>
-  <nav>${bouton("jouer",commence?"Continuer":"Jouer",false,"principal-btn")}${commence&&!test?bouton("effacer","Nouvelle partie"):""}${bouton("zones","Carte du monde")}${bouton("reglages","Réglages")}${bouton("aide","Comment jouer")}${bouton("quitter","Quitter le jeu")}</nav>
+  <nav>${bouton("jouer",commence?"Continuer":"Jouer",false,"principal-btn")}${commence&&!test?bouton("effacer","Nouvelle partie"):""}${bouton("profil","Profil et inventaire")}${bouton("zones","Carte du monde")}${bouton("reglages","Réglages")}${bouton("aide","Comment jouer")}${bouton("quitter","Quitter le jeu")}</nav>
   <div class="difficulte" role="group" aria-label="Difficulté">${Object.entries(MODES).map(([k,m])=>`<button type="button" class="${difficulte()===m?"actif":""}" data-a="d:${k}" aria-pressed="${difficulte()===m}">${m.nom}</button>`).join("")}<small>${difficulte().detail}</small></div>
-  <div class="fiche"><div class="niveau"><small>Niv.</small>${s.niv}</div><div class="details"><strong>${test?"MODE TEST (F8 pour quitter)":s.chapitre>=10?"Légende":s.boss?"Tueur d'Alpha":"Chasseur"}</strong><span>${ARMES[s.arme].nom} · ${argent(s.argent)}</span><div class="barre"><i style="width:${xp}%"></i></div></div></div>
+  <div class="fiche"><div class="niveau"><small>Niv.</small>${s.niv}</div><div class="details"><strong>${test?"MODE TEST (F8 pour quitter)":s.nom?propre(s.nom):s.chapitre>=10?"Légende":s.boss?"Tueur d'Alpha":"Chasseur"}</strong><span>${ARMES[s.arme].nom} · ${argent(s.argent)}</span><div class="barre"><i style="width:${xp}%"></i></div></div></div>
   <div class="braises" aria-hidden="true">${Array.from({length:28},()=>`<i style="left:${hasard(35,100).toFixed(1)}%;animation-duration:${hasard(5,11).toFixed(1)}s;animation-delay:-${hasard(0,11).toFixed(1)}s;--d:${hasard(-60,60).toFixed(0)}px;--t:${hasard(2,4).toFixed(1)}px"></i>`).join("")}</div>`);
 }
 function decors(){
@@ -2236,11 +2358,20 @@ let confirmeEffacer=false;
 contenu.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   const[a,v]=(b.dataset.a||"").split(":");
-  if(a==="jouer"){initAudio();fermer()}
+  if(a==="jouer"){initAudio();if(!s.nom){demanderNom("jouer");return}fermer()}
+  else if(a==="nom"){
+    s.nom=$("champNom").value.trim().slice(0,16)||"Chasseur";sauver();
+    if(v==="jouer")fermer();else if(v==="menu")accueil();else personnage();return}
+  else if(a==="renommer"){demanderNom("profil");return}
+  else if(a==="profil"){ongletP="profil";personnage();return}
+  else if(a==="p"){ongletP=v;personnage();return}
+  else if(a==="mettre"){const q=s.inv.splice(+v,1)[0];if(s.equip[q.k])s.inv.push(s.equip[q.k]);s.equip[q.k]=q;J.vie=Math.min(J.vie,vieMax());son("chargeurEntre",.5);personnage()}
+  else if(a==="oter"){s.inv.push(s.equip[v]);s.equip[v]=null;J.vie=Math.min(J.vie,vieMax());personnage()}
+  else if(a==="vendre"){const q=s.inv.splice(+v,1)[0];s.argent+=RARETES[q.r].prix;son("vente",.3);personnage()}
   else if(a==="effacer"){
     initAudio();
     if(!confirmeEffacer){confirmeEffacer=true;b.textContent="Confirmer : tout effacer";return}
-    s=neuf();voyager(0);confirmeEffacer=false;fermer();
+    s=neuf();voyager(0);J.vie=vieMax();confirmeEffacer=false;demanderNom("jouer");
   }
   else if(a==="fermer")fermer();
   else if(a==="d"){R.mode=v;sauverReglages();monstres.slice().forEach(retirer);peupler();accueil()}
@@ -2265,7 +2396,7 @@ contenu.addEventListener("click",e=>{
   else if(a==="e"){s.arme=+v;J.balles=arme().charg;J.rech=0;boutique()}
   else if(a==="u"){const p=prixAm(s.am[s.arme][v]);if(s.argent>=p){s.argent-=p;s.am[s.arme][v]++}boutique()}
   else if(a==="sac"){const p=300*(s.grandSac+1);if(s.argent>=p){s.argent-=p;s.grandSac++}boutique()}
-  else if(a==="s"){const n=Math.min(+b.dataset.n||1,s.points,STAT_MAX[v]-s.stats[v]);if(n>0){s.points-=n;s.stats[v]+=n;if(v==="vie")J.vie+=8*n}personnage()}
+  else if(a==="s"){const n=Math.min(+b.dataset.n||1,s.points,STAT_MAX[v]-s.stats[v]);if(n>0){s.points-=n;s.stats[v]+=n;if(v==="vie")J.vie+=pvNiveau(s.niv)*.01*n}personnage()}
   sauver();
 });
 const presMarchand=()=>Math.hypot(J.x-MARCHAND.x,J.z-MARCHAND.z)<9;
@@ -2280,13 +2411,15 @@ function basculerTest(){
   if(!test){
     sauver();vraiePartie=JSON.stringify(s);test=true;battus.clear();
     Object.assign(s,{chapitre:9,niv:100,xp:0,argent:999999999,points:0,boss:true,arme:ARMES.length-1,armes:ARMES.map((a,i)=>i),
-      stats:Object.fromEntries(Object.keys(STATS).map(k=>[k,STAT_MAX[k]]))});
+      stats:Object.fromEntries(Object.keys(STATS).map(k=>[k,STAT_MAX[k]])),
+      equip:{casque:null,torse:null,bras:null,jambes:null},inv:Object.keys(PIECES).flatMap(k=>RARETES.map((r,i)=>({k,r:i,u:0})))});
   }else{test=false;s=JSON.parse(vraiePartie)}
   voyager(s.ici);accueil();dire(test?"Mode test : tout est débloqué":"Retour à ta vraie partie",3);
 }
 addEventListener("keydown",e=>{
   if(e.code==="Escape")dernierEchap=performance.now();
   if(attente){e.preventDefault();if(!e.repeat)assigner(e);return}
+  if(e.target&&e.target.id==="champNom"){if(e.key==="Enter"){e.preventDefault();contenu.querySelector('[data-a^="nom:"]').click()}return}
   if(e.code==="F8"){e.preventDefault();if(!e.repeat&&!dansReglages)basculerTest();return}
   if(dansReglages){if(e.code==="Escape"||e.code==="KeyP"||(est(e,"menu")&&!e.repeat))quitterReglages();return}
   if(est(e,"menu")){if(!e.repeat)reglages();return}
@@ -2368,20 +2501,20 @@ function maj(dt){
   const l=Math.hypot(av,cote);if(l>1){av/=l;cote/=l}
   const court=(enfonce("courir")||(R.touches.courir[0]==="ShiftLeft"&&touches.ShiftRight))&&J.end>1&&l>0&&!(J.vise>.3);
   J.end=Math.max(0,Math.min(endMax(),J.end+(court?-28:16)*dt));
-  const dansEau=sol(J.x,J.z)<EAU,v=7*(1+s.stats.vitesse*.015)*(court?1.55:1)*(dansEau?.6:1)*(1-.4*(J.vise||0))*dt,sy=Math.sin(J.yaw),cy=Math.cos(J.yaw);
+  const dansEau=sol(J.x,J.z)<EAU,v=7*(1+s.stats.vitesse*.015)*(1+bonusArmure("vit"))*(court?1.55:1)*(dansEau?.6:1)*(1-.4*(J.vise||0))*dt,sy=Math.sin(J.yaw),cy=Math.cos(J.yaw);
   deplacer(J,(sy*av-cy*cote)*v,(cy*av+sy*cote)*v,.5);
   J.y=(J.y||0)+(sol(J.x,J.z)-(J.y||0))*Math.min(1,dt*14);
   /* le saut : on monte puis la pesanteur ramène au sol */
   if(J.h>0||J.vh>0){J.vh-=15*dt;J.h=Math.max(0,(J.h||0)+J.vh*dt);if(!J.h){J.vh=0;son(zone().sol==="neige"?"pasNeige":"pasForet",.2)}}
   if(dansEau&&EAUX[s.ici][2]){J.vie-=vieMax()*.05*dt;degatsFlash=Math.max(degatsFlash,.3)}
-  ouvrirCoffres(dt);
+  ouvrirCoffres(dt);ouvrirCoffresArmure(dt);
   const avantPas=Math.floor(J.marche/Math.PI);J.marche+=l*dt*10;
   if(Math.floor(J.marche/Math.PI)!==avantPas)son(zone().sol==="neige"?"pasNeige":zone().sol==="sable"||zone().sol==="cendre"?"pasSable":"pasForet",court?.16:.11,{varie:.15});
   J.delai-=dt;J.flash-=dt;J.invu-=dt;
   if(J.rech>0){J.rech-=dt;if(J.rech<=0)J.balles=arme().charg}
   if(feu||enfonce("tirer"))tirer();
   const sauf=Math.hypot(J.x,J.z)<BASE;
-  J.vie=Math.min(vieMax(),J.vie+(s.stats.regen*.25+(sauf?15:0))*dt);
+  J.vie=Math.min(vieMax(),J.vie+vieMax()*(s.stats.regen*.00027+(sauf?.15:0))*dt);
 
   for(const m of monstres){
     m.anim+=dt;m.attaque-=dt;m.dt=dt;
@@ -2414,7 +2547,7 @@ function maj(dt){
     /* il prend son élan, puis le coup porte : on a le temps de reculer */
     if(chasse&&d<m.t.r+1.15&&m.attaque<=0){m.attaque=1.3;m.frappe=0;m.porte=false;cri(m,"attack",.8)}
     if(m.frappe>=.4&&!m.porte){m.porte=true;
-      if(!sauf&&d<m.t.r+1.5&&J.invu<=0){J.invu=.35;J.vie-=m.deg*Math.max(.25,1-s.stats.resist*.015);degatsFlash=.6;son("blesse",.55)}}
+      if(!sauf&&d<m.t.r+1.5&&J.invu<=0){J.invu=.35;blesser(m.deg,1);degatsFlash=.6;son("blesse",.55)}}
   }
   volerFeu(dt,sauf);
   sacPlein-=dt;
@@ -2441,6 +2574,7 @@ function minicarte(){
   const rond=(x,z,r,c)=>{mini.fillStyle=c;mini.beginPath();mini.arc(x,z,r/k,0,6.283);mini.fill()};
   rond(MARCHAND.x,MARCHAND.z,7,"#f2c14e");
   for(const c of coffres)if(c.ouvert<=0)rond(c.x,c.z,6,"#ffd040");
+  for(const c of coffresArmure)if(c.attente<=0)rond(c.x,c.z,7,"#c58bff");
   for(const b of butins)rond(b.m.position.x,b.m.position.z,3,"#ffffff");
   for(const m of monstres)rond(m.x,m.z,m.boss?11:4,m.boss?"#c58bff":"#e8604c");
   mini.setTransform(1,0,0,1,130,130);mini.fillStyle="#6cc6e8";mini.strokeStyle="#000";mini.beginPath();mini.moveTo(0,-11);mini.lineTo(8,8);mini.lineTo(-8,8);mini.closePath();mini.fill();mini.stroke();
@@ -2549,7 +2683,7 @@ function dessiner(dt){
   rendu.render(scene,cam);
   const majInfos=dt===0||performance.now()-dernierHud>100;
   if(majInfos){dernierHud=performance.now();
-  $("hNiv").textContent=s.niv;$("hVie").textContent=Math.max(0,Math.ceil(J.vie))+"/"+vieMax();
+  $("hNom").textContent=nomJoueur();$("hNiv").textContent=s.niv;$("hVie").textContent=nombre(Math.max(0,J.vie))+"/"+nombre(vieMax());
   $("bVie").style.width=Math.max(0,J.vie/vieMax()*100)+"%";
   const plein=s.niv>=niveauMax();
   $("hXp").textContent=plein?(chefAttendu()?"bats le chef !":s.niv>=100?"max":"va dans la zone "+(s.chapitre+1)):Math.floor(s.xp)+"/"+xpRequise();
