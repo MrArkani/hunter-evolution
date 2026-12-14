@@ -1,10 +1,11 @@
 {
-  "version": 31,
-  "taille": 13268154,
-  "sha256": "f09d399debdbd92b024fc6e08775b9a26aa27303223fda69a810c10c6e91d393",
+  "version": 32,
+  "taille": 13278316,
+  "sha256": "a524096ea27925344876269f5c4683be96f15f2d846015a668d3b86484682ebd",
   "nouveautes": [
-    "Un jeu créé par MrArkani : ton nom dans le menu et le lanceur",
-    "Le menu tient dans les petites fenêtres"
+    "Des pouvoirs tous différents : cube maudit, téléportation, monde à l'envers, trou noir…",
+    "Aussi : séisme, météores, rapetissement, désarmement, apesanteur, et bien d'autres",
+    "Le Grimoire les explique tous"
   ],
   "lanceur": {
     "taille": 128601,
