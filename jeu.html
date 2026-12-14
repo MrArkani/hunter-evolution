@@ -2806,7 +2806,7 @@ let parole=null;
 const paroleEl=document.createElement("div");paroleEl.id="parole";paroleEl.hidden=true;$("jeu").appendChild(paroleEl);
 function saluer(pnj,texte){
   const t=texte.replace(/^[^«]*« (.*) »$/,"$1");
-  parole={pnj,dedans,fin:performance.now()+Math.max(6000,texte.length*80)};signes[pnj]=performance.now()+1800;
+  parole={pnj,dedans,fin:performance.now()+Math.max(20000,texte.length*150)};signes[pnj]=performance.now()+1800;
   paroleEl.innerHTML=`<b>${PNJ[pnj].nom}</b><p>${t}</p><small>${MOBILE?"Touche « Parler »":"T pour parler"}</small>`;
   parlerVoix(t,pnj);
 }
@@ -2815,14 +2815,14 @@ function placerParole(){
   if(!parole){paroleEl.hidden=true;return}
   const P=parole,o=P.pnj==="marcel"?marcel:gaspard;
   if(P.dedans!==dedans||performance.now()>P.fin){parole=null;paroleEl.hidden=true;return}
-  if(!dedans&&Math.hypot(J.x-o.position.x,J.z-o.position.z)>9){parole=null;paroleEl.hidden=true;return}
+  if(!dedans&&Math.hypot(J.x-o.position.x,J.z-o.position.z)>11){parole=null;paroleEl.hidden=true;return}
   if(enPause||auMenu||intro){paroleEl.hidden=true;return}
   let cible=o,c=cam;
   if(dedans){cible=salles[dedans].perso;c=salles[dedans].cam}
   posParole.set(cible.position.x,cible.position.y+2.5,cible.position.z);
   c.updateMatrixWorld();posParole.project(c);
   /* pas de bulle pour quelqu'un qu'on ne voit pas : elle revient si on le regarde de nouveau */
-  if(posParole.z>1||Math.abs(posParole.x)>1){paroleEl.hidden=true;return}
+  if(posParole.z>1||Math.abs(posParole.x)>1.4){paroleEl.hidden=true;return}
   paroleEl.hidden=false;
   const w=$("jeu").clientWidth,hh=$("jeu").clientHeight,l=paroleEl.offsetWidth/2,ht=paroleEl.offsetHeight;
   paroleEl.style.left=Math.max(l+8,Math.min(w-l-8,(posParole.x+1)/2*w))+"px";

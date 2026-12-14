@@ -1,9 +1,9 @@
 {
-  "version": 67,
-  "taille": 18316323,
-  "sha256": "7f354d474d04ff5c0e2ab1e424839dbff22f686d69ceea5c42d8993ccc9cf294",
+  "version": 68,
+  "taille": 18316328,
+  "sha256": "21724ab833580738a76c6e27f127c109bac4d66e8e0e3ad6360a9929e107a3e6",
   "nouveautes": [
-    "Maisons : « Ouvrir la porte » clairement indiqué, et on sort avec X ou en retournant vers la porte"
+    "Les bulles des habitants restent plus longtemps et ne disparaissent plus dès qu'on tourne la tête"
   ],
   "lanceur": {
     "taille": 555227,
