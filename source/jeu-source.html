@@ -216,10 +216,10 @@ espece("demon","brute","Démon des abysses",0x4a1c38,0x1c0a18,{yeux:0xff3060});
 espece("rodeur","scorpion","Rôdeur des abysses",0x2c2050,0x120c28,{yeux:0xff3060});
 espece("bete","sanglier","Bête du néant",0x2a1c3a,0x100a18,{yeux:0xff3060});
 chef("leviathan","croco","Léviathan",0x2a1c4a,0x0e0a20,3,3.6,4,600);
-espece("drake","dragon","Drake",0x8a3028,0x3a1210,{vole:4.5});
+espece("drake","dragon","Drake",0x8a3028,0x3a1210,{vole:4.5,modele:"wyvern",r:1.7,haut:2.8});
 espece("garde","brute","Garde mutant",0x5a3a48,0xffb030,{pierre:true});
 espece("cerbere","loup","Cerbère",0x3a1c18,0x160a08,{crete:0xffb030,yeux:0xff5010,ech:1.35,r:1.2,haut:2.4});
-chef("dragon","dragon","Dragon mutant",0x6a1c20,0x24080a,2.8,3.4,7,600);TYPES.dragon.vole=6;
+chef("dragon","dragon","Dragon mutant",0x6a1c20,0x24080a,2.8,3.4,7,600);TYPES.dragon.vole=6;TYPES.dragon.modele="rouge";
 /* force des zones : points de vie et dégâts des monstres, points de vie du chef, prix de vente */
 const PV_ZONE=[1,12,26,48,80,130,210,330,520,800],PV_CHEF=[1,7,14,25,42,68,110,170,270,480],VENTE=[1,2.5,5,9,15,24,38,60,95,150];
 const CLE="hunter-evolution-v1";
@@ -1109,79 +1109,84 @@ function compacter(racine,cle){
   })(racine);
 }
 const membranes={};
-/* cou en trois morceaux, mâchoire, ailes à deux articulations et queue en chaîne : tout peut bouger séparément */
-const gRond=new THREE.IcosahedronGeometry(1,1),gPointe=new THREE.ConeGeometry(1,1,6);
-function fabriquerDragonVolant(g,c,e,type,pattes,ivoire,yeux){
-  const clair=new THREE.Color(e.c1).offsetHSL(0,.12,.08).getHex(),ventreC=new THREE.Color(e.c1).offsetHSL(.07,.15,.24).getHex();
-  const peau=membranes[type+"p"]||(membranes[type+"p"]=uni(clair,{emissive:lin(e.c1),emissiveIntensity:.25}));
-  const ventre=membranes[type+"v"]||(membranes[type+"v"]=uni(ventreC,{emissive:lin(ventreC),emissiveIntensity:.15}));
-  const voile=membranes[type+"a"]||(membranes[type+"a"]=uni(ventreC,{side:THREE.DoubleSide,emissive:lin(e.c1),emissiveIntensity:.35}));
-  const boule=(parent,m,sx,sy,sz,x,y,z)=>piece(parent,gRond,m,sx,sy,sz,x,y,z);
-  const pointe=(parent,m,r,h,x,y,z,rx=0,rz=0)=>{const o=piece(parent,gPointe,m,r,h,r,x,y,z);o.rotation.set(rx,0,rz);return o};
-  const groupe=(parent,x,y,z)=>{const a=new THREE.Group();a.position.set(x,y,z);parent.add(a);return a};
-  boule(c,peau,.52,.5,.9,0,1.25,0);boule(c,ventre,.4,.34,.75,0,1.08,.1);boule(c,peau,.4,.42,.45,0,1.38,.5);
-  for(let i=0;i<5;i++)pointe(c,ivoire,.07,.3,0,1.78-Math.abs(i-1)*.04,.55-i*.3,-.4);
-  /* le cou et la tête */
-  const cou=[];let p=groupe(c,0,1.45,.7);
-  for(let i=0;i<3;i++){cou.push(p);const r=.27-i*.035;boule(p,peau,r,r,.3,0,0,.19);boule(p,ventre,r*.75,r*.6,.26,0,-r*.5,.2);pointe(p,ivoire,.05,.2,0,r+.05,.18,-.4);p=groupe(p,0,0,.38)}
-  const tete=p;cou.push(tete);
-  boule(tete,peau,.3,.27,.34,0,.03,.14);boule(tete,peau,.21,.14,.34,0,.02,.48);
-  for(const x of[-.13,.13]){pointe(tete,ivoire,.075,.55,x,.3,-.08,-1,-x);pointe(tete,peau,.09,.3,x*2,.1,-.02,-1.2,-x*4);boule(tete,peau,.05,.05,.06,x*.6,.11,.76);
-    for(let i=0;i<3;i++)pointe(tete,ivoire,.028,.12,x,-.11,.4+i*.13,Math.PI)}
-  const machoire=groupe(tete,0,-.1,.1);
-  boule(machoire,ventre,.19,.08,.36,0,-.06,.3);for(const x of[-.11,.11])for(let i=0;i<3;i++)pointe(machoire,ivoire,.025,.11,x,.03,.3+i*.13);
-  const braise=boule(machoire,lueurMat(0xffa020),.13,.03,.22,0,.02,.3);
-  const gueule=groupe(tete,0,-.08,.9);
-  /* les yeux brillent */
-  for(const x of[-.2,.2]){boule(tete,lueurMat(0xffd020),.065,.075,.075,x,.12,.3);boule(tete,mat(0x140606),.025,.055,.03,x*1.27,.12,.32)}
-  /* les ailes : un bras, puis une grande main */
-  const ailesD=[];
-  const toile_=(parent,pts,cote)=>{const pos=[];for(let i=1;i<pts.length-1;i++)for(const q of[pts[0],pts[i],pts[i+1]])pos.push(q[0]*cote,q[1],q[2]);
-    const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));geo.setAttribute("uv",new THREE.Float32BufferAttribute(new Float32Array(pos.length/3*2),2));geo.computeVertexNormals();
-    const m=new THREE.Mesh(geo,voile);m.castShadow=true;parent.add(m)};
-  for(const cote of[-1,1]){
-    const epaule=groupe(c,cote*.36,1.6,.3),coude=groupe(epaule,cote*1.3,.12,.18);
-    toile_(epaule,[[0,0,0],[1.3,.12,.18],[1.3,-.02,-.85],[.7,-.06,-1.05],[0,-.1,-.85]],cote);
-    segment(epaule,peau,P(0,0,0),P(cote*1.3,.12,.18),.12);
-    toile_(coude,[[0,0,0],[2,.02,-.2],[1.45,-.03,-.65],[1.35,-.05,-1.15],[.8,-.05,-.9],[.55,-.08,-1.35],[0,-.14,-1.03]],cote);
-    for(const b of[[2,.02,-.2],[1.35,-.05,-1.15],[.55,-.08,-1.35]])segment(coude,peau,P(0,0,0),P(cote*b[0],b[1],b[2]),.05);
-    pointe(coude,ivoire,.05,.25,0,.08,.14,.9);
-    ailesD.push({epaule,coude,cote});
-  }
-  /* la queue */
-  const queue=[];p=groupe(c,0,1.2,-.7);
-  for(let i=0;i<7;i++){queue.push(p);const r=.27-i*.032;boule(p,peau,r,r,.28,0,0,-.18);if(i<6)pointe(p,ivoire,.04,.17,0,r+.03,-.18,-.5);p=groupe(p,0,0,-.34)}
-  pointe(p,voile,.2,.5,0,0,-.15,-Math.PI/2).scale.y=.6;
-  for(const[x,z]of[[-.36,.5],[.36,.5],[-.4,-.45],[.4,-.45]]){const j=membre(c,peau,x,1.05,z,.46,.44,.17);for(const d of[-.09,0,.09])pointe(j.g,ivoire,.035,.14,d,-.46,.2,Math.PI/2);pattes.push(j)}
-  g.userData.dragon={cou,machoire,braise,gueule,ailes:ailesD,queue};
+/* les dragons volants : de vrais modèles 3D (source/dragons/), avec des os pour les ailes, le cou, la queue et les pattes */
+const MODELES={};
+const DRAGONS={
+  wyvern:{k:.85,penche:.95,centre:[0,2.6,1.1],gueule:[0,4.3,2.7],deplie:[.15,.95],ailes:[.1,.68,0,.5],
+    os:[[0,-.55,3.13,1.65],[1,-1.31,3.79,2.1],[0,.55,3.13,1.6],[3,1.31,3.79,1.75],[0,0,2.9,1.65],[5,0,3.7,1.75],[6,0,4.45,1.85],[0,-.1,1.5,.55],[8,0,.5,-.75],[9,.9,.45,-1.85],[0,0,1.6,1.3],[0,0,1.6,1.3]],
+    cou:[[-.35,0],[-.3,0],[-.2,0]],queue:[[-.45,.35],[0,.2],[.1,0]],pattes:[.25,.25]},
+  rouge:{k:1.15,penche:.12,centre:[-.1,1.7,0],gueule:[.85,2.35,1.2],deplie:[0,0],ailes:[-.5,.6,-.3,.45],
+    os:[[0,-.57,1.95,.35],[1,-1.07,3.45,.8],[0,.37,1.95,.45],[3,.87,3.45,.5],[0,-.1,1.9,.8],[5,-.1,2.35,.95],[6,-.05,2.8,1.05],[0,-.07,1.2,-.85],[8,.5,.6,-1.75],[9,1.35,.7,-2.25],[0,-.1,1.3,-.75],[0,-.1,1.25,.5]],
+    cou:[[.05,-.25],[0,-.3],[.05,-.5]],queue:[[.1,.6],[0,.3],[0,0]],pattes:[.9,.75]}
+};
+const prets={};
+function dragonPret(nom){
+  if(prets[nom])return prets[nom];
+  const d=MODELES[nom],o=Uint8Array.from(atob(d.bin),c=>c.charCodeAt(0)).buffer,[n,ni]=new Uint32Array(o,0,2);
+  let p=8;const P=Float32Array.from(new Int16Array(o,p,n*3),v=>v/5000);p+=n*6;
+  const U=Float32Array.from(new Uint16Array(o,p,n*2),v=>v/65535);p+=n*4;
+  const I=new Uint16Array(o.slice(p,p+ni*2));p+=ni*2;
+  const W=new Uint8Array(o,p,n*3),si=new Uint16Array(n*4),sw=new Float32Array(n*4);
+  for(let i=0;i<n;i++){si[i*4]=W[i*3];si[i*4+1]=W[i*3+1];sw[i*4]=1-W[i*3+2]/255;sw[i*4+1]=W[i*3+2]/255}
+  const g=new THREE.BufferGeometry();
+  g.setAttribute("position",new THREE.BufferAttribute(P,3));g.setAttribute("uv",new THREE.BufferAttribute(U,2));
+  g.setAttribute("skinIndex",new THREE.BufferAttribute(si,4));g.setAttribute("skinWeight",new THREE.BufferAttribute(sw,4));
+  g.setIndex(new THREE.BufferAttribute(I,1));g.computeVertexNormals();
+  /* on lisse aussi aux coutures de l'image */
+  const N=g.attributes.normal.array,somme=new Map(),cle=i=>P[i*3]+","+P[i*3+1]+","+P[i*3+2];
+  for(let i=0;i<n;i++){const s=somme.get(cle(i))||somme.set(cle(i),[0,0,0]).get(cle(i));for(let j=0;j<3;j++)s[j]+=N[i*3+j]}
+  for(let i=0;i<n;i++){const s=somme.get(cle(i)),l=Math.hypot(...s)||1;for(let j=0;j<3;j++)N[i*3+j]=s[j]/l}
+  const img=new Image(),tx=new THREE.Texture(img);tx.flipY=false;tx.encoding=THREE.sRGBEncoding;tx.anisotropy=4;img.onload=()=>tx.needsUpdate=true;img.src="data:image/jpeg;base64,"+d.img;
+  const m=new THREE.MeshLambertMaterial({map:tx,emissive:0x3a3a3a,emissiveMap:tx,skinning:true,side:THREE.DoubleSide});
+  /* marge pour les ailes qui battent : hors du champ de vision, le dragon n'est pas dessiné */
+  g.computeBoundingSphere();g.boundingSphere.radius*=1.4;
+  return prets[nom]={g,m};
 }
+function fabriquerDragonVolant(g,c,e,type){
+  const nom=e.modele,D=DRAGONS[nom],{g:geo,m}=dragonPret(nom),corps=new THREE.SkinnedMesh(geo,m);
+  const racine=new THREE.Bone(),os=[racine],lieux=[[0,0,0]];
+  for(const[parent,x,y,z]of D.os){const b=new THREE.Bone(),q=lieux[parent];b.position.set(x-q[0],y-q[1],z-q[2]);os[parent].add(b);os.push(b);lieux.push([x,y,z])}
+  corps.add(racine);corps.updateMatrixWorld(true);corps.bind(new THREE.Skeleton(os));
+  corps.castShadow=true;
+  /* la gueule, au bout de la tête : le feu part d'ici */
+  const gueule=new THREE.Group();gueule.position.set(D.gueule[0]-lieux[7][0],D.gueule[1]-lieux[7][1],D.gueule[2]-lieux[7][2]);os[7].add(gueule);
+  const braise=new THREE.Mesh(gBoule,lueurMat(0xffa020));braise.scale.setScalar(.14);gueule.add(braise);braise.visible=false;
+  /* le dragon pivote autour de son milieu, qui est à mi-hauteur de la zone touchée par les balles */
+  const pivot=new THREE.Group(),dedans=new THREE.Group();pivot.position.y=e.haut*.5/e.ech;pivot.rotation.x=D.penche;
+  dedans.scale.setScalar(D.k);dedans.position.set(-D.centre[0]*D.k,-D.centre[1]*D.k,-D.centre[2]*D.k);dedans.add(corps);pivot.add(dedans);c.add(pivot);
+  g.userData.dragon={D,os,pivot,gueule,braise,avant:new THREE.Vector3(0,Math.sin(D.penche),Math.cos(D.penche))};
+}
+const qa=new THREE.Quaternion(),ex_=new THREE.Vector3(1,0,0),ey_=new THREE.Vector3(0,1,0),ez_=new THREE.Vector3(0,0,1);
+/* lève les ailes (autour de l'axe tête-queue), après les avoir dépliées */
+function ailesDragon(d,haut,bout,plie){
+  for(const[i,cote]of[[1,-1],[3,1]]){
+    d.os[i].quaternion.setFromAxisAngle(d.avant,cote*haut).multiply(qa.setFromAxisAngle(ez_,cote*d.D.deplie[0]));
+    d.os[i+1].quaternion.setFromAxisAngle(d.avant,cote*bout).multiply(qa.setFromAxisAngle(ez_,cote*d.D.deplie[1])).multiply(qa.setFromAxisAngle(ey_,cote*plie));
+  }
+}
+const tourner=(o,x,y)=>o.quaternion.setFromAxisAngle(ey_,y).multiply(qa.setFromAxisAngle(ex_,x));
 /* le vol : battements avec l'aile qui se replie en remontant, planés, queue qui ondule, cou qui frappe pour cracher */
 function animerDragon(m,dt,virage){
-  const u=m.g.userData,d=u.dragon,corps=m.g.children[0];
+  const d=m.g.userData.dragon,D=d.D,corps=m.g.children[0];
   m.frappe=m.frappe>=0?m.frappe+dt:-1;if(m.frappe>.8)m.frappe=-1;
   m.choc=Math.max(0,(m.choc||0)-dt*5);m.cri=Math.max(0,(m.cri||0)-dt);
   const f=m.frappe,recul_=f>=0?doux(0,.26,f)*(1-doux(.26,.36,f)):0,jet=f>=0?doux(.26,.36,f)*(1-doux(.55,.8,f)):0,crie=m.cri>0?Math.min(1,m.cri*2):0;
   /* de temps en temps il plane */
   const plane=f<0&&Math.sin(m.anim*.55+m.sens)>.72?1:0;
   m.plane=lisse(m.plane||0,plane,Math.min(1,dt*3));
-  m.battement=(m.battement||0)+dt*(m.boss?4.2:6)*(1-m.plane*.75);
-  const t=m.battement,amp=1-m.plane*.85,onde=Math.sin(t),remonte=Math.max(0,Math.cos(t));
-  for(const{epaule,coude,cote}of d.ailes){
-    epaule.rotation.z=cote*(.12+onde*.72*amp);epaule.rotation.y=cote*(remonte*.22*amp-.05);
-    coude.rotation.z=cote*(Math.sin(t-1.15)*.62*amp-.06);coude.rotation.y=cote*remonte*.55*amp;
-  }
+  m.battement=(m.battement||0)+dt*(m.boss?3.6:5)*(1-m.plane*.75);
+  const t=m.battement,amp=1-m.plane*.85,onde=Math.sin(t),[a0,a1,b0,b1]=D.ailes;
+  ailesDragon(d,a0+onde*a1*amp+m.plane*.2,b0+Math.sin(t-1.15)*b1*amp,Math.max(0,Math.cos(t))*.35*amp);
   m.roulis=lisse(m.roulis||0,Math.max(-.45,Math.min(.45,-virage*.55)),Math.min(1,dt*3));
-  corps.position.set(0,-onde*.2*amp,jet*.25-recul_*.3);
-  corps.rotation.set(-.16+onde*.07*amp-recul_*.2+jet*.14+m.plane*.14,0,m.roulis+(m.choc?Math.sin(m.choc*9)*.12:0));
+  corps.position.set(0,-onde*.22*amp,jet*.2-recul_*.25);
+  corps.rotation.set(onde*.06*amp-recul_*.18+jet*.1+m.plane*.1,0,m.roulis+(m.choc?Math.sin(m.choc*9)*.12:0));
   corps.scale.set(1,1,1);
   /* le cou suit la proie : il se cambre, puis se détend vers elle */
-  const hauteurTete=m.y+2.3*(m.t.ech||1),loin=Math.hypot(J.x-m.x,J.z-m.z),plonge=m.colere||m.alerte?Math.max(-.3,Math.min(.75,Math.atan2(hauteurTete-(J.y||0)-1.3,loin))):.15;
-  const pose=[-.85,-.05,.35,.5],geste=[-.55,-.35,.25,.55],coup=[.55,.2,-.15,-.35];
-  d.cou.forEach((o,i)=>{o.rotation.x=pose[i]+geste[i]*recul_+coup[i]*jet-crie*(i<2?.2:.25)+Math.sin(t-i*.7)*.07*amp+(i>1?plonge*.55:0);o.rotation.y=Math.sin(m.anim*1.1-i*.5)*.09*(1-jet)});
-  d.machoire.rotation.x=Math.max(jet*.85,crie*.7,recul_*.35,.05+Math.max(0,Math.sin(m.anim*1.7))*.08);
+  const hauteurTete=m.y+2.3*(m.t.ech||1),loin=Math.hypot(J.x-m.x,J.z-m.z),plonge=m.colere||m.alerte?Math.max(-.2,Math.min(.55,Math.atan2(hauteurTete-(J.y||0)-1.3,loin))):0;
+  D.cou.forEach(([x,y],i)=>tourner(d.os[5+i],x+[-.25,-.15,-.1][i]*recul_+[.25,.15,.05][i]*jet-crie*.15+Math.sin(t-i*.7)*.05*amp+(i===2?plonge*.7:plonge*.15),y+Math.sin(m.anim*1.1-i*.5)*.07*(1-jet)));
+  D.queue.forEach(([x,y],i)=>tourner(d.os[8+i],x+Math.sin(t-1.4-i*.8)*.14*amp,y+Math.sin(m.anim*2.3-i*.9)*.2-m.roulis*.2));
+  D.pattes.forEach((x,i)=>tourner(d.os[11+i],x+Math.sin(t-2+i)*.09*amp-jet*.2*i,0));
   d.braise.visible=recul_>.2||jet>.1;
-  d.queue.forEach((o,i)=>{o.rotation.y=Math.sin(m.anim*2.3-i*.65)*.16-m.roulis*.16;o.rotation.x=Math.sin(t-1.4-i*.55)*.13*amp-.035+jet*.05});
-  u.pattes.forEach((j,i)=>{const av=i<2,balance=Math.sin(t-2+i)*.12*amp;j.h.rotation.x=(av?-.55:.95)+balance-jet*(av?.5:0);j.g.rotation.x=(av?1.35:-.55)-balance});
 }
 function modele(type){
   const e=TYPES[type],forme=e.forme,g=new THREE.Group(),c=new THREE.Group();g.add(c);const pattes=[],ailes=[];
@@ -1260,7 +1265,7 @@ function modele(type){
     for(let i=0;i<12;i++)for(const x of[-.14,.14])cone(dos,x,.86-Math.max(0,i-8)*.07,.6-i*.22,.07,.2);
     for(const[x,z]of[[-.45,.55],[.45,.55],[-.45,-.6],[.45,-.6]])pattes.push(membre(c,ecaille,x,.55,z,.26,.28,.15));
   }else if(e.vole){
-    fabriquerDragonVolant(g,c,e,type,pattes,ivoire,yeux);
+    fabriquerDragonVolant(g,c,e,type);g.scale.setScalar(e.ech);g.userData.oeil=oeil;g.userData.pattes=pattes;g.userData.ailes=ailes;return g;
   }else{
     const cuirD=mat(e.c1,txRoche,.7),ventre=mat(e.c2,txPoil,1),corne=ivoire,
       membrane=membranes[type]||(membranes[type]=new THREE.MeshPhongMaterial({color:lin(e.c2),side:THREE.DoubleSide,emissive:lin(e.c1),emissiveIntensity:.25,shininess:0}));
@@ -1377,14 +1382,16 @@ function animerMort(c,dt){
   c.t+=dt;const u=c.g.userData,corps=c.g.children[0],k=Math.min(1,c.t*1.7),q=k*k,rebond=c.t>.6&&c.t<.85?Math.sin((c.t-.6)/.25*Math.PI)*.05:0;
   corps.scale.set(1,1,1);
   if(u.dragon){
-    const d=u.dragon,tombe=c.air>0?1:0,agite=Math.sin(c.t*18)*Math.max(0,1-c.t)*.3;
-    for(const{epaule,coude,cote}of d.ailes){const vise=tombe?.95:-.12;epaule.rotation.z+=(cote*vise-epaule.rotation.z)*.12+agite*cote;coude.rotation.z+=(cote*(tombe?.3:-.1)-coude.rotation.z)*.12;epaule.rotation.y+=(cote*.5-epaule.rotation.y)*.08;coude.rotation.y+=(cote*.9-coude.rotation.y)*.08}
-    d.cou.forEach((o,i)=>{o.rotation.x+=((tombe?.2:[.35,.3,.05,-.2][i])-o.rotation.x)*.08});
-    d.machoire.rotation.x+=(.5-d.machoire.rotation.x)*.1;d.braise.visible=false;
-    d.queue.forEach((o,i)=>{o.rotation.x+=((tombe?.18:-.04)-o.rotation.x)*.08;o.rotation.y*=.96});
-    u.pattes.forEach((p,i)=>{p.h.rotation.x+=((i<2?-.4:.5)-p.h.rotation.x)*.1;p.g.rotation.x+=((i<2?.6:-.5)-p.g.rotation.x)*.1});
-    corps.rotation.z+=(c.cote*(tombe?.6:1.05)-corps.rotation.z)*.07;corps.rotation.x+=((tombe?.4:0)-corps.rotation.x)*.08;
-    corps.position.y+=((tombe?0:-.45)-corps.position.y)*.12;
+    /* touché en plein vol : les ailes se relèvent pendant la chute, puis retombent au sol */
+    const d=u.dragon,tombe=c.air>0?1:0,agite=Math.sin(c.t*18)*Math.max(0,1-c.t)*.3,k_=Math.min(1,dt*5);
+    c.aile=lisse(c.aile===undefined?d.D.ailes[0]:c.aile,tombe?1:-.55,k_);
+    ailesDragon(d,c.aile+agite,tombe?.35:-.2,tombe?.5:.2);
+    [5,6,7].forEach((n,i)=>d.os[n].quaternion.slerp(qa.setFromAxisAngle(ex_,tombe?-.15:[.45,.35,.1][i]),k_));
+    [8,9,10].forEach(n=>d.os[n].quaternion.slerp(qa.setFromAxisAngle(ex_,tombe?.25:0),k_));
+    d.pivot.rotation.x+=((tombe?d.D.penche*.5:0)-d.pivot.rotation.x)*k_;
+    d.braise.visible=false;
+    corps.rotation.z+=(c.cote*(tombe?.7:1)-corps.rotation.z)*.07;corps.rotation.x+=((tombe?.35:0)-corps.rotation.x)*.08;
+    corps.position.y+=((tombe?0:-.6)-corps.position.y)*.1;
   }else if(c.forme==="brute"){
     const genoux=Math.min(1,c.t*3),tombe=Math.max(0,Math.min(1,(c.t-.3)*1.8))**2;
     for(const i of[0,1]){u.pattes[i].h.rotation.x=-genoux*.9*(1-tombe);u.pattes[i].g.rotation.x=genoux*1.6*(1-tombe)}
