@@ -524,7 +524,7 @@ const PV_ZONE=[1,12,26,48,80,130,210,330,520,800],PV_CHEF=[1,7,14,25,42,68,110,1
 const CLE="hunter-evolution-v1";
 /* Réglages : chaque touche est [emplacement physique, nom affiché] ; les noms par défaut sont ceux d'un clavier AZERTY */
 const ACTIONS={avant:"Avancer",arriere:"Reculer",gauche:"Aller à gauche",droite:"Aller à droite",courir:"Courir",sauter:"Sauter",tirer:"Tirer (en plus du clic)",viser:"Viser (en plus du clic droit)",recharger:"Recharger",marchand:"Marchand",perso:"Profil et inventaire",carte:"Carte",menu:"Ouvrir les réglages"};
-const defauts=()=>({touches:{avant:["KeyW","Z"],arriere:["KeyS","S"],gauche:["KeyA","Q"],droite:["KeyD","D"],courir:["ShiftLeft","Maj"],sauter:["Space","Espace"],tirer:["KeyF","F"],viser:["KeyV","V"],recharger:["KeyR","R"],marchand:["KeyE","E"],perso:["KeyI","I"],carte:["KeyC","C"],menu:["Semicolon","M"]},mode:"normal",sens:1,inverser:false,volume:.8,musique:.6,general:.8,champ:65,ips:false});
+const defauts=()=>({touches:{avant:["KeyW","Z"],arriere:["KeyS","S"],gauche:["KeyA","Q"],droite:["KeyD","D"],courir:["ShiftLeft","Maj"],sauter:["Space","Espace"],tirer:["KeyF","F"],viser:["KeyV","V"],recharger:["KeyR","R"],marchand:["KeyE","E"],perso:["KeyI","I"],carte:["KeyC","C"],menu:["Semicolon","M"]},mode:"normal",sens:1,inverser:false,volume:.8,musique:.6,general:.8,voix:true,champ:65,ips:false});
 const CLE_R="hunter-reglages";
 let R=defauts();
 try{const d=JSON.parse(localStorage.getItem(CLE_R));if(d&&d.touches){R={...R,...d,touches:{...R.touches,...d.touches}};
@@ -2341,7 +2341,7 @@ let salut=0,presDeGaspard=false;
 function animerMarchand(dt){
   const t=performance.now()/1000,dx=J.x-gaspard.position.x,dz=J.z-gaspard.position.z,d=Math.hypot(dx,dz);
   const pres=d<7&&!auMenu;
-  if(pres&&!presDeGaspard){salut=2.4;dire("Gaspard : « Salut, chasseur ! Montre-moi ton butin. »",3)}
+  if(pres&&!presDeGaspard){salut=2.4;dire("Gaspard : « Salut, chasseur ! Montre-moi ton butin. »",3);parlerVoix("Salut, chasseur ! Montre-moi ton butin.","gaspard")}
   presDeGaspard=d<(presDeGaspard?9:7)&&!auMenu;
   /* il respire et suit le chasseur du regard */
   buste.scale.z=1+Math.sin(t*2)*.012;buste.rotation.z=Math.sin(t*.7)*.012;
@@ -2722,6 +2722,34 @@ addEventListener("message",e=>{if(e.data&&typeof e.data.muet==="boolean"){muet=e
 
 function dire(t,d=1.5){$("message").textContent=t;tMsg=d}
 
+/* ---------- La voix des personnages : la synthèse vocale de l'appareil, toujours en français ----------
+   h = hauteur, v = vitesse ; « femme » sert à choisir une voix quand l'appareil en a plusieurs. */
+const TIMBRES={gaspard:{h:.85,v:1},brunhild:{h:.95,v:1,femme:true},mireille:{h:1.2,v:1.05,femme:true},marcel:{h:.65,v:.9}};
+const synthese=window.speechSynthesis||null;
+function voixFrancaise(femme){
+  const fr=synthese.getVoices().filter(v=>/^fr/i.test(v.lang));
+  const genre=femme?/hortense|julie|am[eé]lie|marie|audrey|aurelie|denise|female|femme/i:/paul|thomas|claude|henri|nicolas|daniel|\bmale|homme/i;
+  const note=v=>(genre.test(v.name)?4:0)+(/fr[-_]FR/i.test(v.lang)?2:0)+(v.localService?1:0);
+  return fr.sort((a,b)=>note(b)-note(a))[0]||null;
+}
+function taire(){if(synthese)synthese.cancel()}
+function parlerVoix(texte,pnj){
+  if(!synthese||!R.voix||muet||!R.general)return;
+  const t=String(texte).replace(/^[^«]*«\s*|\s*»\s*$/g,"").replace(/[«»]/g,"").replace(/\bniv\./g,"niveau").replace(/\bXP\b/g,"points d'expérience").replace(/(\d)\s*\$/g,"$1 dollars").trim();
+  const voix=voixFrancaise(TIMBRES[pnj].femme);
+  /* des voix installées mais aucune française : mieux vaut se taire que parler avec un accent */
+  if(!t||(!voix&&synthese.getVoices().length))return;
+  const u=new SpeechSynthesisUtterance(t),T=TIMBRES[pnj];
+  u.lang="fr-FR";if(voix)u.voice=voix;u.pitch=T.h;u.rate=T.v;u.volume=Math.min(1,R.general);
+  synthese.cancel();synthese.speak(u);
+}
+if(synthese){
+  synthese.getVoices(); /* la liste se charge en arrière-plan */
+  /* iPhone : la voix n'est autorisée qu'après un premier toucher */
+  addEventListener("pointerup",()=>synthese.speak(new SpeechSynthesisUtterance("")),{once:true});
+  addEventListener("pagehide",taire);
+}
+
 /* ---------- Tir ---------- */
 const matTrait=new THREE.MeshBasicMaterial({color:0xffe9a0,transparent:true,opacity:.5,toneMapped:false});
 /* une colline entre le chasseur et la cible arrête la balle */
@@ -2794,7 +2822,7 @@ function verrouiller(el){
 }
 let dernierMouv=0,dernierEchap=-1e9,clicDroit=false;
 let ignorerSouris=0;
-function fermer(){ignorerSouris=performance.now()+200;capturer();auMenu=false;$("jeu").classList.remove("au-menu");attente=null;dansReglages=false;enPause=false;panneau.hidden=true;J.balles=Math.min(J.balles,arme().charg)}
+function fermer(){taire();ignorerSouris=performance.now()+200;capturer();auMenu=false;$("jeu").classList.remove("au-menu");attente=null;dansReglages=false;enPause=false;panneau.hidden=true;J.balles=Math.min(J.balles,arme().charg)}
 const ligne=(titre,detail,bouton)=>`<div class="ligne"><span>${titre}<small>${detail}</small></span>${bouton}</div>`;
 const bouton=(a,texte,off,cls="")=>`<button type="button" class="${cls}" data-a="${a}" ${off?"disabled":""}>${texte}</button>`;
 const prixAm=(n)=>Math.round(Math.max(100*(s.arme+1),ARMES[s.arme].prix*.1))*Math.pow(2,n);
@@ -2935,7 +2963,8 @@ function reglages(){
       option("Carte graphique utilisée",`${CARTE}<br>${avisCarte()}`,"");
   }else corps=curseur("general","Volume général","Tout le son du jeu ; à 0, silence complet",0,1,.05,R.general,Math.round(R.general*100)+" %")+
     curseur("musique","Musique","Menu, exploration et combat",0,1,.05,R.musique,Math.round(R.musique*100)+" %")+
-    curseur("volume","Bruitages","Tirs, monstres, feu et vent",0,1,.05,R.volume,Math.round(R.volume*100)+" %");
+    curseur("volume","Bruitages","Tirs, monstres, feu et vent",0,1,.05,R.volume,Math.round(R.volume*100)+" %")+
+    option("Voix des personnages","Gaspard, Brunhild, Mireille et Marcel te parlent en français",`<input type="checkbox" class="interrupteur" id="voix" ${R.voix?"checked":""} aria-label="Voix des personnages">`);
   const defile=$("corps")?$("corps").scrollTop:0,memeOnglet=$("corps")&&$("corps").dataset.o===ongletR;
   ouvrir(`<header><h2>Réglages</h2><span>${origine==="accueil"?"":"Partie en pause"}</span></header>
     <div class="milieu"><nav>${Object.entries(ONGLETS).map(([k,n])=>`<button type="button" data-a="t:${k}" class="${ongletR===k?"actif":""}">${n}</button>`).join("")}</nav>
@@ -2969,6 +2998,7 @@ contenu.addEventListener("input",e=>{
   else if(i.id==="volume"){R.volume=+i.value;$("volumeV").textContent=Math.round(R.volume*100)+" %";reglerVolumes()}
   else if(i.id==="general"){R.general=+i.value;$("generalV").textContent=Math.round(R.general*100)+" %";reglerVolumes()}
   else if(i.id==="inverser")R.inverser=i.checked;
+  else if(i.id==="voix"){R.voix=i.checked;if(!R.voix)taire()}
   else if(i.id==="voirIps"){R.ips=i.checked;$("ips").hidden=!R.ips}
   sauverReglages();
 });
@@ -3289,7 +3319,7 @@ addEventListener("keydown",e=>{
 });
 addEventListener("keyup",e=>touches[e.code]=false);
 addEventListener("blur",lacher);
-document.addEventListener("visibilitychange",()=>{if(ac){if(document.hidden)ac.suspend();else ac.resume()}if(document.hidden&&!enPause)pause()});
+document.addEventListener("visibilitychange",()=>{if(ac){if(document.hidden)ac.suspend();else ac.resume()}if(document.hidden){taire();if(!enPause)pause()}});
 const toile=rendu.domElement;let glisse=null;
 toile.addEventListener("pointerdown",e=>{
   if(e.pointerType==="mouse"){
@@ -4829,7 +4859,7 @@ function entrer(id){
   if(dedans)return;
   dehorsAvant={x:J.x,z:J.z};dedans=id;pieds={x:0,z:2.7};J.yaw=Math.PI;J.pitch=-.04;feu=false;
   const S=salles[id]||fabriquerSalle(id);habillerMannequins(S);
-  $("jeu").classList.add("dedans");$("bMarchand").hidden=true;renvoyerCompagnon();son("chargeurEntre",.4);dire(PNJ[LIEUX[id].pnj].salut,3);boutonsLieu();
+  $("jeu").classList.add("dedans");$("bMarchand").hidden=true;renvoyerCompagnon();son("chargeurEntre",.4);dire(PNJ[LIEUX[id].pnj].salut,3);parlerVoix(PNJ[LIEUX[id].pnj].salut,LIEUX[id].pnj);boutonsLieu();
 }
 function sortir(){
   if(!dedans)return;
@@ -4992,7 +5022,7 @@ function comprendre(q,pnj,memoire){
   return r(`${P.bouf}, je ne suis pas sûr de comprendre. Parle-moi d'armes, d'armures, de réparations, de monstres, du chef, de ton butin ou des invocations.`);
 }
 const fils={};let interlocuteur="gaspard",memoire="";
-function parler(pnj){interlocuteur=pnj;memoire="";if(!fils[pnj])fils[pnj]=[{q:"",r:PNJ[pnj].accueil,actions:[]}];vueDialogue();if(!MOBILE)$("champDial").focus()}
+function parler(pnj){interlocuteur=pnj;memoire="";if(!fils[pnj])fils[pnj]=[{q:"",r:PNJ[pnj].accueil,actions:[]}];vueDialogue();parlerVoix(fils[pnj][fils[pnj].length-1].r,pnj);if(!MOBILE)$("champDial").focus()}
 function vueDialogue(){
   const P=PNJ[interlocuteur],f=fils[interlocuteur];
   ouvrir(`<header><h2>${P.nom} <small>${P.metier}</small></h2>${bouton("fermer","Fermer")}</header>
@@ -5005,7 +5035,7 @@ function dire_(texte){
   const t=texte.trim().slice(0,120);if(!t)return;
   const rep=comprendre(simple(t),interlocuteur,memoire);memoire=rep.sujet||memoire;
   const f=fils[interlocuteur];f.push({q:t,r:rep.texte,actions:rep.actions||[]});if(f.length>20)f.shift();
-  son("vente",.12);vueDialogue();if(!MOBILE)$("champDial").focus();
+  son("vente",.12);vueDialogue();parlerVoix(rep.texte,interlocuteur);if(!MOBILE)$("champDial").focus();
 }
 function dialogue(a,v){
   if(a==="envoyer")dire_($("champDial").value);
@@ -5026,7 +5056,7 @@ const presMarcel=()=>Math.hypot(J.x-5.9,J.z-7.6)<4.5;
 let marcelVu=false;
 function animerVillageois(){
   const pres=presMarcel()&&!auMenu,t=performance.now()/1000,u=marcel.userData;
-  if(pres&&!marcelVu)dire(PNJ.marcel.salut,3);marcelVu=pres||marcelVu&&Math.hypot(J.x-5.9,J.z-7.6)<8;
+  if(pres&&!marcelVu){dire(PNJ.marcel.salut,3);parlerVoix(PNJ.marcel.salut,"marcel")}marcelVu=pres||marcelVu&&Math.hypot(J.x-5.9,J.z-7.6)<8;
   u.buste.scale.z=1+Math.sin(t*1.8)*.015;
   let a=Math.atan2(J.x-5.9,J.z-7.6)-marcel.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));
   u.tete.rotation.y+=((pres?Math.max(-1,Math.min(1,a)):Math.sin(t*.4)*.3)-u.tete.rotation.y)*.08;

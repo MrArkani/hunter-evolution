@@ -1,9 +1,10 @@
 {
-  "version": 53,
-  "taille": 13971596,
-  "sha256": "a441b42b11f3c47719ef4b592aff4d98e14b3a238513c2a5be88a91b7fe9c2db",
+  "version": 54,
+  "taille": 13974032,
+  "sha256": "36211a82eba85b0b3e2dcccaf9c408e4ba2e8c5ecbce3c523481190d57bf184c",
   "nouveautes": [
-    "Bouton Twitch sur l'accueil, à côté de Discord"
+    "Les personnages du village parlent à voix haute, en français",
+    "Réglages > Son : la voix peut être coupée"
   ],
   "lanceur": {
     "taille": 554315,

@@ -128,7 +128,7 @@ const chroniques=(()=>{
   }
   function clic(v){
     const c=carnet();
-    if(["pause","profil","gaspard","boutique"].includes(v)){retour=v;page=0;journal();return}
+    if(["pause","profil","gaspard","boutique"].includes(v)){retour=v;page=0;journal();if(v==="gaspard")parlerVoix("Choisis tes contrats avant de partir. Les compagnons comptent aussi !","gaspard");return}
     if(v==="retour"){
       if(retour==="profil")personnage();else if(retour==="gaspard")parler("gaspard");
       else if(retour==="boutique")boutique();else pause();
