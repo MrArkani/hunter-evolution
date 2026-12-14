@@ -2705,7 +2705,7 @@ piege:"Tu restes collé sur place. Tu peux encore viser et tirer.",etourdi:"Tu n
 peur:"Tu tournes le dos et tu fuis en courant, sans pouvoir t'arrêter.",terrasse:"Jeté au sol, la vue de travers : ni bouger ni tirer.",propulse:"Envoyé dans les airs. La chute t'enlève un quart de ta vie.",repousse:"Une rafale te balaie loin en arrière.",
 aspire:"Un tourbillon te traîne jusqu'à la bête.",trounoir:"Tu es traîné vers le monstre, puis tout explose : 35 % de ta vie en moins.",cube:"Un cube se referme sur toi, t'emporte dans le ciel et explose. La chute t'enlève 90 % de la vie qu'il te reste.",
 apesanteur:"Tu flottes au-dessus du sol en te balançant. Tu peux encore tirer.",teleporte:"Un portail t'avale et te recrache ailleurs, tourné n'importe où.",confusion:"Avant devient arrière et gauche devient droite.",miroir:"La souris part à l'envers.",
-envers:"Le monde se retourne : le ciel en bas, la terre en haut.",tremblement:"L'écran tremble dans tous les sens, viser devient très dur.",miniature:"Tu deviens tout petit : les monstres paraissent immenses et tu es plus lent.",desarme:"Ton arme t'est arrachée : il ne te reste que le premier pistolet.",
+envers:"Le monde se retourne : le ciel en bas, la terre en haut.",tremblement:"L'écran tremble dans tous les sens, viser devient très dur.",miniature:"Tu deviens tout petit : les monstres paraissent immenses et tu es plus lent.",desarme:"Ton arme t'est arrachée : il ne te reste que le premier pistolet. Si tu n'as que le pistolet, tu ne peux plus tirer pendant 3 secondes.",
 drain:"Tu perds 5 % de ta vie par seconde et le monstre se soigne. Éloigne-toi à plus de 17 mètres.",
 poison:"Tu perds 10 % de ta vie toutes les 2 secondes, jusqu'à 80 %. Le poison seul ne tue pas.",brulure:"Tu perds 4 % de ta vie chaque seconde.",saignement:"Tu perds 2,5 % de ta vie chaque seconde.",gel:"Tu te déplaces à moins de la moitié de ta vitesse.",
 aveugle:"L'écran se couvre : tu ne vois presque plus rien.",enraye:"Ton arme refuse de tirer.",fragile:"Tu subis 50 % de dégâts en plus.",faiblesse:"Tes tirs ne font plus que la moitié de leurs dégâts."};
@@ -3089,7 +3089,7 @@ function infliger(k,source){
   if(k==="piege"){J.vh=0;J.h=0}
   if(k==="propulse"){J.h=Math.max(J.h||0,.1);J.vh=11;J.chute=.25}
   if(k==="teleporte")teleporter();
-  if(k==="desarme"){const e=maux[k];e.balles=J.balles;armeForcee=0;J.rech=0;J.balles=arme().charg}
+  if(k==="desarme"){const e=maux[k];if(s.arme===0)e.t=3;e.balles=J.balles;armeForcee=0;J.rech=0;J.balles=arme().charg}
   if(k==="cube"){
     const c=new THREE.Group(),verre=new THREE.Mesh(new THREE.BoxGeometry(2.6,2.6,2.6),new THREE.MeshBasicMaterial({color:0xffc840,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false,fog:false})),
       aretes=new THREE.LineSegments(new THREE.EdgesGeometry(verre.geometry),new THREE.LineBasicMaterial({color:0xffe080,fog:false,toneMapped:false}));
@@ -3127,15 +3127,22 @@ function cercle_(x,z,rayon,couleur,duree){
   m.rotation.x=-Math.PI/2;m.position.set(x,sol(x,z)+.25,z);m.scale.setScalar(rayon);scene.add(m);
   const c={m,t:duree,duree,rayon,onde:false};cercles.push(c);return c;
 }
+function percuter(m,P){
+  if(Math.hypot(J.x,J.z)<BASE)return;
+  infliger(P.effet,m);
+  if(J.invu<=0){J.invu=.35;blesser(m.deg,1);degatsFlash=.6;son("blesse",.55)}
+}
 function declencher(m,P){
   const y=(m.y||0)+m.t.haut*.65;
   if(P.genre==="tir"){
-    const de=new THREE.Vector3(m.x+Math.sin(m.g.rotation.y)*m.t.r,y,m.z+Math.cos(m.g.rotation.y)*m.t.r);
+    const loin=Math.hypot(J.x-m.x,J.z-m.z),vers_=Math.atan2(J.x-m.x,J.z-m.z),bord=Math.min(m.t.r,loin*.3);
+    const de=new THREE.Vector3(m.x+Math.sin(vers_)*bord,y,m.z+Math.cos(vers_)*bord);
     const v=new THREE.Vector3(J.x-de.x,(J.y||0)+(J.h||0)+1.1-de.y,J.z-de.z).normalize().multiplyScalar(m.boss?18:14);
     const s_=halo(P.couleur,m.boss?2.4:1.4,false);if(P.forme==="toile")s_.material.map=txToile;s_.position.copy(de);scene.add(s_);
     tirsSpeciaux.push({s:s_,v,but:{x:J.x,y:(J.y||0)+(J.h||0)+1.1,z:J.z},t:3,effet:P.effet,couleur:P.couleur,deg:m.deg*.25,large:m.boss?1.7:1.1,toile:P.forme==="toile",source:m});
   }else if(P.genre==="charge"){
-    m.charge={t:1.3,ang:Math.atan2(J.x-m.x,J.z-m.z)};
+    if(Math.hypot(J.x-m.x,J.z-m.z)<m.t.r+3.2){m.frappe=0;m.porte=true;m.attaque=1.5;percuter(m,P)}
+    else m.charge={t:1.5,ang:Math.atan2(J.x-m.x,J.z-m.z)};
   }else if(P.genre==="pluie"){
     /* sept impacts autour du chasseur, chacun annoncé par son cercle */
     for(let i=0;i<7;i++){
@@ -3157,15 +3164,17 @@ function declencher(m,P){
 function utiliserPouvoir(m,dt,d,chasse){
   const P=POUVOIRS[m.type];if(!P)return false;
   const delai=difficulte().delai;
-  if(m.recharge===undefined)m.recharge=hasard(2,7);
+  if(m.recharge===undefined)m.recharge=hasard(.3,2);
   m.recharge-=dt;
   if(m.lance){
     m.lance.t-=dt;
     if(m.lance.t<=0){m.lance=null;declencher(m,P)}
     return true;
   }
-  if(!chasse||m.recharge>0||repitPouvoirs>0||d>P.portee*(m.boss?1.3:1)||((P.genre==="tir"||P.genre==="charge")&&d<m.t.r+2.5)||m.frappe>=0||!visible(m.x,m.z,(m.y||0)+m.t.haut*.6))return false;
-  m.recharge=(m.boss?8:15)*delai;repitPouvoirs=(m.boss?2:3.2)*delai;
+  const M=MAUX[P.effet];
+  if((M.entrave&&(immunite>0||Object.keys(maux).some(x=>MAUX[x].entrave)))||atteint(P.effet))return false;
+  if(!chasse||m.recharge>0||repitPouvoirs>0||d>P.portee*(m.boss?1.3:1)||m.frappe>=0||!visible(m.x,m.z,(m.y||0)+m.t.haut*.6))return false;
+  m.recharge=(m.boss?7:11)*delai;repitPouvoirs=(m.boss?2:3.2)*delai;
   m.lance={t:.9};m.cri=m.duree=1;cri(m,"call",.9);
   alerter(m.t.nom+" : "+P.nom,1.3);
   if(P.genre==="zone")cercle_(m.x,m.z,P.rayon*(m.boss?1.35:1),P.couleur,.9);
@@ -3209,7 +3218,7 @@ function majPouvoirs(dt,sauf){
     if(k==="apesanteur"){J.h=lisse(J.h||0,3.8+Math.sin(performance.now()/300)*.5,Math.min(1,dt*1.5));J.vh=0}
     if(e.t<=0){retirerCube(e);if(k==="desarme")rearmer(e);delete maux[k]}
   }
-  if(avant_&&!entraves())immunite=5*difficulte().delai;else immunite-=dt;
+  if(avant_&&!entraves())immunite=3*difficulte().delai;else immunite-=dt;
   for(let i=tirsSpeciaux.length-1;i>=0;i--){
     const t=tirsSpeciaux[i],p=t.s.position;t.t-=dt;
     /* il vise en hauteur l'endroit où se tenait le chasseur, et file au ras des bosses du terrain */
@@ -3311,8 +3320,10 @@ function maj(dt){
     if(m.frappe>=0)vit*=.15;
     if(m.charge){
       /* la charge file tout droit : un pas de côté suffit à l'éviter */
+      const ec=Math.atan2(Math.sin(Math.atan2(dx,dz)-m.charge.ang),Math.cos(Math.atan2(dx,dz)-m.charge.ang));
+      m.charge.ang+=Math.max(-1.1*dt,Math.min(1.1*dt,ec));
       m.charge.t-=dt;ang=m.g.rotation.y=m.charge.ang;vit=12;
-      if(!sauf&&d<m.t.r+1.3){infliger(POUVOIRS[m.type].effet,m);if(J.invu<=0){J.invu=.35;blesser(m.deg,1);degatsFlash=.6;son("blesse",.55)}m.charge=null;m.attaque=1.5}
+      if(!sauf&&d<m.t.r+1.6){percuter(m,POUVOIRS[m.type]);m.charge=null;m.attaque=1.5}
       else if(m.charge.t<=0)m.charge=null;
     }else if(utiliserPouvoir(m,dt,d,chasse))vit=0;
     if(sol(m.x,m.z)<EAU)vit*=.6;

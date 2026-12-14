@@ -1,9 +1,10 @@
 {
-  "version": 33,
-  "taille": 13278335,
-  "sha256": "6e9db716f19dc5eb0b97768be777b9befb135a78a1d1df7db015309bbe38b3c9",
+  "version": 34,
+  "taille": 13278948,
+  "sha256": "4dc3b002660e255ae389dfd80f02992566d7017b31621acb6bf51f3ada280039",
   "nouveautes": [
-    "Grimoire : histoires mises à jour avec les nouveaux pouvoirs"
+    "Pouvoirs réparés : le sanglier, les araignées, les scorpions, le grizzly et les autres les lancent aussi quand ils sont près de toi",
+    "Les pouvoirs arrivent plus tôt et plus souvent"
   ],
   "lanceur": {
     "taille": 128601,
