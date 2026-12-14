@@ -380,12 +380,12 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 #jeu.presente #etatJ,#jeu.presente #droite,#jeu.presente #actions,#jeu.presente #viseur,#jeu.presente #lunette,#jeu.presente #tactile,#jeu.presente #message{display:none}
 @media(prefers-reduced-motion:reduce){#contenu.rencontre{animation:none}}
 /* la bande-annonce du premier lancement */
-#intro{position:absolute;inset:0;z-index:20;text-align:center;color:#fff;font-family:"Teko","Chakra Petch",sans-serif;text-transform:uppercase;overflow:hidden}
+#intro{position:absolute;inset:0;z-index:20;background:#000;text-align:center;color:#fff;font-family:"Teko","Chakra Petch",sans-serif;text-transform:uppercase;overflow:hidden}
 #iToile{position:absolute;inset:0;width:100%;height:100%;display:block}#intro.final>:not(canvas){position:relative;z-index:2}
 #intro .bande{position:absolute;left:0;right:0;background:#000;z-index:2}#intro .haut{top:0;height:8%;min-height:30px}
 #intro .bas{bottom:0;min-height:14%;display:flex;align-items:center;justify-content:center;padding:6px max(16px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 #iTexte{font-family:Inter,sans-serif;text-transform:none;font-size:clamp(14px,2.9vmin,24px);line-height:1.4;max-width:900px;margin:0;letter-spacing:0}
-#iTexte.narrateur{font-style:italic;color:#e8dcc0}#iTexte b{font-style:normal;margin-right:6px}#iTexte .gaspard{color:#8fd672}#iTexte .marcel{color:#f2c14e}#iTexte .brunhild{color:#ff8a5a}#iTexte .mireille{color:#7ec8ff}
+#iTexte.narrateur{font-style:italic;color:#e8dcc0}#iTexte b{font-style:normal;margin-right:6px}#iTexte .passeur{color:#c8b6ff}#iTexte .gaspard{color:#8fd672}#iTexte .marcel{color:#f2c14e}#iTexte .brunhild{color:#ff8a5a}#iTexte .mireille{color:#7ec8ff}
 #iFlash,#iNoir{position:absolute;inset:0;pointer-events:none;opacity:0}#iFlash{background:#fff4dc}#iNoir{background:#000;opacity:1;z-index:1}
 #iTitre{position:absolute;left:0;right:0;top:13%;z-index:2;opacity:0;transition:opacity .8s;pointer-events:none}#iTitre.visible{opacity:1}
 #iTitre b{font-size:clamp(34px,9vmin,90px);letter-spacing:.08em;color:#f8d477;text-shadow:0 3px 18px #000,0 0 4px #000}
@@ -423,7 +423,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 <div id="lunette"></div><div id="viseur"></div>
 <div id="etatJ" class="boite">
   <div class="t"><span id="hNom">Chasseur</span> · niveau <span id="hNiv">1</span></div>
-  <div id="suivi51" style="color:#ffda8b;font-size:12px"></div><div id="hZone" style="color:var(--doux);font-size:12px"></div>
+  <div id="mission" hidden style="color:#c8b6ff;font-size:12px;font-weight:700"></div><div id="suivi51" style="color:#ffda8b;font-size:12px"></div><div id="hZone" style="color:var(--doux);font-size:12px"></div>
   <div>Vie <span id="hVie"></span></div><div class="barre"><i id="bVie" style="background:var(--vie)"></i></div>
   <div>Expérience <span id="hXp"></span></div><div class="barre"><i id="bXp" style="background:var(--xp)"></i></div>
   <div class="barre" style="height:4px"><i id="bEnd" style="background:#9fd672"></i></div>
@@ -2320,76 +2320,47 @@ function volerFeu(dt,sauf){
     eteindre(i);
   }
 }
-/* ---------- Le marchand : Gaspard ---------- */
-const gaspard=new THREE.Group(),buste=new THREE.Group(),tete=new THREE.Group(),brasSalut=new THREE.Group();
-{
-  const chair=mat(0xc58a68,null,.6),chairR=mat(0xa9685a,null,.6),poilB=mat(0x8d8178,txPoil),sourcil=mat(0x5d5048,txPoil),
-    chemise=mat(0xb9a98a,txTissu),manteau=mat(0x3f5a4a,txTissu),cuirT=mat(0x6e4526,txEcorce,.8),cuirS=mat(0x33241a,txTissu),metal=mat(0xd9b25a,null,.25),
-    blanc=mat(0xeee9df,null,.4),iris=mat(0x2a1c10,null,.3);
-  const tour=(pts,m,parent,pz)=>{const o=new THREE.Mesh(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),28),m);o.scale.z=pz||1;o.castShadow=o.receiveShadow=true;parent.add(o);return o};
-  /* jambes et bottes */
-  for(const x of[-.17,.17]){segment(gaspard,cuirS,P(x,1,0),P(x*1.1,.5,.02),.15);segment(gaspard,cuirS,P(x*1.1,.5,.02),P(x*1.15,.12,0),.11);
-    piece(gaspard,gCyl,cuirT,.13,.32,.13,x*1.15,.28,0);piece(gaspard,gBoule,cuirT,.14,.11,.23,x*1.15,.11,.08)}
-  /* torse : manteau aux épaules larges, col, chemise */
-  tour([[.001,.9],[.34,.92],[.31,1.12],[.33,1.35],[.42,1.6],[.4,1.72],[.24,1.82],[.11,1.86],[.001,1.86]],manteau,buste,.72);
-  piece(buste,gBoule,chemise,.13,.3,.08,0,1.6,.245);
-  for(const x of[-1,1]){const revers=piece(buste,gBoite,manteau,.09,.46,.05,x*.14,1.62,.3);revers.rotation.z=x*.32;
-    piece(buste,gBoule,manteau,.17,.15,.17,x*.38,1.66,0);for(let i=0;i<3;i++)piece(buste,gBoule,metal,.025,.025,.02,x*.13,1.46-i*.13,.265)}
-  /* tablier de cuir, ceinture, boucle et sacoches */
-  piece(buste,gBoite,cuirT,.4,.62,.04,0,.94,.27);piece(buste,gBoite,cuirT,.3,.26,.04,0,1.36,.265);piece(buste,gBoite,cuirS,.18,.13,.05,0,.92,.3);
-  tour([[.345,1.12],[.36,1.15],[.36,1.21],[.34,1.24]],cuirS,buste,.76);piece(buste,gBoite,metal,.1,.09,.04,0,1.18,.29);
-  for(const x of[-.3,.3]){piece(buste,gBoule,cuirT,.11,.14,.08,x,1.05,.2);piece(buste,gBoite,cuirS,.14,.05,.1,x,1.15,.22)}
-  /* bras gauche posé vers le comptoir */
-  const main=(parent,x,y,z,sens)=>{piece(parent,gBoule,chair,.085,.05,.11,x,y,z);for(let i=0;i<4;i++)segment(parent,chair,P(x-.055+i*.037,y,z+.07),P(x-.06+i*.04,y-.025,z+.17),.021);segment(parent,chair,P(x+sens*.07,y,z),P(x+sens*.13,y-.02,z+.08),.026)};
-  segment(buste,manteau,P(-.42,1.66,0),P(-.55,1.3,.12),.13);segment(buste,manteau,P(-.55,1.3,.12),P(-.38,1.16,.5),.11);
-  piece(buste,gCyl,cuirT,.085,.09,.085,-.39,1.165,.48).rotation.x=1.2;main(buste,-.36,1.14,.58,1);
-  /* bras droit, qui salue : articulé à l'épaule */
-  brasSalut.position.set(.42,1.66,0);buste.add(brasSalut);
-  segment(brasSalut,manteau,P(0,0,0),P(.17,-.33,.12),.13);const avant=new THREE.Group();avant.position.set(.17,-.33,.12);brasSalut.add(avant);brasSalut.userData.avant=avant;
-  segment(avant,manteau,P(0,0,0),P(-.12,-.16,.36),.11);piece(avant,gBoule,cuirT,.085,.085,.085,-.11,-.15,.34);main(avant,-.14,-.18,.45,-1);
-  /* cou et visage */
-  tete.position.set(0,1.86,0);buste.add(tete);
-  piece(tete,gCyl,chair,.11,.16,.11,0,.03,0);piece(tete,gBoule,chair,.21,.25,.22,0,.27,.01);
-  for(const x of[-1,1]){piece(tete,gBoule,chair,.045,.07,.035,x*.205,.26,-.01);
-    piece(tete,gBoule,blanc,.042,.027,.02,x*.078,.31,.208);piece(tete,gBoule,iris,.018,.02,.01,x*.076,.31,.228);
-    const sc=piece(tete,gBoule,sourcil,.07,.022,.025,x*.082,.355,.212);sc.rotation.z=-x*.12;
-    piece(tete,gBoule,chairR,.05,.035,.02,x*.12,.245,.19);
-    const moust=piece(tete,gBoule,poilB,.1,.035,.045,x*.075,.165,.225);moust.rotation.z=-x*.35}
-  segment(tete,chair,P(0,.32,.205),P(0,.22,.262),.034);piece(tete,gBoule,chairR,.048,.04,.04,0,.215,.248);
-  piece(tete,gBoule,mat(0x6a2f28,null,.5),.055,.014,.015,0,.128,.222);
-  /* grande barbe et cheveux */
-  piece(tete,gFourrure,poilB,.18,.14,.11,0,.06,.14);piece(tete,gFourrure,poilB,.12,.14,.08,0,-.07,.17);
-  for(const x of[-1,1]){piece(tete,gFourrure,poilB,.06,.15,.09,x*.17,.16,.08);piece(tete,gFourrure,poilB,.08,.2,.1,x*.17,.25,-.1)}
-  piece(tete,gFourrure,poilB,.2,.21,.12,0,.24,-.13);
-  /* chapeau à larges bords avec sa plume */
-  tour([[.001,.5],[.14,.49],[.2,.45],[.23,.39],[.24,.385]],cuirT,tete);tour([[.22,.395],[.43,.37],[.45,.385],[.43,.4],[.23,.42]],cuirT,tete);
-  tour([[.236,.4],[.232,.44],[.222,.44]],cuirS,tete);
-  const plume=piece(tete,gBoule,mat(0xb5483a,txPoil),.03,.19,.07,.23,.55,-.04);plume.rotation.z=-.5;
+/* ---------- Les habitants : les mêmes dessins animés que dans l'histoire, toujours tournés vers le chasseur ---------- */
+const TOILE={l:560,h:600,pied:40},METRE=2.2/460,signes={};
+function habitant(nom,pose,tenir){
+  const toile=document.createElement("canvas");toile.width=TOILE.l;toile.height=TOILE.h;
+  const tex=new THREE.CanvasTexture(toile);tex.encoding=THREE.sRGBEncoding;tex.minFilter=THREE.LinearFilter;tex.generateMipmaps=false;
+  const image=new THREE.Mesh(new THREE.PlaneGeometry(TOILE.l*METRE,TOILE.h*METRE),new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.06,toneMapped:false,side:THREE.DoubleSide}));
+  image.position.y=(TOILE.h/2-TOILE.pied)*METRE;image.visible=false;
+  const g=new THREE.Group();g.add(image);
+  g.userData={nom,pose,tenir,image,tex,toile,dessin:0};return g;
 }
-gaspard.add(buste);
-{const clairs=new Map();gaspard.traverse(o=>{if(!o.isMesh)return;let m=clairs.get(o.material);
-  if(!m){m=o.material.clone();m.emissive.copy(m.color).multiplyScalar(.22);m.emissiveMap=m.map;clairs.set(o.material,m)}o.material=m})}
-gaspard.position.set(MARCHAND.x+Math.sin(.8)*.45,0,MARCHAND.z+Math.cos(.8)*.45);gaspard.rotation.y=.8;gaspard.scale.setScalar(1.08);scene.add(gaspard);
+function dessinerHabitant(g,camera){
+  const u=g.userData,p=g.position;
+  u.image.rotation.y=Math.atan2(camera.position.x-p.x,camera.position.z-p.z)-g.rotation.y;
+  if(typeof Anime==="undefined")return;
+  /* de près le dessin bouge à 25 images par seconde, de loin beaucoup moins */
+  const t=performance.now()/1000,ecart=t-u.dessin,loin=Math.hypot(camera.position.x-p.x,camera.position.z-p.z);
+  if(ecart<(loin<22?.04:loin<50?.15:1))return;
+  u.dessin=t;
+  const c=u.toile.getContext("2d"),signe=performance.now()<(signes[u.nom]||0),depuis=parleDepuis(u.nom);
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,TOILE.l,TOILE.h);
+  Anime.debut(c,t,Math.min(.05,ecart),{l:TOILE.l/2,h:TOILE.h/2});
+  c.translate(TOILE.l/2,TOILE.h-TOILE.pied-260);
+  const pose=signe?"salut":depuis<0?u.pose:(depuis/2.6|0)%2?"parle":"explique";
+  Anime.perso(u.nom,{x:0,y:260,sol:262,id:"jeu-"+u.nom,pose,bouche:bouche(u.nom),tenir:pose===u.pose?u.tenir:undefined});
+  u.tex.needsUpdate=true;u.image.visible=true;
+}
+const gaspard=habitant("gaspard","hanches");
+gaspard.position.set(MARCHAND.x+Math.sin(.8)*.45,0,MARCHAND.z+Math.cos(.8)*.45);gaspard.rotation.y=.8;scene.add(gaspard);
 /* marchandises autour de l'étal */
 {const g=new THREE.Group(),bois=mat(0x9a7a5c,txEcorce),fer=mat(0x454a4e,null,.3);
  for(const[x,z]of[[-1.75,-.6],[-1.7,.35]]){piece(g,gCyl,bois,.36,.9,.36,x,.45,z);for(const y of[.2,.7])piece(g,gCyl,fer,.375,.05,.375,x,y,z)}
  for(const[x,y,z,t]of[[1.7,.32,-.5,.64],[1.75,.86,-.5,.44],[1.65,.25,.4,.5]])piece(g,gBoite,bois,t,t,t,x,y,z).rotation.y=x+y;
  piece(g,gBoite,fer,.02,.5,.02,1.9,3,1.9);piece(g,gBoule,lueurMat(0xffc860),.08,.12,.08,1.9,2.68,1.9);
  g.position.set(MARCHAND.x,0,MARCHAND.z);g.rotation.y=.8;scene.add(g)}
-let salut=0,presDeGaspard=false;
-function animerMarchand(dt){
-  const t=performance.now()/1000,dx=J.x-gaspard.position.x,dz=J.z-gaspard.position.z,d=Math.hypot(dx,dz);
-  const pres=d<7&&!auMenu;
-  if(pres&&!presDeGaspard){salut=2.4;saluer("gaspard","Salut, chasseur ! Montre-moi ton butin.")}
+let presDeGaspard=false;
+function animerMarchand(){
+  const d=Math.hypot(J.x-gaspard.position.x,J.z-gaspard.position.z),pres=d<7&&!auMenu;
+  if(pres&&!presDeGaspard)saluer("gaspard","Salut, chasseur ! Montre-moi ton butin.");
   presDeGaspard=d<(presDeGaspard?9:7)&&!auMenu;
-  /* il respire et suit le chasseur du regard */
-  buste.scale.z=1+Math.sin(t*2)*.012;buste.rotation.z=Math.sin(t*.7)*.012;
-  let a=Math.atan2(dx,dz)-gaspard.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));
-  const vise=d<10?Math.max(-1,Math.min(1,a)):Math.sin(t*.35)*.5;
-  tete.rotation.y+=(vise-tete.rotation.y)*Math.min(1,dt*4);
-  salut=Math.max(0,salut-dt);const lever=Math.min(1,salut*2,(2.4-salut)*3);
-  brasSalut.rotation.z=salut>0?lever*1.7:0;brasSalut.userData.avant.rotation.z=salut>0?lever*(.7+Math.sin(t*11)*.45):0;
-  brasSalut.userData.avant.rotation.x=salut>0?-lever*1.1:0;
+  /* mission remplie : Gaspard paie dès qu'on s'approche */
+  if(d<5.5&&!auMenu&&!enPause&&!presentation&&s.mission&&s.mission.n>=MISSION_BUT)missionRendue();
 }
 
 function ajouter(type,x,z,t=TYPES[type]){
@@ -2500,7 +2471,7 @@ function gagnerXp(n){
 }
 function tuer(m){
   if(!monstres.includes(m))return;
-  chroniques.victoire(m);
+  chroniques.victoire(m);missionVictoire();
   const n=m.boss?0:m.t.xp>=28?2:1;
   for(let i=0;i<n;i++)lacherButin(tirage(),m.x+hasard(-.6,.6),m.z+hasard(-.6,.6));
   const gain=Math.round((m.boss?m.t.xp*(1+s.ici*2):m.t.xp*(1+s.ici*1.2))*difficulte().xp);
@@ -2774,16 +2745,28 @@ function jouerClip(cle,volume){
   if(!gVoix){gVoix=ac.createGain();gVoix.connect(ac.destination)}
   return decoder(cle).then(t=>{if(!t)return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=t;g.gain.value=volume;s.connect(g).connect(gVoix);s.start();return s});
 }
-function taire(){voixJeton++;if(voixSource){try{voixSource.stop()}catch(e){}voixSource=null}}
+/* qui parle, depuis quand : la bouche du dessin suit le son (ou le texte, si les voix sont coupées) */
+let voixActive=null;
+function parleDepuis(pnj){
+  if(!voixActive||voixActive.pnj!==pnj)return -1;
+  const a=(performance.now()-voixActive.t0)/1000;
+  return a<(voixActive.vol?voixActive.vol.length*.04:voixActive.duree)+.3?a:-1;
+}
+function bouche(pnj){
+  const a=parleDepuis(pnj);if(a<0)return 0;
+  if(voixActive.vol)return voixActive.vol[a/.04|0]||0;
+  return a<voixActive.duree?.35+Math.sin(a*17)*.3+Math.sin(a*11)*.2:0;
+}
+function taire(){voixActive=null;voixJeton++;if(voixSource){try{voixSource.stop()}catch(e){}voixSource=null}}
 function parlerVoix(texte,pnj){
   taire();
+  const t=String(texte).replace(/^(?:Gaspard|Brunhild|Mireille|Marcel) : « (.*) »$/,"$1"),voix=voixActive={pnj,t0:performance.now(),duree:Math.min(9,.3+t.length*.062),vol:null};
   if(!ac||!R.voix||muet||!R.general)return;
-  const t=String(texte).replace(/^(?:Gaspard|Brunhild|Mireille|Marcel) : « (.*) »$/,"$1");
   let cle=pnj+"|"+t;
   if(!REPLIQUES[cle]){const l=Object.keys(REPLIQUES).filter(k=>k.startsWith(pnj+"|~"));cle=l[Math.random()*l.length|0]}
   if(!cle)return;
   const jeton=voixJeton;
-  jouerClip(cle,Math.min(1.5,R.general*1.25)).then(s=>{if(!s)return;if(jeton!==voixJeton){s.stop();return}voixSource=s});
+  jouerClip(cle,Math.min(1.5,R.general*1.25)).then(s=>{if(!s)return;if(jeton!==voixJeton){s.stop();return}voixSource=s;voix.t0=performance.now();mesurer(cle).then(v=>voix.vol=v)});
 }
 addEventListener("pagehide",taire);
 
@@ -2792,7 +2775,7 @@ let parole=null;
 const paroleEl=document.createElement("div");paroleEl.id="parole";paroleEl.hidden=true;$("jeu").appendChild(paroleEl);
 function saluer(pnj,texte){
   const t=texte.replace(/^[^«]*« (.*) »$/,"$1");
-  parole={pnj,dedans};
+  parole={pnj,dedans};signes[pnj]=performance.now()+1800;
   paroleEl.innerHTML=`<b>${PNJ[pnj].nom}</b><p>${t}</p><small>${MOBILE?"Touche « Parler »":"T pour parler"}</small>`;
   parlerVoix(t,pnj);
 }
@@ -2805,7 +2788,7 @@ function placerParole(){
   if(enPause||auMenu||intro){paroleEl.hidden=true;return}
   let cible=o,c=cam;
   if(dedans){cible=salles[dedans].perso;c=salles[dedans].cam}
-  posParole.set(cible.position.x,cible.position.y+2.45,cible.position.z);
+  posParole.set(cible.position.x,cible.position.y+2.5,cible.position.z);
   c.updateMatrixWorld();posParole.project(c);
   /* si on lui tourne le dos, la bulle reste au bord de l'écran, de son côté */
   if(posParole.z>1)posParole.set(posParole.x>0?-9:9,0,0);
@@ -3237,7 +3220,7 @@ function aide(){
   <p><b>Invocations :</b> achète des éclats chez le marchand, puis ouvre-les dans ton sac (menu Invocations), un par un ou par dix. La créature te suit et combat avec toi ; si elle tombe, elle revient un peu après. Choisis-la dans Invocations. Un doublon la rend plus forte, jusqu'à 5 étoiles. Elle monte jusqu'au niveau 50 en combattant avec toi, ou à l'entraînement.</p>
   <p><b>Le village :</b> à l'armurerie de Mireille, douze armures différentes chaque jour (il en existe 224). À la forge de Brunhild, répare une armure cassée et monte chaque pièce jusqu'au niveau 10. Entre par la porte, et parle aux habitants en leur écrivant ${MOBILE?"(bouton Parler)":"(touche T)"}.</p>
   ${MOBILE?"<p><b>Au doigt :</b> la manette à gauche pour bouger (pousse à fond pour courir), glisse sur l'écran ou sur le bouton Tirer pour regarder. Boutons : Tirer, Sauter, Viser et Recharger. Touche la minicarte pour la grande carte, Pause pour le profil et les réglages. Pour le marchand, approche-toi de Gaspard et touche Marchand.</p>":`<p><b>Clavier et souris :</b> ${["avant","gauche","arriere","droite"].map(t).join(" ")} pour bouger, souris pour regarder, clic gauche pour tirer, ${t("courir")} pour courir, ${t("sauter")} pour sauter, clic droit pour viser, ${t("recharger")} pour recharger, ${t("carte")} pour la carte, ${t("marchand")} pour le marchand, ${t("perso")} pour ton personnage, ${t("menu")} pour les réglages.</p>`}
-  <nav>${bouton("principal","Retour",false,"principal-btn")}${bouton("intro","Revoir l'intro")}</nav>`);
+  <nav>${bouton("principal","Retour",false,"principal-btn")}${bouton("intro","Revoir l'intro")}${s.arrive?bouton("arrivee","Revoir l'arrivée"):""}</nav>`);
 }
 function pause(){
   ouvrir(`<h2>Pause</h2>${bouton("fermer","Reprendre",false,"go")}${bouton("profil","Profil et inventaire")}${bouton("journal:pause","Journal de chasse")}${bouton("carte","Carte")}${bouton("collection","Invocations")}${bouton("grimoire","Grimoire")}${bouton("soc:ouvrir",texteAmis())}${bouton("reglages","Réglages")}${bouton("principal","Menu principal")}`);
@@ -3266,13 +3249,14 @@ contenu.addEventListener("click",e=>{
   if(a==="discord"){pageDiscord();return}
   if(a==="pres"){suitePresentation(v==="passer");return}
   if(a==="intro"){ouvrirIntro();return}
+  if(a==="arrivee"){ouvrirArrivee(true);return}
   if(a==="twitch"){pageTwitch();return}
   if(a==="copierTwitch"){copierDiscord(b,TWITCH);return}
   if(a==="copierDiscord"){copierDiscord(b);return}
-  if(a==="jouer"){initAudio();if(!s.nom){demanderNom("jouer");return}fermer()}
+  if(a==="jouer"){initAudio();if(!s.nom){demanderNom("jouer");return}partir()}
   else if(a==="nom"){
     s.nom=$("champNom").value.trim().slice(0,16)||"Chasseur";$("champNom").blur();sauver();
-    if(v==="jouer")fermer();else if(v==="menu")accueil();else personnage();return}
+    if(v==="jouer")partir();else if(v==="menu")accueil();else personnage();return}
   else if(a==="renommer"){demanderNom("profil");return}
   else if(a==="grimoire"){initAudio();livre.retour=auMenu?"menu":"pause";grimoire();return}
   else if(a==="g"){tournerPage(+v);return}
@@ -4855,25 +4839,6 @@ for(const id in LIEUX){
   const h=halo(new THREE.Color(L.couleur).getHex(),.55,true);h.position.set(L.porte.x+cz*1.45+sx*.2,2.15,L.porte.z-sx*1.45+cz*.2);scene.add(h);
 }
 
-/* une personne : bottes, tunique, tablier, visage, cheveux */
-function personne(o){
-  const g=new THREE.Group(),peau=mat(o.peau),habit=mat(o.habit),tablier=mat(o.tablier),poil=mat(o.cheveux),noir=mat(0x2a1c10),blanc=mat(0xf4efe6),botte=mat(0x3a2618);
-  const p=(parent,geo,m,sx,sy,sz,x,y,z,rx=0,ry=0,rz=0)=>{const q=piece(parent,geo,m,sx,sy,sz,x,y,z);q.rotation.set(rx,ry,rz);return q};
-  for(const x of[-.14,.14]){p(g,gMembre,botte,.12,.85,.12,x,.88,0);p(g,gBoule,botte,.13,.09,.2,x,.08,.05)}
-  const buste=new THREE.Group();g.add(buste);
-  p(buste,gBoule,habit,.34,.46,.24,0,1.24,0);p(buste,gCyl,habit,.3,.3,.21,0,.92,0);p(buste,gBoite,tablier,.34,.6,.03,0,.98,.215);p(buste,gCyl,noir,.315,.07,.225,0,1.06,0);
-  const bras=new THREE.Group();bras.position.set(.36,1.52,0);buste.add(bras);
-  for(const x of[-1,1]){const parent=x>0?bras:buste,ox=x>0?.36:0,oy=x>0?1.52:0;p(parent,gMembre,habit,.11,.34,.11,x*.36-ox,1.52-oy,0,0,0,x*.35);p(parent,gMembre,peau,.085,.36,.085,x*.48-ox,1.2-oy,.04,-1,0,-x*.15);p(parent,gBoule,peau,.09,.08,.1,x*.44-ox,1.02-oy,.36)}
-  const tete=new THREE.Group();tete.position.set(0,1.8,0);buste.add(tete);
-  p(tete,gCyl,peau,.1,.14,.1,0,-.06,0);p(tete,gBoule,peau,.21,.24,.21,0,.17,0);
-  for(const x of[-1,1]){p(tete,gBoule,blanc,.045,.032,.022,x*.075,.21,.195);p(tete,gBoule,noir,.022,.024,.012,x*.075,.21,.216);p(tete,gBoite,poil,.085,.022,.025,x*.08,.27,.2,0,0,-x*.1);p(tete,gBoule,peau,.04,.065,.035,x*.21,.17,0)}
-  p(tete,gBoule,peau,.04,.05,.05,0,.14,.21);p(tete,gBoite,mat(0x8a3a32),.09,.018,.02,0,.06,.198);
-  p(tete,gBoule,poil,.235,.17,.235,0,.3,-.04);p(tete,gBoule,poil,.23,.22,.16,0,.18,-.11);
-  if(o.tresse)for(let i=0;i<6;i++)p(tete,gBoule,poil,.085-i*.007,.09,.085-i*.007,.2+i*.012,.04-i*.12,-.02+i*.022);
-  if(o.chignon){p(tete,gBoule,poil,.13,.13,.13,0,.46,-.1);p(tete,gCyl,mat(o.tablier),.015,.34,.015,0,.48,-.1,0,0,1.2)}
-  g.userData={tete,buste,bras};return g;
-}
-
 /* --- l'intérieur : une petite salle à part, avec son comptoir et son personnage --- */
 const salles={};let dedans=null,pieds={x:0,z:2.6},dehorsAvant=null;
 function fabriquerSalle(id){
@@ -4907,8 +4872,8 @@ function fabriquerSalle(id){
   /* sur les mannequins : des armures de la boutique du jour */
   const manne=feu?[]:[[-3.4,-1.3,.5],[3.4,-1.3,-.5],[-3.6,1.4,1.4],[3.6,1.4,-1.4]];
   const mannequins=manne.map(([x,z,ry])=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;sc.add(g);return g});
-  const perso=personne(feu?{peau:0xc08a62,habit:0x5a3428,tablier:0x6a4a30,cheveux:0xb8451c,tresse:1}:{peau:0xe0b48c,habit:0x2f5a78,tablier:0xe8dcc0,cheveux:0x6a6a74,chignon:1});
-  perso.position.set(0,0,-2.55);perso.scale.setScalar(1.05);sc.add(perso);
+  const perso=feu?habitant("brunhild","repos",{d:"marteau"}):habitant("mireille","hanches");
+  perso.position.set(0,0,-2.55);perso.scale.setScalar(1.14);sc.add(perso);
   const etageres=new THREE.Group();sc.add(etageres);
   const S={sc,cam:new THREE.PerspectiveCamera(62,1,.1,40),perso,anim,mannequins,etageres,jour:0};salles[id]=S;return S;
 }
@@ -4953,8 +4918,7 @@ function dessinerDedans(dt){
   if(S.cam.aspect!==a){S.cam.aspect=a;S.cam.updateProjectionMatrix()}
   S.cam.position.set(pieds.x,1.65,pieds.z);const ct=Math.cos(J.pitch);
   S.cam.lookAt(pieds.x+Math.sin(J.yaw)*ct,1.65+Math.sin(J.pitch),pieds.z+Math.cos(J.yaw)*ct);
-  const u=S.perso.userData,regard=Math.max(-.8,Math.min(.8,Math.atan2(pieds.x,pieds.z+2.55)));
-  u.tete.rotation.y+=(regard-u.tete.rotation.y)*.1;u.buste.scale.z=1+Math.sin(t*2)*.015;
+  dessinerHabitant(S.perso,S.cam);
   S.anim.forEach((h,i)=>{const p=(t*1.4+i/S.anim.length)%1;h.position.y=1.15+p*.75;h.scale.setScalar(.55*(1-p)+.1)});
   rendu.render(S.sc,S.cam);
 }
@@ -5106,7 +5070,7 @@ function presenter(pnj,suite){
   if(presentation)return;
   ouvrir(`<div class="bulle-pres"><strong>${PNJ[pnj].nom}<small>${PNJ[pnj].metier}</small></strong><p id="presTexte" aria-live="polite"></p><footer><span id="presPoints"></span>${bouton("pres:passer","Passer")}${bouton("pres:suite","Suivant",false,"go")}</footer></div>`);
   contenu.className="rencontre";panneau.classList.add("rencontre");$("jeu").classList.add("presente");
-  presentation={pnj,suite,n:0,t:0,avant:{x:J.x,z:J.z,yaw:J.yaw,pitch:J.pitch,pieds:{...pieds}}};
+  presentation={pnj,suite,n:0,avant:{x:J.x,z:J.z,yaw:J.yaw,pitch:J.pitch,pieds:{...pieds}}};
   /* on se place face à lui */
   if(dedans){pieds={x:0,z:.3};J.yaw=Math.PI;J.pitch=-.17}
   else{
@@ -5119,7 +5083,8 @@ function presenter(pnj,suite){
 /* le texte s'écrit lettre par lettre, et le personnage le dit */
 function bulle(){
   const P=presentation,texte=PRESENTATIONS[P.pnj][P.n],total=PRESENTATIONS[P.pnj].length;
-  P.t=0;let i=0;clearInterval(frappe);
+  if(!P.n)signes[P.pnj]=performance.now()+1800;
+  let i=0;clearInterval(frappe);
   frappe=setInterval(()=>{const z=$("presTexte");if(!z){clearInterval(frappe);return}z.textContent=texte.slice(0,i+=2);if(i>=texte.length)clearInterval(frappe)},30);
   $("presPoints").textContent=Array.from({length:total},(_,k)=>k===P.n?"●":"○").join("");
   contenu.querySelector('[data-a="pres:suite"]').textContent=P.n===total-1?"C'est parti !":"Suivant";
@@ -5135,16 +5100,6 @@ function suitePresentation(passer){
   const P=presentation;if(!P)return;
   if(!passer&&++P.n<PRESENTATIONS[P.pnj].length){bulle();return}
   (s.vus||(s.vus={}))[P.pnj]=1;sauver();fermer();P.suite();
-}
-/* il fait signe et se balance en parlant */
-function animerPresentation(dt){
-  const P=presentation;P.t+=dt;
-  const signe=2.2+Math.sin(P.t*9)*.35,lever=Math.min(1,P.t*3)*(P.t<2.4?1:Math.max(0,1-(P.t-2.4)*3));
-  if(P.pnj==="gaspard"){if(salut<=0&&P.t<.1)salut=2.4;animerMarchand(dt)}
-  else{
-    const g=P.pnj==="marcel"?marcel:salles[dedans].perso,u=g.userData;
-    u.bras.rotation.z=lever*signe;u.tete.rotation.x=Math.sin(P.t*7)*.06*(P.t<4?1:0);u.tete.rotation.y*=.85;
-  }
 }
 function parler(pnj){presenter(pnj,()=>discuter(pnj))}
 function discuter(pnj){interlocuteur=pnj;memoire="";if(!fils[pnj])fils[pnj]=[{q:"",r:PNJ[pnj].accueil,actions:[]}];vueDialogue();parlerVoix(fils[pnj][fils[pnj].length-1].r,pnj);if(!MOBILE)$("champDial").focus()}
@@ -5175,16 +5130,13 @@ function dialogue(a,v){
 }
 
 /* Marcel, le vieux chasseur, se repose près du puits */
-const marcel=personne({peau:0xc99274,habit:0x4a5a3a,tablier:0x5a4632,cheveux:0xd8d8d0});
+const marcel=habitant("marcel","croises");
 marcel.position.set(5.9,0,7.6);marcel.rotation.y=Math.atan2(-5.9,-7.6);scene.add(marcel);bloquer(5.9,7.6,.6);
 const presMarcel=()=>Math.hypot(J.x-5.9,J.z-7.6)<4.5;
 let marcelVu=false;
 function animerVillageois(){
-  const pres=presMarcel()&&!auMenu,t=performance.now()/1000,u=marcel.userData;
+  const pres=presMarcel()&&!auMenu;
   if(pres&&!marcelVu){saluer("marcel",PNJ.marcel.salut)}marcelVu=pres||marcelVu&&Math.hypot(J.x-5.9,J.z-7.6)<12;
-  u.buste.scale.z=1+Math.sin(t*1.8)*.015;
-  let a=Math.atan2(J.x-5.9,J.z-7.6)-marcel.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));
-  u.tete.rotation.y+=((pres?Math.max(-1,Math.min(1,a)):Math.sin(t*.4)*.3)-u.tete.rotation.y)*.08;
 }
 
 /* ---------- L'histoire du début : une cinématique jouée en direct dans le jeu ----------
@@ -5237,12 +5189,26 @@ const HISTOIRE=[
  {decor:"depart",zone:0,musique:"menu",avant:1.4,apres:2.5,repliques:[
   ["marcel","Debout, chasseur. C'est à toi, maintenant."]]}
 ];
-const NOMS_HISTOIRE={narrateur:"",gaspard:"Gaspard",marcel:"Marcel",brunhild:"Brunhild",mireille:"Mireille"};
+/* le premier « Jouer » après l'histoire : le Passeur conduit le chasseur jusqu'au village */
+const ARRIVEE=[
+ {decor:"route",musique:"menu",avant:2.4,apres:.8,titre:"La dernière route",repliques:[
+  ["passeur","Réveille-toi. Nous arrivons bientôt."],
+  ["passeur","Personne ne prend cette route de son plein gré. Toi, si. C'est rare."]]},
+ {decor:"volant",musique:"menu",avant:.8,apres:1.6,repliques:[
+  ["passeur","Qui je suis ? Disons que je conduis ceux qui vont là où l'on ne revient pas toujours."],
+  ["passeur","Depuis la chute, la forêt a faim."],
+  ["passeur","Ne regarde pas dehors. Trop tard."]]},
+ {decor:"portes",musique:"menu",avant:2.6,apres:3,titre:"Le village",repliques:[
+  ["passeur","Voilà le village. Marcel veille près du puits, et Gaspard tient boutique."],
+  ["passeur","Ta première mission : abats trois de ces bêtes, puis va trouver Gaspard."],
+  ["passeur","On se reverra, chasseur. Je reviens toujours chercher quelqu'un."]]}
+];
+const NOMS_HISTOIRE={passeur:"Le Passeur",narrateur:"",gaspard:"Gaspard",marcel:"Marcel",brunhild:"Brunhild",mireille:"Mireille"};
 let intro=null;
 function ouvrirIntro(){
   if(intro)return;
   quitterPresentation();parole=null;initAudio();
-  intro={plan:-1,musique:"menu",el:document.createElement("div"),bruits:[]};
+  intro={liste:HISTOIRE,plan:-1,musique:"menu",el:document.createElement("div"),bruits:[]};
   intro.el.id="intro";$("jeu").appendChild(intro.el);$("jeu").classList.add("presente");panneau.hidden=true;
   intro.el.className="carte";
   intro.el.innerHTML=`<img src="${logoJeu}" alt="Hunter Evolution"><p>Monte le son</p><button type="button" class="go" data-i="voir">▶ Voir l'histoire</button><button type="button" class="passer" data-i="fin">Passer</button>`;
@@ -5258,7 +5224,7 @@ function commencerHistoire(){
   if(gMusique)gMusique.gain.value*=.4;
   const actuel=intro;
   /* les voix sont décodées avant de commencer, pour qu'elles tombent juste */
-  const attente=Promise.all(Object.keys(REPLIQUES).filter(k=>k.startsWith("bruit|")||HISTOIRE.some(P=>P.repliques.some(([q,t])=>k===q+"|"+t))).map(decoder));
+  const attente=Promise.all(Object.keys(REPLIQUES).filter(k=>k.startsWith("bruit|")||intro.liste.some(P=>P.repliques.some(([q,t])=>k===q+"|"+t))).map(decoder));
   Promise.race([attente,new Promise(ok=>setTimeout(ok,6000))]).then(()=>{if(intro===actuel)planSuivant()});
 }
 const dureeReplique=(q,t)=>(REPLIQUES[q+"|"+t]?REPLIQUES[q+"|"+t][0]:1.2+t.length*.062)+.45;
@@ -5286,9 +5252,10 @@ function preparerScene(P){
 }
 function planSuivant(){
   taire();
-  const P=HISTOIRE[++intro.plan];
+  const P=intro.liste[++intro.plan];
   $("iSac").hidden=true;$("iSac").classList.remove("visible");
   if(!P){
+    if(intro.arrivee){intro.plan--;finirIntro();return}
     intro.fini=true;intro.plan=HISTOIRE.length-1;
     intro.el.className="final";
     for(const o of [...intro.el.children])if(o!==intro.toile)o.remove();
@@ -5305,10 +5272,41 @@ function planSuivant(){
 function finirIntro(){
   if(!intro)return;
   taire();for(const b of intro.bruits){try{b.stop()}catch(e){}}intro.el.remove();
-  intro=null;
+  const{arrivee,revoir}=intro;intro=null;
   $("jeu").classList.remove("presente");
-  try{localStorage.setItem(CLE_INTRO,"1")}catch(e){}
-  reglerVolumes();taille();appliquerZone();peupler();accueil();
+  if(!arrivee)try{localStorage.setItem(CLE_INTRO,"1")}catch(e){}
+  reglerVolumes();taille();appliquerZone();peupler();
+  if(!arrivee||revoir){accueil();return}
+  /* la voiture est repartie : le chasseur est à l'entrée du village, avec sa première mission */
+  s.arrive=1;s.mission={n:0};sauver();
+  J.x=0;J.z=14;J.yaw=Math.PI;J.pitch=-.05;J.y=sol(J.x,J.z);marcelVu=false;
+  fermer();majMission();dire("Première mission : abats 3 monstres",4);
+}
+/* le premier « Jouer » : le Passeur conduit le chasseur au village */
+function ouvrirArrivee(revoir){
+  if(intro)return;
+  quitterPresentation();parole=null;initAudio();
+  intro={liste:ARRIVEE,arrivee:true,revoir,plan:-1,musique:"menu",el:document.createElement("div"),bruits:[]};
+  intro.el.id="intro";$("jeu").appendChild(intro.el);$("jeu").classList.add("presente");panneau.hidden=true;
+  intro.el.onclick=e=>{if(e.target.closest("[data-i=fin]"))finirIntro()};
+  commencerHistoire();
+}
+const partir=()=>{if(s.arrive||test)fermer();else ouvrirArrivee()};
+
+/* ---------- La première mission ---------- */
+const MISSION_BUT=3,MISSION_PRIME=150;
+function majMission(){
+  const m=s.mission,e=$("mission");e.hidden=!m;
+  if(m)e.textContent=m.n<MISSION_BUT?`Mission : abats des monstres ${m.n}/${MISSION_BUT}`:"Mission : va voir Gaspard";
+}
+function missionVictoire(){
+  const m=s.mission;if(!m||m.n>=MISSION_BUT)return;
+  if(++m.n===MISSION_BUT){dire("Mission accomplie ! Va voir Gaspard au village",4);son("niveau",.3,{varie:0})}
+  majMission();sauver();
+}
+function missionRendue(){
+  s.mission=null;s.argent+=MISSION_PRIME;sauver();majMission();son("vente",.3);
+  saluer("gaspard",`Trois bêtes, déjà ? Voilà ${argent(MISSION_PRIME)}, tu les as bien gagnés.`);
 }
 /* une image du dessin animé */
 function dessinerIntro(){
@@ -5316,7 +5314,7 @@ function dessinerIntro(){
   let S=intro.S;
   if(!intro.fini){
     S.t+=dt;
-    if(S.t>=S.fin){planSuivant();S=intro.S}
+    if(S.t>=S.fin){planSuivant();if(!intro)return;S=intro.S}
   }else S.t+=dt;
   const P=S.P;
   if(!intro.fini){
@@ -5345,7 +5343,7 @@ function dessinerIntro(){
   if($("iNoir")){const reste=S.fin-S.t;$("iNoir").style.opacity=intro.fini?0:Math.max(0,1-S.t/.6,1-reste/.4)}
 }
 /* pendant l'intro, le clavier ne sert qu'à passer */
-addEventListener("keydown",e=>{if(!intro)return;e.preventDefault();e.stopImmediatePropagation();if(e.code==="Escape"){initAudio();finirIntro()}},true);
+addEventListener("keydown",e=>{if(!intro)return;e.preventDefault();e.stopImmediatePropagation();if(e.code==="Escape"){initAudio();dernierEchap=performance.now();finirIntro()}},true);
 
 /* ---------- La page Discord ---------- */
 const DISCORD="https://discord.gg/TwdHukkYmN",QR_DISCORD="33|M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM10 2h1v1h-1zM13 2h1v1h-1zM14 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM19 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM27 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM14 3h1v1h-1zM16 3h1v1h-1zM17 3h1v1h-1zM19 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM30 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM28 4h1v1h-1zM30 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM27 5h1v1h-1zM28 5h1v1h-1zM30 5h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM11 6h1v1h-1zM13 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM13 7h1v1h-1zM16 7h1v1h-1zM20 7h1v1h-1zM21 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM30 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM27 10h1v1h-1zM29 10h1v1h-1zM30 10h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1zM10 11h1v1h-1zM12 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM20 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM25 11h1v1h-1zM26 11h1v1h-1zM30 11h1v1h-1zM2 12h1v1h-1zM5 12h1v1h-1zM8 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM26 12h1v1h-1zM28 12h1v1h-1zM29 12h1v1h-1zM5 13h1v1h-1zM6 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM20 13h1v1h-1zM21 13h1v1h-1zM22 13h1v1h-1zM23 13h1v1h-1zM30 13h1v1h-1zM2 14h1v1h-1zM5 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM22 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1zM23 15h1v1h-1zM24 15h1v1h-1zM28 15h1v1h-1zM29 15h1v1h-1zM30 15h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM5 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM16 16h1v1h-1zM19 16h1v1h-1zM21 16h1v1h-1zM22 16h1v1h-1zM24 16h1v1h-1zM25 16h1v1h-1zM26 16h1v1h-1zM28 16h1v1h-1zM29 16h1v1h-1zM30 16h1v1h-1zM5 17h1v1h-1zM9 17h1v1h-1zM10 17h1v1h-1zM11 17h1v1h-1zM14 17h1v1h-1zM15 17h1v1h-1zM17 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM29 17h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM14 18h1v1h-1zM19 18h1v1h-1zM20 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM23 18h1v1h-1zM26 18h1v1h-1zM27 18h1v1h-1zM29 18h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM10 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM29 19h1v1h-1zM2 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM20 20h1v1h-1zM22 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM28 20h1v1h-1zM4 21h1v1h-1zM5 21h1v1h-1zM7 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM28 21h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM15 22h1v1h-1zM17 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM22 22h1v1h-1zM23 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM26 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM10 23h1v1h-1zM12 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM22 23h1v1h-1zM26 23h1v1h-1zM27 23h1v1h-1zM28 23h1v1h-1zM29 23h1v1h-1zM30 23h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM18 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM24 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM29 24h1v1h-1zM2 25h1v1h-1zM8 25h1v1h-1zM10 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM18 25h1v1h-1zM20 25h1v1h-1zM22 25h1v1h-1zM26 25h1v1h-1zM27 25h1v1h-1zM29 25h1v1h-1zM30 25h1v1h-1zM2 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM12 26h1v1h-1zM13 26h1v1h-1zM14 26h1v1h-1zM16 26h1v1h-1zM17 26h1v1h-1zM22 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h1v1h-1zM2 27h1v1h-1zM4 27h1v1h-1zM5 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM10 27h1v1h-1zM11 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM18 27h1v1h-1zM21 27h1v1h-1zM25 27h1v1h-1zM26 27h1v1h-1zM27 27h1v1h-1zM29 27h1v1h-1zM2 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM17 28h1v1h-1zM18 28h1v1h-1zM19 28h1v1h-1zM20 28h1v1h-1zM25 28h1v1h-1zM28 28h1v1h-1zM30 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM11 29h1v1h-1zM14 29h1v1h-1zM15 29h1v1h-1zM16 29h1v1h-1zM18 29h1v1h-1zM20 29h1v1h-1zM22 29h1v1h-1zM24 29h1v1h-1zM26 29h1v1h-1zM27 29h1v1h-1zM29 29h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM5 30h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM12 30h1v1h-1zM17 30h1v1h-1zM19 30h1v1h-1zM21 30h1v1h-1zM22 30h1v1h-1zM24 30h1v1h-1zM29 30h1v1h-1z";
@@ -5896,7 +5894,7 @@ function dessiner(dt){
   arsenal.rotation.set(recul*.6+pose*.22,.075+pose*.35,-pose*.5);
   animerArme();
   viser(dt);
-  arsenal.visible=!auMenu&&!(J.lunette);animerMarchand(dt);animerVillageois();
+  arsenal.visible=!auMenu&&!(J.lunette);animerMarchand();animerVillageois();
   const choixZone=contenu.className==="zones";
   ambiance(auMenu&&!choixZone);tomberNeige(dt||(auMenu?.016:0));
   if(auMenu&&choixZone){cam.position.set(Math.sin(angleMenu)*12,3.6,Math.cos(angleMenu)*12);cam.lookAt(-Math.sin(angleMenu)*12,1.2,-Math.cos(angleMenu)*12)}
@@ -5916,11 +5914,13 @@ function dessiner(dt){
   for(let i=particules.length-1;i>=0;i--){const p=particules[i];p.t-=dt;p.vy-=9*dt;p.s.position.x+=p.vx*dt;p.s.position.y+=p.vy*dt;p.s.position.z+=p.vz*dt;if(p.t<=0){scene.remove(p.s);p.s.material.dispose();particules.splice(i,1)}}
   for(let i=cadavres.length-1;i>=0;i--){const c=cadavres[i];animerMort(c,dt);if(c.t>6.5){scene.remove(c.g);cadavres.splice(i,1)}}
   for(let i=traces.length-1;i>=0;i--){const t=traces[i];t.t-=dt;if(t.t<=0){scene.remove(t.m);traces.splice(i,1)}}
+  dessinerHabitant(gaspard,cam);dessinerHabitant(marcel,cam);
   const vis=$("viseur");
   const a=arme();vis.classList.toggle("cible",!!cibleVisee(a.portee));
   rendu.render(scene,cam);
   const majInfos=dt===0||performance.now()-dernierHud>100;
   if(majInfos){dernierHud=performance.now();
+  majMission();
   $("hNom").textContent=nomJoueur();$("hNiv").textContent=s.niv;$("hVie").textContent=nombre(Math.max(0,J.vie))+"/"+nombre(vieMax());
   $("bVie").style.width=Math.max(0,J.vie/vieMax()*100)+"%";
   const plein=s.niv>=niveauMax();
@@ -5944,13 +5944,12 @@ function boucle(t){
   placerParole();
   if(dedans){
     if(auMenu||J.vie<=0)sortir();
-    else{if(!enPause)majDedans(dt);if(presentation)animerPresentation(dt);boutonsLieu();if(!enPause||presentation||t-dernierDessin>250){dessinerDedans(dt);dernierDessin=t}requestAnimationFrame(boucle);return}
+    else{if(!enPause)majDedans(dt);boutonsLieu();if(!enPause||presentation||t-dernierDessin>(voixActive?40:250)){dessinerDedans(dt);dernierDessin=t}requestAnimationFrame(boucle);return}
   }
   if(!enPause){maj(dt);surveiller(ecart)}
-  if(presentation)animerPresentation(dt);
   const anime=auMenu&&(contenu.className==="accueil"||contenu.className==="zones"||FOND_LANCEUR)&&!matchMedia("(prefers-reduced-motion:reduce)").matches;
   if(anime)angleMenu+=dt*.08;
-  if(!enPause||anime||presentation||t-dernierDessin>250){dessiner(enPause?0:dt);dernierDessin=t}
+  if(!enPause||anime||presentation||t-dernierDessin>(voixActive&&parleDepuis(voixActive.pnj)>=0?40:250)){dessiner(enPause?0:dt);dernierDessin=t}
   requestAnimationFrame(boucle);
 }
 </script>

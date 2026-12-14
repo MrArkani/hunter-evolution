@@ -16,7 +16,7 @@ jeu = (ici.parent / "jeu-source.html").read_text(encoding="utf-8")
 
 # personnage : (extrait de référence, expression, fidélité au débit)
 DISTRIBUTION = {"narrateur": ("narrateur", .5, .45), "gaspard": ("gaspard", .65, .4), "marcel": ("marcel", .55, .4),
-                "brunhild": ("brunhild", .65, .4), "mireille": ("mireille", .6, .4)}
+                "brunhild": ("brunhild", .65, .4), "mireille": ("mireille", .6, .4), "passeur": ("passeur", .45, .35)}
 
 def morceau(debut, fin):
     i = jeu.index(debut)
@@ -53,8 +53,9 @@ for qui, r in {"gaspard": ["Alors, voyons ça.", "Ah, bonne question !", "Attend
 chron = (ici.parent / "chroniques.js").read_text(encoding="utf-8")
 dit("gaspard", json.loads(re.search(r'parlerVoix\(("(?:[^"\\]|\\.)*"),"gaspard"\)', chron).group(1)))
 # l'histoire du début
-for qui, texte in re.findall(r'\["(narrateur|gaspard|marcel|brunhild|mireille)","((?:[^"\\]|\\.)*)"', morceau("const HISTOIRE=[", "\n];")):
-    dit(qui, texte)
+for liste in ("const HISTOIRE=[", "const ARRIVEE=["):
+    for qui, texte in re.findall(r'\["(narrateur|gaspard|marcel|brunhild|mireille|passeur)","((?:[^"\\]|\\.)*)"', morceau(liste, "\n];")):
+        dit(qui, texte)
 
 torch.set_num_threads(2)
 _charger = torch.load
@@ -109,6 +110,9 @@ def note(fichier, texte):
     return difflib.SequenceMatcher(None, simple(texte), simple(st.result.text)).ratio()
 
 scores = []
+# le Passeur : la voix descendue de deux tons, avec un soupçon d'écho
+GRAVE = "aresample=24000,asetrate=21400,aresample=24000,atempo=1.1215,aecho=0.8:0.75:55:0.22"
+
 def enregistrer(qui, texte, tmp):
     ref, expression, fidelite = DISTRIBUTION[qui]
     dire = texte.replace("«", "").replace("»", "").replace("PAR-DESSOUS", "par-dessous")
@@ -121,7 +125,7 @@ def enregistrer(qui, texte, tmp):
         a = parler(dire, language_id="fr", audio_prompt_path=str(ici / "references" / (ref + ".wav")),
                    exaggeration=min(.9, expression + (.2 if crie else 0) - essai * .05), cfg_weight=fidelite)
         sf.write(brut, a, tts.sr)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", brut, "-af", coupe + ",loudnorm=I=-18:TP=-2", "-ac", "1", "-ar", "24000", "-b:a", "40k", mp3], check=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", brut, "-af", coupe + ("," + GRAVE if qui == "passeur" else "") + ",loudnorm=I=-18:TP=-2", "-ac", "1", "-ar", "24000", "-b:a", "40k", mp3], check=True)
         duree = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mp3]))
         juste = note(mp3, texte)
         # une prise qui dure bien plus que le texte contient des sons parasites

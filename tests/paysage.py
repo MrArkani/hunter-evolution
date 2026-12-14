@@ -56,6 +56,8 @@ with sync_playwright() as pw:
     assert clavier.locator("output").text_content()=="Hunter2"
     assert page.evaluate("localStorage.getItem('hunter-clavier-theme')")=="Rubis"
     touche("Valider")
+    # nouveau joueur : la scène de la voiture démarre, on la passe
+    f.locator('#intro [data-i="fin"]').tap()
     page.wait_for_timeout(350)  # délai de reprise de la caméra après fermeture du panneau
     assert f.evaluate("!enPause && s.nom==='Hunter2' && JSON.parse(localStorage.getItem(CLE)).nom===s.nom")
     assert f.evaluate("""$('stick').getBoundingClientRect().left>=47 && $('feu').getBoundingClientRect().right<=810""")

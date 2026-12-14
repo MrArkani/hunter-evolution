@@ -34,3 +34,9 @@ grillon = np.sin(2 * np.pi * 4300 * t) * (np.sin(2 * np.pi * 27 * t) > .3) * ((t
 autre = np.sin(2 * np.pi * 3900 * t) * (np.sin(2 * np.pi * 31 * t) > .3) * ((t * 1.3 + .4) % 1 < .25)
 x = .09 * grillon + .05 * autre + norme(grave(bruit(d), 300), .08)
 ecrire("nuit", x * np.minimum(1, t) * np.minimum(1, (d - t)))
+# le moteur de la vieille voiture du Passeur
+d = 12.0; t = temps(d)
+tour = 38 + 3 * np.sin(2 * np.pi * .23 * t)
+phase = 2 * np.pi * np.cumsum(tour) / R
+x = np.sin(phase) + .5 * np.sin(2 * phase + .7) + .3 * np.sin(3 * phase) + norme(grave(bruit(d), 160), .7) * (.6 + .4 * np.sin(phase))
+ecrire("moteur", norme(np.tanh(x), .5) * np.minimum(1, t) * np.minimum(1, (d - t)))

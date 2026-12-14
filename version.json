@@ -1,11 +1,11 @@
 {
-  "version": 60,
-  "taille": 18005834,
-  "sha256": "c4eb3043fd7e3f5d480fb5e4dc0d6573e9e96e7a7e1166c96ac4e284755cce26",
+  "version": 61,
+  "taille": 18306143,
+  "sha256": "6e621879cbc50059847badddf90c4ebe0d94ce615b7edd92504fb2cd24c826b5",
   "nouveautes": [
-    "Nouvelle introduction en dessin animé manga, avec des personnages qui marchent, courent, sautent et parlent",
-    "Toutes les voix refaites, en français et plus humaines",
-    "La bulle de salut de Marcel et des autres personnages ne disparaît plus quand tu te retournes"
+    "Nouveau : quand tu cliques sur Jouer, le Passeur, un mystérieux conducteur encapuchonné, t'emmène au village en voiture.",
+    "Première mission : abats 3 monstres puis va voir Gaspard pour toucher ta prime.",
+    "Gaspard, Marcel, Brunhild et Mireille sont maintenant les personnages du dessin animé, dans le jeu aussi."
   ],
   "lanceur": {
     "taille": 554315,

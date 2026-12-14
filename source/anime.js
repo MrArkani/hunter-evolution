@@ -30,6 +30,7 @@ const QUI={
   gaspard:{peau:"#f0b98f",peauO:"#d18f69",cheveux:"#8a7560",cheveuxO:"#66543f",habit:"#3f7a58",habitO:"#2a5640",bas:"#5a4030",botte:"#33231a",oeil:"#5b3a1e",large:1.28,haut:1},
   marcel:{peau:"#e3ad86",peauO:"#c08664",cheveux:"#e9e6da",cheveuxO:"#bdb8a8",habit:"#667a42",habitO:"#47572c",bas:"#453a2e",botte:"#2c2018",oeil:"#4a6a7a",large:1.06,haut:.97},
   brunhild:{peau:"#eeb48c",peauO:"#cd8862",cheveux:"#d5521f",cheveuxO:"#9d3512",habit:"#8a2f2a",habitO:"#5e1c1b",bas:"#4a3426",botte:"#2f2018",oeil:"#2f8a4a",large:1.04,haut:1.03},
+  passeur:{peau:"#d9d4c6",peauO:"#a8a294",cheveux:"#241c38",cheveuxO:"#140f22",habit:"#2a2140",habitO:"#171127",bas:"#171127",botte:"#0c0814",oeil:"#bfe8ff",large:1.02,haut:1.08},
   mireille:{peau:"#f7cbab",peauO:"#dc9f83",cheveux:"#b9b6cc",cheveuxO:"#8c88a6",habit:"#3a68a8",habitO:"#284a7c",bas:"#284a7c",botte:"#2a2230",oeil:"#6a48b0",large:.9,haut:.96}
 };
 /* angles des bras : 0 = le long du corps, positif = vers l'extérieur ; [épaule, coude] */
@@ -50,7 +51,9 @@ const POSES={
   tend:{g:[.7,-1.8],d:[1.15,.3]},
   brandit:{g:[2.55,.45],d:[2.55,.45]},
   lance:{g:[.7,.9],d:[1.55,-.1]},
-  court:{g:[.9,1.7],d:[.9,1.7]}
+  court:{g:[.9,1.7],d:[.9,1.7]},
+  salut:{g:[.14,.12],d:[2.25,.75]},
+  volant:{g:[.75,1.5],d:[.75,1.5]}
 };
 const EMO={
   calme:{sourcil:0,yeux:1,bouche:"sourire"},joie:{sourcil:.1,yeux:0,bouche:"rire"},surpris:{sourcil:.55,yeux:1.35,bouche:"o"},
@@ -74,7 +77,7 @@ function perso(nom,a){
   const br={};
   for(const c of["g","d"]){
     let s=P[c][0],co=P[c][1];
-    if(a.bouche>.02&&c==="d"){s+=Math.sin(T*7+ph)*.16;co+=Math.sin(T*9.5+ph)*.26}else{s+=souffle*.025}
+    if(a.pose==="salut"&&c==="d"){co+=Math.sin(T*11)*.45}else if(a.bouche>.02&&c==="d"){s+=Math.sin(T*7+ph)*.16;co+=Math.sin(T*9.5+ph)*.26}else{s+=souffle*.025}
     if(a.agite){s+=Math.sin(T*16+(c==="g"?0:2))*.3;co+=Math.cos(T*14+(c==="g"?1:0))*.35}
     if(a.pose==="court"){s+=Math.sin(cyc+(c==="g"?0:Math.PI))*.7}
     br[c]=[ressort(e,"s"+c,s,190,17),ressort(e,"c"+c,co,190,15)];
@@ -110,6 +113,11 @@ function perso(nom,a){
   poly("#f2c14e",[[-11,hy-18],[11,hy-18],[11,hy],[-11,hy]],3);
   if(nom==="mireille")forme(d.habit,()=>{g.moveTo(-40,hy);g.lineTo(40,hy);g.quadraticCurveTo(76+vent*.4,-80,86+vent,-34);g.quadraticCurveTo(0,-14,-86+vent,-34);g.quadraticCurveTo(-76+vent*.4,-80,-40,hy)});
   if(nom==="mireille")poly("#f2e6c8",[[-24,hy],[24,hy],[42+vent*.5,-42],[-42+vent*.5,-42]],4);
+  if(nom==="passeur"){ /* la grande robe en lambeaux */
+    forme(d.habit,()=>{g.moveTo(-42,hy-12);g.lineTo(42,hy-12);g.quadraticCurveTo(68+vent*.4,-90,84+vent,4);for(let i=5;i>=-5;i--)g.lineTo(i*16+vent*.6+Math.sin(T*4+i)*5,(i&1)?-24:6);g.quadraticCurveTo(-68+vent*.4,-90,-42,hy-12)});
+    courbe(-16,hy,-30+vent*.3,-90,-34+vent*.6,-20,5,d.habitO);courbe(20,hy,30+vent*.3,-90,40+vent*.6,-22,5,d.habitO);
+    ligne([[-44,hy-12],[44,hy-12]],11,"#6a5a3a");ligne([[20,hy-10],[26+vent*.2,hy+56]],6,"#6a5a3a");
+  }
   /* cou */
   membre([0,ey-8],[tour*3,ty+40],15,14,d.peau,d.peauO);
   /* bras */
@@ -138,6 +146,17 @@ function perso(nom,a){
 }
 function tetePerso(nom,d,E,tour,bouche,vent,e){
   const tx=tour*15,vieux=nom==="marcel";
+  if(nom==="passeur"){ /* rien qu'une capuche, l'ombre et deux lueurs */
+    forme(d.habit,()=>{g.moveTo(-72,40);g.bezierCurveTo(-92,-60,-40,-92,6+vent*.3,-118);g.bezierCurveTo(30,-86,92,-60,72,40);g.quadraticCurveTo(0,72,-72,40)});
+    forme("#07040e",()=>{g.moveTo(-50+tx,28);g.bezierCurveTo(-64+tx,-62,64+tx,-62,50+tx,28);g.quadraticCurveTo(tx,66,-50+tx,28)},5);
+    forme(d.peauO,()=>{g.moveTo(-23+tx,26);g.quadraticCurveTo(tx,30,23+tx,26);g.lineTo(13+tx,45+bouche*9);g.quadraticCurveTo(tx,52+bouche*11,-13+tx,45+bouche*9)},3);
+    if(bouche>.06)rond("#07040e",tx,37+bouche*4,11,2+bouche*9,0);else ligne([[-13+tx,37],[13+tx,37]],2.5);
+    for(const k of[-7,0,7])ligne([[tx+k,31],[tx+k,35]],2);
+    const vif=E.yeux<.5?.25:Math.max(.55,Math.min(1.3,E.yeux));
+    for(const s of[-1,1]){halo(s*20+tx,-6,46,"rgba(150,215,255,.85)",.8+Math.sin(T*3)*.2);forme("#eafaff",()=>g.ellipse(s*20+tx,-6,11,4.5*vif,s*.3,0,TAU),0)}
+    courbe(-60,-30,-30,-78,4,-92,4,d.habitO);
+    return;
+  }
   /* oreilles */
   for(const s of[-1,1])rond(d.peau,s*49-tour*6,6,9,14,4);
   const visage=()=>{g.moveTo(-50,-8);g.bezierCurveTo(-52,-62,52,-62,50,-8);g.bezierCurveTo(50,24,34+tx*.4,46,tx*.6,nom==="mireille"||nom==="brunhild"?57:55);g.bezierCurveTo(-34+tx*.4,46,-50,24,-50,-8)};
@@ -374,13 +393,32 @@ function chasseur(x,y,e,leve=1,bras=0){
   g.restore();
 }
 
+/* la vieille voiture noire du Passeur, vue de côté (sol en y) ; roule : angle des roues ; dedans() dessine derrière les vitres */
+function voiture(x,y,e,roule,phares,dedans){
+  g.save();g.translate(x,y);g.scale(e,e);
+  g.globalAlpha=.35;rond("#000",0,6,340,22,0);g.globalAlpha=1;
+  if(phares>0){g.save();g.globalAlpha=phares*.5;const d=g.createLinearGradient(300,0,900,0);d.addColorStop(0,"rgba(255,240,180,.95)");d.addColorStop(1,"rgba(255,240,180,0)");g.fillStyle=d;g.beginPath();g.moveTo(300,-118);g.lineTo(940,-190);g.lineTo(940,40);g.lineTo(300,-82);g.closePath();g.fill();g.restore()}
+  const caisse=()=>{g.moveTo(-320,-44);g.lineTo(-326,-132);g.quadraticCurveTo(-316,-278,-200,-288);g.lineTo(46,-286);g.quadraticCurveTo(100,-280,130,-168);g.lineTo(262,-150);g.quadraticCurveTo(326,-138,322,-44)};
+  forme("#1a1424",caisse,7);
+  /* les vitres, et ce qu'on voit derrière */
+  const vitres=()=>{g.moveTo(-286,-158);g.quadraticCurveTo(-274,-260,-194,-262);g.lineTo(38,-262);g.quadraticCurveTo(76,-252,102,-164);g.closePath()};
+  forme("#3a4a6a",vitres,0);g.save();g.beginPath();vitres();g.clip();if(dedans)dedans();g.fillStyle="rgba(150,190,255,.13)";g.beginPath();g.moveTo(-180,-262);g.lineTo(-110,-262);g.lineTo(-200,-158);g.lineTo(-270,-158);g.fill();g.restore();
+  forme(null,vitres,7);ligne([[-104,-262],[-104,-158]],13,"#1a1424");ligne([[-104,-262],[-104,-158]],4);
+  ligne([[-300,-138],[122,-146],[300,-124]],5,"#8a7a9a");ligne([[-96,-140],[-96,-52]],4,"#000");ligne([[104,-148],[100,-52]],4,"#000");rond("#c8b060",-74,-116,14,5,3);
+  halo(312,-100,90,"rgba(255,230,150,.9)",phares);rond("#ffefb0",310,-100,17,22,5);rond("#d8362c",-320,-104,9,18,4);
+  poly("#8a8a9a",[[268,-62],[340,-62],[340,-40],[268,-40]],5);poly("#8a8a9a",[[-342,-62],[-290,-62],[-290,-40],[-342,-40]],5);
+  for(const rx of[-212,212]){forme("#0c0810",()=>{g.arc(rx,-44,84,Math.PI,0)},6);rond("#14101c",rx,-44,64,64,7);rond("#9a96aa",rx,-44,36,36,5);for(let i=0;i<6;i++){const a=roule+i*TAU/6;ligne([[rx,-44],[rx+Math.cos(a)*34,-44+Math.sin(a)*34]],6)}rond("#c8b060",rx,-44,10,10,4)}
+  g.restore();
+}
+
 return{
   /* à appeler au début de chaque image ; renvoie le pinceau */
   debut(ctx,temps,pas,demi){g=ctx;T=temps;dt=pas;V=demi},
+  demi:()=>V,
   oublier(){for(const k in acteurs)delete acteurs[k]},
   ctx:()=>g,T:()=>T,borne,doux,mel,alea,TAU,
   forme,poly,rond,ligne,courbe,membre,degrade,halo,plein,flamme,
   perso,ciel,etoiles,lune,nuages,collines,sapins,maison,village,feu,
-  lueurs,loup,scorpion,yeti,golem,griffe,fissure,debris,concentration,vitesse,cri,dragon,chasseur,objet
+  lueurs,loup,scorpion,yeti,golem,griffe,fissure,debris,concentration,vitesse,cri,dragon,chasseur,objet,voiture
 };
 })();
