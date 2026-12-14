@@ -1,12 +1,12 @@
 {
-  "version": 29,
-  "taille": 13245821,
-  "sha256": "586eceeaa6a395104e898632f23c4d58a9e726ed6323c6fa184584150c282272",
+  "version": 30,
+  "taille": 13266871,
+  "sha256": "020e7961cdad6dce8d09c70054886254eb916c6d9e6198a84d76e83facf74181",
   "nouveautes": [
-    "Chaque monstre a un pouvoir spécial : toile, venin, rugissement, charge, gel, feu…",
-    "Effets à l'écran : piégé, étourdi, empoisonné, provoqué, confus, aveuglé",
-    "Animations corrigées : le loup du menu, les ours et les autres monstres",
-    "Le village soigne tous les effets"
+    "Nouveau : le Grimoire, un livre dans le menu",
+    "Bestiaire : les 41 monstres en image, avec leur pouvoir et comment l'éviter",
+    "Armurerie : toutes les armures, de Novice à Divin, avec leurs bonus",
+    "Les maux : chaque effet expliqué"
   ],
   "lanceur": {
     "taille": 128264,

@@ -52,6 +52,51 @@ p{margin:0;color:var(--doux)}
 .piece small{color:var(--doux)}.piece.vide{border-style:dashed}.piece .barre{width:100%}
 .raretes{font-size:13px;line-height:1.7}
 .rang{display:flex;gap:8px;flex-wrap:wrap}
+/* ---- le grimoire : un livre ouvert, couverture de cuir et pages de parchemin ---- */
+#contenu.grimoire{width:min(1060px,100%);height:min(680px,100%);gap:0;font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif}
+.signets{display:flex;gap:6px;padding:0 34px;justify-content:flex-start;flex-wrap:wrap}
+.signets button{font:700 15px "Palatino Linotype","Book Antiqua",Georgia,serif;letter-spacing:.06em;color:#f3e3bd;background:linear-gradient(#6a1f1a,#4a1410);border:1px solid #c79a45;border-bottom:0;border-radius:8px 8px 0 0;padding:8px 18px 6px}
+.signets button.actif{background:linear-gradient(#e9d7a9,#dcc48c);color:#3a1d0c}
+.signets .ferme{margin-left:auto;background:#1b100a}
+.livre{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;padding:14px;border-radius:12px;position:relative;perspective:1800px;
+  background:radial-gradient(ellipse at 30% 20%,#6b3f22,#3a2011 60%,#24130a);border:2px solid #1a0d06;box-shadow:0 30px 70px #000d,inset 0 0 0 2px #c79a4588,inset 0 0 30px #000a}
+.livre::after{content:"";position:absolute;top:14px;bottom:14px;left:50%;width:44px;margin-left:-22px;pointer-events:none;background:linear-gradient(90deg,transparent,#3c210955 40%,#2a1606aa 50%,#3c210955 60%,transparent)}
+.feuille{min-height:0;overflow:auto;padding:22px 30px 16px;color:#3b2714;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:#8a6a3a #0000;
+  background:radial-gradient(ellipse at 50% 40%,#f3e6c4 0,#e8d5a6 62%,#cfb275 100%);box-shadow:inset 0 0 40px #8a5a2255}
+.feuille:first-child{border-radius:6px 2px 2px 6px}.feuille:last-of-type{border-radius:2px 6px 6px 2px}
+.feuille p,.feuille small{color:#5a4226}
+.feuille h3{margin:0;font-size:30px;line-height:1.05;color:#54180f;font-variant:small-caps;letter-spacing:.03em}
+.feuille h4{margin:6px 0 0;font-size:14px;color:#7a2a14;text-transform:uppercase;letter-spacing:.14em;border-bottom:1px solid #8a5a2266;padding-bottom:3px}
+.surtitre{font-style:italic;font-size:14px;color:#7a5a2a}
+.gravure{height:clamp(150px,34vh,300px);flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px solid #8a5a2299;outline:3px double #8a5a2266;outline-offset:3px;background:radial-gradient(ellipse at 50% 62%,#fff6dc 0,#ddc592 75%,#c2a266 100%)}
+.gravure img{max-width:100%;max-height:100%;filter:sepia(.18) drop-shadow(0 8px 6px #3b271466)}
+.recit{font-style:italic;font-size:15px;line-height:1.45}
+.mesures{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;align-items:center}
+.mesures b{letter-spacing:3px;color:#8a2a14}.mesures b i{font-style:normal;color:#8a5a2244}
+.sceau{display:flex;gap:14px;align-items:center}
+.sceau em{width:58px;height:58px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:28px;background:radial-gradient(circle at 35% 30%,#c0392b,#7a140c 70%,#4a0a06);box-shadow:0 3px 6px #0006,inset 0 0 0 4px #ffffff1f}
+.sceau strong{display:block;font-size:21px;color:#54180f}
+.feuille .texte{font-size:16px;line-height:1.5;color:#3b2714}
+.encart{border-left:4px solid #7a2a14;background:#8a5a221c;padding:8px 12px;font-size:15px;line-height:1.45}
+.sommaire{display:flex;flex-direction:column;gap:2px}
+.sommaire h4{margin-top:8px}
+.sommaire div{display:flex;flex-wrap:wrap;gap:2px 4px}
+.feuille .sommaire button{font:15px "Palatino Linotype","Book Antiqua",Georgia,serif;background:none;border:0;border-bottom:1px dotted #8a5a2299;border-radius:0;color:#3b2714;padding:2px 3px}
+.feuille .sommaire button:hover,.feuille .sommaire button:focus-visible{background:#7a2a14;color:#f6e8c4}
+.relique{display:flex;gap:12px;align-items:center;border-bottom:1px solid #8a5a2244;padding-bottom:8px}
+.relique svg{width:64px;height:64px;flex-shrink:0}
+.relique strong{font-size:18px;display:block}.relique small{display:block;font-size:13px;line-height:1.35}
+.relique .cachet{margin-left:auto;font-size:12px;font-weight:700;color:#f6e8c4;background:#3d5a1e;border-radius:4px;padding:3px 7px;white-space:nowrap;transform:rotate(-4deg)}
+.releve{width:100%;border-collapse:collapse;font-size:15px}.releve td{padding:5px 2px;border-bottom:1px dotted #8a5a2277}.releve td+td{text-align:right;font-weight:700}
+.folio{margin-top:auto;text-align:center;font-size:13px;color:#8a6a3a}
+.tourner{display:flex;justify-content:center;align-items:center;gap:18px;padding-top:10px;font-size:15px;color:#f3e3bd}
+.tourner button{font:700 16px "Palatino Linotype",Georgia,serif;background:#3a2011;color:#f3e3bd;border:1px solid #c79a45;border-radius:6px;padding:8px 20px}
+.tourne-d .feuille:last-of-type{animation:page-d .42s ease-out;transform-origin:left center}
+.tourne-g .feuille:first-child{animation:page-g .42s ease-out;transform-origin:right center}
+@keyframes page-d{from{transform:rotateY(-80deg);filter:brightness(.6)}}
+@keyframes page-g{from{transform:rotateY(80deg);filter:brightness(.6)}}
+@media(prefers-reduced-motion:reduce){.tourne-d .feuille,.tourne-g .feuille{animation:none!important}}
+@media(max-width:760px){#contenu.grimoire{height:auto;min-height:100%}.livre{grid-template-columns:1fr;gap:8px}.livre::after{display:none}.feuille{overflow:visible}.signets{padding:0 8px}}
 #lunette{position:absolute;inset:0;pointer-events:none;display:none;background:linear-gradient(#000,#000) 50% 50%/1px 76vmin no-repeat,linear-gradient(#000,#000) 50% 50%/76vmin 1px no-repeat,radial-gradient(circle,transparent 0 37vmin,#111 37.3vmin 39vmin,#000 39.5vmin)}
 #voileMal{position:absolute;inset:0;pointer-events:none}
 #voileMal i{position:absolute;inset:0;opacity:0;transition:opacity .25s}#voileMal i.actif{opacity:1}
@@ -2623,6 +2668,137 @@ contenu.addEventListener("input",e=>{
   sauverReglages();
 });
 let auMenu=true,angleMenu=.6;
+/* ---------- Le grimoire du chasseur : bestiaire, armurerie et maux ---------- */
+const RECITS={
+loup:"Une meute chassée de la forêt morte. Son hurlement attire celui qui l'entend.",sanglier:"Il ne voit pas loin, mais il charge tout ce qui bouge.",araignee:"Elle tisse entre les troncs et attend que la proie s'empêtre.",grizzly:"Rare et solitaire. Quand il se dresse, il est déjà trop tard pour discuter.",alpha:"Le premier des loups transformés. Toute la forêt obéit à sa voix.",
+scorpion:"Il s'enterre sous le sable brûlant et frappe de loin avec son venin.",hyene:"Son rire fait perdre le sens de la droite et de la gauche.",phacochere:"Ses défenses ont éventré plus d'un chariot.",scorpionroi:"Vieux de cent ans, sa carapace a la couleur du sang séché.",
+loupneige:"Blanc sur blanc : on l'entend avant de le voir.",yeti:"Il roule la neige entre ses mains jusqu'à en faire de la pierre.",ours:"Le seigneur des glaces. Son rugissement fait trembler les jambes.",yetiroi:"Les montagnards l'appellent le Vieux Blanc et ne prononcent jamais son nom.",
+croco:"Immobile dans l'eau noire, jusqu'au coup de queue.",crapaudaraignee:"Grosse comme une barque, elle marche sur la vase sans s'enfoncer.",noye:"Ceux que le marais a gardés reviennent, l'estomac plein de boue.",crocotitan:"Il a avalé le dernier passeur avec son bac.",
+chienbraise:"Né dans la cendre, il garde du feu au fond de la gorge.",salamandre:"Elle dort dans la lave et se réveille de mauvaise humeur.",golemlave:"De la roche en fusion qui a pris forme d'homme.",volcan:"La montagne elle-même, debout et en colère.",
+chacal:"Il coupe d'un coup de griffe et attend que la blessure fasse le reste.",scarabee:"Son acide ronge le cuir, le bronze et même le diamant.",gardienpierre:"Il veille sur des rois oubliés. Son poing fend les dalles.",pharaon:"Il a régné sur les ruines et refuse d'en partir. Le sable lui obéit.",
+aracristal:"Sa soie brille comme du verre et coupe presque autant.",golemcristal:"Chaque pas fait tinter toute la caverne.",scorpcristal:"Son venin est si pur qu'il en est transparent.",reine:"Mère de toutes les toiles. Ses filles ne sont jamais loin.",
+goule:"Son cri strident bloque les mécanismes les mieux huilés.",loupspectre:"Il éteint la lumière autour de lui avant de mordre.",corbeau:"Elle crie au-dessus des toits, et le chasseur ne sait plus où il va.",faucheur:"Il enterre la ville depuis qu'elle n'a plus d'habitants pour le faire.",
+demon:"Sa marque vide les bras de leur force.",rodeur:"Sorti d'une faille violette, il ne fait aucun bruit.",bete:"Un ours que le néant a avalé puis recraché.",leviathan:"Il nage dans le sol des abysses comme dans un lac.",
+drake:"Petit cousin du dragon, plus rapide et plus nerveux.",garde:"La dernière sentinelle avant le trône.",cerbere:"Trois têtes, trois hurlements : personne ne tourne le dos.",dragon:"La source de la mutation. Tant qu'il vole, le monde brûle."};
+const DESC_MAUX={
+piege:"Tu restes collé sur place. Tu peux encore viser et tirer.",etourdi:"Tu ne peux plus bouger ni tirer, et la vue tangue.",provoque:"Ton regard se tourne vers la bête et tu marches sur elle malgré toi.",confusion:"Avant devient arrière et gauche devient droite.",
+poison:"Tu perds 10 % de ta vie toutes les 2 secondes, jusqu'à 80 %. Le poison seul ne tue pas.",brulure:"Tu perds 4 % de ta vie chaque seconde.",saignement:"Tu perds 2,5 % de ta vie chaque seconde.",gel:"Tu te déplaces à moins de la moitié de ta vitesse.",
+aveugle:"L'écran se couvre : tu ne vois presque plus rien.",enraye:"Ton arme refuse de tirer.",fragile:"Tu subis 50 % de dégâts en plus.",faiblesse:"Tes tirs ne font plus que la moitié de leurs dégâts."};
+const SCEAUX={piege:"🕸",etourdi:"💫",provoque:"😡",confusion:"🌀",poison:"☠",brulure:"🔥",saignement:"🩸",gel:"❄",aveugle:"👁",enraye:"🔒",fragile:"🛡",faiblesse:"⬇"};
+const BESTIAIRE=ZONES.flatMap((z,i)=>[...z.monstres,z.chef].map(type=>({type,zone:i})));
+const pouvoirDe=t=>POUVOIRS[t]||{nom:"Souffle de feu",genre:"souffle",effet:"brulure"};
+/* les portraits sont photographiés sur les vrais modèles du jeu, à la demande */
+const portraits={};let atelier=null,file_=Promise.resolve();
+function portrait(type){
+  if(portraits[type]!==undefined)return;
+  portraits[type]=null;
+  file_=file_.then(async()=>{
+    try{
+      if(!atelier){const rn=new THREE.WebGLRenderer({antialias:true,alpha:true});rn.setSize(520,390);rn.outputEncoding=THREE.sRGBEncoding;atelier=rn}
+      const sc=new THREE.Scene(),g=modele(type),t=TYPES[type];
+      sc.add(new THREE.HemisphereLight(0xfff6e0,0x4a3a28,1));const l=new THREE.DirectionalLight(0xffffff,.9);l.position.set(3,5,4);sc.add(l,g);
+      const attend=[];g.traverse(o=>{const im=o.material&&o.material.map&&o.material.map.image;if(im&&im.decode&&!im.complete)attend.push(im.decode().then(()=>o.material.map.needsUpdate=true).catch(()=>{}))});
+      await Promise.all(attend);
+      if(g.userData.anime||g.userData.bete){const m={t,g,anim:0,dt:1/30,frappe:-1};for(let i=0;i<8;i++)animer(m,0)}
+      /* les dragons posent en plein vol, ailes déployées */
+      if(g.userData.dragon){const m={t,g,anim:0,etat:"vise",temps:0,avance:0,sens:0,sur:1,penche:g.userData.dragon.D.debout};for(let i=0;i<20;i++){m.anim+=1/30;animerDragon(m,1/30,0)}g.userData.dragon.braise.visible=false}
+      g.scale.setScalar(1);g.updateMatrixWorld(true);
+      /* on cadre sur la forme réelle, os compris */
+      const boite=new THREE.Box3(),v=new THREE.Vector3();
+      g.traverse(o=>{if(!o.isMesh||!o.visible)return;const P=o.geometry.attributes.position,pas=Math.max(1,P.count/700|0);if(o.isSkinnedMesh)o.skeleton.update();
+        for(let i=0;i<P.count;i+=pas){if(o.isSkinnedMesh)o.boneTransform(i,v);else v.fromBufferAttribute(P,i);boite.expandByPoint(v.applyMatrix4(o.matrixWorld))}});
+      const c=boite.getCenter(new THREE.Vector3()),taille_=boite.getSize(new THREE.Vector3()),dir=new THREE.Vector3(.72,.3,1).normalize(),cam_=new THREE.PerspectiveCamera(30,4/3,.05,500);
+      let d=taille_.length();
+      for(let essai=0;essai<4;essai++){
+        cam_.position.copy(c).addScaledVector(dir,d);cam_.lookAt(c);cam_.updateMatrixWorld(true);
+        let bord=0;for(let i=0;i<8;i++){v.set(i&1?boite.max.x:boite.min.x,i&2?boite.max.y:boite.min.y,i&4?boite.max.z:boite.min.z).project(cam_);bord=Math.max(bord,Math.abs(v.x),Math.abs(v.y))}
+        d*=bord/.96;
+      }
+      atelier.render(sc,cam_);portraits[type]=atelier.domElement.toDataURL();
+    }catch(e){console.warn("portrait",type,e);portraits[type]=""}
+    const img=contenu.querySelector(`img[data-portrait="${type}"]`);if(img&&portraits[type]){img.src=portraits[type];img.hidden=false}
+  });
+}
+const crans=n=>"◆".repeat(n)+`<i>${"◆".repeat(5-n)}</i>`;
+function pageBete({type,zone:z}){
+  const t=TYPES[type],P=pouvoirDe(type),M=MAUX[P.effet],nom=t.nom;
+  portrait(type);
+  const echelle_=(v,paliers)=>1+paliers.filter(x=>v>x).length;
+  const portee=P.genre==="zone"?`Autour de lui, sur ${Math.round(P.rayon*(t.boss?1.35:1))} mètres`:P.genre==="tir"?"À distance, jusqu'à "+Math.round(P.portee*(t.boss?1.3:1))+" mètres":P.genre==="charge"?"Il fonce en ligne droite":"Depuis le ciel : flammes et boules de feu";
+  const parade=P.genre==="tir"?"Fais un pas de côté quand le projectile arrive.":P.genre==="charge"?"Écarte-toi au dernier moment : il ne peut pas tourner.":P.genre==="souffle"?"Ne reste jamais immobile : les flammes courent après toi.":P.saute?"Saute au moment de l'onde, ou sors du cercle avant qu'il se referme.":"Sors du cercle de couleur avant qu'il se referme.";
+  return[`<div class="surtitre">${ZONES[z].nom}${t.boss?" · Chef de zone":""}${z>s.chapitre?" · pas encore atteinte":""}</div><h3>${nom}</h3>
+    <div class="gravure"><img data-portrait="${type}" alt="${nom}" ${portraits[type]?`src="${portraits[type]}"`:"hidden"}></div>
+    <p class="recit">${RECITS[type]||""}</p>
+    <div class="mesures"><span>Endurance</span><b>${t.boss?crans(5):crans(echelle_(t.pv,[40,70,110,170]))}</b><span>Force</span><b>${t.boss?crans(5):crans(echelle_(t.deg,[7,11,15,20]))}</b><span>Vitesse</span><b>${crans(echelle_(t.vit,[2.4,3,3.8,4.6]))}</b></div>`,
+   `<h4>Compétence spéciale</h4>
+    <div class="sceau"><em aria-hidden="true">${SCEAUX[P.effet]}</em><div><strong>${P.nom}</strong><span class="surtitre">${portee}</span></div></div>
+    <h4>Effet : ${M.nom.split(" :")[0]}</h4>
+    <p class="texte">${DESC_MAUX[P.effet]}</p>
+    <p class="texte"><b>Durée :</b> ${P.effet==="poison"?"jusqu'à 16 secondes":String(M.duree).replace(".",",")+" secondes"}</p>
+    <h4>Comment s'en sortir</h4>
+    <div class="encart">${parade}</div>
+    <p class="texte">Retourner au village soigne tous les effets.</p>`];
+}
+function pageSommaire(){
+  return[`<h3>Bestiaire</h3><p class="recit">Carnet d'observation des créatures de la mutation. Touche un nom pour aller à sa page.</p>
+    <div class="sommaire">${ZONES.slice(0,5).map(chapitre_).join("")}</div>`,`<div class="sommaire">${ZONES.slice(5).map((z,i)=>chapitre_(z,i+5)).join("")}</div>
+    <div class="encart">Chaque compétence est annoncée à l'écran : lis le message, puis réagis.</div>`];
+}
+const chapitre_=(z,i)=>`<h4>${i+1}. ${z.court}</h4><div>${BESTIAIRE.map((b,n)=>b.zone===i?bouton("g:"+(n+1),TYPES[b.type].nom):"").join("")}</div>`;
+/* une pièce d'armure dessinée, à la couleur de sa rareté */
+function dessinPiece(k,c,i){
+  const id="m"+k+i,forme={
+    casque:`<path d="M10 40C8 18 20 6 32 6s24 12 22 34l-6 14-9 3-2-18h-10l-2 18-9-3z"/><path d="M32 6v30" fill="none"/><path d="M15 33h13M36 33h13" stroke="#120a04" stroke-width="5"/>`,
+    torse:`<path d="M8 14l13-8 5 7h12l5-7 13 8-4 14-5-2-3 30-12 4-12-4-3-30-5 2z"/><path d="M32 13v49M20 30q12 8 24 0M22 44q10 6 20 0" fill="none"/>`,
+    bras:`<path d="M20 6h22l-2 26 8 6 2 12-6 1-2-8-1 13-6 1-1-10-2 12-6-1 1-12-3 9-6-3 3-18z"/><path d="M20 16h21M22 30h17" fill="none"/>`,
+    jambes:`<path d="M16 6h32l2 20-4 34H35l-3-30-3 30H18l-4-34z"/><path d="M16 14h32M18 34h11M35 34h11M19 46h10M35 46h10" fill="none"/>`}[k];
+  return`<svg viewBox="0 0 64 68" aria-hidden="true"${i===8?' style="filter:drop-shadow(0 0 6px #ffd84a) drop-shadow(0 0 2px #b8860b)"':""}><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="${c}"/><stop offset=".72" stop-color="${c}"/><stop offset="1" stop-color="#1c1208"/></linearGradient></defs><g fill="url(#${id})" stroke="#2a1a0a" stroke-width="2" stroke-linejoin="round">${forme}</g></svg>`;
+}
+const nb=x=>String(x).replace(".",",");
+function pageEnsemble(i){
+  const R_=RARETES[i];
+  const pieces=Object.entries(PIECES).map(([k,P])=>{
+    const porte=s.equip[k]&&s.equip[k].r===i,sac=s.inv.filter(q=>q.k===k&&q.r===i).length;
+    return`<div class="relique">${dessinPiece(k,R_.c,i)}<div><strong>${P.nom} ${R_.nom}</strong><small>${pc(PROTECTION*R_.m)} de protection</small><small>${pc(P.par*R_.m)} de ${P.texte}</small></div>${porte?'<span class="cachet">Équipé</span>':sac?`<span class="cachet">Possédé ×${sac}</span>`:""}</div>`}).join("");
+  const somme=Object.values(PIECES).map(P=>`<tr><td>${P.texte[0].toUpperCase()+P.texte.slice(1)}</td><td>${pc(P.par*R_.m)}</td></tr>`).join("");
+  return[`<div class="surtitre">Armurerie · rang ${i+1} sur ${RARETES.length}</div><h3>Panoplie ${R_.nom}</h3>${pieces}`,
+    `<h4>Les quatre pièces réunies</h4><table class="releve"><tr><td>Protection</td><td>${pc(Math.min(.85,4*PROTECTION*R_.m))}</td></tr>${somme}</table>
+    <h4>Où la trouver</h4><p class="texte">Dans les coffres violets (losanges sur la carte).</p>
+    <table class="releve"><tr><td>Chance par coffre</td><td>${nb(R_.chance)} %</td></tr><tr><td>Solidité</td><td>${R_.solide?R_.solide+" coups":"Incassable"}</td></tr><tr><td>Prix de revente</td><td>${argent(R_.prix)}</td></tr></table>
+    ${i===8?'<div class="encart">La relique suprême. Elle ne se brise jamais.</div>':""}`];
+}
+function pageEquipement(){
+  const portees=Object.entries(PIECES).map(([k,P])=>{const q=s.equip[k],R_=q&&RARETES[q.r];
+    return`<div class="relique">${dessinPiece(k,q?R_.c:"#a89470",q?q.r:0)}<div><strong>${q?nomPiece(k,q):P.nom+" : vide"}</strong><small>${q?`${pc(PROTECTION*R_.m)} protection · ${pc(P.par*R_.m)} ${P.texte}`:"Cherche un coffre violet"}</small>${q?`<small>${R_.solide?`Solidité ${Math.ceil(R_.solide-q.u)}/${R_.solide}`:"Incassable"}</small>`:""}</div></div>`}).join("");
+  const a=arme();
+  return[`<div class="surtitre">Armurerie</div><h3>Ce que tu portes</h3>${portees}<div class="sommaire"><h4>Les panoplies</h4><div>${RARETES.map((R_,i)=>bouton("g:"+(i+1),R_.nom)).join("")}</div></div>`,
+    `<h4>Tous tes bonus</h4><table class="releve">
+    ${[["Points de vie",nombre(vieMax())],["Protection de l'armure",pc(protection())],["Résistance",pc(Math.min(.75,s.stats.resist*.015))],["Dégâts de l'arme",nombre(a.deg)],["Coups critiques",Math.round(a.crit*100)+" %"],["Vitesse",pc((1+s.stats.vitesse*.015)*(1+bonusArmure("vit"))-1)]].map(([n,v])=>`<tr><td>${n}</td><td>${v}</td></tr>`).join("")}</table>
+    <h4>Venant de ton armure</h4><table class="releve">${Object.values(PIECES).map(P=>`<tr><td>${P.texte[0].toUpperCase()+P.texte.slice(1)}</td><td>${pc(bonusArmure(P.bonus))}</td></tr>`).join("")}</table>
+    <p class="texte">Pour équiper ou vendre une pièce, ouvre Profil et inventaire.</p>`];
+}
+function pageMaux(n){
+  const cles=Object.keys(MAUX);
+  const fiche=k=>`<div class="sceau"><em aria-hidden="true">${SCEAUX[k]}</em><div><strong>${MAUX[k].nom.split(" :")[0]}</strong><p>${DESC_MAUX[k]}</p><small><i>${[...new Set(BESTIAIRE.filter(b=>pouvoirDe(b.type).effet===k).map(b=>TYPES[b.type].nom))].slice(0,4).join(", ")}…</i></small></div></div>`;
+  return[cles.slice(n*6,n*6+3).map(fiche).join(""),cles.slice(n*6+3,n*6+6).map(fiche).join("")];
+}
+const CHAPITRES={bestiaire:{nom:"Bestiaire",pages:()=>BESTIAIRE.length+1,page:n=>n?pageBete(BESTIAIRE[n-1]):pageSommaire()},
+  armurerie:{nom:"Armurerie",pages:()=>RARETES.length+1,page:n=>n?pageEnsemble(n-1):pageEquipement()},
+  maux:{nom:"Les maux",pages:()=>2,page:pageMaux}};
+let livre={chap:"bestiaire",page:{bestiaire:0,armurerie:0,maux:0},retour:"menu"};
+function grimoire(sens){
+  const C=CHAPITRES[livre.chap],n=livre.page[livre.chap],total=C.pages(),[g,d]=C.page(n);
+  ouvrir(`<div class="signets">${Object.entries(CHAPITRES).map(([k,c])=>bouton("gc:"+k,c.nom,false,k===livre.chap?"actif":"")).join("")}${bouton("gfin","Fermer",false,"ferme")}</div>
+    <div class="livre ${sens>0?"tourne-d":sens<0?"tourne-g":""}"><div class="feuille">${g}<div class="folio">${n*2+1}</div></div><div class="feuille">${d}<div class="folio">${n*2+2}</div></div></div>
+    <div class="tourner">${bouton("g:"+(n-1),"◀ Précédente",n===0)}<span>${n+1} / ${total}</span>${bouton("g:"+(n+1),"Suivante ▶",n>=total-1)}</div>`);
+  contenu.className="grimoire";panneau.classList.add("flou");
+}
+function tournerPage(n){
+  const avant_=livre.page[livre.chap],p=Math.max(0,Math.min(CHAPITRES[livre.chap].pages()-1,n));
+  if(p===avant_)return;
+  livre.page[livre.chap]=p;grimoire(p-avant_);son("chargeurEntre",.1,{ton:2});
+}
+const fermerGrimoire=()=>{if(livre.retour==="pause")pause();else accueil()};
 function ecranPrincipal(html){
   auMenu=true;ouvrir(html);contenu.className="accueil";panneau.classList.add("principal");$("jeu").classList.add("au-menu");
 }
@@ -2631,7 +2807,7 @@ function accueil(){
   const commence=s.niv>1||s.xp>0||s.argent>0||remplissage()>0;
   const xp=s.niv>=niveauMax()?100:s.xp/xpRequise()*100;
   ecranPrincipal(`<div class="logo"><h1><span>Hunter</span><b>Evolution</b></h1><p>${zone().nom}</p></div>
-  <nav>${bouton("jouer",commence?"Continuer":"Jouer",false,"principal-btn")}${commence&&!test?bouton("effacer","Nouvelle partie"):""}${bouton("profil","Profil et inventaire")}${bouton("zones","Carte du monde")}${bouton("reglages","Réglages")}${bouton("aide","Comment jouer")}${bouton("quitter","Quitter le jeu")}</nav>
+  <nav>${bouton("jouer",commence?"Continuer":"Jouer",false,"principal-btn")}${commence&&!test?bouton("effacer","Nouvelle partie"):""}${bouton("grimoire","Grimoire")}${bouton("profil","Profil et inventaire")}${bouton("zones","Carte du monde")}${bouton("reglages","Réglages")}${bouton("aide","Comment jouer")}${bouton("quitter","Quitter le jeu")}</nav>
   <div class="difficulte" role="group" aria-label="Difficulté">${Object.entries(MODES).map(([k,m])=>`<button type="button" class="${difficulte()===m?"actif":""}" data-a="d:${k}" aria-pressed="${difficulte()===m}">${m.nom}</button>`).join("")}<small>${difficulte().detail}</small></div>
   <div class="fiche"><div class="niveau"><small>Niv.</small>${s.niv}</div><div class="details"><strong>${test?"MODE TEST (F8 pour quitter)":s.nom?propre(s.nom):s.chapitre>=10?"Légende":s.boss?"Tueur d'Alpha":"Chasseur"}</strong><span>${ARMES[s.arme].nom} · ${argent(s.argent)}</span><div class="barre"><i style="width:${xp}%"></i></div></div></div>
   <div class="braises" aria-hidden="true">${Array.from({length:28},()=>`<i style="left:${hasard(35,100).toFixed(1)}%;animation-duration:${hasard(5,11).toFixed(1)}s;animation-delay:-${hasard(0,11).toFixed(1)}s;--d:${hasard(-60,60).toFixed(0)}px;--t:${hasard(2,4).toFixed(1)}px"></i>`).join("")}</div>`);
@@ -2645,13 +2821,13 @@ function aide(){
   const t=k=>R.touches[k][1];
   ecranPrincipal(`<div class="titre"><h2>Comment jouer</h2></div>
   <p>Chasse les monstres, ramasse leur butin et vends-le au marchand de la base. Achète de meilleures armes. Au niveau 10, 20, 30… le chef de la zone apparaît au nord : bats-le pour ouvrir la zone suivante. Il y a 10 zones et 100 niveaux.</p>
-  <p><b>Pouvoirs des monstres :</b> chaque monstre a une attaque spéciale, annoncée à l'écran. Bouge sur le côté pour éviter les projectiles et les charges, sors des cercles, saute par-dessus les ondes de choc. Le village soigne tous les effets.</p>
+  <p><b>Pouvoirs des monstres :</b> chaque monstre a une attaque spéciale, annoncée à l'écran. Bouge sur le côté pour éviter les projectiles et les charges, sors des cercles, saute par-dessus les ondes de choc. Le village soigne tous les effets. Le Grimoire, dans le menu, décrit chaque monstre.</p>
   <p><b>Clavier et souris :</b> ${["avant","gauche","arriere","droite"].map(t).join(" ")} pour bouger, souris pour regarder, clic gauche pour tirer, ${t("courir")} pour courir, ${t("sauter")} pour sauter, clic droit pour viser, ${t("recharger")} pour recharger, ${t("carte")} pour la carte, ${t("marchand")} pour le marchand, ${t("perso")} pour ton personnage, ${t("menu")} pour les réglages.</p>
   <p><b>Téléphone :</b> manette à gauche, glisse sur l'écran pour regarder, bouton rouge pour tirer.</p>
   <nav>${bouton("principal","Retour",false,"principal-btn")}</nav>`);
 }
 function pause(){
-  ouvrir(`<h2>Pause</h2>${bouton("fermer","Reprendre",false,"go")}${bouton("reglages","Réglages")}${bouton("principal","Menu principal")}`);
+  ouvrir(`<h2>Pause</h2>${bouton("fermer","Reprendre",false,"go")}${bouton("grimoire","Grimoire")}${bouton("reglages","Réglages")}${bouton("principal","Menu principal")}`);
 }
 let confirmeEffacer=false;
 contenu.addEventListener("click",e=>{
@@ -2662,6 +2838,10 @@ contenu.addEventListener("click",e=>{
     s.nom=$("champNom").value.trim().slice(0,16)||"Chasseur";$("champNom").blur();sauver();
     if(v==="jouer")fermer();else if(v==="menu")accueil();else personnage();return}
   else if(a==="renommer"){demanderNom("profil");return}
+  else if(a==="grimoire"){initAudio();livre.retour=auMenu?"menu":"pause";grimoire();return}
+  else if(a==="g"){tournerPage(+v);return}
+  else if(a==="gc"){livre.chap=v;grimoire(1);return}
+  else if(a==="gfin"){fermerGrimoire();return}
   else if(a==="profil"){ongletP="profil";personnage();return}
   else if(a==="p"){ongletP=v;personnage();return}
   else if(a==="mettre"){const q=s.inv.splice(+v,1)[0];if(s.equip[q.k])s.inv.push(s.equip[q.k]);s.equip[q.k]=q;J.vie=Math.min(J.vie,vieMax());son("chargeurEntre",.5);personnage()}
@@ -2721,6 +2901,10 @@ addEventListener("keydown",e=>{
   if(e.target&&e.target.id==="champNom"){if(e.key==="Enter"){e.preventDefault();contenu.querySelector('[data-a^="nom:"]').click()}return}
   if(e.code==="F8"){e.preventDefault();if(!e.repeat&&!dansReglages)basculerTest();return}
   if(dansReglages){if(e.code==="Escape"||e.code==="KeyP"||(est(e,"menu")&&!e.repeat))quitterReglages();return}
+  if(enPause&&contenu.className==="grimoire"){
+    if(e.code==="ArrowRight"||e.code==="ArrowLeft"){e.preventDefault();tournerPage(livre.page[livre.chap]+(e.code==="ArrowRight"?1:-1))}
+    else if(e.code==="Escape"){e.preventDefault();fermerGrimoire()}
+    return}
   if(est(e,"menu")){if(!e.repeat)reglages();return}
   if(auMenu)return;
   if(e.code==="Escape"){if(enPause)fermer();else reglages();return}
