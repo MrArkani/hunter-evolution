@@ -1,10 +1,9 @@
 {
-  "version": 34,
-  "taille": 13278948,
-  "sha256": "4dc3b002660e255ae389dfd80f02992566d7017b31621acb6bf51f3ada280039",
+  "version": 35,
+  "taille": 13278972,
+  "sha256": "cd8d38a771bc97ada1bb4351e6dbe85fe402efd7fc151992d80154eaab11b825",
   "nouveautes": [
-    "Pouvoirs réparés : le sanglier, les araignées, les scorpions, le grizzly et les autres les lancent aussi quand ils sont près de toi",
-    "Les pouvoirs arrivent plus tôt et plus souvent"
+    "Difficile réparé : les monstres qui te tapent lancent enfin leur pouvoir"
   ],
   "lanceur": {
     "taille": 128601,

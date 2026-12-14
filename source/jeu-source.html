@@ -3158,8 +3158,8 @@ function utiliserPouvoir(m,dt,d,chasse){
   }
   const M=MAUX[P.effet];
   if((M.entrave&&(immunite>0||Object.keys(maux).some(x=>MAUX[x].entrave)))||atteint(P.effet))return false;
-  if(!chasse||m.recharge>0||repitPouvoirs>0||d>P.portee*(m.boss?1.3:1)||m.frappe>=0||!visible(m.x,m.z,(m.y||0)+m.t.haut*.6))return false;
-  m.recharge=(m.boss?7:11)*delai;repitPouvoirs=(m.boss?2:3.2)*delai;
+  if(!chasse||m.recharge>0||repitPouvoirs>0||d>P.portee*(m.boss?1.3:1)||(m.frappe>=0&&!m.porte)||!visible(m.x,m.z,(m.y||0)+m.t.haut*.6))return false;
+  m.frappe=-1;m.recharge=(m.boss?7:11)*delai;repitPouvoirs=(m.boss?2:3.2)*delai;
   m.lance={t:.9};m.cri=m.duree=1;cri(m,"call",.9);
   alerter(m.t.nom+" : "+P.nom,1.3);
   if(P.genre==="zone")cercle_(m.x,m.z,P.rayon*(m.boss?1.35:1),P.couleur,.9);
