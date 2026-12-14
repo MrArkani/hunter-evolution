@@ -297,6 +297,20 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .grande-carte nav{display:flex;gap:8px;flex-wrap:wrap}.grande-carte nav button{width:auto;margin:0;padding:10px 16px}
 @media(max-width:560px){.grande-carte{flex-direction:column}.grande-carte img{width:100%}}
 @media(max-height:500px){.grande-carte strong{font-size:23px}.grande-carte p{font-size:13px}.grande-carte span{font-size:11px}.grande-carte>div{gap:5px}.grande-carte nav button{padding:8px 12px;font-size:13px}.tel #invoFiche p{font-size:11px;line-height:1.25}}
+#bChat.neuf{border-color:var(--or);color:var(--or)}.paire{display:flex;gap:6px}.tel .paire{gap:4px}.tel #bChat{width:52px;height:34px;padding:0;font-size:12px}
+#contenu.amis{width:min(720px,100%);height:100%;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden;text-align:left}
+#contenu.amis.accord{height:auto;margin:auto;text-align:center;overflow:auto}
+.amis header{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.amis header .onglets{display:flex;gap:6px}
+.amis button{width:auto;margin:0;padding:7px 12px}.amis.accord button{width:100%;padding:11px}.amis .actif{border-color:var(--or);color:var(--or)}
+.amis p{margin:0;font-size:13px;color:var(--doux)}.amis .code{display:flex;align-items:center;gap:10px}.amis .code b{font-size:19px;letter-spacing:.08em;color:var(--or)}
+.saisie{display:flex;gap:8px}.saisie input{flex:1;min-width:0;width:auto;margin:0;padding:8px 10px;font-size:16px;text-align:left;-webkit-user-select:text;user-select:text}
+#noteSoc:empty{display:none}#noteSoc{color:var(--or)}
+#corpsAmis{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:5px}
+#corpsAmis>*{flex:none}#corpsAmis h4{margin:6px 0 2px}#corpsAmis>button{align-self:flex-start;margin-top:8px;font-size:12px}
+.ami,.msg{display:flex;align-items:center;gap:8px;background:#ffffff0d;border-radius:10px;padding:6px 10px}
+.ami span,.msg span{flex:1;min-width:0;overflow-wrap:anywhere}.ami span{display:flex;flex-direction:column}.ami small{font-size:11px;color:var(--doux)}
+.ami i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#667;margin-right:6px}.ami i.ici{background:#5dff8a}
+.msg{font-size:14px}.msg b{color:#7fd0ff;margin-right:6px}.msg.moi b{color:var(--or)}.msg button,.ami button{font-size:12px;padding:5px 9px}
 @keyframes carte{from{opacity:0;transform:scale(.3) rotateY(90deg)}}
 @media(max-height:500px){.tel #invoResultats{justify-content:flex-start;gap:4px;padding:4px 8px 54px}.tel #invoResultats h2{font-size:15px}.tel #invoResultats p{font-size:10px}.tel .resultats{gap:5px;grid-template-columns:repeat(5,minmax(0,112px))}.tel .resultats .carte-r{padding:3px}.tel .resultats img{aspect-ratio:16/9;object-fit:contain}.tel .resultats strong{font-size:11px}.tel .resultats em{font-size:8px}.tel .resultats small{font-size:9px}
   .tel .collection .eclat em{font-size:18px}.tel .collection header .onglets button{font-size:13px;padding:6px 10px}}
@@ -332,7 +346,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
   <div class="barre" style="height:4px"><i id="bEnd" style="background:#9fd672"></i></div>
   <div><b style="color:var(--or)" id="hArgent">0 $</b> · Sac <span id="hSac"></span></div>
 </div>
-<div id="droite"><div id="ips" class="boite" hidden></div><canvas id="carte" width="260" height="260" aria-label="Minicarte"></canvas><button id="bCarte" type="button">Carte</button><button id="bPause" type="button">Pause</button><button id="bQualite" type="button" hidden>Qualité</button><button id="bReglages" type="button">Réglages</button></div>
+<div id="droite"><div id="ips" class="boite" hidden></div><canvas id="carte" width="260" height="260" aria-label="Minicarte"></canvas><button id="bCarte" type="button">Carte</button><div class="paire"><button id="bChat" type="button">Chat</button><button id="bPause" type="button">Pause</button></div><button id="bQualite" type="button" hidden>Qualité</button><button id="bReglages" type="button">Réglages</button></div>
 <div id="message"></div>
 <div id="tactile"><div id="stick"><i></i></div><button id="feu" class="rond" type="button">Tirer</button><button id="bSaut" class="rond" type="button">Sauter</button><button id="bViser" class="rond" type="button">Viser</button><button id="bRech" class="rond" type="button">Rech.</button></div>
 <div id="tourne"><b>📱↻</b>Tourne ton téléphone en largeur pour jouer.</div>
@@ -2981,7 +2995,7 @@ function accueil(){
   const commence=s.niv>1||s.xp>0||s.argent>0||remplissage()>0;
   const xp=s.niv>=niveauMax()?100:s.xp/xpRequise()*100;
   ecranPrincipal(`<div class="logo"><h1><span>Hunter</span><b>Evolution</b></h1><div class="signature">Un jeu créé par <strong>MrArkani</strong></div><p>${zone().nom}</p></div>
-  <nav>${bouton("jouer",commence?"Continuer":"Jouer",false,"principal-btn")}${commence&&!test?bouton("effacer","Nouvelle partie"):""}${bouton("grimoire","Grimoire")}${bouton("collection","Invocations")}${bouton("profil","Profil et inventaire")}${bouton("zones","Carte du monde")}${bouton("reglages","Réglages")}${bouton("aide","Comment jouer")}${MOBILE?"":bouton("quitter","Quitter le jeu")}</nav>
+  <nav>${bouton("jouer",commence?"Continuer":"Jouer",false,"principal-btn")}${commence&&!test?bouton("effacer","Nouvelle partie"):""}${bouton("grimoire","Grimoire")}${bouton("collection","Invocations")}${bouton("profil","Profil et inventaire")}${bouton("soc:ouvrir",texteAmis())}${bouton("zones","Carte du monde")}${bouton("reglages","Réglages")}${bouton("aide","Comment jouer")}${MOBILE?"":bouton("quitter","Quitter le jeu")}</nav>
   <div class="difficulte" role="group" aria-label="Difficulté">${Object.entries(MODES).map(([k,m])=>`<button type="button" class="${difficulte()===m?"actif":""}" data-a="d:${k}" aria-pressed="${difficulte()===m}">${m.nom}</button>`).join("")}<small>${difficulte().detail}</small></div>
   <div class="fiche"><div class="niveau"><small>Niv.</small>${s.niv}</div><div class="details"><strong>${test?(MOBILE?"MODE TEST (rien n'est enregistré)":"MODE TEST (F8 pour quitter)"):s.nom?propre(s.nom):s.chapitre>=10?"Légende":s.boss?"Tueur d'Alpha":"Chasseur"}</strong><span>${ARMES[s.arme].nom} · ${argent(s.argent)}</span><div class="barre"><i style="width:${xp}%"></i></div></div></div>
   <div class="braises" aria-hidden="true">${Array.from({length:28},()=>`<i style="left:${hasard(35,100).toFixed(1)}%;animation-duration:${hasard(5,11).toFixed(1)}s;animation-delay:-${hasard(0,11).toFixed(1)}s;--d:${hasard(-60,60).toFixed(0)}px;--t:${hasard(2,4).toFixed(1)}px"></i>`).join("")}</div>`);
@@ -3001,7 +3015,7 @@ function aide(){
   <nav>${bouton("principal","Retour",false,"principal-btn")}</nav>`);
 }
 function pause(){
-  ouvrir(`<h2>Pause</h2>${bouton("fermer","Reprendre",false,"go")}${bouton("profil","Profil et inventaire")}${bouton("carte","Carte")}${bouton("collection","Invocations")}${bouton("grimoire","Grimoire")}${bouton("reglages","Réglages")}${bouton("principal","Menu principal")}`);
+  ouvrir(`<h2>Pause</h2>${bouton("fermer","Reprendre",false,"go")}${bouton("profil","Profil et inventaire")}${bouton("carte","Carte")}${bouton("collection","Invocations")}${bouton("grimoire","Grimoire")}${bouton("soc:ouvrir",texteAmis())}${bouton("reglages","Réglages")}${bouton("principal","Menu principal")}`);
   contenu.className="pause";
 }
 let confirmeEffacer=false;
@@ -3015,6 +3029,7 @@ contenu.addEventListener("click",e=>{
 contenu.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   const[a,v]=(b.dataset.a||"").split(":");
+  if(a==="soc"){social(v,b.dataset.a.split(":")[2],b);return}
   if(a==="jouer"){initAudio();if(!s.nom){demanderNom("jouer");return}fermer()}
   else if(a==="nom"){
     s.nom=$("champNom").value.trim().slice(0,16)||"Chasseur";$("champNom").blur();sauver();
@@ -3095,6 +3110,9 @@ function basculerTest(){
 addEventListener("keydown",e=>{
   if(e.code==="Escape")dernierEchap=performance.now();
   if(attente){e.preventDefault();if(!e.repeat)assigner(e);return}
+  if(e.target&&e.target.id==="champSoc"){if(e.key==="Enter"){e.preventDefault();if(!e.repeat)envoiSaisie()}else if(e.key==="Escape"){e.preventDefault();fermerAmis()}return}
+  if(enPause&&contenu.classList.contains("amis")){if(e.code==="Escape"){e.preventDefault();fermerAmis()}return}
+  if(e.code==="Enter"&&!enPause){e.preventDefault();if(!e.repeat)ouvrirAmis();return}
   if(e.target&&e.target.id==="champNom"){if(e.key==="Enter"){e.preventDefault();contenu.querySelector('[data-a^="nom:"]').click()}return}
   if($("grandeVue")){e.preventDefault();if(!e.repeat&&(e.code==="Escape"||e.code==="Enter"||e.code==="Space"))fermerGrand();return}
   if(invocation){e.preventDefault();if(!e.repeat&&(e.code==="Escape"||e.code==="Enter"||e.code==="Space")){if(invocation.fini&&e.code==="Escape"){ongletColl="sac";collection()}else passerInvocation()}return}
@@ -4080,6 +4098,320 @@ addEventListener("pointerup",e=>{if(longT&&e.timeStamp-longDebut>=420)declencher
 addEventListener("pointercancel",annulerLong,true);
 /* le clic qui suit un appui long ne doit rien déclencher d'autre */
 addEventListener("click",e=>{if(longFait){longFait=false;e.stopPropagation();e.preventDefault()}},true);
+
+/* ---------- Amis et chat ----------
+   Pas de serveur à nous : les joueurs se parlent par des relais publics gratuits (MQTT), sans compte.
+   Chaque joueur a une clé secrète gardée sur son appareil. Son code ami est l'empreinte de sa clé publique :
+   chaque message est signé (personne ne peut se faire passer pour un autre) et les messages entre amis sont chiffrés. */
+let COURTIERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+const RACINE="hunterevo/1/",CLE_SOCIAL="hunter-social",LONG_MSG=160;
+let soc={accepte:false,cles:null,amis:{},bloques:{},demandes:{},envoyees:{},fils:{},nonLus:{},general:true};
+try{Object.assign(soc,JSON.parse(localStorage.getItem(CLE_SOCIAL))||{})}catch(_){}
+const sauverSocial=()=>{try{localStorage.setItem(CLE_SOCIAL,JSON.stringify(soc))}catch(_){}};
+let moi=null,liens=[],salon=[],vus=new Set(),presents={},rythme={},tus={},cadence=[],dernierEnvoi=0;
+let vueSoc="amis",filAvec="",retourSoc="jeu",noteSoc="";
+
+/* --- le strict nécessaire du protocole MQTT --- */
+const octets=t=>new TextEncoder().encode(t);
+const chaine=t=>{const o=octets(t);return[o.length>>8,o.length&255,...o]};
+function paquet(type,corps){
+  let n=corps.length;const long=[];do{let b=n%128;n=Math.floor(n/128);if(n)b|=128;long.push(b)}while(n);
+  return new Uint8Array([type,...long,...corps]);
+}
+function courtier(url){
+  const L={url,ws:null,pret:false,attente:2,reste:new Uint8Array(0),n:1,mort:false,ping:0};
+  L.publier=(sujet,texte,garder)=>{if(L.pret)L.ws.send(paquet(garder?0x31:0x30,[...chaine(sujet),...octets(texte)]))};
+  L.ecouter=sujets=>{if(L.pret&&sujets.length){L.n=L.n%60000+1;L.ws.send(paquet(0x82,[L.n>>8,L.n&255,...sujets.flatMap(x=>[...chaine(x),0])]))}};
+  L.ouvrir=()=>{
+    if(L.mort)return;
+    let ws;try{ws=new WebSocket(url,"mqtt")}catch(_){return}
+    L.ws=ws;ws.binaryType="arraybuffer";L.reste=new Uint8Array(0);
+    ws.onopen=()=>{
+      const id="he"+Math.random().toString(36).slice(2,14);
+      /* « testament » : si on disparaît, le relais efface notre présence à notre place */
+      ws.send(paquet(0x10,[...chaine("MQTT"),4,0x26,0,45,...chaine(id),...chaine(RACINE+"p/"+moi.code),...chaine("")]));
+    };
+    ws.onmessage=e=>{
+      const neuf_=new Uint8Array(e.data),t=new Uint8Array(L.reste.length+neuf_.length);t.set(L.reste);t.set(neuf_,L.reste.length);let i=0;
+      while(i<t.length-1){
+        let n=0,m=1,k=i+1,complet=false;
+        while(k<t.length){const b=t[k++];n+=(b&127)*m;m*=128;if(!(b&128)){complet=true;break}}
+        if(!complet||k+n>t.length)break;
+        if(n>20000){ws.close();return}
+        const type=t[i]>>4,corps=t.subarray(k,k+n);i=k+n;
+        if(type===2&&corps[1]===0){L.pret=true;L.attente=2;relaisPret(L)}
+        else if(type===3){
+          const lg=corps[0]<<8|corps[1],dec=new TextDecoder();
+          recevoir(dec.decode(corps.subarray(2,2+lg)),dec.decode(corps.subarray(2+lg)));
+        }
+      }
+      L.reste=t.slice(i);
+    };
+    ws.onclose=()=>{L.pret=false;clearInterval(L.ping);majAmis();if(!L.mort){setTimeout(L.ouvrir,L.attente*1000);L.attente=Math.min(60,L.attente*2)}};
+    clearInterval(L.ping);L.ping=setInterval(()=>{if(L.pret){ws.send(new Uint8Array([0xc0,0]));annoncer()}},25000);
+  };
+  L.fermer=()=>{L.mort=true;clearInterval(L.ping);if(L.ws){try{if(L.pret){L.publier(RACINE+"p/"+moi.code,"",true);L.ws.send(new Uint8Array([0xe0,0]))}L.ws.close()}catch(_){}}L.pret=false};
+  L.ouvrir();return L;
+}
+const relie=()=>liens.some(l=>l.pret);
+
+/* --- identité, signatures, chiffrement --- */
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
+const deb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const ALPHABET="ABCDEFGHJKMNPQRSTVWXYZ23456789";
+async function codeDe(sig,dh){
+  const h=new Uint8Array(await crypto.subtle.digest("SHA-256",octets(sig+"|"+dh)));
+  return[...h.slice(0,10)].map(x=>ALPHABET[x%ALPHABET.length]).join("");
+}
+const joli=c=>c.slice(0,5)+"-"+c.slice(5);
+const SIGN={name:"ECDSA",namedCurve:"P-256"},ECH={name:"ECDH",namedCurve:"P-256"},H={name:"ECDSA",hash:"SHA-256"};
+async function identite(){
+  if(moi)return moi;
+  const C=crypto.subtle;
+  if(!soc.cles){
+    const a=await C.generateKey(SIGN,true,["sign","verify"]),b=await C.generateKey(ECH,true,["deriveKey"]);
+    soc.cles={sp:await C.exportKey("jwk",a.privateKey),dp:await C.exportKey("jwk",b.privateKey),
+      s:b64(await C.exportKey("raw",a.publicKey)),d:b64(await C.exportKey("raw",b.publicKey))};
+    sauverSocial();
+  }
+  const k=soc.cles;
+  moi={k:{s:k.s,d:k.d},code:await codeDe(k.s,k.d),sp:await C.importKey("jwk",k.sp,SIGN,false,["sign"]),dp:await C.importKey("jwk",k.dp,ECH,false,["deriveKey"])};
+  return moi;
+}
+const partages={};
+async function secretAvec(dh){
+  return partages[dh]||(partages[dh]=await crypto.subtle.deriveKey({name:"ECDH",public:await crypto.subtle.importKey("raw",deb64(dh),ECH,false,[])},moi.dp,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]));
+}
+const monPseudo=()=>nomJoueur().slice(0,16);
+async function enveloppe(corps){
+  const m=JSON.stringify({...corps,de:moi.code,n:monPseudo(),k:moi.k,id:Math.random().toString(36).slice(2,12),h:Date.now()});
+  return JSON.stringify({m,s:b64(await crypto.subtle.sign(H,moi.sp,octets(m)))});
+}
+/* rend le message seulement s'il est bien signé par celui qui prétend l'avoir écrit */
+async function ouvrirEnveloppe(texte){
+  if(!texte||texte.length>4000)return null;
+  try{
+    const e=JSON.parse(texte),m=JSON.parse(e.m);
+    if(typeof m.de!=="string"||typeof m.n!=="string"||!m.k||await codeDe(m.k.s,m.k.d)!==m.de)return null;
+    const cle=await crypto.subtle.importKey("raw",deb64(m.k.s),SIGN,false,["verify"]);
+    if(!await crypto.subtle.verify(H,cle,deb64(e.s),octets(e.m)))return null;
+    m.n=m.n.replace(/[\u0000-\u001f‪-‮⁦-⁩]/g,"").trim().slice(0,16)||"Chasseur";
+    return m;
+  }catch(_){return null}
+}
+async function envoyer(sujet,corps,garder){
+  const t=await enveloppe(corps);
+  for(const l of liens)l.publier(RACINE+sujet,t,garder);
+}
+const effacerSujet=sujet=>{for(const l of liens)l.publier(RACINE+sujet,"",true)};
+
+/* --- connexion --- */
+async function connecterSocial(){
+  if(!soc.accepte||liens.length||location.hash==="#lanceur")return;
+  if(!window.crypto||!crypto.subtle){noteSoc="Le chat ne fonctionne pas sur cet appareil.";return}
+  await identite();
+  if(liens.length)return;
+  liens=COURTIERS.map(courtier);majAmis();
+}
+function couperSocial(){liens.forEach(l=>l.fermer());liens=[];presents={};salon=[];majAmis()}
+function relaisPret(L){
+  const sujets=["u/"+moi.code+"/boite","u/"+moi.code+"/attente/+",...Object.keys(soc.amis).map(c=>"p/"+c)];
+  if(soc.general)sujets.push("general");
+  L.ecouter(sujets.map(x=>RACINE+x));
+  annoncer();
+  /* les demandes restées sans réponse sont redéposées */
+  for(const c in soc.envoyees)envoyer("u/"+c+"/attente/"+moi.code,{t:"demande"},true);
+  majAmis();
+}
+const annoncer=()=>envoyer("p/"+moi.code,{t:"la"},true);
+
+/* --- réception --- */
+let file_soc=Promise.resolve();
+function recevoir(sujet,texte){file_soc=file_soc.then(()=>traiter(sujet,texte)).catch(e=>console.warn("chat",e))}
+async function traiter(sujet,texte){
+  if(!sujet.startsWith(RACINE))return;
+  const p=sujet.slice(RACINE.length).split("/");
+  if(p[0]==="p"){
+    const c=p[1];if(!soc.amis[c])return;
+    if(!texte){presents[c]=false;majAmis();return}
+    const m=await ouvrirEnveloppe(texte);if(!m||m.de!==c)return;
+    presents[c]=true;if(soc.amis[c].nom!==m.n){soc.amis[c].nom=m.n;sauverSocial()}majAmis();return;
+  }
+  const m=await ouvrirEnveloppe(texte);
+  if(!m||m.de===moi.code||soc.bloques[m.de]){if(m&&p[2]==="attente")effacerSujet(sujet.slice(RACINE.length));return}
+  if(vus.has(m.id))return;vus.add(m.id);if(vus.size>600)vus=new Set([...vus].slice(-300));
+  if(p[0]==="general"){
+    if(!soc.general||m.t!=="g"||typeof m.txt!=="string"||Math.abs(Date.now()-m.h)>300000||tus[m.de])return;
+    /* anti-spam : trop de messages d'un coup, ou toujours le même, et il est masqué */
+    const r=rythme[m.de]||(rythme[m.de]={l:[],dernier:"",fois:0}),maintenant=Date.now();
+    r.l=r.l.filter(t=>maintenant-t<10000);r.l.push(maintenant);r.fois=m.txt===r.dernier?r.fois+1:0;r.dernier=m.txt;
+    if(r.l.length>5||r.fois>=3){tus[m.de]=m.n;salon=salon.filter(x=>x.de!==m.de);noteSoc=m.n+" envoyait trop de messages : masqué.";majAmis();return}
+    salon.push({de:m.de,n:m.n,k:m.k,txt:filtrer(m.txt.slice(0,LONG_MSG)),h:maintenant});if(salon.length>60)salon.shift();majAmis();return;
+  }
+  if(p[0]!=="u"||p[1]!==moi.code)return;
+  const attente=p[2]==="attente";
+  if(attente&&p[3]!==m.de)return;
+  const c=m.de;
+  if(m.t==="demande"){
+    if(soc.amis[c])envoyer("u/"+c+"/attente/"+moi.code,{t:"oui"},true);          /* il m'a perdu : je confirme */
+    else if(soc.envoyees[c])devenirAmis(c,m,true);                              /* on s'est invités tous les deux */
+    else if(Object.keys(soc.demandes).length<20){
+      const neuve=!soc.demandes[c];soc.demandes[c]={nom:m.n,k:m.k};sauverSocial();
+      if(neuve)prevenir(m.n+" veut être ton ami");
+    }
+  }else if(m.t==="oui"){
+    if(soc.envoyees[c])devenirAmis(c,m,false);
+  }else if(m.t==="retrait"){
+    if(soc.amis[c]){delete soc.amis[c];delete presents[c];sauverSocial()}
+    delete soc.demandes[c];
+  }else if(m.t==="prive"&&soc.amis[c]&&Math.abs(Date.now()-m.h)<600000){
+    try{
+      const clair=await crypto.subtle.decrypt({name:"AES-GCM",iv:deb64(m.iv)},await secretAvec(soc.amis[c].k.d),deb64(m.c));
+      const txt=filtrer(new TextDecoder().decode(clair).slice(0,LONG_MSG));
+      ajouterFil(c,0,txt);
+      if(!(contenu.className==="amis"&&enPause&&vueSoc==="fil"&&filAvec===c)){soc.nonLus[c]=(soc.nonLus[c]||0)+1;sauverSocial();prevenir(m.n+" : "+(txt.length>40?txt.slice(0,40)+"…":txt))}
+    }catch(_){}
+  }
+  if(attente)effacerSujet(sujet.slice(RACINE.length));
+  majAmis();
+}
+function prevenir(t){dire("💬 "+t,3.5);son("butin",.18)}
+function ajouterFil(c,deMoi,txt){const f=soc.fils[c]||(soc.fils[c]=[]);f.push({moi:deMoi,txt,h:Date.now()});if(f.length>50)f.shift();sauverSocial()}
+function devenirAmis(c,m,repondre){
+  soc.amis[c]={nom:m.n,k:m.k};delete soc.demandes[c];delete soc.envoyees[c];noteSoc="";sauverSocial();
+  for(const l of liens)l.ecouter([RACINE+"p/"+c]);
+  if(repondre)envoyer("u/"+c+"/attente/"+moi.code,{t:"oui"},true);
+  annoncer();prevenir(m.n+" est maintenant ton ami");majAmis();
+}
+/* les gros mots sont remplacés par des étoiles */
+const GROS=/(?<![\p{L}])(connards?|connasses?|salopes?|salauds?|putes?|putains?|encul[eé]s?|bâtards?|batards?|pd|ntm|fdp|nique\w*|merdes?|bites?|couilles?|fuck\w*|bitch\w*|shit)(?![\p{L}])/giu;
+const filtrer=t=>t.replace(/[\u0000-\u001f‪-‮⁦-⁩]/g," ").replace(GROS,x=>"★".repeat(x.length));
+
+/* --- ce que fait le joueur --- */
+async function demanderAmi(c,infos){
+  c=String(c).toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(c.length!==10||[...c].some(x=>!ALPHABET.includes(x))){noteSoc="Ce code n'existe pas : un code ami a 10 lettres et chiffres.";return false}
+  if(c===moi.code){noteSoc="C'est ton propre code !";return false}
+  if(soc.amis[c]){noteSoc="Vous êtes déjà amis.";return false}
+  if(!relie()){noteSoc="Pas encore connecté. Vérifie internet et réessaie.";return false}
+  delete soc.bloques[c];
+  if(soc.demandes[c]){devenirAmis(c,{n:soc.demandes[c].nom,k:soc.demandes[c].k},true);return true}
+  soc.envoyees[c]=(infos&&infos.n)||1;sauverSocial();
+  await envoyer("u/"+c+"/attente/"+moi.code,{t:"demande"},true);
+  noteSoc="Demande envoyée. Il la verra quand il ouvrira son jeu.";return true;
+}
+function bloquerJoueur(c,nom){
+  soc.bloques[c]=nom||"Chasseur";delete soc.amis[c];delete soc.demandes[c];delete soc.envoyees[c];delete soc.fils[c];delete soc.nonLus[c];delete presents[c];
+  salon=salon.filter(x=>x.de!==c);sauverSocial();effacerSujet("u/"+moi.code+"/attente/"+c);
+}
+async function ecrire_(txt){
+  txt=String(txt).trim().slice(0,LONG_MSG);if(!txt)return false;
+  if(!relie()){noteSoc="Pas connecté : message non envoyé.";return false}
+  const t=Date.now();cadence=cadence.filter(x=>t-x<10000);
+  if(t-dernierEnvoi<1200||cadence.length>=5){noteSoc="Doucement ! Attends quelques secondes.";return false}
+  dernierEnvoi=t;cadence.push(t);noteSoc="";
+  if(vueSoc==="general"){
+    await envoyer("general",{t:"g",txt},false);
+    salon.push({de:moi.code,n:monPseudo(),txt:filtrer(txt),h:t});if(salon.length>60)salon.shift();
+  }else{
+    const a=soc.amis[filAvec];if(!a)return false;
+    if(!presents[filAvec]){noteSoc=a.nom+" est hors ligne : réessaie quand il sera connecté.";return false}
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const c=await crypto.subtle.encrypt({name:"AES-GCM",iv},await secretAvec(a.k.d),octets(txt));
+    await envoyer("u/"+filAvec+"/boite",{t:"prive",iv:b64(iv),c:b64(c)},false);
+    ajouterFil(filAvec,1,filtrer(txt));
+  }
+  return true;
+}
+
+/* --- le panneau --- */
+const nonLusTotal=()=>Object.values(soc.nonLus).reduce((a,b)=>a+b,0)+Object.keys(soc.demandes).length;
+const texteAmis=()=>"Amis et chat"+(nonLusTotal()?" ("+nonLusTotal()+")":"");
+function ouvrirAmis(){
+  initAudio();
+  if(!contenu.classList.contains("amis")||!enPause)retourSoc=contenu.className==="pause"&&enPause?"pause":auMenu?"menu":"jeu";
+  if(!soc.accepte){
+    ouvrir(`<h2>Amis et chat</h2><p>Le chat passe par des relais publics gratuits sur internet. <b>Personne ne surveille le chat général.</b></p>
+      <p>Ne donne jamais ton vrai nom, ton adresse, ton numéro ou un mot de passe. Si quelqu'un t'embête, bloque-le.</p>
+      ${bouton("soc:accepter","J'ai compris, activer",false,"go")}${bouton("soc:fermer","Pas maintenant")}`);
+    contenu.className="amis accord";panneau.classList.add("flou");return;
+  }
+  connecterSocial();vueAmis(vueSoc==="fil"&&!soc.amis[filAvec]?"amis":vueSoc);
+}
+function vueAmis(v){
+  vueSoc=v;noteSoc="";
+  if(v==="fil"){delete soc.nonLus[filAvec];sauverSocial()}
+  const onglet_=(k,t)=>bouton("soc:vue:"+k,t,false,v===k||(k==="amis"&&v==="fil")?"actif":"");
+  const saisie=(aide,max,texte)=>`<div class="saisie"><input type="text" id="champSoc" maxlength="${max}" placeholder="${aide}" aria-label="${aide}" autocomplete="off" spellcheck="false" enterkeyhint="send">${bouton("soc:envoi",texte,false,"go")}</div>`;
+  const haut=v==="amis"?`<p class="code">Ton code ami : <b id="monCode">…</b> ${bouton("soc:copier","Copier")}</p>${saisie("Code d'un ami",13,"Ajouter")}`
+    :v==="general"?(soc.general?saisie("Écris à tout le monde",LONG_MSG,"Envoyer"):""):v==="fil"?`<p class="code">${bouton("soc:vue:amis","← Retour")}<b>${propre(soc.amis[filAvec].nom)}</b><small id="etatFil"></small></p>${saisie("Ton message",LONG_MSG,"Envoyer")}`:"";
+  ouvrir(`<header><div class="onglets">${onglet_("amis","Amis")}${onglet_("general","Chat général")}${onglet_("bloques","Bloqués")}</div>${bouton("soc:fermer","Fermer")}</header>${haut}<p id="noteSoc"></p><div id="corpsAmis"></div>`);
+  contenu.className="amis";panneau.classList.add("flou");majAmis();
+}
+/* redessine la liste sans toucher au champ de saisie, pour ne pas couper quelqu'un qui écrit */
+function majAmis(){
+  for(const b of document.querySelectorAll('[data-a="soc:ouvrir"]'))b.textContent=texteAmis();
+  const h=$("bChat");if(h){h.textContent=nonLusTotal()?"Chat "+nonLusTotal():"Chat";h.classList.toggle("neuf",!!nonLusTotal())}
+  const c=$("corpsAmis");if(!c||contenu.className!=="amis")return;
+  if($("monCode"))identite().then(m=>{const e=$("monCode");if(e)e.textContent=joli(m.code)});
+  $("noteSoc").textContent=noteSoc||(relie()?"":"Connexion en cours…");
+  const act=(a,t,cls)=>bouton(a,t,false,cls);
+  let html="";
+  if(vueSoc==="amis"){
+    const d=Object.entries(soc.demandes),a=Object.entries(soc.amis).sort((x,y)=>(presents[y[0]]?1:0)-(presents[x[0]]?1:0)),e=Object.entries(soc.envoyees);
+    if(d.length)html+="<h4>Demandes reçues</h4>"+d.map(([k,v])=>`<div class="ami"><span><b>${propre(v.nom)}</b><small>${joli(k)}</small></span>${act("soc:oui:"+k,"Accepter","go")}${act("soc:non:"+k,"Refuser")}${act("soc:bloquer:"+k,"Bloquer")}</div>`).join("");
+    html+=`<h4>Mes amis (${a.length})</h4>`+(a.length?a.map(([k,v])=>`<div class="ami"><span><b><i class="${presents[k]?"ici":""}"></i>${propre(v.nom)}</b><small>${presents[k]?"En ligne":"Hors ligne"}</small></span>${act("soc:fil:"+k,"Discuter"+(soc.nonLus[k]?" ("+soc.nonLus[k]+")":""),soc.nonLus[k]?"go":"")}${act("soc:retirer:"+k,"Retirer")}${act("soc:bloquer:"+k,"Bloquer")}</div>`).join(""):"<p>Pas encore d'ami. Envoie ton code à quelqu'un, ou écris le sien ci-dessus.</p>");
+    if(e.length)html+="<h4>En attente de réponse</h4>"+e.map(([k,n])=>`<div class="ami"><span><b>${n===1?joli(k):propre(n)}</b></span>${act("soc:annuler:"+k,"Annuler")}</div>`).join("");
+  }else if(vueSoc==="general"){
+    html=soc.general?(salon.length?[...salon].reverse().map(x=>`<div class="msg${x.de===moi?.code?" moi":""}"><span><b>${propre(x.n)}</b> ${propre(x.txt)}</span>${x.de===moi?.code?"":(soc.amis[x.de]?"":act("soc:inviter:"+x.de,"+ Ami"))+act("soc:bloquer:"+x.de,"Bloquer")}</div>`).join(""):"<p>Personne n'a écrit depuis que tu es connecté. Dis bonjour !</p>")+act("soc:general","Couper le chat général")
+      :"<p>Le chat général est coupé.</p>"+act("soc:general","Réactiver le chat général","go");
+  }else if(vueSoc==="fil"){
+    if(!soc.amis[filAvec]){vueAmis("amis");return}
+    const e=$("etatFil");if(e)e.textContent=presents[filAvec]?"En ligne":"Hors ligne";
+    html=(soc.fils[filAvec]||[]).slice().reverse().map(x=>`<div class="msg${x.moi?" moi":""}"><span><b>${x.moi?"Toi":propre(soc.amis[filAvec].nom)}</b> ${propre(x.txt)}</span></div>`).join("")||"<p>Aucun message.</p>";
+  }else{
+    const b=Object.entries(soc.bloques);
+    html=b.length?b.map(([k,n])=>`<div class="ami"><span><b>${propre(n)}</b><small>${joli(k)}</small></span>${act("soc:debloquer:"+k,"Débloquer")}</div>`).join(""):"<p>Personne n'est bloqué. Un joueur bloqué ne peut plus t'écrire ni te demander en ami.</p>";
+    html+=act("soc:desactiver","Désactiver complètement les amis et le chat");
+  }
+  if(c.innerHTML!==html)c.innerHTML=html;
+}
+function fermerAmis(){
+  if(retourSoc==="pause")pause();else if(retourSoc==="menu")accueil();else fermer();
+}
+async function envoiSaisie(){
+  const champ=$("champSoc");if(!champ)return;
+  const v=champ.value;
+  const ok=vueSoc==="amis"?await demanderAmi(v):await ecrire_(v);
+  if(ok&&champ.isConnected)champ.value="";
+  majAmis();
+}
+function social(action,v,b){
+  if(action==="ouvrir")ouvrirAmis();
+  else if(action==="fermer")fermerAmis();
+  else if(action==="accepter"){soc.accepte=true;sauverSocial();if(!s.nom){demanderNom("menu");return}ouvrirAmis()}
+  else if(action==="vue")vueAmis(v);
+  else if(action==="fil"){filAvec=v;vueAmis("fil")}
+  else if(action==="envoi")envoiSaisie();
+  else if(action==="copier")identite().then(async m=>{try{await navigator.clipboard.writeText(joli(m.code));noteSoc="Code copié."}catch(_){noteSoc="Recopie ton code : "+joli(m.code)}majAmis()});
+  else if(action==="oui"){const d=soc.demandes[v];if(d){devenirAmis(v,{n:d.nom,k:d.k},true)}}
+  else if(action==="non"){delete soc.demandes[v];sauverSocial();majAmis()}
+  else if(action==="inviter"){const x=salon.find(y=>y.de===v);if(x)demanderAmi(v,x).then(majAmis)}
+  else if(action==="annuler"){delete soc.envoyees[v];sauverSocial();effacerSujet("u/"+v+"/attente/"+moi.code);majAmis()}
+  else if(action==="retirer"||action==="bloquer"){
+    if(b.dataset.sur!=="1"){b.dataset.sur="1";b.textContent="Confirmer ?";return}
+    const nom=soc.amis[v]?.nom||soc.demandes[v]?.nom||salon.find(y=>y.de===v)?.n;
+    if(action==="bloquer")bloquerJoueur(v,nom);
+    else{envoyer("u/"+v+"/boite",{t:"retrait"},false);delete soc.amis[v];delete soc.fils[v];delete soc.nonLus[v];delete presents[v];sauverSocial()}
+    majAmis();
+  }
+  else if(action==="debloquer"){delete soc.bloques[v];sauverSocial();majAmis()}
+  else if(action==="general"){soc.general=!soc.general;sauverSocial();salon=[];couperSocial();connecterSocial();vueAmis("general")}
+  else if(action==="desactiver"){couperSocial();soc.accepte=false;sauverSocial();fermerAmis()}
+}
+addEventListener("pagehide",()=>{for(const l of liens)l.publier(RACINE+"p/"+moi.code,"",true)});
+$("bChat").onclick=e=>{e.target.blur();ouvrirAmis()};
+connecterSocial();
 
 /* ---------- Boucle ---------- */
 function deplacer(o,dx,dz,r){

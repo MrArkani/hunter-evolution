@@ -1,9 +1,10 @@
 {
-  "version": 46,
-  "taille": 13393428,
-  "sha256": "43f467d5094528aa5fc7da03dc074ec60f159bb4605ef34f75cdd291d2110e7b",
+  "version": 47,
+  "taille": 13416097,
+  "sha256": "5087f5648cf31af9bb89935a97803f2c281f587d23cbda9b177fcc6410a92095",
   "nouveautes": [
-    "40 nouvelles créatures légendaires : 90 créatures en tout"
+    "Amis et chat : code ami, messages privés, chat général",
+    "Blocage des joueurs et anti-spam"
   ],
   "lanceur": {
     "taille": 128601,
