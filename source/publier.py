@@ -27,7 +27,7 @@ for f in sorted((src / "sons").glob("*.mp3")):
     cris.setdefault(f.stem.rsplit("-", 1)[0], []).append(base64.b64encode(f.read_bytes()).decode())
 remplacer("const ENREGISTREMENTS={}", "const ENREGISTREMENTS=" + json.dumps(cris, separators=(",", ":")))
 # les dragons en 3D aussi
-dragons = {n: {e: base64.b64encode((src / "dragons" / f"{n}.{x}").read_bytes()).decode() for e, x in (("bin", "bin"), ("img", "jpg"))} | {"ailes": json.loads((src / "dragons" / f"{n}.ailes.json").read_text())} for n in ("rouge", "wyvern")}
+dragons = {n: {e: base64.b64encode((src / "dragons" / f"{n}.{x}").read_bytes()).decode() for e, x in (("bin", "bin"), ("img", "jpg"))} | {"rig": json.loads((src / "dragons" / f"{n}.ailes.json").read_text())} for n in ("rouge", "wyvern")}
 remplacer("const MODELES={}", "const MODELES=" + json.dumps(dragons, separators=(",", ":")))
 # bouton « Quitter », propre à l'application
 remplacer('${bouton("aide","Comment jouer")}', '${bouton("aide","Comment jouer")}${bouton("quitter","Quitter le jeu")}')

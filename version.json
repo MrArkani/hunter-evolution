@@ -1,10 +1,9 @@
 {
-  "version": 24,
-  "taille": 4519970,
-  "sha256": "76957a54a3b08d8d028f0f7dc0ba7ae65181ae09278a0d2559d66ae0b0be5e87",
+  "version": 25,
+  "taille": 4522273,
+  "sha256": "efa86ab759a694b6da9ef596f53d385b1f1251066350995349379f46d89d25e6",
   "nouveautes": [
-    "Dragons animés comme dans un vrai jeu : ailes qui se plient, virages penchés",
-    "Ils s'arrêtent pour cracher un jet de flammes (bouge pour l'éviter) et attaquent en piqué"
+    "Dragons : la tête du boss reste droite quand il crache, et les pattes bougent"
   ],
   "lanceur": {
     "taille": 225264,

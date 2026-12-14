@@ -31,17 +31,17 @@ for n in V:
 import math,struct,heapq,json
 O={
  'rouge':dict(sh=(.47,1.95),el=(.97,3.45),cx=-.1,
-   cou=[(-.1,1.9,.93),(-.1,2.35,1.14),(-.05,2.8,1.15)],tete=lambda x,y,z:(z>.55 and 2.35<y<3.25 and -.6<x<.8) or (z>1.2 and y>2.0 and abs(x-.2)<1.0),
+   cou=[(-.1,1.9,.93),(-.1,2.35,1.14),(-.05,2.8,1.15)],tete=lambda x,y,z:(z>.55 and 2.35<y<3.25 and -.6<x<1.45) or (z>.95 and 1.95<y<3.25 and -.6<x<1.45),
    zcou=.55,ycou=1.9,
    queue=[(-.07,1.2,-.85),(.35,.7,-1.6),(.85,.35,-2.05),(1.5,.8,-2.3),(1.5,1.35,-2.2)],
    estqueue=lambda x,y,z:z<-.9 and (z<-1.3 or y>.85),
-   yp=1.2,patte=lambda x,y,z:abs(x+.1)<1.2 and z>-1.35),
+   yp=1.2,ky=.65,patte=lambda x,y,z:abs(x+.1)<1.2 and z>-1.35),
  'wyvern':dict(sh=(.55,3.13),el=(1.31,3.79),cx=0,
    cou=[(0,2.9,1.7),(0,3.7,1.8),(0,4.45,1.9)],tete=lambda x,y,z:(y>4.3 and z>1.0) or (y>3.95 and z>2.15),
    zcou=.9,ycou=2.9,
    queue=[(-.1,1.5,.55),(-.05,.6,-.55),(.44,.33,-1.53),(1.1,.5,-2.08),(1.97,1.4,-2.6)],
    estqueue=lambda x,y,z:z<.45,
-   yp=1.7,patte=lambda x,y,z:abs(x)<1.3 and z>.5),
+   yp=1.7,ky=.95,patte=lambda x,y,z:abs(x)<1.3 and z>.5),
 }
 def doux(a,b,v):
     t=max(0,min(1,(v-a)/(b-a)));return t*t*(3-2*t)
@@ -65,10 +65,14 @@ for n,o in O.items():
     for q in pts:
         x,y,z=q[0]
         if q[1]!='corps' and abs(x-o['cx'])<o['sh'][0]*.85 and y<o['sh'][1]+.6: q[1]='corps'
+    if n=='rouge':   # les griffes du haut des ailes restent sur les ailes (et non sur la tête)
+        for q in pts:
+            x,y,z=q[0]
+            if y>3.25: q[1]='aileD' if x>-.1 else 'aileG'
     if n=='rouge':   # la tête et ses cornes ne font pas partie de l'aile droite
         for q in pts:
             x,y,z=q[0]
-            if z>.55 and 2.1<y<3.2 and -.6<x<.8: q[1]='corps'
+            if (z>.55 and 2.1<y<3.2 and -.6<x<.8) or (z>.95 and 1.95<y<3.25 and -.6<x<1.45): q[1]='corps'
     adj=[{} for _ in pts]
     for t in range(0,len(I),3):
         a,b,c=(rep[I[t+j]] for j in range(3))
@@ -104,7 +108,7 @@ for n,o in O.items():
     for side,l in((-1,'aileG'),(1,'aileD')):
         EPAULE[side]=o['sh'];POIGNET[side]=o['el']
         dxs=sorted(abs(p[0]-cx) for p,l_ in pts if l_==l);LOIN[side]=dxs[int(len(dxs)*.99)]
-    W=[]
+    W=[];jambes={}
     for i,(p,l) in enumerate(pts):
         x,y,z=p;a,b,w=0,0,0
         if l!='corps':
@@ -130,14 +134,16 @@ for n,o in O.items():
                 elif u<1.3:a,b,w=12,13,doux(.8,1.3,u)
                 else:a,b,w=13,14,doux(1.7,2.3,u)
             elif o['tete'](x,y,z):a,b,w=11,11,0
-            elif z>o['zcou'] and y>o['ycou']-.25 and abs(x-o['cx'])<1:
+            elif z>o['zcou'] and y>o['ycou']-.25 and abs(x-o['cx'])<1 and (n!='rouge' or y<3.25):
                 c=o['cou']
                 if y<c[1][1]-.15:a,b,w=0,9,doux(c[0][1]-.25,c[0][1]+.25,y)
                 elif y<c[2][1]-.35:a,b,w=9,10,doux(c[1][1]-.15,c[1][1]+.15,y)
                 else:a,b,w=10,11,doux(c[2][1]-.35,c[2][1],y)
-            elif y<o['yp']+.15 and o['patte'](x,y,z):
-                os_=16 if n=='rouge' and z>0 else 15
-                a,b,w=0,os_,doux(0,.45,o['yp']+.15-y)
+            elif y<o['yp']+.15 and o['patte'](x,y,z) and not(abs(x-o['cx'])<.22 and y>.55):
+                # une jambe = une cuisse et un bas de patte ; arrière G, arrière D, avant G, avant D
+                jambe=(2 if n=='rouge' and z>0 else 0)+(1 if x>o['cx'] else 0);os_=15+2*jambe
+                g_=doux(0,.3,o['ky']+.15-y);f=doux(0,.35,o['yp']+.15-y)
+                W.append({0:1-f,os_:f*(1-g_),os_+1:f*g_});jambes.setdefault(jambe,[]).append((x,y,z));continue
         q={a:1-w};q[b]=q.get(b,0)+w;W.append(q)
     principal=morceaux[0]
     for c in morceaux[1:]:
@@ -156,7 +162,7 @@ for n,o in O.items():
         t=sorted(q.items(),key=lambda kv:-kv[1])[:2]
         if len(t)<2:t.append((t[0][0],0))
         W[i]=(t[0][0],t[1][0],round(t[1][1]/max(1e-9,t[0][1]+t[1][1])*255))
-    U=d['uv'];print(n,N,len(I)//3,'uv',min(U),max(U),{k:sum(1 for r in rep if W[r][1]==k) for k in range(17)})
+    U=d['uv'];print(n,N,len(I)//3,'uv',min(U),max(U),{k:sum(1 for r in rep if W[r][1]==k) for k in range(23)})
     buf=struct.pack('<II',N,len(I))
     buf+=struct.pack('<%dh'%(3*N),*[round(v*5000) for v in P])
     buf+=struct.pack('<%dH'%(2*N),*[round(max(0,min(1,v))*65535) for v in U])
@@ -185,7 +191,14 @@ for n,o in O.items():
             segs.append([[round(float(v),3) for v in d_],[round(float(v),3) for v in c]])
         rig[side]={'os':[[round(float(v),3) for v in q] for q in J_[:4]],'seg':segs}
         print(n,l,rig[side])
-    json.dump([rig[-1],rig[1]],open(n+'.ailes.json','w'),separators=(',',':'))
-    C=[(.6,.6,.6),(1,0,0),(1,.6,0),(1,1,0),(0,1,0),(0,1,1),(0,.4,1),(.6,0,1),(1,0,1),(.5,.1,.1),(.1,.5,.1),(.1,.1,.5),(.9,.9,.9),(.3,.3,.3),(0,0,0),(.6,.4,.2),(0,.4,.3)]
+    pattes=[]
+    for j in sorted(jambes):
+        V=np.array(jambes[j]);art=[]
+        for h in(o['yp']-.05,o['ky']):
+            S=V[abs(V[:,1]-h)<.15];art.append([round(float(v),3) for v in S.mean(0)])
+        pattes.append(art)
+    print(n,'pattes',pattes)
+    json.dump({'ailes':[rig[-1],rig[1]],'pattes':pattes},open(n+'.ailes.json','w'),separators=(',',':'))
+    C=[(.6,.6,.6)]+[(.5,.5,.5)]*6+[(1,0,0),(1,.6,0),(1,1,0),(0,1,0),(0,1,1),(0,.4,1),(.6,0,1),(1,0,1),(.5,.1,.1),(.1,.5,.1),(.1,.1,.5),(.9,.9,.9),(.3,.3,.3),(0,0,0),(.6,.4,.2),(0,.4,.3)]
     d['col']=[c for r in rep for c in [tuple(C[W[r][0]][j]*(1-W[r][2]/255)+C[W[r][1]][j]*W[r][2]/255 for j in range(3))] for c in c]
     json.dump(d,open(n+'_seg.json','w'))
