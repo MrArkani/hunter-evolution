@@ -68,7 +68,7 @@ p{margin:0;color:var(--doux)}
 .feuille h3{margin:0;font-size:30px;line-height:1.05;color:#54180f;font-variant:small-caps;letter-spacing:.03em}
 .feuille h4{margin:6px 0 0;font-size:14px;color:#7a2a14;text-transform:uppercase;letter-spacing:.14em;border-bottom:1px solid #8a5a2266;padding-bottom:3px}
 .surtitre{font-style:italic;font-size:14px;color:#7a5a2a}
-.gravure{height:clamp(150px,34vh,300px);flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px solid #8a5a2299;outline:3px double #8a5a2266;outline-offset:3px;background:radial-gradient(ellipse at 50% 62%,#fff6dc 0,#ddc592 75%,#c2a266 100%)}
+.gravure{height:clamp(150px,33vh,300px);flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px solid #8a5a2299;outline:3px double #8a5a2266;outline-offset:3px;background:radial-gradient(ellipse at 50% 62%,#fff6dc 0,#ddc592 75%,#c2a266 100%)}
 .gravure img{max-width:100%;max-height:100%;filter:sepia(.18) drop-shadow(0 8px 6px #3b271466)}
 .recit{font-style:italic;font-size:15px;line-height:1.45}
 .mesures{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;align-items:center}
@@ -86,6 +86,7 @@ p{margin:0;color:var(--doux)}
 .relique{display:flex;gap:12px;align-items:center;border-bottom:1px solid #8a5a2244;padding-bottom:8px}
 .relique svg{width:64px;height:64px;flex-shrink:0}
 .relique strong{font-size:18px;display:block}.relique small{display:block;font-size:13px;line-height:1.35}
+@media(max-height:700px){.relique{padding-bottom:3px}.relique svg{width:46px;height:46px}.relique strong{font-size:16px}}
 .relique .cachet{margin-left:auto;font-size:12px;font-weight:700;color:#f6e8c4;background:#3d5a1e;border-radius:4px;padding:3px 7px;white-space:nowrap;transform:rotate(-4deg)}
 .releve{width:100%;border-collapse:collapse;font-size:15px}.releve td{padding:5px 2px;border-bottom:1px dotted #8a5a2277}.releve td+td{text-align:right;font-weight:700}
 .folio{margin-top:auto;text-align:center;font-size:13px;color:#8a6a3a}
@@ -243,7 +244,7 @@ const ARMES=[
  {nom:"Pistolet de départ",prix:0,deg:10,cad:.35,charg:12,rech:1,portee:30,plombs:1},
  {nom:"Revolver",prix:250,deg:25,cad:.45,charg:6,rech:1.4,portee:34,plombs:1},
  {nom:"Mitraillette",prix:750,deg:40,cad:.18,charg:30,rech:1.6,portee:28,plombs:1},
- {nom:"Fusil à pompe",prix:1500,deg:85,cad:.8,charg:6,rech:2,portee:18,plombs:5},
+ {nom:"Fusil à pompe",prix:1500,deg:240,cad:.8,charg:6,rech:2,portee:18,plombs:5},
  {nom:"Fusil d'assaut",prix:3500,deg:120,cad:.14,charg:30,rech:1.8,portee:40,plombs:1},
  /* une arme par nouvelle zone : « zone » indique à partir de laquelle le marchand la vend */
  {nom:"Carabine de chasse",prix:8000,deg:420,cad:.38,charg:12,rech:1.6,portee:48,plombs:1,zone:2,son:"revolver",teinte:0x8a6a45},
@@ -385,7 +386,7 @@ const MODES={facile:{nom:"Facile",detail:"Monstres plus faibles et plus lents",p
   normal:{nom:"Normal",detail:"Le jeu tel qu'il est",pv:1,deg:1,vit:1,xp:1,or:1,portee:1,delai:1,nombre:26,regen:1},
   difficile:{nom:"Difficile",detail:"Sans pitié : ils frappent 3 fois plus fort et te repèrent de loin. +60 % d'argent et d'expérience",pv:2.6,deg:3,vit:1.28,xp:1.6,or:1.6,portee:1.8,delai:.6,nombre:34,regen:.3}};
 const difficulte=()=>MODES[R.mode]||MODES.normal;
-const prixRess=i=>Math.round(RESS[i][1]*VENTE[Math.min(9,s.chapitre)]*difficulte().or);
+const prixRess=i=>Math.round(RESS[i][1]*VENTE[Math.min(9,s.chapitre)]*(s.orSac||1));
 /* mode test (F8) : tout est débloqué et rien n'est enregistré, la vraie partie ne bouge pas */
 let test=false;const battus=new Set();
 function sauver(){if(test)return;try{localStorage.setItem(CLE,JSON.stringify(s))}catch(e){}}
@@ -420,10 +421,10 @@ rendu.outputEncoding=THREE.sRGBEncoding;rendu.toneMapping=THREE.NoToneMapping;
 rendu.shadowMap.enabled=true;rendu.shadowMap.type=THREE.PCFShadowMap;
 const CARTE=(()=>{const gl=rendu.getContext(),x=gl.getExtension("WEBGL_debug_renderer_info");return String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)||"inconnue").replace(/[<>&]/g,"")})();
 function avisCarte(){
-  if(/swiftshader|llvmpipe|software|basic render/i.test(CARTE))return"Ton navigateur n'utilise pas ta carte graphique : active l'accélération matérielle dans ses paramètres.";
-  if(/intel|radeon\(tm\) graphics|radeon graphics/i.test(CARTE))return"C'est la puce intégrée au processeur. Si ton PC a une carte NVIDIA ou AMD, force le navigateur à l'utiliser dans les paramètres graphiques de Windows.";
-  if(/^(brave|webkit webgl|inconnue)$/i.test(CARTE))return"Ton navigateur cache le nom de la carte. Sur Brave, tape brave://gpu dans la barre d'adresse.";
-  return"C'est la puce que le navigateur utilise pour dessiner le jeu.";
+  if(/swiftshader|llvmpipe|software|basic render/i.test(CARTE))return"Le jeu n'utilise pas ta carte graphique : mets à jour son pilote, puis relance le jeu.";
+  if(/intel|radeon\(tm\) graphics|radeon graphics/i.test(CARTE))return"C'est la puce intégrée au processeur. Si ton PC a une carte NVIDIA ou AMD, choisis-la pour Hunter Evolution dans les paramètres graphiques de Windows.";
+  if(/^(brave|webkit webgl|inconnue)$/i.test(CARTE))return"Le nom de la carte graphique n'est pas disponible.";
+  return"C'est la puce utilisée pour dessiner le jeu.";
 }
 $("scene").appendChild(rendu.domElement);
 const lin=c=>new THREE.Color(c).convertSRGBToLinear();
@@ -2652,7 +2653,7 @@ function reglages(){
     curseur("musique","Musique","Menu, exploration et combat",0,1,.05,R.musique,Math.round(R.musique*100)+" %")+
     curseur("volume","Bruitages","Tirs, monstres, feu et vent",0,1,.05,R.volume,Math.round(R.volume*100)+" %");
   const defile=$("corps")?$("corps").scrollTop:0,memeOnglet=$("corps")&&$("corps").dataset.o===ongletR;
-  ouvrir(`<header><h2>Réglages</h2><span>Partie en pause</span></header>
+  ouvrir(`<header><h2>Réglages</h2><span>${origine==="accueil"?"":"Partie en pause"}</span></header>
     <div class="milieu"><nav>${Object.entries(ONGLETS).map(([k,n])=>`<button type="button" data-a="t:${k}" class="${ongletR===k?"actif":""}">${n}</button>`).join("")}</nav>
     <div id="corps" data-o="${ongletR}">${corps}</div></div>
     <footer>${bouton("defaut","Réglages par défaut")}${bouton("principal","Menu principal")}${bouton("retour",origine==="jeu"?"Reprendre la partie":"Retour",false,"go")}</footer>`);
@@ -2749,8 +2750,8 @@ function pageBete({type,zone:z}){
   const t=TYPES[type],P=pouvoirDe(type),M=MAUX[P.effet],nom=t.nom;
   portrait(type);
   const echelle_=(v,paliers)=>1+paliers.filter(x=>v>x).length;
-  const portee=P.genre==="pluie"?"Impacts tout autour de toi":P.genre==="flaque"?"Sous tes pieds":P.genre==="zone"?`Autour de lui, sur ${Math.round(P.rayon*(t.boss?1.35:1))} mètres`:P.genre==="tir"?"À distance, jusqu'à "+Math.round(P.portee*(t.boss?1.3:1))+" mètres":P.genre==="charge"?"Il fonce en ligne droite":"Depuis le ciel : flammes et boules de feu";
-  const parade=P.genre==="pluie"?"Ne reste pas dans les cercles : slalome entre eux.":P.genre==="flaque"?"Sors de la flaque sans attendre, ou saute.":P.genre==="tir"?"Fais un pas de côté quand le projectile arrive.":P.genre==="charge"?"Écarte-toi au dernier moment : il ne peut pas tourner.":P.genre==="souffle"?"Ne reste jamais immobile : les flammes courent après toi.":P.saute?"Saute au moment de l'onde, ou sors du cercle avant qu'il se referme.":"Sors du cercle de couleur avant qu'il se referme.";
+  const portee=P.genre==="pluie"?"Impacts tout autour de toi":P.genre==="flaque"?"Sous tes pieds":P.genre==="zone"?`Autour de lui, sur ${Math.round(P.rayon*(t.boss?1.35:1))} mètres`:P.genre==="tir"?"À distance, jusqu'à "+Math.round(P.portee*(t.boss?1.3:1))+" mètres":P.genre==="charge"?"Il fonce sur toi":"Depuis le ciel : flammes et boules de feu";
+  const parade=P.genre==="pluie"?"Ne reste pas dans les cercles : slalome entre eux.":P.genre==="flaque"?"Sors de la flaque sans attendre, ou saute.":P.genre==="tir"?"Fais un pas de côté quand le projectile arrive.":P.genre==="charge"?"Recule dès que l'attaque est annoncée. S'il fonce de loin, fais un grand pas de côté au dernier moment.":P.genre==="souffle"?"Ne reste jamais immobile : les flammes courent après toi.":P.saute?"Saute au moment de l'onde, ou sors du cercle avant qu'il se referme.":"Sors du cercle de couleur avant qu'il se referme.";
   return[`<div class="surtitre">${ZONES[z].nom}${t.boss?" · Chef de zone":""}${z>s.chapitre?" · pas encore atteinte":""}</div><h3>${nom}</h3>
     <div class="gravure"><img data-portrait="${type}" alt="${nom}" ${portraits[type]?`src="${portraits[type]}"`:"hidden"}></div>
     <p class="recit">${RECITS[type]||""}</p>
@@ -2759,7 +2760,7 @@ function pageBete({type,zone:z}){
     <div class="sceau"><em aria-hidden="true">${SCEAUX[P.effet]}</em><div><strong>${P.nom}</strong><span class="surtitre">${portee}</span></div></div>
     <h4>Effet : ${M.nom.split(" :")[0]}</h4>
     <p class="texte">${DESC_MAUX[P.effet]}</p>
-    <p class="texte"><b>Durée :</b> ${P.effet==="poison"?"jusqu'à 16 secondes":P.effet==="teleporte"?"instantané":String(M.duree).replace(".",",")+" secondes"}</p>
+    <p class="texte"><b>Durée :</b> ${P.effet==="poison"?"jusqu'à 14 secondes":P.effet==="teleporte"?"instantané":String(M.duree).replace(".",",")+" secondes"}</p>
     <h4>Comment s'en sortir</h4>
     <div class="encart">${parade}</div>
     <p class="texte">Retourner au village soigne tous les effets.</p>`];
@@ -2849,7 +2850,7 @@ function aide(){
   <p>Chasse les monstres, ramasse leur butin et vends-le au marchand de la base. Achète de meilleures armes. Au niveau 10, 20, 30… le chef de la zone apparaît au nord : bats-le pour ouvrir la zone suivante. Il y a 10 zones et 100 niveaux.</p>
   <p><b>Pouvoirs des monstres :</b> chaque monstre a une attaque spéciale, annoncée à l'écran. Bouge sur le côté pour éviter les projectiles et les charges, sors des cercles, saute par-dessus les ondes de choc. Le village soigne tous les effets. Le Grimoire, dans le menu, décrit chaque monstre.</p>
   <p><b>Clavier et souris :</b> ${["avant","gauche","arriere","droite"].map(t).join(" ")} pour bouger, souris pour regarder, clic gauche pour tirer, ${t("courir")} pour courir, ${t("sauter")} pour sauter, clic droit pour viser, ${t("recharger")} pour recharger, ${t("carte")} pour la carte, ${t("marchand")} pour le marchand, ${t("perso")} pour ton personnage, ${t("menu")} pour les réglages.</p>
-  <p><b>Téléphone :</b> manette à gauche, glisse sur l'écran pour regarder, bouton rouge pour tirer.</p>
+  ${matchMedia("(pointer:coarse)").matches?"<p><b>Téléphone :</b> manette à gauche, glisse sur l'écran pour regarder, bouton rouge pour tirer.</p>":""}
   <nav>${bouton("principal","Retour",false,"principal-btn")}</nav>`);
 }
 function pause(){
@@ -2893,7 +2894,7 @@ contenu.addEventListener("click",e=>{
   else if(a==="t"){ongletR=v;attente=null;reglages();return}
   else if(a==="q"){choixQ=v;try{localStorage.setItem(CLE_Q,v)}catch(_){}qualite(v==="auto"?1:+v);reglages();return}
   else if(a==="k"){attente=v;reglages();return}
-  else if(a==="defaut"){R=defauts();attente=null;sauverReglages();reglerVolumes();majLibelles();taille();reglages();return}
+  else if(a==="defaut"){const mode=R.mode;R=defauts();R.mode=mode;attente=null;sauverReglages();reglerVolumes();majLibelles();taille();reglages();return}
   else if(a==="o"){onglet=v;boutique()}
   else if(a==="v"){s.argent+=s.sac[v]*prixRess(v);s.sac[v]=0;son("vente",.3);boutique()}
   else if(a==="tout"){s.argent+=s.sac.reduce((t,n,i)=>t+n*prixRess(i),0);s.sac.fill(0);son("vente",.4);boutique()}
@@ -3083,9 +3084,13 @@ const atteint=k=>maux[k]!==undefined;
 function alerter(t,d){$("alerte").textContent=t;tAlerte=d}
 function infliger(k,source){
   const M=MAUX[k];
-  if(atteint(k)&&(M.entrave||k==="poison"))return;
+  if(atteint(k)){
+    /* déjà touché : on prolonge sans remettre le compteur de dégâts à zéro */
+    if(!M.entrave&&k!=="poison")maux[k].t=M.duree;
+    return;
+  }
   if(M.entrave&&(immunite>0||Object.keys(maux).some(x=>MAUX[x].entrave)))return;
-  maux[k]={t:M.duree,tic:k==="poison"?0:1,perdu:0,source};
+  maux[k]={t:M.duree,tic:k==="poison"?0:.95,perdu:0,source};
   if(k==="piege"){J.vh=0;J.h=0}
   if(k==="propulse"){J.h=Math.max(J.h||0,.1);J.vh=11;J.chute=.25}
   if(k==="teleporte")teleporter();
@@ -3191,17 +3196,17 @@ function majPouvoirs(dt,sauf){
     if(k==="poison"){
       e.tic-=dt;
       /* 10 % de la vie toutes les 2 secondes, jusqu'à 80 % : le poison seul ne tue pas */
-      if(e.tic<=0){e.tic=2;const part=Math.min(vieMax()*.1,J.vie-vieMax()*.2);
+      if(e.tic<=0){e.tic+=2;const part=Math.min(vieMax()*.1,J.vie-vieMax()*.2);
         if(part>0){J.vie-=part;e.perdu+=.1;degatsFlash=.45;son("blesse",.35)}
         if(e.perdu>=.799||J.vie<=vieMax()*.2+.01)e.t=0}
     }else if(k==="brulure"||k==="saignement"){
-      e.tic-=dt;if(e.tic<=0){e.tic=1;J.vie-=vieMax()*(k==="brulure"?.04:.025);degatsFlash=.35}
+      e.tic-=dt;if(e.tic<=0){e.tic+=1;J.vie-=vieMax()*(k==="brulure"?.04:.025);degatsFlash=.35}
     }
     if((k==="provoque"||k==="peur"||k==="aspire"||k==="trounoir"||k==="drain")&&e.source&&!monstres.includes(e.source))e.t=0;
     if(k==="drain"&&e.t>0){
       const b=e.source;e.tic-=dt;
       if(Math.hypot(b.x-J.x,b.z-J.z)>17)e.t=0;
-      else if(e.tic<=0){e.tic=1;J.vie-=vieMax()*.05;b.pv=Math.min(b.max,b.pv+b.max*.05);degatsFlash=.35;
+      else if(e.tic<=0){e.tic+=1;J.vie-=vieMax()*.05;b.pv=Math.min(b.max,b.pv+b.max*.05);degatsFlash=.35;
         for(let i=1;i<9;i++)gerbe(J.x+(b.x-J.x)*i/9,(J.y||0)+1.1,J.z+(b.z-J.z)*i/9,0xff3a7a,1,.3,.35)}
     }
     if(k==="trounoir"){
@@ -3348,7 +3353,7 @@ function maj(dt){
     b.t-=dt;b.m.rotation.y+=dt*3;b.m.position.y=sol(b.m.position.x,b.m.position.z)+.6;
     if(d<4&&remplissage()<capacite()){b.m.position.x+=dx/d*11*dt;b.m.position.z+=dz/d*11*dt}
     if(d<1.2){
-      if(remplissage()<capacite()){s.sac[b.i]++;scene.remove(b.m);butins.splice(i,1);son("butin",.22);if(b.i>=3)dire(RESS[b.i][3]+" : "+RESS[b.i][0]+" !");sauver();continue}
+      if(remplissage()<capacite()){s.orSac=remplissage()?Math.min(s.orSac||1,difficulte().or):difficulte().or;s.sac[b.i]++;scene.remove(b.m);butins.splice(i,1);son("butin",.22);if(b.i>=3)dire(RESS[b.i][3]+" : "+RESS[b.i][0]+" !");sauver();continue}
       if(sacPlein<=0){sacPlein=4;dire("Sac plein : retourne vendre à la base")}
     }
     if(b.t<=0){scene.remove(b.m);butins.splice(i,1)}

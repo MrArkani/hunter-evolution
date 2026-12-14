@@ -1,9 +1,10 @@
 {
-  "version": 35,
-  "taille": 13278972,
-  "sha256": "cd8d38a771bc97ada1bb4351e6dbe85fe402efd7fc151992d80154eaab11b825",
+  "version": 36,
+  "taille": 13279361,
+  "sha256": "1dd891deb7b86c52f924190eb413163b97ab5725b72f5fb265134e77830b5ddf",
   "nouveautes": [
-    "Difficile réparé : les monstres qui te tapent lancent enfin leur pouvoir"
+    "Grande vérification : la lave et le feu brûlent vraiment, fusil à pompe renforcé, textes corrigés",
+    "Le bonus d'argent du mode Difficile ne marche que sur le butin ramassé en Difficile"
   ],
   "lanceur": {
     "taille": 128601,
