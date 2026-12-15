@@ -1,10 +1,10 @@
 {
-  "version": 108,
-  "titre": "🏪 Les boutiques du village changent ! · The village shops are changing! · ¡Las tiendas del pueblo cambian!",
+  "version": 109,
+  "titre": "🔪 Couteaux, mains nues et un village plus calme · 🔪 Knives, bare hands and a calmer village · 🔪 Cuchillos, manos desnudas y un pueblo más tranquilo",
   "texte": [
-    "🇫🇷 **Chez Gaspard devient « L'Échoppe »** 🏪 · On peut maintenant **courir dans toutes les boutiques** (Maj) · Une petite **barrière en bois** ferme l'arrière-boutique de chaque comptoir.",
-    "🇬🇧 **Gaspard's shop is now “The Emporium”** 🏪 · You can now **run inside every shop** (Shift) · A small **wooden fence** now closes off the back room behind each counter.",
-    "🇪🇸 **La casa de Gaspard pasa a llamarse «El Emporio»** 🏪 · Ahora puedes **correr dentro de todas las tiendas** (Mayús) · Una pequeña **valla de madera** cierra la trastienda detrás de cada mostrador."
+    "🇫🇷 **Range ton arme avec H** : sors un **couteau** ou combats à **mains nues** · **50 couteaux** à la Forge de Brunhild (onglet Couteaux) · **Nouveaux bruits de pas** (herbe, pierre, eau, sable…) · Le **puits et le feu de camp** ont quitté la place · Moins de bêtes et d'attaques d'un coup au début de l'aventure.",
+    "🇬🇧 **Stow your weapon with H**: draw a **knife** or fight **bare-handed** · **50 knives** at Brunhild's Forge (Knives tab) · **New footstep sounds** (grass, stone, water, sand…) · The **well and the campfire** are gone from the square · Fewer beasts and fewer simultaneous attacks early in the adventure.",
+    "🇪🇸 **Guarda tu arma con H**: saca un **cuchillo** o lucha **con las manos desnudas** · **50 cuchillos** en la Forja de Brunhild (pestaña Cuchillos) · **Nuevos sonidos de pasos** (hierba, piedra, agua, arena…) · El **pozo y la hoguera** ya no están en la plaza · Menos bestias y menos ataques a la vez al empezar la aventura."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

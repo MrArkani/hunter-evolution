@@ -1,9 +1,9 @@
 {
-  "version": 108,
-  "taille": 22027501,
-  "sha256": "e6aeb73fca5e31e9e6ecfffd92d3c92829f61144c5ff11160b481ac629466263",
+  "version": 109,
+  "taille": 22049227,
+  "sha256": "5e30ba410df8c4739a2b165f70195b883f6dcb9842691737e652e04065dc4ae3",
   "nouveautes": [
-    "Chez Gaspard devient L'Échoppe ; on peut courir dans les boutiques ; une barrière de bois derrière chaque comptoir"
+    "Couteaux et mains nues (touche H), 50 couteaux à la Forge, nouveaux bruits de pas, puits et feu de camp retirés, début plus calme"
   ],
   "lanceur": {
     "taille": 639455,
