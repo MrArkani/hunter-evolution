@@ -1,11 +1,11 @@
 {
-  "version": 89,
-  "taille": 21797965,
-  "sha256": "b7642a74cbfff801c30ed0e4141349a4faf594b381cfe9c3da63b3b53d1b7bed",
+  "version": 90,
+  "taille": 21814039,
+  "sha256": "a5f2f189587b8964ea833aa69c8d32c86ffe6ae7cd2d77fa09209a6fed125db6",
   "nouveautes": [
-    "La récolte : abats les arbres et casse les rochers à la hache, cueille fleurs et champignons",
-    "Le Troc d'Ysolde, une nouvelle boutique qui reprend tout, en lunes ou en pierres précieuses",
-    "Ton profil reste affiché chez les marchands"
+    "Le village est refait : grande place pavée, allées, fontaine de la lune, guirlandes et vrai feu de camp",
+    "Marcel se promène et raconte ses histoires quand tu t'arrêtes près de lui",
+    "Le sol bizarre en sortant des boutiques est corrigé"
   ],
   "lanceur": {
     "taille": 639455,

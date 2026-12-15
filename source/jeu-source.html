@@ -2843,10 +2843,12 @@ function peindreVisage(toile,d,nom,femme,barbu,clos,parle){
 function personnage3D(nom,pose,tenir){
   const d=HABITANTS[nom],L=d.large,femme=!!d.femme;
   const tout=new THREE.Group(),corps=new THREE.Group(),tete=new THREE.Group();
-  /* jambes et bottes */
+  /* jambes et bottes, chacune sur sa hanche pour pouvoir marcher */
+  const jambes=[];
   for(const s of[-1,1]){
-    os3D(tout,[s*26*L,170,0],[s*30*L,88,2],Math.min(25,23*L),17,d.bas);os3D(tout,[s*30*L,88,2],[s*34*L,26,0],17,13,d.bas);
-    os3D(tout,[s*34*L,40,0],[s*34*L,16,0],18,19,d.botte);boule3D(tout,s*(34*L+2),13,12,20,14,31,d.botte);
+    const hanche=new THREE.Group(),jambe=new THREE.Group();hanche.position.y=170;jambe.position.y=-170;hanche.add(jambe);tout.add(hanche);jambes.push(hanche);
+    os3D(jambe,[s*26*L,170,0],[s*30*L,88,2],Math.min(25,23*L),17,d.bas);os3D(jambe,[s*30*L,88,2],[s*34*L,26,0],17,13,d.bas);
+    os3D(jambe,[s*34*L,40,0],[s*34*L,16,0],18,19,d.botte);boule3D(jambe,s*(34*L+2),13,12,20,14,31,d.botte);
   }
   /* torse et ceinture */
   const taille=nom==="gaspard"?62:38*L+1;
@@ -2969,7 +2971,7 @@ function personnage3D(nom,pose,tenir){
     tex.needsUpdate=true;
   };
   visage(false,false);bouche.visible=false;
-  return{tout,corps,tete,bras,leve,cote,bouche,visage};
+  return{tout,corps,tete,bras,leve,cote,bouche,visage,jambes};
 }
 function habitant(nom,pose,tenir){
   const g=new THREE.Group(),m=personnage3D(nom,pose,tenir);g.add(m.tout);
@@ -2979,15 +2981,16 @@ function dessinerHabitant(g,camera){
   const u=g.userData,m=u.modele,t=performance.now()/1000;
   /* il se tourne doucement vers le chasseur quand celui-ci est devant lui ; derrière, il reste à sa place */
   let cap=Math.atan2(camera.position.x-g.position.x,camera.position.z-g.position.z)-g.rotation.y;
-  cap=Math.atan2(Math.sin(cap),Math.cos(cap));if(Math.abs(cap)>1.45)cap=0;
+  cap=Math.atan2(Math.sin(cap),Math.cos(cap));if(Math.abs(cap)>1.45||u.marche)cap=0;
+  const pas=u.marche?Math.sin(t*6.5):0;m.jambes.forEach((j,i)=>j.rotation.x=(i?-pas:pas)*.45);
   u.cap+=(cap-u.cap)*.09;m.tout.rotation.y=u.cap;
   const souffle=Math.sin(t*2.4),parle=parleDepuis(u.nom)>=0,salue=performance.now()<(signes[u.nom]||0),voix=parle||salue?bouche(u.nom):0;
-  m.corps.position.y=souffle*1.6;
+  m.corps.position.y=u.marche?Math.abs(pas)*5:souffle*1.6;
   m.tete.rotation.set(Math.sin(t*1.1)*.02+(voix>.05?Math.sin(t*8)*.05:0),Math.sin(t*.55)*.09,Math.sin(t*1.3)*.025);
   m.bras.forEach((b,i)=>{const s=i?1:-1;
     b.visible=!(salue&&i===m.cote);
     if(parle)b.rotation.set(-.2+Math.sin(t*3.5+i*2)*.18,0,s*(.1+Math.sin(t*5+i)*.08));
-    else b.rotation.set(0,0,s*souffle*.02)});
+    else b.rotation.set(u.marche?pas*s*.3:0,0,s*souffle*.02)});
   m.leve.visible=salue;m.leve.rotation.z=Math.sin(t*11)*.22;
   m.bouche.visible=voix>.06;
   m.visage((t+u.nom.length*.7)%3.7<.13,voix>.06);
@@ -6743,7 +6746,7 @@ function facade(id){
   const mur=feu?pierre:enduit,bois=feu?mat(0x4e2e1a,txBois):negoce?mat(0x6a4226,txBois):mat(0x24386a),boisS=mat(0x3e2616),rocher=mat(0x6a6660),teinte=feu?"#8a2a20":negoce?"#1f4a34":troc?"#4a2a68":"#24406a";
   /* les murs, la charpente apparente et le soubassement */
   boite(d,mur,W*2,H,D*2,0,H/2,0);/* le soubassement s'arrête de chaque côté de la porte : rien ne barre l'entrée */
-  {const h_=feu?.6:1.1;boite(d,soubassement,W*2+.24,h_,D*2+.11,0,h_/2,-.065);for(const s of[-1,1])boite(d,soubassement,W-.78,h_,.13,s*(W+1.02)/2,h_/2,D+.055)}
+  {const h_=feu?.6:1.1;boite(d,soubassement,W*2+.24,h_,.14,0,h_/2,-D-.05);for(const s of[-1,1])boite(d,soubassement,.14,h_,D*2+.11,s*(W+.05),h_/2,-.065);for(const s of[-1,1])boite(d,soubassement,W-.78,h_,.13,s*(W+1.02)/2,h_/2,D+.055)}
   for(const x of[-W,W])for(const z of[-D,D])boite(d,bois,.34,H+.1,.34,x,H/2,z);
   boite(d,bois,W*2+.3,.3,D*2+.3,0,H,0);
   if(!feu){boite(d,F.or,W*2+.34,.07,D*2+.34,0,H-.19,0);for(const x of[-3.45,-1.2,1.2,3.45])boite(d,bois,.16,H-1.1,.08,x,(H+1.1)/2,D+.02);
@@ -7222,15 +7225,108 @@ function dialogue(a,v){
   else if(a==="collection"){retourCollection=auMenu?"menu":"pause";ongletColl="creatures";collection()}
 }
 
-/* Marcel, le vieux chasseur, se repose près du puits */
-const marcel=habitant("marcel","croises");
-marcel.position.set(5.9,0,7.6);marcel.rotation.y=Math.atan2(-5.9,-7.6);scene.add(marcel);bloquer(5.9,7.6,.6);
-const presMarcel=()=>Math.hypot(J.x-5.9,J.z-7.6)<4.5;
-let marcelVu=false;
+/* ---------- La place du village : pavés, allées, fontaine de lune, guirlandes et feu de camp ---------- */
+{
+  const peinte=(t,rx,ry,dessin)=>{const x=texture(t,dessin);x.wrapS=x.wrapT=THREE.RepeatWrapping;x.repeat.set(rx,ry);x.anisotropy=4;return x};
+  const dalle=(map,ordre)=>new THREE.MeshLambertMaterial({map,polygonOffset:true,polygonOffsetFactor:-ordre,polygonOffsetUnits:-ordre*2});
+  const TONS=["#b9ab97","#a89a88","#c6b9a4","#9d9283","#b3a08a","#ad9f8f"];
+  const pave=(g,x,y,l,h,a,c)=>{g.save();g.translate(x,y);g.rotate(a);g.beginPath();const r=Math.min(l,h)*.34;g.moveTo(-l/2+r,-h/2);g.arcTo(l/2,-h/2,l/2,h/2,r);g.arcTo(l/2,h/2,-l/2,h/2,r);g.arcTo(-l/2,h/2,-l/2,-h/2,r);g.arcTo(-l/2,-h/2,l/2,-h/2,r);g.closePath();
+    g.fillStyle=c;g.fill();g.fillStyle="#ffffff2e";g.fillRect(-l/2+r*.5,-h/2+2,l-r,h*.16);g.fillStyle="#00000024";g.fillRect(-l/2+r*.5,h/2-h*.18,l-r,h*.14);g.restore()};
+  /* la grande place ronde : des anneaux de pavés autour d'une lune d'or */
+  const ronde=texture(1024,(g,t)=>{const c=t/2;g.fillStyle="#6d6154";g.beginPath();g.arc(c,c,c,0,7);g.fill();
+    let k=0;for(let r=c-20;r>96;r-=34){const n=Math.floor(6.283*r/42),dec=(r/34%2)*.5;for(let i=0;i<n;i++){const a=(i+dec)/n*6.283;k++;
+      pave(g,c+Math.cos(a)*r,c+Math.sin(a)*r,31,6.283*r/n-4,a,r>c-50?(k%2?"#8a5a44":"#9a684e"):Math.abs(r-290)<18?(k%2?"#6a7a8e":"#7a8a9e"):TONS[(k*7)%6])}}
+    g.fillStyle="#54607a";g.beginPath();g.arc(c,c,98,0,7);g.fill();g.strokeStyle="#e8c46a";g.lineWidth=9;g.stroke();
+    g.fillStyle="#ffd878";g.beginPath();g.arc(c,c,64,0,7);g.fill();g.fillStyle="#54607a";g.beginPath();g.arc(c+28,c-14,54,0,7);g.fill();
+    for(let i=0;i<8;i++){const a=i*.785;g.fillStyle="#ffd878";g.beginPath();g.moveTo(c+Math.cos(a)*86,c+Math.sin(a)*86);g.lineTo(c+Math.cos(a+.12)*74,c+Math.sin(a+.12)*74);g.lineTo(c+Math.cos(a-.12)*74,c+Math.sin(a-.12)*74);g.fill()}});
+  ronde.anisotropy=8;
+  const place=new THREE.Mesh(new THREE.CircleGeometry(12.6,72).rotateX(-Math.PI/2),dalle(ronde,2));place.position.y=.025;place.receiveShadow=true;scene.add(place);
+  /* la bordure de grosses pierres */
+  for(let i=0;i<84;i++){const a=i/84*6.283,x=Math.cos(a)*12.75,z=Math.sin(a)*12.75;if(distChemin(x,z)<1.6)continue;const m=piece(scene,gBoite,mat(i%2?0x9a9086:0xb4aa9c),.34,.16,.82,x,.06,z);m.rotation.y=-a}
+  /* une allée dallée jusqu'à chaque boutique */
+  const dalles=(n)=>peinte(256,1,n,(g,t)=>{g.fillStyle="#6d6154";g.fillRect(0,0,t,t);for(let j=0;j<4;j++)for(let i=-1;i<4;i++)pave(g,i*86+(j%2)*43+43,j*64+32,80,58,0,TONS[(i*5+j*3+12)%6])});
+  for(const id in LIEUX){const L=LIEUX[id],d=Math.hypot(L.x,L.z),ux=L.x/d,uz=L.z/d,de=12,a=d-2.9,long=a-de;if(long<1)continue;
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,long).rotateX(-Math.PI/2),dalle(dalles(long/2.6),1));m.position.set(ux*(de+a)/2,.02,uz*(de+a)/2);m.rotation.y=Math.atan2(ux,uz);m.receiveShadow=true;scene.add(m);
+    for(const s of[-1,1]){const x=ux*(a-.9)+uz*s*1.75,z=uz*(a-.9)-ux*s*1.75;piece(scene,gCyl,mat(0x8a8078),.3,.34,.3,x,.17,z);piece(scene,gBoule,mat(0x3f8a3a),.34,.3,.34,x,.52,z);
+      for(let k=0;k<5;k++)piece(scene,gBoule,mat([0xff6fa5,0xffd83a,0xb48cff][k%3]),.09,.09,.09,x+Math.cos(k*1.26)*.25,.66,z+Math.sin(k*1.26)*.25)}}
+  /* la fontaine de la lune */
+  {const x=-8,z=13,g=new THREE.Group(),pierre=mat(0xc9c2b4),sombre=mat(0x8f877a),or=metal(0xf2c14e,.25,.8);
+    piece(g,gCyl,sombre,2.55,.18,2.55,0,.09,0);
+    const bassin=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.3,.62,10,1,true),pierre);bassin.material=bassin.material.clone();bassin.material.side=THREE.DoubleSide;bassin.position.y=.47;g.add(bassin);
+    const rebord=new THREE.Mesh(new THREE.TorusGeometry(2.2,.14,8,10),sombre);rebord.rotation.x=Math.PI/2;rebord.position.y=.78;g.add(rebord);
+    const eau=new THREE.Mesh(new THREE.CircleGeometry(2.12,20).rotateX(-Math.PI/2),new THREE.MeshPhongMaterial({color:0x49b6e8,emissive:0x14486a,shininess:90,transparent:true,opacity:.86}));eau.position.y=.66;g.add(eau);
+    piece(g,gCyl,pierre,.34,1.5,.34,0,1.05,0);piece(g,gCyl,sombre,.95,.14,.95,0,1.82,0);piece(g,gCyl,pierre,.16,.75,.16,0,2.2,0);
+    const lune=new THREE.Mesh(new THREE.TorusGeometry(.62,.15,10,32,4.5),lueurMat(0xffd878));lune.position.y=3.15;lune.rotation.z=.9;g.add(lune);piece(g,gBoule,or,.13,.13,.13,0,2.6,0);
+    const aura=halo(0xffd878,2.8,true);aura.material.opacity=.45;aura.position.y=3.15;g.add(aura);
+    for(let i=0;i<26;i++){const s=halo(0xbfe8ff,.2,false),a=i/26*6.283;g.add(s);feuxVillage.push(T=>{const k=(T*.8+i*.19)%1,r=.9+k*.75;s.position.set(Math.cos(a)*r,1.88+Math.sin(k*3.14)*.35-k*1.2,Math.sin(a)*r);s.material.opacity=.85*(1-k*.5)})}
+    g.position.set(x,0,z);g.rotation.y=Math.atan2(-x,-z);scene.add(g);bloquer(x,z,2.4)}
+  /* les guirlandes de lanternes et de fanions, hautes, au-dessus de la place */
+  {const bois=mat(0x6a4426),mats=[];for(let i=0;i<48;i++){const a=i/48*6.283+.07,x=Math.cos(a)*13.6,z=Math.sin(a)*13.6;
+      if(distChemin(x,z)<1.7||Object.values(LIEUX).some(L=>Math.abs(Math.atan2(Math.sin(a-Math.atan2(L.z,L.x)),Math.cos(a-Math.atan2(L.z,L.x))))<.12)||Math.hypot(x+8,z-13)<3.2)continue;
+      if(mats.length&&a-mats[mats.length-1].a<.5)continue;mats.push({a,x,z})}
+    for(const m of mats){piece(scene,gCyl,bois,.11,5,.11,m.x,2.5,m.z);piece(scene,gBoule,metal(0xf2c14e,.3,.8),.18,.18,.18,m.x,5.08,m.z);bloquer(m.x,m.z,.25)}
+    const BULBES=[0xffd878,0xff8a6a,0x8ae0ff,0xc8ff8a,0xffa8e0],fil=mat(0x3a2a1c);
+    mats.forEach((m,i)=>{const n=mats[(i+1)%mats.length],dx=n.x-m.x,dz=n.z-m.z,L_=Math.hypot(dx,dz);if(L_>21)return;
+      const pt=k=>[m.x+dx*k,4.85-Math.sin(k*Math.PI)*1,m.z+dz*k],nb=Math.floor(L_/.75);
+      for(let j=0;j<nb;j++){const[ax,ay,az]=pt(j/nb),[bx,by,bz]=pt((j+1)/nb),seg=piece(scene,gBoite,fil,.025,.025,Math.hypot(bx-ax,by-ay,bz-az),(ax+bx)/2,(ay+by)/2,(az+bz)/2);seg.lookAt(bx,by,bz);
+        if(j%2){const c=BULBES[(i+j)%5];piece(scene,gBoule,lueurMat(c),.09,.12,.09,ax,ay-.14,az);if(j%4===1){const l=halo(c,.8,true);l.material.opacity=.5;l.position.set(ax,ay-.14,az);scene.add(l)}}
+        else if(j){const f=new THREE.Mesh(new THREE.ConeGeometry(.2,.42,3),mat(BULBES[(i+j)%5]));f.position.set(ax,ay-.22,az);f.rotation.set(Math.PI,Math.atan2(dx,dz)+Math.PI/2,0);f.scale.z=.12;scene.add(f)}}})}
+  /* les réverbères brillent */
+  for(const[x,z]of[[3,12],[-3,-12],[11,-4],[-12,6],[3,27],[-3,-30],[27,3],[-22,-18]]){const l=halo(0xffc860,1.7,true);l.material.opacity=.4;l.position.set(x,2.72,z);scene.add(l)}
+  /* le feu de camp : foyer de pierre, rondins pour s'asseoir et la marmite sur son trépied */
+  {const fx=4,fz=-3,pierre=mat(0x8a857c),ecorce=mat(0x7a4a28),coeur=mat(0xe2b880),fer=mat(0x2c2a28);
+    piece(scene,gCyl,mat(0x6d6154),1.35,.05,1.35,fx,.05,fz);
+    for(let i=0;i<14;i++){const a=i*.449,m=piece(scene,gBoite,i%2?pierre:mat(0xa39d92),.42,.3,.32,fx+Math.cos(a)*1.15,.16,fz+Math.sin(a)*1.15);m.rotation.y=-a+Math.PI/2}
+    for(const a of[.5,2.6,4.7]){const g=new THREE.Group();g.position.set(fx+Math.cos(a)*2.7,0,fz+Math.sin(a)*2.7);g.rotation.y=-a+Math.PI/2;scene.add(g);
+      piece(g,gCyl,ecorce,.3,1.9,.3,0,.34,0).rotation.z=Math.PI/2;for(const s of[-1,1]){piece(g,gCyl,coeur,.23,.04,.23,s*.96,.34,0).rotation.z=Math.PI/2;piece(g,gBoite,ecorce,.22,.2,.5,s*.6,.1,0)}}
+    for(let i=0;i<3;i++){const a=i*2.094+1,m=piece(scene,gCyl,fer,.045,2.5,.045,fx+Math.cos(a)*.56,1.15,fz+Math.sin(a)*.56);m.rotation.set(Math.sin(a)*.47,0,-Math.cos(a)*.47)}
+    piece(scene,gCyl,fer,.015,.6,.015,fx,1.95,fz);piece(scene,gBoule,fer,.36,.3,.36,fx,1.42,fz);
+    const bord=new THREE.Mesh(new THREE.TorusGeometry(.3,.045,8,20),fer);bord.rotation.x=Math.PI/2;bord.position.set(fx,1.62,fz);scene.add(bord);
+    for(let i=0;i<5;i++){const s=halo(0xd8d0c4,.5,false);scene.add(s);feuxVillage.push(T=>{const k=(T*.3+i/5)%1;s.position.set(fx+Math.sin(T+i*2)*.15,1.7+k*1.6,fz);s.scale.setScalar(.3+k*.8);s.material.opacity=.35*(1-k)})}
+    bloquer(fx,fz,1.3)}
+}
+
+/* Marcel, le vieux chasseur, se promène sur la place et raconte ses histoires à qui s'arrête */
+const marcel=habitant("marcel","repos");
+const RONDE_MARCEL=[[6,7.5],[0,9.5],[-7,6],[-9.5,-1],[-4,-8.5],[2.5,-9.5],[9.5,-5.5],[9.5,2]];
+const RECITS_MARCEL=[
+  ["Tu as cinq minutes ? Écoute un vieux.","La nuit de la chute, le ciel est devenu vert. Une pierre a percé la terre, et quelque chose dessous s'est réveillé.","La première bête sortie du cratère avait la forme d'un loup. Mais pas ses yeux.","Depuis, on garde le feu allumé sur la place. Elles n'aiment pas ça."],
+  ["Un jour, j'ai traqué un loup tout blanc avec Aubin, mon compagnon.","J'ai tiré une seconde trop tard. Aubin n'est pas rentré.","Retiens ça, petit : devant une bête, on n'hésite pas. Et on ne part jamais sans munitions."],
+  ["Tu vois la fontaine ? Les anciens y jetaient une lune avant la chasse, pour revenir entiers.","Maintenant les lunes, c'est Gaspard qui les ramasse.","Et la jeune Ysolde paie en pierres précieuses. Coupe du bois, casse des rochers, elle te prendra tout."],
+  ["Un conseil qui vaut de l'or : ton sac se remplit vite.","Gaspard en vend de plus grands. Commence petit, et vois loin.","Et dans l'eau, les bêtes ne te suivent pas. Ça m'a sauvé la peau deux fois."],
+  ["On parle de coffres cachés, dans la grotte, les ruines, et tout en haut des pics.","Personne ne les ouvre à ta place. Approche-toi, et soulève le couvercle."]
+];
+marcel.position.set(6,0,7.5);marcel.rotation.y=Math.atan2(-6,-7.5);scene.add(marcel);
+const distMarcel=()=>Math.hypot(J.x-marcel.position.x,J.z-marcel.position.z);
+const presMarcel=()=>distMarcel()<4.5;
+let marcelVu=false,etapeMarcel=1,attenteMarcel=2,tMarcel=performance.now(),recitMarcel={h:0,n:0,suite:0};
 function animerVillageois(){
-  {const T=performance.now()/1000;feuxVillage.forEach(f=>f(T))}
+  const maintenant=performance.now(),dt=Math.min(.1,(maintenant-tMarcel)/1000);tMarcel=maintenant;
+  {const T=maintenant/1000;feuxVillage.forEach(f=>f(T))}
+  marcheMarcel(dt);
   const pres=presMarcel()&&!auMenu;
-  if(pres&&!marcelVu&&peutHeler("marcel")){saluer("marcel",salutDe("marcel"))}marcelVu=pres||marcelVu&&Math.hypot(J.x-5.9,J.z-7.6)<12;
+  if(pres&&!marcelVu&&peutHeler("marcel")){saluer("marcel",salutDe("marcel"));recitMarcel.suite=maintenant+5000}marcelVu=pres||marcelVu&&distMarcel()<12;
+  raconteMarcel(maintenant);
+}
+/* il fait sa ronde, et s'arrête dès qu'on vient le voir ou qu'il parle */
+function marcheMarcel(dt){
+  const u=marcel.userData,p=marcel.position;u.marche=false;
+  if(auMenu||intro||enPause||dedans||presentation||distMarcel()<5.5||parole&&parole.pnj==="marcel"){
+    if(distMarcel()<5.5&&!auMenu&&!presentation)tournerMarcel(Math.atan2(J.x-p.x,J.z-p.z),dt);return}
+  if(attenteMarcel>0){attenteMarcel-=dt;return}
+  const[x,z]=RONDE_MARCEL[etapeMarcel],d=Math.hypot(x-p.x,z-p.z);
+  if(d<.15){etapeMarcel=(etapeMarcel+1)%RONDE_MARCEL.length;if(etapeMarcel%3===0)attenteMarcel=4;return}
+  const v=Math.min(d,1.15*dt);p.x+=(x-p.x)/d*v;p.z+=(z-p.z)/d*v;u.marche=true;tournerMarcel(Math.atan2(x-p.x,z-p.z),dt);
+}
+function tournerMarcel(cap,dt){const e=cap-marcel.rotation.y;marcel.rotation.y+=Math.atan2(Math.sin(e),Math.cos(e))*Math.min(1,dt*5)}
+/* tant qu'on reste à côté de lui, la bulle reste et l'histoire continue */
+function raconteMarcel(maintenant){
+  if(distMarcel()>7){if(recitMarcel.n){recitMarcel.h=(recitMarcel.h+1)%RECITS_MARCEL.length;recitMarcel.n=0}return}
+  if(auMenu||intro||enPause||dedans||presentation||!$("panneau").hidden){recitMarcel.suite=Math.max(recitMarcel.suite,maintenant+2500);return}
+  if(maintenant<recitMarcel.suite||!(s.vus&&s.vus.marcel)&&!marcelVu)return;
+  const histoire=RECITS_MARCEL[recitMarcel.h],ligne=TR(histoire[recitMarcel.n]);
+  saluer("marcel",ligne);recitMarcel.suite=maintenant+Math.max(6500,ligne.length*85);
+  if(++recitMarcel.n>=histoire.length){recitMarcel.h=(recitMarcel.h+1)%RECITS_MARCEL.length;recitMarcel.n=0;recitMarcel.suite+=7000}
 }
 
 /* ---------- L'histoire du début : une cinématique jouée en direct dans le jeu ----------
