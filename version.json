@@ -1,9 +1,9 @@
 {
-  "version": 112,
-  "taille": 22067854,
-  "sha256": "bdd9e465d77dc49ba2f0d11acdfee465cd22c04dce56a24e3447801bd8e70627",
+  "version": 113,
+  "taille": 22070678,
+  "sha256": "e23bf01b878d494542983def76f0c3ec794dd80acead746b63996f1b2fc1dd86",
   "nouveautes": [
-    "10 vrais couteaux, animations par couteau, poings gauche et droite, bras courts, bras du personnage créé"
+    "Onglet Couteaux dans le profil"
   ],
   "lanceur": {
     "taille": 639455,

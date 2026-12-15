@@ -5112,7 +5112,7 @@ function cartePiece(k){
     ${bouton("oter:"+k,"Retirer")}</div>`;
 }
 function personnage(){
-  if(!["profil","perso","armes","creatures","equip","stats"].includes(ongletP))ongletP="profil";
+  if(!["profil","perso","armes","couteaux","creatures","equip","stats"].includes(ongletP))ongletP="profil";
   const a=arme(),plein=s.niv>=100,mesCreatures=LISTE_ALLIES.filter(i=>s.invoc[i]);
   const part=plein?100:Math.min(100,Math.round(s.xp/xpRequise()*100));
   /* les fondateurs (les ID spéciaux) ont leur nom aux mille couleurs ; l'identité se lit une fois, puis l'écran se redessine */
@@ -5120,7 +5120,7 @@ function personnage(){
   const fondateur=idFondateur();
   const tete=`<div class="anneau" style="--p:${part}"><b>${s.niv}</b></div><div class="qui${fondateur?" fondateur":""}"><h2>${nomEnCouleur()}</h2>${fondateur?`<span class="badge-fondateur">👑 ${"Fondateur"} · ${fondateur}</span>`:""}<p>${s.chroniques?.titre?propre(s.chroniques.titre):"Chasseur niveau "+s.niv}</p></div>
     <div class="bourse"><small>Lunes</small><b>${argent(s.argent)}</b></div>${bouton(auMenu?"principal":"fermer","✕",false,"croix")}`;
-  const rail=onglets_("p",[["profil","🤠","Profil"],["perso","🧍","Personnage"],["armes","🔫","Armes",s.armes.length],["creatures","🐉","Créatures",mesCreatures.length||""],["equip","🛡️","Inventaire"],["stats","⭐","Compétences",s.points||""]],ongletP);
+  const rail=onglets_("p",[["profil","🤠","Profil"],["perso","🧍","Personnage"],["armes","🔫","Armes",s.armes.length],["couteaux","🔪","Couteaux",s.couteaux.length||""],["creatures","🐉","Créatures",mesCreatures.length||""],["equip","🛡️","Inventaire"],["stats","⭐","Compétences",s.points||""]],ongletP);
   let h="";
   if(ongletP==="profil"){
     const photo_=photoPerso(monChasseur());
@@ -5142,6 +5142,14 @@ function personnage(){
   }else if(ongletP==="armes"){
     h=`<div class="arsenal">`+s.armes.slice().sort((x,y)=>x-y).map(i=>{const v=valeursArme(i);return`<div class="possedee${s.arme===i?" actif":""}">${vignette(i)}<strong>${ARMES[i].nom}</strong>
       <small>${nombre(v.deg)} dégâts · chargeur ${v.charg}</small><div class="niveaux"><span>${"Niveau "}${nivArme(i)}/${NIVEAU_ARME}</span>${pips(nivArme(i),NIVEAU_ARME)}<span>${Object.entries(ACCESSOIRES).filter(([k])=>accMonte(i,k)).map(([,a])=>a.icone+" "+a.nom).join(" · ")}</span></div>${s.arme===i?bouton("","✔ Équipée",true):bouton("pe:"+i,"Équiper",false,"go")}</div>`}).join("")+`</div>`;
+  }else if(ongletP==="couteaux"){
+    const touches=`${(R.touches.ranger||["","H"])[1]} : ${TR("mains nues")} · ${(R.touches.couteau||["","J"])[1]} : ${TR("couteau")} · ${(R.touches.couteauSuiv||["","K"])[1]} : ${TR("couteau suivant")}`;
+    const m=modeMain();
+    h=`<p class="aide">${TR("Choisis ce que tu tiens en main.")} ${MOBILE?"":touches}</p>
+      <div class="arsenal"><div class="possedee${m===1?" actif":""}"><i style="font-size:42px;display:block;text-align:center">✊</i><strong>${TR("Mains nues")}</strong><small>${MAINS_NUES.deg} ${TR("dégâts")} · ${(1/MAINS_NUES.cad).toFixed(1).replace(".",",")} ${TR("coups/s")}</small>${m===1?bouton("","✔ "+TR("En main"),true):bouton("cmain:1",TR("Mettre les mains nues"),false,"go")}</div>`+
+      (s.couteaux.length?s.couteaux.slice().sort((x,y)=>x-y).map(i=>{const c=COUTEAUX[i];return`<div class="possedee${m===2&&s.couteau===i?" actif":""}">${vignetteCouteau(c)}<strong>${TR(c.nom)}</strong><small>${nombre(c.deg)} ${TR("dégâts")} · ${(1/c.cad).toFixed(1).replace(".",",")} ${TR("coups/s")} · ${c.portee.toFixed(1).replace(".",",")} m</small>${m===2&&s.couteau===i?bouton("","✔ "+TR("En main"),true):bouton("cmain:c"+i,TR("Équiper"),false,"go")}</div>`}).join(""):"")+
+      `<div class="possedee${m===0?" actif":""}">${vignette(s.arme)}<strong>${ARMES[s.arme].nom}</strong><small>${TR("Ton arme à feu")}</small>${m===0?bouton("","✔ "+TR("En main"),true):bouton("cmain:0",TR("Reprendre l'arme"),false,"go")}</div></div>`+
+      (s.couteaux.length?"":`<div class="rien"><i>🔪</i><p>${TR("Tu n'as pas encore de couteau. Brunhild en forge dix, à sa forge.")}</p></div>`);
   }else if(ongletP==="creatures"){
     h=mesCreatures.length?`<p class="aide">Touche une créature pour voir sa fiche, la prendre avec toi ou l'entraîner.</p>`+[2,1,0].map(r=>{const l=mesCreatures.filter(i=>ALLIES[i].rang===r);
       return l.length?`<h3 style="color:${RANGS[r].css}">${RANGS[r].pluriel} · ${l.length}</h3><div class="bestioles">${l.map(i=>`<button type="button" data-a="vc:${i}" class="${s.allie===i?"actif":""}" style="--r:${RANGS[r].css}">${imageAllie(i)}<small>${s.allie===i?"✔ ":""}${ALLIES[i].nom}</small><small class="niv">Niv. ${nivC(i)} ${"★".repeat(etoiles(i))}</small></button>`).join("")}</div>`:""}).join("")
@@ -5621,6 +5629,7 @@ contenu.addEventListener("click",e=>{
   else if(a==="coul"){s.couleur=+v;personnage()}
   else if(a==="cr"){const[,quoi,k,val]=b.dataset.a.split(":");actionCreateur(quoi,k,val)}
   else if(a==="coulf"){s.couleurF=+v;personnage()}
+  else if(a==="cmain"){if(v[0]==="c"){s.couteau=+v.slice(1);s.main=2}else s.main=+v;J.rech=0;J.delai=Math.max(J.delai,.3);son("chargeurSort",.4);sauver();personnage()}
   else if(a==="pe"){s.arme=+v;J.balles=arme().charg;J.rech=0;son("chargeurEntre",.5);personnage()}
   else if(a==="vc"){retourCollection="profil";vueAllie=v;ongletColl="creatures";collection();return}
   else if(a==="inv"){initAudio();invoquer(+v,+(b.dataset.a.split(":")[2]||1))}

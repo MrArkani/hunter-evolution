@@ -1,10 +1,10 @@
 {
-  "version": 112,
-  "titre": "🔪 Dix vrais couteaux, chacun son dessin · 🔪 Ten real knives, each with its own design · 🔪 Diez cuchillos de verdad, cada uno con su diseño",
+  "version": 113,
+  "titre": "🔪 Un onglet Couteaux dans ton profil · 🔪 A Knives tab in your profile · 🔪 Una pestaña de Cuchillos en tu perfil",
   "texte": [
-    "🇫🇷 **Les couteaux sont refaits proprement : dix vrais couteaux** à la Forge de Brunhild (chasse, Bowie, survie, poignard de combat, tanto, papillon, kukri, kriss, karambit, dague de poing) · **Un dessin, une animation et une façon de frapper différents pour chacun** · **Mains nues** : un poing à gauche, un poing à droite, plus gros et mieux placés. · **Tes bras sont ceux de ton personnage** : sa peau, ses gants, les manches de sa tenue.",
-    "🇬🇧 **Knives rebuilt from scratch: ten real knives** at Brunhild's Forge (hunting, Bowie, survival, combat dagger, tanto, butterfly, kukri, kris, karambit, push dagger) · **A different design, animation and way of striking for each one** · **Bare hands**: one fist on the left, one on the right, bigger and better placed. · **Your arms are your character's**: their skin, gloves and outfit sleeves.",
-    "🇪🇸 **Cuchillos rehechos desde cero: diez cuchillos de verdad** en la Forja de Brunhild (caza, Bowie, supervivencia, daga de combate, tanto, mariposa, kukri, kris, karambit, daga de puño) · **Un diseño, una animación y una forma de golpear distintos para cada uno** · **Manos desnudas**: un puño a la izquierda, otro a la derecha, más grandes y mejor colocados. · **Tus brazos son los de tu personaje**: su piel, sus guantes y las mangas de su ropa."
+    "🇫🇷 **Nouvel onglet « Couteaux »** dans ton profil, sous « Armes » : tous tes couteaux sont rangés là, et tu choisis en un clic ce que tu tiens en main (mains nues, un couteau ou ton arme à feu).",
+    "🇬🇧 **New “Knives” tab** in your profile, under “Weapons”: all your knives are kept there, and you choose in one click what you hold (bare hands, a knife or your firearm).",
+    "🇪🇸 **Nueva pestaña «Cuchillos»** en tu perfil, debajo de «Armas»: todos tus cuchillos están ahí y eliges con un clic lo que llevas en la mano (manos desnudas, un cuchillo o tu arma de fuego)."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",
