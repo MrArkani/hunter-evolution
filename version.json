@@ -1,13 +1,10 @@
 {
-  "version": 85,
-  "taille": 21738069,
-  "sha256": "79f329e049a8db089bb914635210ce72362165efed517c8f25f0d2b3a0369cbf",
+  "version": 86,
+  "taille": 21744291,
+  "sha256": "3660824f440e47b188ec2d3c6689b704fe34ede0ae293bfb28956cb86e4a4c67",
   "nouveautes": [
-    "Armes à 10 niveaux avec chargeur, silencieux, poignée et laser",
-    "5 viseurs avec chacun son réticule",
-    "De vrais bruits de tir pour les 3 grosses armes",
-    "Les éclats ont chacun leur son, jamais deux fois le même",
-    "Personnages à la bonne largeur dans le profil"
+    "Forge et armurerie : nouvelle interface avec les pièces en grand",
+    "Chez les marchands, tu es à la même hauteur qu'eux"
   ],
   "lanceur": {
     "taille": 639455,

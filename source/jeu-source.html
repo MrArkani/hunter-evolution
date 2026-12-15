@@ -567,6 +567,19 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 #reticule{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;filter:drop-shadow(0 0 2px #0009)}#reticule[hidden]{display:none}
 #lunette.nue{background:radial-gradient(circle,transparent 0 37vmin,#111 37.3vmin)}
 #jeu.dedans #reticule,#jeu.presente #reticule,.au-menu #reticule,#jeu:has(#panneau.fond-loup:not([hidden])) #reticule,#jeu:has(#panneau:not([hidden])) #reticule{display:none}
+/* la forge de Brunhild et l'armurerie de Mireille, dans le style des grandes salles */
+.salle.enclume{--bord:#b0512a;--accent:#ff9d4a;--fond-salle:radial-gradient(ellipse at 50% 112%,#c2491888,transparent 58%),repeating-linear-gradient(0deg,#0000 0 42px,#0006 42px 44px),linear-gradient(#211714,#130b09)}
+.salle.couture{--bord:#3f74b0;--accent:#8fd0ff;--fond-salle:radial-gradient(ellipse at 50% -10%,#27538a,transparent 60%),repeating-linear-gradient(90deg,#0000 0 58px,#ffffff07 58px 60px),linear-gradient(#111d30,#090f1a)}
+.enclume .scene,.couture .scene{background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--r) 34%,transparent),transparent 64%),linear-gradient(#0009,#000d)}
+.scene.grande img{position:absolute;inset:5%;width:90%;height:90%;object-fit:contain;z-index:1;animation:flotter 3.6s ease-in-out infinite}
+.stat{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:9px;background:#0007;font-size:13px}.stat span::first-letter{text-transform:uppercase}.stat i{font-style:normal;color:var(--doux)}.stat em{font-style:normal;color:#9dff8a}
+.solidite{height:9px;border-radius:5px;background:#ffffff17;overflow:hidden;flex:none}.solidite i{display:block;height:100%;background:linear-gradient(90deg,#c25a1e,#ffd874)}
+.casse{color:#ff6a5a}.relais{margin:0;text-align:center;color:var(--doux)}
+.enclume #rangee .arme img,.couture .article img{width:100%!important;aspect-ratio:4/3}
+.salle .article{cursor:pointer;width:100%}.salle .article small{color:var(--doux)}.salle .article b{font-size:14px;color:var(--or)}.salle .article.actif{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset,0 0 18px color-mix(in srgb,var(--accent) 45%,transparent)}
+.salle .article img[hidden],.salle .scene img[hidden],.salle #rangee img[hidden]{display:block!important;visibility:hidden}
+.salle.enclume .tout{z-index:3}
+@media(max-height:500px){.enclume .tout{position:static}.enclume .fiche-arme>button,.couture .fiche-arme>button{order:-1;margin:0;padding:8px}}
 </style>
 <div id="demarrage"><img src="../mobile/logo-v52.jpg" alt="Chargement de Hunter Evolution"></div>
 <div id="jeu">
@@ -3401,7 +3414,7 @@ function placerParole(){
   if(enPause||auMenu||intro){paroleEl.hidden=true;return}
   let cible=o,c=cam;
   if(dedans){cible=salles[dedans].perso;c=salles[dedans].cam}
-  posParole.set(cible.position.x,cible.position.y+2.5,cible.position.z);
+  posParole.set(cible.position.x,cible.position.y+2.3,cible.position.z);
   c.updateMatrixWorld();posParole.project(c);
   /* pas de bulle pour quelqu'un qu'on ne voit pas : elle revient si on le regarde de nouveau */
   if(posParole.z>1||Math.abs(posParole.x)>1.4){paroleEl.hidden=true;return}
@@ -4050,6 +4063,9 @@ contenu.addEventListener("click",e=>{
   if(a==="fo"){reparer(v,b.dataset.a.split(":")[2]);sauver();return}
   if(a==="am"){ameliorerPiece(v,b.dataset.a.split(":")[2]);sauver();return}
   if(a==="ongletF"){ongletF=v;forge();return}
+  if(a==="fp"){pieceF=v+":"+b.dataset.a.split(":")[2];forge();return}
+  if(a==="ongletA"){rayonA=v;armurerie();return}
+  if(a==="ap"){offreA=v+b.dataset.a.split(":")[2];armurerie();return}
   if(a==="entrainer"){entrainer(v,+b.dataset.a.split(":")[2]);sauver();return}
   if(a==="discord"){ouvrirLien(DISCORD);return}
   if(a==="pres"){suitePresentation(v==="passer");return}
@@ -4159,7 +4175,7 @@ addEventListener("keydown",e=>{
   if(e.code==="Enter"&&!enPause){e.preventDefault();if(!e.repeat)ouvrirAmis();return}
   if(e.target&&e.target.id==="champCode"){if(e.key==="Enter"){e.preventDefault();if(!e.repeat)utiliserCode(e.target.value)}else if(e.key==="Escape"){e.preventDefault();if(auMenu)accueil();else pause()}return}
   if(e.target&&e.target.id==="champDial"){if(e.key==="Enter"){e.preventDefault();if(!e.repeat)dire_(e.target.value)}else if(e.key==="Escape"){e.preventDefault();fermer()}return}
-  if(enPause&&["dialogue","armurerie","forge","discord","rencontre"].includes(contenu.className)){if(e.code==="Escape"){e.preventDefault();if(presentation)suitePresentation(true);else if(auMenu)accueil();else fermer()}return}
+  if(enPause&&["dialogue","salle couture","salle enclume","discord","rencontre"].includes(contenu.className)){if(e.code==="Escape"){e.preventDefault();if(presentation)suitePresentation(true);else if(auMenu)accueil();else fermer()}return}
   if(e.code==="KeyT"&&!enPause&&!auMenu&&!e.repeat&&!Object.values(R.touches).some(t=>t[0]==="KeyT")&&voisin()){e.preventDefault();parler(voisin());return}
   if(passage&&!enPause&&!auMenu){e.preventDefault();return}
   if(dedans&&!enPause){
@@ -5868,7 +5884,7 @@ function vignetteArmure(k,m){
     photosArmures[cle]=null;
     fileArmures=fileArmures.then(async()=>{
       await new Promise(f=>setTimeout(f,10));
-      try{const g=fabriquerArmure(k,m);g.rotation.y=-.25;photosArmures[cle]=photoObjet(g,200,150)}catch(e){console.warn("vignette armure",cle,e);photosArmures[cle]=""}
+      try{const g=fabriquerArmure(k,m);g.rotation.y=-.25;photosArmures[cle]=photoObjet(g,480,360)}catch(e){console.warn("vignette armure",cle,e);photosArmures[cle]=""}
       for(const img of contenu.querySelectorAll(`img[data-arm="${cle}"]`))if(photosArmures[cle]){img.src=photosArmures[cle];img.hidden=false}
     });
   }
@@ -5892,18 +5908,29 @@ function offres(jour=jourDe()){
 }
 const prixArmure=m=>RARETES[FAMILLES[m].r].prix*3;
 function achats(){const j=jourDe();if(!s.achats||s.achats.jour!==j)s.achats={jour:j,l:[]};return s.achats.l}
-let jourAffiche=0;
+let jourAffiche=0,rayonA="tout",offreA="";
+/* le rail commun aux deux échoppes d'armures */
+const railArtisan=(prefixe,liste,actif,qui,nom)=>onglets_(prefixe,liste,actif)+`<hr><button type="button" data-a="dl:parler:${qui}"><i>💬</i><span>${nom}</span></button><button type="button" data-a="fermer"><i>🏹</i><span>${"Retourner chasser"}</span></button>`;
+const teteArtisan=(qui,titre,mot)=>`${medaillon(qui,()=>habitant(qui,"hanches"))}<div class="qui"><h2>${titre}</h2><p>« ${mot} »</p></div>
+  <div class="bourse"><small>Lunes</small><b>${argent(s.argent)}</b></div>${bouton("fermer","✕",false,"croix")}`;
+const comparer=(nom,a,b)=>`<div class="stat"><span>${nom}</span><b>${a===b?a:a+" <i>→</i> <em>"+b+"</em>"}</b></div>`;
 function armurerie(){
   jourAffiche=jourDe();
-  const carte=({k,m})=>{const F=FAMILLES[m],r=RARETES[F.r],pris=achats().includes(k+m),prix=prixArmure(m),P=PIECES[k];
-    return`<div class="article" style="--r:${r.c}">${vignetteArmure(k,m)}<strong>${EMPLACEMENTS[k]} ${F.nom}</strong><em>${r.nom}</em>
-      <small>${pc(PROTECTION*r.m)} protection<br>${pc(P.par*r.m)} ${P.texte}${texteFamille({m,r:F.r}).replace(" · ","<br>")}<br>${r.solide?"Solidité "+r.solide:"Incassable"}</small>
-      ${bouton("ar:"+k+":"+m,pris?"Acheté ✔":argent(prix),pris||s.argent<prix,pris?"":"go")}</div>`};
-  ouvrir(`<header><h2>Armurerie de Mireille</h2>${bouton("fermer","Fermer")}</header>
-    <p>Lunes : <b style="color:var(--or)">${argent(s.argent)}</b> · Nouvelles armures dans <b id="resteJour">${resteAujourdhui()}</b></p>
-    <div class="articles">${offres().map(carte).join("")}</div>
-    <p>${FAMILLES.length*4} armures existent : il y en a douze différentes chaque jour. Les quatre pièces d'une même famille doublent son petit bonus.</p>${bouton("dl:parler:mireille","Parler à Mireille")}`);
-  contenu.className="armurerie";
+  const tous=offres(),vus=tous.filter(o=>rayonA==="tout"||o.k===rayonA),sel=vus.find(o=>o.k+o.m===offreA)||vus[0];
+  const rail=railArtisan("ongletA",[["tout","✨","Tout"],...Object.keys(PIECES).map(k=>[k,PIECES[k].icone,EMPLACEMENTS[k]])],rayonA,"mireille","Parler à Mireille");
+  const carte=({k,m})=>{const F=FAMILLES[m],r=RARETES[F.r],pris=achats().includes(k+m);
+    return`<button type="button" class="article${k===sel.k&&m===sel.m?" actif":""}" style="--r:${r.c}" data-a="ap:${k}:${m}">${vignetteArmure(k,m)}<strong>${F.nom}</strong><small>${EMPLACEMENTS[k]}</small><b>${pris?"Acheté ✔":argent(prixArmure(m))}</b></button>`};
+  const{k,m}=sel,F=FAMILLES[m],r=RARETES[F.r],P=PIECES[k],prix=prixArmure(m),pris=achats().includes(k+m),porte=s.equip[k];
+  const h=`<div class="vitrine" style="--r:${r.c}"><div class="scene grande">${vignetteArmure(k,m)}<span class="socle"></span></div>
+    <div class="fiche-arme"><h3 style="color:${r.c}">${EMPLACEMENTS[k]} ${F.nom}</h3><small>${r.nom}</small>
+      ${comparer("Protection",porte?pc(protectionDe(porte)):pc(0),pc(PROTECTION*r.m))}
+      ${comparer(P.texte,pc(porte?P.par*forceDe(porte):0),pc(P.par*r.m))}
+      <small>${texteFamille({m,r:F.r}).replace(" · ","")}<br>${r.solide?"Solidité "+r.solide:"Incassable"}</small>
+      ${bouton("ar:"+k+":"+m,pris?"Acheté ✔":"Acheter · "+argent(prix),pris||s.argent<prix,pris?"":"go")}</div></div>
+    <p class="relais">${"Nouvelles armures dans"} <b id="resteJour">${resteAujourdhui()}</b></p>
+    <div class="articles">${vus.map(carte).join("")}</div>
+    <small class="relais">${FAMILLES.length*4} ${"armures existent : il y en a douze différentes chaque jour. Les quatre pièces d'une même famille doublent son petit bonus."}</small>`;
+  salle({o:"a-"+rayonA,cls:"couture"},teteArtisan("mireille","Armurerie de Mireille","Choisis bien, chasseur : ma vitrine change chaque nuit."),rail,h);
 }
 function acheterArmure(k,m){
   if(jourDe()!==jourAffiche){armurerie();return}
@@ -5920,27 +5947,30 @@ function acheterArmure(k,m){
 /* ---------- La forge : Brunhild répare les armures abîmées ou cassées ---------- */
 const aReparer=()=>[...Object.entries(s.equip).filter(([,p])=>p&&abimee(p)).map(([k,p])=>({p,cle:"e:"+k,porte:true})),...s.inv.map((p,i)=>({p,cle:"i:"+i})).filter(x=>abimee(x.p))];
 const toutesPieces=()=>[...Object.entries(s.equip).filter(([,p])=>p).map(([k,p])=>({p,cle:"e:"+k,porte:true})),...s.inv.map((p,i)=>({p,cle:"i:"+i,porte:false})).sort((a,b)=>b.p.r-a.p.r||nivP(b.p)-nivP(a.p))];
-let ongletF="reparer";
+let ongletF="reparer",pieceF="";
+/* une pièce trouvée en coffre n'a pas de famille : on la dessine avec une armure de la même rareté */
+const dessinDe=p=>p.m!==undefined?p.m:Math.max(0,FAMILLES.findIndex(F=>F.r===p.r));
 function forge(){
-  const l=aReparer().sort((a,b)=>cassee(b.p)-cassee(a.p)),total=l.reduce((t,x)=>t+prixReparation(x.p),0);
-  let corps;
-  if(ongletF==="reparer"){
-    corps=l.length?l.map(({p,cle,porte})=>{const r=RARETES[p.r];return ligne(`<span style="color:${r.c}">${nomPiece(p.k,p)}</span>`,`${cassee(p)?"<b class=casse>CASSÉE</b>":"Solidité "+Math.ceil(solideDe(p)-p.u)+"/"+solideDe(p)}${porte?" · portée":" · rangée"}`,bouton("fo:"+cle,"Réparer · "+argent(prixReparation(p)),s.argent<prixReparation(p),"go"))}).join("")+(l.length>1?bouton("fo:tout","Tout réparer · "+argent(total),s.argent<total,"go"):"")
-      :"<p>Toutes tes armures sont en parfait état. Reviens quand un monstre aura cogné dessus.</p>";
-  }else{
-    corps=`<p>Jusqu'au niveau ${NIVEAU_PIECE}. Chaque niveau : plus de solidité, de protection et de bonus, +0,5 % de dégâts et de vie. La pièce ressort réparée.</p>`+
-      (toutesPieces().map(({p,cle,porte})=>{const r=RARETES[p.r],P=PIECES[p.k],n=nivP(p),max=n>=NIVEAU_PIECE,v=max?n:n+1;
-        const fleche=(a,b)=>max||a===b?a:a+" → <b>"+b+"</b>";
-        return ligne(`<span style="color:${r.c}">${nomPiece(p.k,p)}</span>`,
-          `Niveau ${fleche(n,v)}/${NIVEAU_PIECE}${porte?" · portée":" · rangée"}<br>Protection ${fleche(pc(protectionDe(p,n)),pc(protectionDe(p,v)))} · ${P.texte} ${fleche(pc(P.par*forceDe(p,n)),pc(P.par*forceDe(p,v)))} · ${r.solide?"solidité "+fleche(solideDe(p,n),solideDe(p,v)):"incassable"}`,
-          max?bouton("","Max",true):bouton("am:"+cle,"Améliorer · "+argent(prixNiveau(p)),s.argent<prixNiveau(p),"go"))}).join("")||"<p>Tu n'as pas encore de pièce d'armure.</p>");
+  const abimees=aReparer().sort((a,b)=>cassee(b.p)-cassee(a.p)),total=abimees.reduce((t,x)=>t+prixReparation(x.p),0),repare=ongletF==="reparer";
+  const liste=repare?abimees:toutesPieces(),sel=liste.find(x=>x.cle===pieceF)||liste[0];
+  const rail=railArtisan("ongletF",[["reparer","🛠️","Réparer",abimees.length||""],["ameliorer","⚒️","Améliorer"]],ongletF,"brunhild","Parler à Brunhild");
+  let h;
+  if(!sel)h=`<div class="rien"><i>${repare?"🛡️":"⚒️"}</i><p>${repare?"Toutes tes armures sont en parfait état. Reviens quand un monstre aura cogné dessus.":"Tu n'as pas encore de pièce d'armure."}</p></div>`;
+  else{
+    const{p,cle,porte}=sel,r=RARETES[p.r],P=PIECES[p.k],n=nivP(p),max=n>=NIVEAU_PIECE,v=repare||max?n:n+1,reste=Math.max(0,Math.ceil(solideDe(p)-p.u));
+    const etat=x=>cassee(x)?`<b class="casse">${"CASSÉE"}</b>`:`${"Niveau "}${nivP(x)}`;
+    h=`<div id="rangee">${liste.map(x=>`<button type="button" data-a="fp:${x.cle}" class="arme${x.cle===cle?" actif":""}" style="--r:${RARETES[x.p.r].c}">${vignetteArmure(x.p.k,dessinDe(x.p))}<strong style="color:${RARETES[x.p.r].c}">${nomPiece(x.p.k,x.p)}</strong><small>${etat(x.p)}${x.porte?" · portée":""}</small></button>`).join("")}</div>
+      <div class="vitrine" style="--r:${r.c}"><div class="scene grande">${vignetteArmure(p.k,dessinDe(p))}<span class="socle"></span></div>
+      <div class="fiche-arme"><h3 style="color:${r.c}">${nomPiece(p.k,p)}</h3><small>${r.nom}${porte?" · portée":" · rangée"}${texteFamille(p)}</small>
+        ${pips(n,NIVEAU_PIECE)}
+        ${comparer("Protection",pc(protectionDe(p,n)),pc(protectionDe(p,v)))}
+        ${comparer(P.texte,pc(P.par*forceDe(p,n)),pc(P.par*forceDe(p,v)))}
+        ${r.solide?`${comparer("Solidité",repare?reste+"/"+solideDe(p):solideDe(p,n),repare?solideDe(p)+"/"+solideDe(p):solideDe(p,v))}<div class="solidite"><i style="width:${Math.max(0,reste/solideDe(p)*100)}%"></i></div>`:`<small>${"Incassable"}</small>`}
+        ${repare?bouton("fo:"+cle,"Réparer · "+argent(prixReparation(p)),s.argent<prixReparation(p),"go"):max?bouton("","Niveau maximum",true):bouton("am:"+cle,"Améliorer · "+argent(prixNiveau(p)),s.argent<prixNiveau(p),"go")}</div></div>
+      ${repare&&liste.length>1?bouton("fo:tout","Tout réparer · "+argent(total),s.argent<total,"go large tout"):""}
+      ${repare?"":`<small class="relais">${"Chaque niveau : plus de solidité, de protection et de bonus, +0,5 % de dégâts et de vie. La pièce ressort réparée."}</small>`}`;
   }
-  const haut=contenu.className==="forge"?panneau.scrollTop+"/"+contenu.scrollTop:"";
-  ouvrir(`<header><h2>Forge de Brunhild</h2>${bouton("fermer","Fermer")}</header><p>Lunes : <b style="color:var(--or)">${argent(s.argent)}</b></p>
-    <div class="onglets">${bouton("ongletF:reparer","Réparer"+(l.length?" ("+l.length+")":""),false,ongletF==="reparer"?"actif":"")}${bouton("ongletF:ameliorer","Améliorer",false,ongletF==="ameliorer"?"actif":"")}</div>`+
-    corps+bouton("dl:parler:brunhild","Parler à Brunhild"));
-  contenu.className="forge";
-  if(haut){const[a,b]=haut.split("/");panneau.scrollTop=+a;contenu.scrollTop=+b}
+  salle({o:"f-"+ongletF,cls:"enclume"},teteArtisan("brunhild","Forge de Brunhild",repare?"Pose ça sur l'enclume, je te la remets à neuf.":"Un coup de marteau bien placé, et elle sera plus forte."),rail,h);
 }
 function ameliorerPiece(ou,x){
   const p=ou==="e"?s.equip[x]:s.inv[+x];if(!p||nivP(p)>=NIVEAU_PIECE)return;
@@ -6211,7 +6241,8 @@ function fabriquerSalle(id){
   souder(decor,sc);
   const decor2=new THREE.Group();
   const perso=negoce?habitant("gaspard","hanches"):feu?habitant("brunhild","repos",{d:"marteau"}):habitant("mireille","hanches");
-  perso.position.set(0,.22,-3.35);perso.scale.setScalar(1.16);sc.add(perso);boite(decor2,boisS,2.2,.22,1.1,0,.11,-3.35);
+  /* le marchand est à la même hauteur que le chasseur : ni estrade ni agrandissement */
+  perso.position.set(0,0,-3.35);perso.scale.setScalar(.98);sc.add(perso);
   souder(decor2,sc);
   /* tout ce qui dépasse du sol à hauteur de jambes arrête le joueur */
   const obstacles=[],boiteDe=new THREE.Box3();
@@ -6555,8 +6586,8 @@ function marcherDedans(x,z){
 function dessinerSalle(S,x,z,yaw,pitch){
   const t=performance.now()/1000;
   if(S.cam.aspect!==cam.aspect||S.cam.fov!==cam.fov){S.cam.aspect=cam.aspect;S.cam.fov=cam.fov;S.cam.updateProjectionMatrix()}
-  S.cam.position.set(x,1.65,z);const ct=Math.cos(pitch);
-  S.cam.lookAt(x+Math.sin(yaw)*ct,1.65+Math.sin(pitch),z+Math.cos(yaw)*ct);
+  S.cam.position.set(x,1.72,z);const ct=Math.cos(pitch);
+  S.cam.lookAt(x+Math.sin(yaw)*ct,1.72+Math.sin(pitch),z+Math.cos(yaw)*ct);
   dessinerHabitant(S.perso,S.cam);
   S.anim.forEach(f=>f(t));
   rendu.render(S.sc,S.cam);
