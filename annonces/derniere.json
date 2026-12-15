@@ -1,10 +1,10 @@
 {
-  "version": 135,
-  "titre": "🪟 Fenêtres améliorées · 🪟 Better windows · 🪟 Ventanas mejoradas",
+  "version": 136,
+  "titre": "🪟 Fenêtres à ouvrir · 🪟 Windows you can open · 🪟 Ventanas que se abren",
   "texte": [
-    "🇫🇷 Les fenêtres en 3D sont réglées : plus de gros zoom quand on regarde la fenêtre du fond, et la vue de l'extérieur est plus naturelle. On ne sort d'une boutique qu'en étant près de la porte.",
-    "🇬🇧 The 3D windows are fixed: no more big zoom when looking at the far window, and the view from outside is more natural. You can now only leave a shop when you are near the door.",
-    "🇪🇸 Las ventanas en 3D están arregladas: se acabó el zoom enorme con la ventana del fondo, y la vista desde fuera es más natural. Solo se sale de una tienda estando cerca de la puerta."
+    "🇫🇷 Chaque boutique a maintenant ses fenêtres à côté de la porte, aussi vues de l'intérieur. Toutes les fenêtres s'ouvrent et se ferment à la main (touche E près d'une fenêtre), avec un bruit. Vue de l'extérieur, la maison est plus naturelle, sans zoom étrange.",
+    "🇬🇧 Every shop now has windows beside the door, visible from inside too. All windows open and close by hand (E key near a window), with a sound. Seen from outside, the house looks more natural, with no odd zoom.",
+    "🇪🇸 Cada tienda tiene ahora ventanas junto a la puerta, también vistas desde dentro. Todas las ventanas se abren y cierran a mano (tecla E cerca de una ventana), con sonido. Vista desde fuera, la casa se ve más natural, sin zoom raro."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

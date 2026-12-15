@@ -8417,7 +8417,7 @@ function fabriquerSalle(id){
     const matV=new THREE.MeshBasicMaterial({color:0xbfdcf6,toneMapped:false});
     const wg=new THREE.Group();wg.position.set(x,y,z);wg.rotation.y=ry;sc.add(wg);
     const vue=new THREE.Mesh(new THREE.PlaneGeometry(LW,LH),matV);vue.position.set(0,0,.016);wg.add(vue);
-    vue.visible=false;fens.push({s:sg,zw:z,vue,P:null});
+    vue.visible=false;const fo={s:sg,zw:z,cx:x,front:ry===Math.PI,vue,P:null,cible:0};fens.push(fo);
     for(const s of[-1,1])boite(g,bois,.16,LH+.2,.22,s*(LW/2+.08),0,.08);
     boite(g,bois,LW+.32,.16,.22,0,LH/2+.08,.08);boite(g,bois,LW+.32,.12,.22,0,-LH/2-.06,.08);
     boite(g,boisS,LW+.5,.1,.28,0,LH/2+.2,.12);boite(g,boisS,LW+.52,.09,.4,0,-LH/2-.15,.2);
@@ -8437,7 +8437,7 @@ function fabriquerSalle(id){
     boite(bas,F.or,.34,.05,.07,0,LH/4-.07,.04);
     let ouv=0,t0=0;
     anim.push(T=>{const dt=Math.min(.1,Math.max(0,T-t0));t0=T;const d=Math.hypot(pieds.x-x,pieds.z-z);
-      ouv+=((d<3.4?1:0)-ouv)*Math.min(1,dt*2.6);bas.position.y=-LH/4+ouv*LH*.46});
+      ouv+=(fo.cible-ouv)*Math.min(1,dt*2.6);bas.position.y=-LH/4+ouv*LH*.46});
   };
   /* le comptoir */
   boite(decor,bois,7,1,.8,0,.5,-2.5);boite(decor,boisS,7.3,.12,1,0,1.06,-2.5);
@@ -8465,6 +8465,8 @@ function fabriquerSalle(id){
   const torche=(x,y,z,ry)=>{const g=groupe(decor,x,y,z,ry);boite(g,F.fer,.12,.3,.06,0,0,0);cyl(g,F.manche,.035,.4,0,.12,.14).rotation.x=.5;cyl(g,F.fer,.07,.1,0,.32,.25);
     flamme(x+Math.sin(ry)*.25,y+.42,z+Math.cos(ry)*.25,.34,.26)};
   for(const s of[-1,1]){torche(s*2.1,2.3,Z1-.04,Math.PI);torche(s*(W-.04),2.4,feu?-4.6:-5.6,-s*Math.PI/2)}
+  /* de chaque côté de la porte, une fenêtre qui donne sur la rue */
+  for(const s of[-1,1])fenetre(s*4.3,2.4,Z1-.02,Math.PI);
   const rote=Math.PI/2;
   if(feu){
     /* la grande fournaise et sa hotte */
@@ -8538,7 +8540,7 @@ function fabriquerSalle(id){
     for(const s of[-1,1])banniere(sc,s*1.85,3.3,Z0+.06,0,"#20345e",2.3);
     for(const s of[-1,1]){for(const y of[1.55,2.55,3.55]){boite(decor,bois,3.4,.09,.55,s*4.7,y,Z0+.3);boite(decor,F.or,3.4,.03,.57,s*4.7,y-.055,Z0+.3)}for(const e of[-1,1])boite(decor,bois,.1,2.6,.55,s*4.7+e*1.72,2.6,Z0+.3)}
     for(const s of[-1,1]){fenetre(s*(W-.02),2.4,-.2,-s*rote);
-      F.trophee(decor,s*3.9,2.9,Z1-.14,Math.PI,blason("#24406a","#f0d890",s>0?"loup":"quart"),1.15,s<0);banniere(sc,s*5.7,3,Z1-.06,Math.PI,"#7a1c30",2.2)}
+}
     /* le tapis rouge qui mène au comptoir */
     boite(decor,F.or,2.3,.02,7.7,0,.018,1.95);boite(decor,mat(0x8a1c28),2.05,.026,7.55,0,.02,1.95);for(let i=0;i<6;i++)M(decor,gBoite,F.or,0,.036,-1.1+i*1.25,0,.42,.008,.42).rotation.y=Math.PI/4;
     /* deux vitrines de gantelets */
@@ -8869,7 +8871,7 @@ function facade(id){
   for(const s of[-1,1]){const x=s*2.6;
     boite(d,feu?rocher:bois,1.8,1.7,.1,x,1.9,D+.04);boite(d,lumiere,1.5,1.42,.1,x,1.9,D+.07);
     boite(d,boisS,.07,1.42,.12,x,1.9,D+.09);boite(d,boisS,1.5,.07,.12,x,1.9,D+.09);boite(d,feu?rocher:F.or,1.95,.12,.3,x,1.02,D+.14);
-    vitre("a"+s,x,1.9,D+.125,0,1.5,1.42,s*3.3,5.7,Math.PI+s*.3,1.06);
+    vitre("a"+s,x,1.9,D+.125,0,1.5,1.42,s*3.3,5.7,Math.PI+s*.3,1.06,"f",s);
     if(feu){for(const k of[-.4,.4])cyl(d,F.fer,.022,1.4,x+k,1.9,D+.17)}
     else{for(let k=0;k<7;k++)boule(d,mat([0xff5a6e,0xffd84a,0xc07aff][k%3]),.1,x-.66+k*.22,1.2,D+.22);boite(d,bois,1.8,.22,.28,x,.96,D+.24)}
   }
@@ -8996,6 +8998,13 @@ function franchirEntree(id){
 }
 /* on ne sort que près de la porte (au fond de la salle, du côté de l'entrée) */
 const presPorteDedans=()=>!!dedans&&pieds.z>=4.6&&Math.abs(pieds.x)<2.6;
+/* les fenêtres s'ouvrent et se ferment à la main */
+function fenetreProche(){
+  if(!dedans||passage||presPorteDedans()||presComptoir())return null;
+  let m=null,bd=2.1;for(const f of salles[dedans].fens||[]){const d=Math.hypot(pieds.x-(f.front?f.cx:f.s*6.98),pieds.z-f.zw);if(d<bd){bd=d;m=f}}
+  return m;
+}
+function basculerFenetre(f){f.cible=f.cible?0:1;jouerCri("porte-ouvre",J.x,J.z,.55,f.cible?1.35:1.1);lieuAffiche=null;boutonsLieu()}
 function franchirSortie(){
   if(!dedans||passage||!presPorteDedans())return;
   lacher();preparerPortail();J.amp=0;
@@ -9086,15 +9095,17 @@ function dessinerDedans(dt){
 const taille_ecran=()=>$("jeu").clientWidth/Math.max(1,$("jeu").clientHeight);
 /* les boutons en bas de l'écran : entrer, sortir, parler */
 let lieuAffiche="";
+let enPortail=false;
 function boutonsLieu(){
+  if(enPortail)return;
   if(passage){for(const b of["bEntrer","bSortir","bService","bParler","bCoffre","bRecolte"])$(b).hidden=true;lieuAffiche=null;return}
   const porte=dedans?null:lieuProche(),comptoir=presComptoir(),coffre=porte?null:coffreProche(),recolte=porte||coffre?null:recolteProche();
   const e_=R.touches.marchand[1],x_=R.touches.sortir[1];
-  const cle=(dedans?"d:"+dedans+comptoir+presPorteDedans():porte?"p:"+porte:coffre?"c:"+coffre.armure:recolte?"r:"+recolte.genre:"")+"|"+e_+"|"+x_;
+  const fp=dedans?fenetreProche():null,cle=(dedans?"d:"+dedans+comptoir+presPorteDedans()+(fp?"f"+fp.cible:""):porte?"p:"+porte:coffre?"c:"+coffre.armure:recolte?"r:"+recolte.genre:"")+"|"+e_+"|"+x_;
   if(cle===lieuAffiche)return;lieuAffiche=cle;
   $("bCoffre").hidden=!coffre;if(coffre)$("bCoffre").textContent=(coffre.armure?"Ouvrir le coffre d'armure":"Ouvrir le coffre")+(MOBILE?"":" ("+e_+")");
   $("bRecolte").hidden=!recolte;if(recolte)$("bRecolte").textContent=NOMS_RECOLTE[recolte.genre]+(MOBILE?"":" ("+e_+")");
-  $("bEntrer").hidden=!porte;if(porte)$("bEntrer").textContent="Ouvrir la porte : "+LIEUX[porte].titre+(MOBILE?"":" ("+e_+")");
+  $("bEntrer").hidden=!porte&&!fp;if(fp)$("bEntrer").textContent=(fp.cible?"Fermer la fenêtre":"Ouvrir la fenêtre")+(MOBILE?"":" ("+e_+")");if(porte)$("bEntrer").textContent="Ouvrir la porte : "+LIEUX[porte].titre+(MOBILE?"":" ("+e_+")");
   $("bSortir").hidden=!dedans||!presPorteDedans();$("bService").hidden=!comptoir;if(dedans){$("bService").textContent=LIEUX[dedans].action+(MOBILE?"":" ("+e_+")");$("bSortir").textContent="Sortir"+(MOBILE?"":" ("+(comptoir?x_:e_)+")")}
   $("bParler").hidden=!comptoir;if(comptoir)$("bParler").textContent=texteParler(LIEUX[dedans].pnj);
 }
@@ -9121,35 +9132,34 @@ function portailMonde(L,S,f){
   if(!f.P){f.P=nouveauPortail();f.vue.material=f.P.mat}
   calerPortail(f.P);
   const sv={x:J.x,y:J.y,z:J.z,yaw:J.yaw,pitch:J.pitch,h:J.h,oeil:J.oeil,pas:passage};
-  const dd=Math.abs(pieds.x-f.s*6.98),k=dd>2.4?(2.4+(dd-2.4)*.25)/dd:1;
-  const p=auVillage(L,f.s*4.01+(pieds.x-f.s*6.98)*k,(pieds.z-f.zw)*k);
+  const dd=f.front?Math.abs(pieds.z-f.zw):Math.abs(pieds.x-f.s*6.98),k=dd>2.4?(2.4+(dd-2.4)*.25)/dd:1,D=L.p/2+.125;
+  const p=f.front?auVillage(L,pieds.x*.6,D+(pieds.z-f.zw)*k):auVillage(L,f.s*4.01+(pieds.x-f.s*6.98)*k,(pieds.z-f.zw)*k);
   J.x=p.x;J.z=p.z;J.y=sol(p.x,p.z);J.h=0;J.oeil=1.72;J.yaw=sv.yaw+L.ry;
-  const nx=f.s*Math.cos(L.ry),nz=-f.s*Math.sin(L.ry),w=auVillage(L,f.s*4.01,0);
+  const nx=f.front?Math.sin(L.ry):f.s*Math.cos(L.ry),nz=f.front?Math.cos(L.ry):-f.s*Math.sin(L.ry),w=f.front?auVillage(L,0,D):auVillage(L,f.s*4.01,0);
   PLAN.set(V3b.set(nx,0,nz),-(nx*w.x+nz*w.z));
   const au=rendu.shadowMap.autoUpdate;rendu.shadowMap.autoUpdate=false;
-  rendu.clippingPlanes=[PLAN];rendu.setRenderTarget(f.P.cible);passage=sv.pas||{};
+  rendu.clippingPlanes=[PLAN];rendu.setRenderTarget(f.P.cible);passage=sv.pas||{};enPortail=true;
   dessiner(0);
-  passage=sv.pas;rendu.setRenderTarget(null);rendu.clippingPlanes=[];rendu.shadowMap.autoUpdate=au;
+  enPortail=false;passage=sv.pas;rendu.setRenderTarget(null);rendu.clippingPlanes=[];rendu.shadowMap.autoUpdate=au;
   J.x=sv.x;J.y=sv.y;J.z=sv.z;J.yaw=sv.yaw;J.pitch=sv.pitch;J.h=sv.h;J.oeil=sv.oeil;
   f.vue.visible=true;
 }
 function majFenetres(S,id){
   if(!S.fens||!S.fens.length)return;
   const L=LIEUX[id];
-  for(const f of S.fens)if(dansLeChamp(S.cam,f.s*6.98,2.4,f.zw,1.9))portailMonde(L,S,f);
+  for(const f of S.fens)if(dansLeChamp(S.cam,f.front?f.cx:f.s*6.98,2.4,f.zw,1.9))portailMonde(L,S,f);
 }
 /* dehors : l'intérieur de la maison, avec une caméra de salle placée comme la tienne */
 const CIEL_NEUTRE=new THREE.MeshBasicMaterial({color:0xbfdcf6,toneMapped:false});
 function portailSalle(L,S,v,P,fr){
   calerPortail(P);
-  const c=Math.cos(L.ry),s=Math.sin(L.ry),loc=chezSoi(L,cam.position.x,cam.position.z),D=L.p/2;
+  const c=Math.cos(L.ry),s=Math.sin(L.ry),loc=chezSoi(L,cam.position.x,cam.position.z),D=L.p/2+.125;
   cam.getWorldDirection(V3b);const dx=c*V3b.x-s*V3b.z,dz=s*V3b.x+c*V3b.z;
-  const dd=fr?loc.z-(D+.125):Math.abs(loc.x)-4.05,k=dd>2.4?(2.4+(dd-2.4)*.35)/dd:1,
-    rx=fr?loc.x*k:v.s*(6.98+Math.max(0,dd)*k),rz=fr?6+dd*k:-.2+loc.z*k,y=cam.position.y;
+  /* la caméra de la salle est placée exactement comme toi par rapport à la fenêtre : aucune déformation */
+  const rx=fr?v.s*4.3+(loc.x-v.s*2.6):v.s*6.98+(loc.x-v.s*4.05),rz=fr?6+(loc.z-D):-.2+loc.z,y=cam.position.y;
   S.cam.aspect=cam.aspect;S.cam.fov=cam.fov;S.cam.updateProjectionMatrix();
   S.cam.position.set(rx,y,rz);S.cam.lookAt(rx+dx,y+V3b.y,rz+dz);
   if(fr)PLAN.set(V3a.set(0,0,-1),5.99);else PLAN.set(V3a.set(-v.s,0,0),v.s*6.99);
-  const tt=performance.now()/1000;dessinerHabitant(S.perso,S.cam);S.anim.forEach(f=>f(tt));
   for(const f of S.fens)f.vue.material=CIEL_NEUTRE;
   rendu.clippingPlanes=[PLAN];rendu.setRenderTarget(P.cible);rendu.render(S.sc,S.cam);rendu.setRenderTarget(null);rendu.clippingPlanes=[];
   for(const f of S.fens)if(f.P)f.vue.material=f.P.mat;
@@ -9161,13 +9171,12 @@ function majVitres(){
   if(!id)return;
   const S=salles[id],now=performance.now();
   if(!S){if(now-vitreT>700){vitreT=now;salleDe(id)}return}
-  const L=LIEUX[id];cam.updateMatrixWorld(true);let faitF=false;
+  const L=LIEUX[id];cam.updateMatrixWorld(true);let anime=false;
   for(const k in L.vitres){const v=L.vitres[k];v.m.getWorldPosition(V3b);
-    if(!dansLeChamp(cam,V3b.x,V3b.y,V3b.z,1.5))continue;
-    if(v.genre==="f"){if(!L.pf){L.pf=nouveauPortail()}
-      if(!faitF){portailSalle(L,S,v,L.pf,true);faitF=true}
-      for(const kk in L.vitres)if(L.vitres[kk].genre==="f"){L.vitres[kk].m.material=L.pf.mat}}
-    else{if(!v.P){v.P=nouveauPortail();v.m.material=v.P.mat}portailSalle(L,S,v,v.P,false)}}
+    if(Math.hypot(V3b.x-J.x,V3b.z-J.z)>18||!dansLeChamp(cam,V3b.x,V3b.y,V3b.z,1.5))continue;
+    if(!v.P){v.P=nouveauPortail();v.m.material=v.P.mat}
+    if(!anime){anime=true;const tt=performance.now()/1000;dessinerHabitant(S.perso,S.cam);S.anim.forEach(f=>f(tt))}
+    portailSalle(L,S,v,v.P,v.genre==="f")}
 }
 /* la personne à portée de voix */
 const presComptoir=()=>!!dedans&&Math.hypot(pieds.x,pieds.z+3.35)<3.2;
@@ -9175,12 +9184,12 @@ const voisin=()=>dedans?presComptoir()?LIEUX[dedans].pnj:null:presMarcel()?"marc
 /* la touche « marchand » : boutique, porte, ou service */
 function actionLieu(){
   if(passage)return true;
-  if(dedans){if(presComptoir())presenter(LIEUX[dedans].pnj,LIEUX[dedans].ouvrir);else if(presPorteDedans())franchirSortie();return true}
+  if(dedans){if(presComptoir())presenter(LIEUX[dedans].pnj,LIEUX[dedans].ouvrir);else if(presPorteDedans())franchirSortie();else{const f=fenetreProche();if(f)basculerFenetre(f)}return true}
   const id=lieuProche();if(id){franchirEntree(id);return true}
   if(porteProche()){messagePorte(porteProche());return true}
   return ouvrirCoffre()||recolter();
 }
-$("bEntrer").onclick=e=>{e.target.blur();const id=lieuProche();if(id)franchirEntree(id)};
+$("bEntrer").onclick=e=>{e.target.blur();if(dedans){const f=fenetreProche();if(f)basculerFenetre(f);return}const id=lieuProche();if(id)franchirEntree(id)};
 $("bCoffre").onclick=e=>{e.target.blur();ouvrirCoffre()};
 $("bRecolte").onclick=e=>{e.target.blur();recolter()};
 $("bSortir").onclick=e=>{e.target.blur();franchirSortie()};

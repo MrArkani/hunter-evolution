@@ -1,9 +1,9 @@
 {
-  "version": 135,
-  "taille": 22177376,
-  "sha256": "5e4e7770de20802c7365e1b34021e2505008cd57dd4a2eff6f61b45953f1858e",
+  "version": 136,
+  "taille": 22178464,
+  "sha256": "364f1e92c07b72d6bdc7afb12b405a1279ee7030465108849ec32c6c1c150a8f",
   "nouveautes": [
-    "Fenêtres 3D corrigées, sortie près de la porte"
+    "Fenêtres à ouvrir, fenêtres avant à l'intérieur"
   ],
   "lanceur": {
     "taille": 639455,
