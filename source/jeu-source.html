@@ -8994,8 +8994,10 @@ function franchirEntree(id){
   lacher();preparerPortail();salleDe(id);const l=chezSoi(LIEUX[id],J.x,J.z);J.amp=0;
   passage={entree:true,id,t:0,x:l.x,z:l.z,yaw:J.yaw-LIEUX[id].ry,pitch:J.pitch,grince:false};boutonsLieu();
 }
+/* on ne sort que près de la porte (au fond de la salle, du côté de l'entrée) */
+const presPorteDedans=()=>!!dedans&&pieds.z>=4.6&&Math.abs(pieds.x)<2.6;
 function franchirSortie(){
-  if(!dedans||passage)return;
+  if(!dedans||passage||!presPorteDedans())return;
   lacher();preparerPortail();J.amp=0;
   passage={entree:false,id:dedans,t:0,x:pieds.x,z:pieds.z,yaw:J.yaw,pitch:J.pitch,grince:false};boutonsLieu();
 }
@@ -9088,12 +9090,12 @@ function boutonsLieu(){
   if(passage){for(const b of["bEntrer","bSortir","bService","bParler","bCoffre","bRecolte"])$(b).hidden=true;lieuAffiche=null;return}
   const porte=dedans?null:lieuProche(),comptoir=presComptoir(),coffre=porte?null:coffreProche(),recolte=porte||coffre?null:recolteProche();
   const e_=R.touches.marchand[1],x_=R.touches.sortir[1];
-  const cle=(dedans?"d:"+dedans+comptoir:porte?"p:"+porte:coffre?"c:"+coffre.armure:recolte?"r:"+recolte.genre:"")+"|"+e_+"|"+x_;
+  const cle=(dedans?"d:"+dedans+comptoir+presPorteDedans():porte?"p:"+porte:coffre?"c:"+coffre.armure:recolte?"r:"+recolte.genre:"")+"|"+e_+"|"+x_;
   if(cle===lieuAffiche)return;lieuAffiche=cle;
   $("bCoffre").hidden=!coffre;if(coffre)$("bCoffre").textContent=(coffre.armure?"Ouvrir le coffre d'armure":"Ouvrir le coffre")+(MOBILE?"":" ("+e_+")");
   $("bRecolte").hidden=!recolte;if(recolte)$("bRecolte").textContent=NOMS_RECOLTE[recolte.genre]+(MOBILE?"":" ("+e_+")");
   $("bEntrer").hidden=!porte;if(porte)$("bEntrer").textContent="Ouvrir la porte : "+LIEUX[porte].titre+(MOBILE?"":" ("+e_+")");
-  $("bSortir").hidden=!dedans;$("bService").hidden=!comptoir;if(dedans){$("bService").textContent=LIEUX[dedans].action+(MOBILE?"":" ("+e_+")");$("bSortir").textContent="Sortir"+(MOBILE?"":" ("+(comptoir?x_:e_)+")")}
+  $("bSortir").hidden=!dedans||!presPorteDedans();$("bService").hidden=!comptoir;if(dedans){$("bService").textContent=LIEUX[dedans].action+(MOBILE?"":" ("+e_+")");$("bSortir").textContent="Sortir"+(MOBILE?"":" ("+(comptoir?x_:e_)+")")}
   $("bParler").hidden=!comptoir;if(comptoir)$("bParler").textContent=texteParler(LIEUX[dedans].pnj);
 }
 const texteParler=pnj=>MOBILE?"Parler":"Parler à "+PNJ[pnj].nom+" (T)";
@@ -9119,7 +9121,8 @@ function portailMonde(L,S,f){
   if(!f.P){f.P=nouveauPortail();f.vue.material=f.P.mat}
   calerPortail(f.P);
   const sv={x:J.x,y:J.y,z:J.z,yaw:J.yaw,pitch:J.pitch,h:J.h,oeil:J.oeil,pas:passage};
-  const p=auVillage(L,f.s*4.01+(pieds.x-f.s*6.98),pieds.z-f.zw);
+  const dd=Math.abs(pieds.x-f.s*6.98),k=dd>2.4?(2.4+(dd-2.4)*.25)/dd:1;
+  const p=auVillage(L,f.s*4.01+(pieds.x-f.s*6.98)*k,(pieds.z-f.zw)*k);
   J.x=p.x;J.z=p.z;J.y=sol(p.x,p.z);J.h=0;J.oeil=1.72;J.yaw=sv.yaw+L.ry;
   const nx=f.s*Math.cos(L.ry),nz=-f.s*Math.sin(L.ry),w=auVillage(L,f.s*4.01,0);
   PLAN.set(V3b.set(nx,0,nz),-(nx*w.x+nz*w.z));
@@ -9141,7 +9144,8 @@ function portailSalle(L,S,v,P,fr){
   calerPortail(P);
   const c=Math.cos(L.ry),s=Math.sin(L.ry),loc=chezSoi(L,cam.position.x,cam.position.z),D=L.p/2;
   cam.getWorldDirection(V3b);const dx=c*V3b.x-s*V3b.z,dz=s*V3b.x+c*V3b.z;
-  const rx=fr?loc.x:loc.x+v.s*2.95,rz=fr?loc.z-(D+.125)+6:loc.z-.2,y=cam.position.y;
+  const dd=fr?loc.z-(D+.125):Math.abs(loc.x)-4.05,k=dd>2.4?(2.4+(dd-2.4)*.35)/dd:1,
+    rx=fr?loc.x*k:v.s*(6.98+Math.max(0,dd)*k),rz=fr?6+dd*k:-.2+loc.z*k,y=cam.position.y;
   S.cam.aspect=cam.aspect;S.cam.fov=cam.fov;S.cam.updateProjectionMatrix();
   S.cam.position.set(rx,y,rz);S.cam.lookAt(rx+dx,y+V3b.y,rz+dz);
   if(fr)PLAN.set(V3a.set(0,0,-1),5.99);else PLAN.set(V3a.set(-v.s,0,0),v.s*6.99);
@@ -9171,7 +9175,7 @@ const voisin=()=>dedans?presComptoir()?LIEUX[dedans].pnj:null:presMarcel()?"marc
 /* la touche « marchand » : boutique, porte, ou service */
 function actionLieu(){
   if(passage)return true;
-  if(dedans){if(presComptoir())presenter(LIEUX[dedans].pnj,LIEUX[dedans].ouvrir);else franchirSortie();return true}
+  if(dedans){if(presComptoir())presenter(LIEUX[dedans].pnj,LIEUX[dedans].ouvrir);else if(presPorteDedans())franchirSortie();return true}
   const id=lieuProche();if(id){franchirEntree(id);return true}
   if(porteProche()){messagePorte(porteProche());return true}
   return ouvrirCoffre()||recolter();

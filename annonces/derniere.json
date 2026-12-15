@@ -1,10 +1,10 @@
 {
-  "version": 134,
-  "titre": "🪟 Fenêtres en 3D · 🪟 3D windows · 🪟 Ventanas en 3D",
+  "version": 135,
+  "titre": "🪟 Fenêtres améliorées · 🪟 Better windows · 🪟 Ventanas mejoradas",
   "texte": [
-    "🇫🇷 Les fenêtres sont maintenant en vraie 3D, en temps réel : depuis une maison, tu regardes dehors et le village bouge pour de vrai (relief, arbres, villageois). Depuis l'extérieur, tu vois l'intérieur en relief par toutes les fenêtres, y compris sur les côtés.",
-    "🇬🇧 Windows are now real 3D, in real time: from inside a house you look out and the village is truly alive (depth, trees, villagers). From outside you can see the interior in 3D through every window, including the sides.",
-    "🇪🇸 Las ventanas ahora son 3D real, en tiempo real: desde dentro miras fuera y el pueblo está vivo de verdad (relieve, árboles, aldeanos). Desde fuera ves el interior en 3D por todas las ventanas, también las laterales."
+    "🇫🇷 Les fenêtres en 3D sont réglées : plus de gros zoom quand on regarde la fenêtre du fond, et la vue de l'extérieur est plus naturelle. On ne sort d'une boutique qu'en étant près de la porte.",
+    "🇬🇧 The 3D windows are fixed: no more big zoom when looking at the far window, and the view from outside is more natural. You can now only leave a shop when you are near the door.",
+    "🇪🇸 Las ventanas en 3D están arregladas: se acabó el zoom enorme con la ventana del fondo, y la vista desde fuera es más natural. Solo se sale de una tienda estando cerca de la puerta."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

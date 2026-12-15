@@ -1,9 +1,9 @@
 {
-  "version": 134,
-  "taille": 22176973,
-  "sha256": "8224f7eff94b00742e38b63c5648be1914fa9b8572e59118f49389ef423c5fef",
+  "version": 135,
+  "taille": 22177376,
+  "sha256": "5e4e7770de20802c7365e1b34021e2505008cd57dd4a2eff6f61b45953f1858e",
   "nouveautes": [
-    "Fenêtres en 3D temps réel"
+    "Fenêtres 3D corrigées, sortie près de la porte"
   ],
   "lanceur": {
     "taille": 639455,
