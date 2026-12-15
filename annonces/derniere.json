@@ -1,10 +1,10 @@
 {
-  "version": 115,
-  "titre": "🌍 Une seule grande carte · 🌍 One big map · 🌍 Un solo gran mapa",
+  "version": 116,
+  "titre": "🎙️ Les habitants parlent · 🎙️ The villagers speak · 🎙️ Los aldeanos hablan",
   "texte": [
-    "🇫🇷 **Nouvelle carte** : herbe et fleurs réalistes, trois sortes d'arbres, rochers, grottes et donjons (bientôt disponibles). Le nord est glacé (niveau 10 requis), le sud brûle (niveau 20 requis). Chaque territoire a ses propres bêtes.",
-    "🇬🇧 **New map**: realistic grass and flowers, three kinds of trees, rocks, caves and dungeons (coming soon). The north is frozen (level 10 required), the south burns (level 20 required). Each territory has its own beasts.",
-    "🇪🇸 **Nuevo mapa**: hierba y flores realistas, tres tipos de árboles, rocas, cuevas y mazmorras (próximamente). El norte está helado (nivel 10 necesario), el sur arde (nivel 20 necesario). Cada territorio tiene sus propias bestias."
+    "🇫🇷 **Voix** : Gaspard, Brunhild, Ysolde, Zélie, Mireille et Marcel ont maintenant leur propre voix.",
+    "🇬🇧 **Voices**: Gaspard, Brunhild, Ysolde, Zélie, Mireille and Marcel now have their own voices.",
+    "🇪🇸 **Voces**: Gaspard, Brunhild, Ysolde, Zélie, Mireille y Marcel tienen ahora su propia voz."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

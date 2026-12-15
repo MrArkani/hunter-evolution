@@ -1,9 +1,9 @@
 {
-  "version": 115,
-  "taille": 22086342,
-  "sha256": "d084906f2b02b40491cdde1d0595caeb27742aa4ed3b3b6bdc04d81ad278dccb",
+  "version": 116,
+  "taille": 22086488,
+  "sha256": "07fba22ea4c1cefe05a63cf8394e093420e8ffab0dfa92211aef8056c8ef97c1",
   "nouveautes": [
-    "une seule grande carte : herbe réaliste, arbres, rochers, portes, territoires glace et feu"
+    "voix des habitants"
   ],
   "lanceur": {
     "taille": 639455,

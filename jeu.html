@@ -4957,7 +4957,7 @@ function cleVoix(qui,t){
   return(origines[t]||[]).map(fr=>qui+"|"+fr).find(k=>REPLIQUES[k])||cle;
 }
 /* Les répliques de discussion sont enregistrées à part, une réserve par personnage, téléchargée au premier échange puis gardée sur l'appareil */
-const PACKS_VOIX={},URL_PACKS="https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/source/voix/packs/",packsVoix={};
+const PACKS_VOIX={"brunhild": "f65d5324a2", "gaspard": "47c4aa342e", "marcel": "1df81f3d0e", "mireille": "8e9734a806", "ysolde": "5494ab79fa", "zelie": "fa97bcf152"},URL_PACKS="https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/source/voix/packs/",packsVoix={};
 function chargerPack(pnj){
   if(!PACKS_VOIX[pnj]||packsVoix[pnj]===true)return null;
   if(packsVoix[pnj])return packsVoix[pnj];
