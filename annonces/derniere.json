@@ -1,10 +1,10 @@
 {
-  "version": 144,
-  "titre": "🎬 Nouvelle arrivée au village · 🎬 New arrival cutscene · 🎬 Nueva llegada al pueblo",
+  "version": 145,
+  "titre": "☀️ Ciel vivant · ☀️ Living sky · ☀️ Cielo vivo",
   "texte": [
-    "🇫🇷 À ton arrivée, le Passeur te présente tout le village (qui tient quelle boutique), t'explique le but de la chasse et pourquoi la météorite est tombée, puis disparaît d'un coup : « On se reverra bientôt. »",
-    "🇬🇧 When you arrive, the Ferryman introduces the whole village (who runs which shop), explains the goal of the hunt and why the meteorite fell, then vanishes: “We'll meet again soon.”",
-    "🇪🇸 Al llegar, el Barquero te presenta todo el pueblo (quién lleva cada tienda), te explica el objetivo de la caza y por qué cayó el meteorito, y desaparece de golpe: «Nos veremos pronto»."
+    "🇫🇷 Le ciel est refait : vrais nuages qui défilent, soleil bien visible qui traverse le ciel (un jour dure 15 minutes), pluie plus réaliste et éclairs zigzagants pendant les orages.",
+    "🇬🇧 The sky is rebuilt: drifting clouds, a clearly visible sun crossing the sky (a day lasts 15 minutes), more realistic rain and zigzag lightning bolts during storms.",
+    "🇪🇸 El cielo se rehace: nubes que avanzan, un sol bien visible que cruza el cielo (un día dura 15 minutos), lluvia más realista y relámpagos en zigzag durante las tormentas."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

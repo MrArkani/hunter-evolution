@@ -1185,27 +1185,41 @@ Object.assign(soleil.shadow.camera,{left:-28,right:28,top:28,bottom:-28,near:1,f
 scene.add(soleil,soleil.target);
 const dirCiel=new THREE.Vector3(.5,.72,.36).normalize(),dirLune=new THREE.Vector3(-.5,-.72,-.36).normalize();
 const ciel=new THREE.Mesh(new THREE.SphereGeometry(200,24,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
-  uniforms:{soleil:{value:dirCiel},lune:{value:dirLune},nuit:{value:0},nuitT:{value:0},crep:{value:0},couv:{value:0},sombre:{value:0},eclair:{value:0},haut:{value:new THREE.Vector3(.25,.55,.92)},bas:{value:new THREE.Vector3(.75,.88,.97)},nuage:{value:new THREE.Vector3(1,1,1)},temps:{value:0}},
+  uniforms:{soleil:{value:dirCiel},lune:{value:dirLune},nuit:{value:0},nuitT:{value:0},crep:{value:0},couv:{value:0},sombre:{value:0},eclair:{value:0},eclAz:{value:0},bolt:{value:0},haut:{value:new THREE.Vector3(.25,.55,.92)},bas:{value:new THREE.Vector3(.75,.88,.97)},nuage:{value:new THREE.Vector3(1,1,1)},temps:{value:0}},
   vertexShader:"varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-  fragmentShader:`uniform vec3 soleil;uniform vec3 lune;uniform float nuit;uniform float nuitT;uniform float crep;uniform float couv;uniform float sombre;uniform float eclair;uniform vec3 haut;uniform vec3 bas;uniform vec3 nuage;uniform float temps;varying vec3 d;
+  fragmentShader:`uniform vec3 soleil;uniform vec3 lune;uniform float nuit;uniform float nuitT;uniform float crep;uniform float couv;uniform float sombre;uniform float eclair;uniform float eclAz;uniform float bolt;uniform vec3 haut;uniform vec3 bas;uniform vec3 nuage;uniform float temps;varying vec3 d;
     float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
     float bruit(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
+    float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*bruit(p);p=p*2.03+vec2(17.1,9.7);a*=.5;}return v;}
     void main(){vec3 n=normalize(d);float h=max(n.y,0.);
     vec3 gris=vec3(.62,.66,.71)*(1.-.5*sombre);
     vec3 hc=mix(haut,gris*.85,couv*.8),bc=mix(bas,gris,couv*.75);
     vec3 c=mix(bc,hc,pow(h,.6));float s=max(dot(n,soleil),0.);
-    c+=(vec3(1.,.9,.6)*(pow(s,8.)*.18)+vec3(1.,.95,.75)*smoothstep(.9985,.999,s))*(1.-couv*.92);
     float hz=pow(1.-abs(n.y),5.),vers=max(dot(normalize(n.xz+vec2(1e-4)),normalize(soleil.xz+vec2(1e-4))),0.);
     c=mix(c,vec3(1.,.5,.26),crep*hz*(.3+.7*pow(vers,3.))*(1.-couv*.55));
-    vec2 q=n.xz/(n.y+.18)*1.7+vec2(temps*.006,0.);float m=bruit(q)*.6+bruit(q*2.3)*.3+bruit(q*5.)*.1;
-    float seuil=.62-.3*couv;float masque=smoothstep(seuil-.06,seuil+.06,m)*smoothstep(.02,.2,n.y);
-    c=mix(c,nuage*(1.-.45*sombre)*mix(vec3(1.),vec3(.78,.8,.85),couv),masque*.95);
+    /* les nuages : deux couches qui défilent avec le vent, éclairées côté soleil */
+    vec2 q=n.xz/(n.y+.2)*1.5+vec2(temps*.011,temps*.004);
+    float m=fbm(q);float m2=fbm(q+normalize(soleil.xz+vec2(1e-4))*.09);
+    float seuil=.66-.34*couv;float dens=smoothstep(seuil-.07,seuil+.1,m);float fond=smoothstep(.02,.22,n.y);float masque=dens*fond;
+    float lum=clamp(.55+(m-m2)*5.5,0.,1.);
+    vec3 cj=mix(vec3(.62,.66,.76),vec3(1.,.99,.96),lum);cj=mix(cj,vec3(1.,.72,.45),crep*.7*lum);
+    vec3 cs=mix(cj,vec3(.5,.53,.6),couv*.55);cs*=1.-.5*sombre-.18*dens*couv;
+    c=mix(c,cs,masque*(.97-.1*(1.-dens)));
+    vec2 q2=n.xz/(n.y+.35)*3.2+vec2(temps*.02,-temps*.006);float ci=smoothstep(.5,.85,fbm(q2))*fond*(1.-couv)*.35;c=mix(c,vec3(1.,.97,.95),ci*(1.-masque));
+    /* le soleil, bien visible, caché par les nuages devant lui */
+    float lueur=pow(s,6.)*.2+pow(s,60.)*.5;float disque=smoothstep(.99935,.9997,s);
+    float vide=1.-masque*(.25+.75*couv);
+    c+=(vec3(1.,.9,.62)*lueur*(1.-couv*.85)+vec3(1.,.97,.85)*disque*2.4*vide*(1.-couv*.9))*smoothstep(-.02,.08,soleil.y)*(1.-nuit);
     vec3 cn=mix(vec3(.10,.15,.22),vec3(.015,.025,.06),pow(h,.5));
     vec2 sp=vec2(atan(n.z,n.x)*34.,n.y*70.);float e=h2(floor(sp));float etoile=step(.993,e)*smoothstep(.04,.3,n.y)*(.55+.45*sin(temps*2.5+e*60.))*(1.-couv);
     float ml=max(dot(n,lune),0.);cn+=vec3(.75,.82,1.)*(smoothstep(.9991,.9995,ml)*.95+pow(ml,70.)*.22*(1.-couv*.7))*(1.-couv*.8)+vec3(etoile);
-    cn=mix(cn,vec3(.05,.065,.1),masque*.9*(.4+.6*couv));
+    cn=mix(cn,mix(vec3(.2,.23,.33),vec3(.05,.065,.1),1.-lum)*(1.-.4*sombre),masque*.92);
     c=mix(c,cn,max(nuit,nuitT));
-    c+=vec3(.75,.82,1.)*eclair*(.35+.65*masque);
+    /* l'éclair : un trait zigzagant qui descend d'un nuage, et le ciel qui s'illumine */
+    float az=atan(n.z,n.x),da=az-eclAz;da=mod(da+3.14159,6.28318)-3.14159;
+    float zig=(bruit(vec2(n.y*26.,eclAz*9.))-.5)*.07+(bruit(vec2(n.y*70.,eclAz*3.))-.5)*.018;
+    float trait=smoothstep(.012,.0,abs(da+zig))*smoothstep(.0,.08,n.y)*smoothstep(.85,.3,n.y)*bolt;
+    c+=vec3(.75,.82,1.)*eclair*(.3+.7*masque)+vec3(.85,.9,1.)*trait*2.;
     gl_FragColor=vec4(c,1.);}`}));
 scene.add(ciel);
 function taille(){const w=$("jeu").clientWidth,h=$("jeu").clientHeight;rendu.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?R.champ+12:R.champ;cam.updateProjectionMatrix()}
@@ -1997,12 +2011,12 @@ function teinterRegions(){
 const AMB={meteo:null},cAmb=new THREE.Color(),cAmb2=new THREE.Color();
 function mixerRegions(w,f){const o=[0,0,0];for(let r=0;r<3;r++){const v=f(r);o[0]+=v[0]*w[r];o[1]+=v[1]*w[r];o[2]+=v[2]*w[r]}return o}
 /* ---------- La météo : le jour et la nuit, le beau temps, la pluie et les orages ---------- */
-const CYCLE_JOUR=1500; /* un jour complet dure 25 minutes */
+const CYCLE_JOUR=900; /* un jour complet dure 15 minutes */
 const METEO={heure:.3,type:"clair",reste:150,couv:.04,pluie:0,orage:0,flash:0,pulse:0,proch:9,nuit:false};
-const TEMPS_TYPES={clair:{couv:.04,pluie:0,orage:0},nuageux:{couv:.62,pluie:0,orage:0},pluie:{couv:.92,pluie:.8,orage:0},orage:{couv:1,pluie:1,orage:1}};
+const TEMPS_TYPES={clair:{couv:.14,pluie:0,orage:0},nuageux:{couv:.62,pluie:0,orage:0},pluie:{couv:.92,pluie:.8,orage:0},orage:{couv:1,pluie:1,orage:1}};
 const MSG_TEMPS={nuageux: TR("Des nuages s'amoncellent…"),pluie: TR("Il se met à pleuvoir."),orage: TR("L'orage gronde au loin !"),clair: TR("Le ciel se dégage.")};
-const pluie=(()=>{const n=MOBILE?420:800,p=new Float32Array(n*6);
-  for(let i=0;i<n;i++){const x=hasard(-14,14),y=hasard(0,13),z=hasard(-14,14);p.set([x,y,z,x+.05,y-.6,z+.02],i*6)}
+const pluie=(()=>{const n=MOBILE?600:1500,p=new Float32Array(n*6);
+  for(let i=0;i<n;i++){const x=hasard(-12,12),y=hasard(0,13),z=hasard(-12,12);p.set([x,y,z,x+.16,y-1.15,z+.05],i*6)}
   const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(p,3));
   const m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xb4c8dc,transparent:true,opacity:0,depthWrite:false,fog:false}));m.frustumCulled=false;m.visible=false;scene.add(m);return m})();
 let pluieLocale=0,pluieAudio=null;
@@ -2013,7 +2027,7 @@ function tirerTemps(){
   if(!dedans&&!auMenu)dire(MSG_TEMPS[n],3.2);
 }
 function eclairer(){
-  METEO.flash=1;METEO.pulse=.16;
+  METEO.flash=1;METEO.pulse=.16;METEO.bolt=1;ciel.material.uniforms.eclAz.value=Math.random()*6.28-3.14;
   setTimeout(()=>son("orage",hasard(.55,.95)),hasard(400,3000));
 }
 function avancerMeteo(dt){
@@ -2022,7 +2036,7 @@ function avancerMeteo(dt){
   METEO.reste-=dt;if(METEO.reste<=0)tirerTemps();
   const T=TEMPS_TYPES[METEO.type],k=Math.min(1,dt/7);
   METEO.couv+=(T.couv-METEO.couv)*k;METEO.pluie+=(T.pluie-METEO.pluie)*k;METEO.orage+=(T.orage-METEO.orage)*k;
-  METEO.flash=Math.max(0,METEO.flash-dt*3);
+  METEO.flash=Math.max(0,METEO.flash-dt*3);METEO.bolt=Math.max(0,(METEO.bolt||0)-dt*5);
   if(METEO.pulse>0){METEO.pulse-=dt;if(METEO.pulse<=0)METEO.flash=.8}
   if(METEO.orage>.6){METEO.proch-=dt;if(METEO.proch<=0){METEO.proch=hasard(5,15);eclairer()}}
   /* le bruit de la pluie (plus doux quand on est à l'abri) */
@@ -2052,15 +2066,15 @@ function appliquerMeteo(w){
   hemi.color.lerp(HEMI_NUIT,nuit*.8);hemi.groundColor.lerp(SOL_NUIT,nuit*.7);
   scene.fog.color.lerp(BRUME_ORAGE,couv*.5*(1-nuit)).lerp(BRUME_NUIT,nuit*.92);
   scene.fog.density=QUALITES[niveauQ].brume*(1+.9*pl+.35*couv+.25*nuit);
-  u.nuitT.value=nuit;u.crep.value=crep;u.couv.value=couv;u.sombre.value=sombre;u.eclair.value=METEO.flash*.9;
+  u.nuitT.value=nuit;u.crep.value=crep;u.couv.value=couv;u.sombre.value=sombre;u.eclair.value=METEO.flash*.9;u.bolt.value=METEO.bolt||0;
   /* l'annonce du jour qui se lève et de la nuit qui tombe */
   const estNuit=nuit>.6;if(estNuit!==METEO.nuit){METEO.nuit=estNuit;if(!dedans)dire(estNuit? TR("La nuit tombe…"): TR("Le jour se lève."),3.2)}
 }
 /* la pluie suit la caméra */
 function placerMeteo(dt){
   const v=pluieLocale;pluie.visible=v>.03&&!dedans;if(!pluie.visible)return;
-  pluie.material.opacity=.42*Math.min(1,v*1.3);
-  const p=pluie.geometry.attributes.position;if(dt>0){for(let i=0;i<p.count;i+=2){let y=p.getY(i)-dt*(16+v*8);if(y<0){y+=13}p.setY(i,y);p.setY(i+1,y-.6)}p.needsUpdate=true}
+  pluie.material.opacity=.34*Math.min(1,v*1.3);
+  const p=pluie.geometry.attributes.position;if(dt>0){for(let i=0;i<p.count;i+=2){let y=p.getY(i)-dt*(16+v*8);if(y<0){y+=13}p.setY(i,y);p.setY(i+1,y-1.15)}p.needsUpdate=true}
   pluie.position.set(cam.position.x,cam.position.y-1.65,cam.position.z);
 }
 function ambianceRegion(){
