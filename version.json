@@ -1,10 +1,10 @@
 {
-  "version": 94,
-  "taille": 21859114,
-  "sha256": "1c4629134005f3bc5b1f9cbc34e0eb8e857e40c7553fe22da07f752841c48e6d",
+  "version": 95,
+  "taille": 21893388,
+  "sha256": "1ec7a6f45623e85f488e382c5e65806420fdf873fa04d3dc148429ed72b8b1b9",
   "nouveautes": [
-    "La carte est 20 fois plus grande : grandes routes, 4 camps avec coffre, forêts et lacs à explorer",
-    "Carte du monde et bouton « Rentrer au village »"
+    "Crée ton personnage : sexe, visage, coiffure, 50 tenues, 50 chaussures, 50 modèles de mains",
+    "Profil du téléphone : les onglets prennent toute la largeur sur les petits écrans"
   ],
   "lanceur": {
     "taille": 639455,

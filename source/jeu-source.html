@@ -666,6 +666,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .creer-perso img{width:54px;height:72px;object-fit:contain}.creer-perso i{font-style:normal;font-size:34px}.creer-perso span{display:flex;flex-direction:column}.creer-perso strong{font-size:17px;color:var(--accent)}.creer-perso small{color:var(--doux)}
 #salleCorps .createur{display:grid;grid-template-columns:minmax(120px,30%) minmax(0,1fr);gap:12px;align-items:start;flex:1 0 auto}
 .createur .apercu{position:sticky;top:0;display:flex;flex-direction:column;gap:6px}.createur .apercu img{width:100%;aspect-ratio:300/440;object-fit:contain;border-radius:14px;border:1px solid var(--bord);background:radial-gradient(ellipse at 50% 35%,#2f8a7555,transparent 65%),#0007;max-height:52vh}
+/* petit téléphone : les onglets en haut prennent toute la largeur */
+@media(max-width:700px){.salle-milieu>nav{width:auto!important}}
+@media(max-height:500px){.createur .apercu img{max-height:44vh}}
 .createur .apercu>div{display:flex;gap:6px}.salle .createur .apercu button{flex:1;padding:6px 4px;font-size:12px}
 .options{display:flex;flex-direction:column;gap:8px;min-width:0}.options h3{margin:0!important}
 .grille-cr{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:6px}
@@ -3350,7 +3353,7 @@ const CHAPEAUX=[["","Aucun"],["chasseur","Chapeau de chasseur"],["bandeau","Band
 const EXTRAS=["Aucun","Lunettes","Lunettes noires","Cache-œil","Boucles d'oreilles","Écharpe","Cicatrice","Peinture de guerre","Taches de rousseur","Masque"];
 const DOS=["Rien","Cape","Sac à dos","Ailes","Carquois","Épée"];
 const RUBRIQUES=[
-  ["corps","🧍","Corps"],["visage","👀","Visage"],["coiffe","💇","Coiffure"],["tenue","👕","Tenues"],["bas","👖","Bas"],["chaussure","👢","Chaussures"],["gant","🧤","Mains"],["chapeau","🎩","Chapeaux"],["extra","👓","Accessoires"],["dos","🎒","Dos"]];
+  ["corps","🧍","Corps"],["visage","👀","Visage"],["coiffe","💇","Coiffure"],["tenue","👕","Tenues"],["bas","👖","Jambes"],["chaussure","👢","Chaussures"],["gant","🧤","Mains"],["chapeau","🎩","Chapeaux"],["extra","👓","Détails"],["dos","🎒","Dos"]];
 const lookNeutre=()=>({sexe:0,taille:2,carrure:1,peau:3,coiffe:0,cheveux:3,yeux:0,cyeux:0,sourcil:0,bouche:0,nez:0,barbe:0,tenue:0,bas:0,cbas:11,chaussure:0,gant:-1,chapeau:0,extra:0,dos:0});
 /* les choix (des numéros) deviennent les mesures et les couleurs du modèle */
 function definirPerso(choix){
@@ -3450,10 +3453,12 @@ function photoLook(look,cadre,w,h){
   if(cadre==="tete"){m.tete.position.set(0,0,0);g.add(m.tete);g.scale.setScalar(METRE)}
   else if(cadre==="pieds"){m.pieds.forEach((p,i)=>{p.position.x=(i?1:-1)*30;g.add(p)});g.scale.setScalar(METRE)}
   else if(cadre==="main"){g.add(m.poings[1]);g.scale.setScalar(METRE)}
+  else if(cadre==="apercu"){/* dans ses mains, l'arme équipée */const a=modeleDe(s.arme).g.clone();a.position.set(...m.mains);a.scale.setScalar(.85);a.visible=true;g.add(m.tout,a)}
   else g.add(m.tout);
-  if(cadre!=="corps")g.rotation.y=cadre==="pieds"?.35:-.25;else g.rotation.y=crAngle;
+  /* les gros plans se présentent de face à l'appareil photo */
+  g.rotation.y=cadre==="tete"?.5:cadre==="pieds"?.9:cadre==="main"?-.25:crAngle;
   const h_=new THREE.Group();h_.add(g);
-  const image=photoObjet(h_,w,h);liberer(h_);liberer(m.tout);return image;
+  const image=photoObjet(h_,w,h);if(cadre!=="apercu")liberer(h_);liberer(m.tout);return image;
 }
 /* les petites images des choix arrivent une par une, sans bloquer l'écran */
 function remplirVignettes(){
@@ -3462,7 +3467,9 @@ function remplirVignettes(){
     const img=reste.shift();if(!img||tour!==crFile||!img.isConnected)return;
     const[champ,val,cadre]=img.dataset.vig.split("|"),look={...s.look,[champ]:+val};
     if(cadre==="tete"&&champ!=="chapeau")look.chapeau=0;
-    const cle=champ+val+"|"+look.sexe+"."+look.peau+"."+look.cheveux+"."+(champ==="tenue"||champ==="chaussure"||champ==="gant"?"":look.cyeux+"."+look.tenue+"."+look.cbas);
+    /* pour les yeux, la bouche, le nez : crâne nu, le visage se voit en grand */
+    if(champ==="yeux"||champ==="sourcil"||champ==="bouche"||champ==="nez")look.coiffe=look.barbe=look.extra=0;
+    const cle=champ+val+"|"+(champ==="chaussure"||champ==="gant"?look.sexe+"."+look.peau:JSON.stringify(look));
     try{img.src=vignettesLook[cle]||(vignettesLook[cle]=photoLook(look,cadre,128,128))}catch(e){console.warn("vignette",champ,val,e)}
     setTimeout(suite,0);
   };
@@ -3489,7 +3496,7 @@ function createur(){
   }[crRubrique]();
   const tete=`<div class="qui"><h2>${"Mon personnage"}</h2><p>${"Tout se change à volonté, gratuitement."}</p></div>${bouton("cr:fini","✔ Terminé",false,"go")}`;
   const rail=onglets_("cr:rubrique",RUBRIQUES,crRubrique);
-  let apercu="";try{apercu=photoLook(s.look,"corps",300,440)}catch(e){console.warn("aperçu",e)}
+  let apercu="";try{apercu=photoLook(s.look,"apercu",300,440)}catch(e){console.warn("aperçu",e)}
   salle({o:"cr-"+crRubrique,cls:"profil"},tete,rail,`<div class="createur"><div class="apercu"><img src="${apercu}" alt=""><div>${bouton("cr:tourner:-1","⟲")}${bouton("cr:tourner:1","⟳")}</div><div>${bouton("cr:hasard","🎲 Au hasard")}${bouton("cr:neutre","Neutre")}</div></div><div class="options">${h}</div></div>`);
   remplirVignettes();
 }
