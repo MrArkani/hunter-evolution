@@ -1,11 +1,10 @@
 {
-  "version": 90,
-  "taille": 21814039,
-  "sha256": "a5f2f189587b8964ea833aa69c8d32c86ffe6ae7cd2d77fa09209a6fed125db6",
+  "version": 91,
+  "taille": 21848083,
+  "sha256": "651051adba09fc7c1001ec98548feba5bb341c431a3e5be5c7178b09f328359e",
   "nouveautes": [
-    "Le village est refait : grande place pavée, allées, fontaine de la lune, guirlandes et vrai feu de camp",
-    "Marcel se promène et raconte ses histoires quand tu t'arrêtes près de lui",
-    "Le sol bizarre en sortant des boutiques est corrigé"
+    "Transfère ton compte du PC au téléphone avec un code (bouton « Mon compte » au menu)",
+    "L'Atelier de Zélie : 5 camouflages pour chaque arme"
   ],
   "lanceur": {
     "taille": 639455,
