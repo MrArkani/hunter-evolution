@@ -1,10 +1,10 @@
 {
-  "version": 139,
-  "titre": "🪟 Fenêtres cohérentes · 🪟 Consistent windows · 🪟 Ventanas coherentes",
+  "version": 140,
+  "titre": "🪟 Fenêtres rétablies · 🪟 Windows restored · 🪟 Ventanas restauradas",
   "texte": [
-    "🇫🇷 Vues de l'intérieur, les fenêtres se comportent maintenant comme celles de l'extérieur : en 3D de près, avec le même cadrage dès qu'on s'éloigne, sans zoom bizarre.",
-    "🇬🇧 Seen from inside, windows now behave like the outside ones: true 3D up close, with the same framing as you move away, no odd zoom.",
-    "🇪🇸 Vistas desde dentro, las ventanas se comportan ahora como las de fuera: 3D real de cerca, con el mismo encuadre al alejarte, sin zoom raro."
+    "🇫🇷 Les fenêtres vues de l'intérieur retrouvent leur rendu précédent, propre et en vraie 3D.",
+    "🇬🇧 Windows seen from inside get their previous, clean true-3D look back.",
+    "🇪🇸 Las ventanas vistas desde dentro recuperan su aspecto anterior, limpio y en 3D real."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

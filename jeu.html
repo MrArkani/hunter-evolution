@@ -9141,7 +9141,6 @@ function nouvelleVue(asp){
   const w=MOBILE?224:320,cible=new THREE.WebGLRenderTarget(w,Math.round(w/asp));cible.texture.encoding=THREE.sRGBEncoding;cible.texture.generateMipmaps=false;cible.texture.minFilter=THREE.LinearFilter;
   return{cible,mat:new THREE.MeshBasicMaterial({map:cible.texture,toneMapped:false,fog:false}),asp};
 }
-const FACE_MAX=3.2,FACE_MIN=1.2;
 const VUE_RECUL=1.75,VUE_CHAMP=58,decalage=d=>Math.max(-1,Math.min(1,d*.35));
 function calerPortail(P){
   const t=rendu.getDrawingBufferSize(V2a),k=MOBILE?.5:.7,w=Math.max(8,Math.round(t.x*k)),h=Math.max(8,Math.round(t.y*k));
@@ -9151,24 +9150,19 @@ function calerPortail(P){
 function dansLeChamp(camera,x,y,z,r){camera.updateMatrixWorld(true);M4.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);FRUS.setFromProjectionMatrix(M4);SPH.set(V3a.set(x,y,z),r);return FRUS.intersectsSphere(SPH)}
 /* dedans : le village, vu comme si le mur de la maison n'était pas là */
 function portailMonde(L,S,f){
-  if(!f.P){f.P=nouvelleVue(2.2/2.0);f.vue.material=f.P.mat}
-  const sv={x:J.x,y:J.y,z:J.z,yaw:J.yaw,pitch:J.pitch,h:J.h,oeil:J.oeil,zoom:J.zoom,pas:passage,asp:cam.aspect,fov:cam.fov},D=L.p/2+.125;
-  /* la fenêtre est vue comme un vrai cadre : la caméra reste sur ta ligne de visée, mais ne s'éloigne jamais de plus de 3 m (même cadrage de loin) */
-  const wx=f.front?f.cx:f.s*6.98,ox=pieds.x-wx,oy=1.72-2.4,oz=pieds.z-f.zw,d=Math.max(.01,Math.hypot(ox,oy,oz)),c=Math.max(FACE_MIN,Math.min(FACE_MAX,d)),k=c/d;
-  const loc=(rx,rz)=>f.front?auVillage(L,f.s*2.6+(rx-f.cx),D+(rz-f.zw)):auVillage(L,f.s*4.01+(rx-f.s*6.98),rz-f.zw);
-  const pc=loc(wx+ox*k,f.zw+oz*k),pw=loc(wx,f.zw),gy=sol(pw.x,pw.z),cy=gy+2.4+oy*k;
-  const vx=pw.x-pc.x,vy=gy+2.4-cy,vz=pw.z-pc.z,lg=Math.hypot(vx,vy,vz)||1;
-  J.x=pc.x;J.z=pc.z;J.y=gy;J.h=0;J.oeil=cy-gy;J.yaw=Math.atan2(vx,vz);J.pitch=Math.asin(vy/lg);
-  const base=$("jeu").clientWidth<$("jeu").clientHeight?R.champ+12:R.champ,fov=2*Math.atan(1/c)*180/Math.PI;J.zoom=base/fov;
-  cam.aspect=f.P.asp;cam.updateProjectionMatrix();
+  if(!f.P){f.P=nouveauPortail();f.vue.material=f.P.mat}
+  calerPortail(f.P);
+  const sv={x:J.x,y:J.y,z:J.z,yaw:J.yaw,pitch:J.pitch,h:J.h,oeil:J.oeil,pas:passage};
+  const dd=f.front?Math.abs(pieds.z-f.zw):Math.abs(pieds.x-f.s*6.98),k=dd>2.4?(2.4+(dd-2.4)*.25)/dd:1,D=L.p/2+.125;
+  const p=f.front?auVillage(L,pieds.x*.6,D+(pieds.z-f.zw)*k):auVillage(L,f.s*4.01+(pieds.x-f.s*6.98)*k,(pieds.z-f.zw)*k);
+  J.x=p.x;J.z=p.z;J.y=sol(p.x,p.z);J.h=0;J.oeil=1.72;J.yaw=sv.yaw+L.ry;
   const nx=f.front?Math.sin(L.ry):f.s*Math.cos(L.ry),nz=f.front?Math.cos(L.ry):-f.s*Math.sin(L.ry),w=f.front?auVillage(L,0,D):auVillage(L,f.s*4.01,0);
   PLAN.set(V3b.set(nx,0,nz),-(nx*w.x+nz*w.z));
   const au=rendu.shadowMap.autoUpdate;rendu.shadowMap.autoUpdate=false;
   rendu.clippingPlanes=[PLAN];rendu.setRenderTarget(f.P.cible);passage=sv.pas||{};enPortail=true;
   dessiner(0);
   enPortail=false;passage=sv.pas;rendu.setRenderTarget(null);rendu.clippingPlanes=[];rendu.shadowMap.autoUpdate=au;
-  J.x=sv.x;J.y=sv.y;J.z=sv.z;J.yaw=sv.yaw;J.pitch=sv.pitch;J.h=sv.h;J.oeil=sv.oeil;J.zoom=sv.zoom;
-  cam.aspect=sv.asp;cam.fov=sv.fov;cam.updateProjectionMatrix();
+  J.x=sv.x;J.y=sv.y;J.z=sv.z;J.yaw=sv.yaw;J.pitch=sv.pitch;J.h=sv.h;J.oeil=sv.oeil;
   f.vue.visible=true;
 }
 function majFenetres(S,id){
@@ -9193,6 +9187,7 @@ function portailSalle(L,S,v,P,fr){
   for(const f of S.fens)if(f.P)f.vue.material=f.P.mat;
 }
 /* fenêtres à côté de la porte : vue en 3D comme une vraie fenêtre, mais de loin la vue ne change plus (même cadrage à partir de 3 m) */
+const FACE_MAX=3.2,FACE_MIN=1.2;
 function portailFace(L,S,v,P){
   const loc=chezSoi(L,cam.position.x,cam.position.z),D=L.p/2+.125;
   v.m.getWorldPosition(V3b);const dy=cam.position.y-V3b.y;
