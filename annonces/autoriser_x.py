@@ -1,6 +1,7 @@
 """Autorisation locale de Hunter Evolution News. Aucun post."""
 import base64, hashlib, os, secrets, subprocess, time, webbrowser
-from getpass import getpass
+import json
+from urllib.error import HTTPError, URLError
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlencode, urlsplit
 from oauth_x import jetons, api
@@ -51,8 +52,23 @@ def autoriser(port=8080):
 def main():
     subprocess.run(['gh','auth','status','--hostname','github.com'],check=True,
                    stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-    for k in ('X_CLIENT_ID','X_CLIENT_SECRET'):
-        os.environ[k] = getpass(k+' (saisie masquée) : ').strip()
+    import tkinter as tk
+    from tkinter import simpledialog
+    root = tk.Tk()
+    root.withdraw()
+    try:
+        for k in ('X_CLIENT_ID','X_CLIENT_SECRET'):
+            value = (simpledialog.askstring('Hunter Evolution News — OAuth 2.0',
+                     k + ' (coller la valeur complète)', show='*', parent=root) or '').strip()
+            if not value:
+                raise SystemExit('Saisie annulée ou vide.')
+            if not value.isascii() or any(c.isspace() for c in value) or any(c in value for c in '*•…'):
+                raise SystemExit(k + ' invalide ou masqué. Utilise le bouton Copier de X.')
+            if k == 'X_CLIENT_SECRET' and value == os.environ['X_CLIENT_ID']:
+                raise SystemExit('Les deux valeurs sont identiques. Recopie le Client Secret.')
+            os.environ[k] = value
+    finally:
+        root.destroy()
     tokens = autoriser()
     if not set(SCOPES.split()) <= set(tokens.get('scope','').split()):
         raise SystemExit('Autorisations insuffisantes.')
@@ -70,5 +86,31 @@ def main():
     print('Secrets enregistrés. Aucun post envoyé.')
 
 
+def diagnostic(exc):
+    # Ne jamais afficher les réponses brutes, qui peuvent contenir des identifiants.
+    stage = 'jeton OAuth' if exc.url.endswith('/oauth2/token') else 'profil X'
+    try:
+        body = json.loads(exc.read(8192))
+        kind = body.get('error') if isinstance(body, dict) else None
+    except (ValueError, OSError):
+        kind = None
+    if kind in ('invalid_client', 'unauthorized_client'):
+        message = 'Client refusé. Vérifie le type confidentiel et les deux clés OAuth 2.0 de la même app.'
+    elif kind == 'invalid_grant':
+        message = 'Code refusé. Vérifie le rappel ' + URI + ' et relance avec une nouvelle autorisation.'
+    elif exc.code == 401 and stage == 'jeton OAuth':
+        message = 'Authentification refusée. Vérifie le Client ID et le Client Secret OAuth 2.0.'
+    elif exc.code == 402:
+        message = 'Vérifie les crédits et tarifs dans la console X.'
+    else:
+        message = 'Requête refusée par X.'
+    return f'X — {stage} — HTTP {exc.code}. {message}'
+
+
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except HTTPError as exc:
+        raise SystemExit(diagnostic(exc)) from None
+    except URLError:
+        raise SystemExit('Connexion à X impossible.') from None
