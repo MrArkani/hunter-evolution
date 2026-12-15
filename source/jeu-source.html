@@ -3285,8 +3285,12 @@ function chasseur3D(n){
     const b=new THREE.Group();b.position.set(c*46*L,284,0);corps.add(b);
     const coude=[c*12,-56,14],main=[-c*(46*L-11),-42,c<0?52:86];
     os3D(b,[0,0,0],coude,20*gros,16*gros,d.habit);os3D(b,coude,main,15*gros,12*gros,d.manchesCourtes?d.peau:d.habit);
-    const poing=new THREE.Group();b.add(poing);mains.push(poing);
-    boule3D(poing,main[0],main[1],main[2]+4,12,13,12,d.peau);if(d.gant)dessinerGant(poing,coude,main,d);
+    /* la main prolonge l'avant-bras, le dos tourné vers l'extérieur, les doigts repliés sur l'arme */
+    const Y=new THREE.Vector3(...main).sub(new THREE.Vector3(...coude)),long=Y.length();Y.normalize();
+    const Z=new THREE.Vector3(c,.35,.55).addScaledVector(Y,-Y.dot(new THREE.Vector3(c,.35,.55))).normalize();
+    const poing=construireMain(d,c,true,long);poing.position.set(...main).addScaledVector(Y,5);
+    poing.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(Y,Z),Y,Z));
+    b.add(poing);mains.push(poing);
   }
   tete.position.set(0,362,0);corps.add(tete);tete.scale.set(.92,1.05,.95);corps.scale.set(1.15,1,1.1);
   boule3D(tete,0,2,0,50,57,46,d.peau);
@@ -3510,8 +3514,8 @@ function coupePied(pied,d,x,X,tige,bout,semelle){
 }
 function coupeMain(poing,d,main,bande,main_){
   const {s,c,c2,c3}=d.gant,[f,v]=serie(s,10),[x,y,z]=main;
-  const perle=(a,b,r,h,k)=>boule3D(poing,x+a,y+b,z+17,r,h,5,k,{trait:1});
-  main_(c,f===1?20:f===4?17:14);
+  const perle=(a,b,r,h,k)=>boule3D(poing,x+a*.8,y+b*.8,z+10.5,r*.95,h*.95,3.5,k,{trait:1.3});
+  main_(c,f===1?18:14);
   switch(f){
     case 0:bande(.32,.85,17,c2);break;
     case 1:bande(.59,.83,19,c3);perle(-14,-4,9,11,c);break;
@@ -3526,7 +3530,7 @@ function coupeMain(poing,d,main,bande,main_){
   if(v===1)symetrie(a=>perle(a*6,0,3,11,c3));
   if(v===2)for(let i=-1;i<=1;i++)perle(i*8,-7,4,6,c3);
   if(v===3){perle(0,0,12,3,c3);perle(0,0,3,12,c3)}
-  if(v===4)anneau(poing,x,y,z+22,10,3,c3);
+  if(v===4)anneau(poing,x,y,z+13,8,2.6,c3);
 }
 function coupeJambe(g,a,d){
   const [f,v]=serie(d.basStyle,5),c=d.bas,k=d.habitO,t=d.ruban;
@@ -3685,20 +3689,42 @@ function dessinerChaussure(pied,c,L,d){
   else if(style===8){boule3D(pied,X,-76,12,27,17,37,coul);for(const k of[-1,1])boule3D(pied,X+k*13,-58,30,7,12,5,c3,{trait:1.4});for(const k of[-1,1])boule3D(pied,X+k*9,-66,45,3,3,2,0x18161c,{trait:0})}
   else{tige(-46,18,coul);boule3D(pied,X,-74,16,20,13,33,coul);os3D(pied,[x,-72,-14],[x,-90,-16],7,4,c2);semelle(c2,-86)}
 }
+/* une vraie main : paume, quatre doigts et le pouce (poignet en bas, doigts vers le haut, dos vers nous) */
+const DOIGTS=[[-7.8,10],[-2.6,13],[2.6,14],[7.8,11]];
+function formeMain(g,k,gf,cote,plie){
+  os3D(g,[0,-17,0],[0,-8,0],7.5*gf,8.5*gf,k);
+  boule3D(g,0,-2,0,11*gf,11.5*gf,6.5*gf,k);
+  for(const[x,l]of DOIGTS){
+    const bout=plie?[x*1.05,6+l*.6,-l*.55]:[x*1.14,7+l,0];
+    if(plie){os3D(g,[x,5,0],[x*1.05,12,0],2.7*gf,2.6*gf,k);os3D(g,[x*1.05,12,0],bout,2.6*gf,2.4*gf,k)}
+    else os3D(g,[x,5,0],bout,2.7*gf,2.4*gf,k);
+  }
+  os3D(g,[-cote*8,-7,1],[-cote*16,4,plie?-3:2],3.8*gf,2.9*gf,k);
+}
+const boutDoigt=(i,plie)=>{const[x,l]=DOIGTS[i];return plie?[x*1.05,6+l*.6,-l*.55]:[x*1.14,7+l,0]};
+function construireMain(d,cote,plie,long){
+  const g=new THREE.Group();g.userData={cote,plie};
+  formeMain(g,d.peau,1,cote,plie);
+  if(d.gant)dessinerGant(g,[0,-long,0],[0,0,0],d);
+  return g;
+}
 function dessinerGant(poing,coude,main,d){
-  const{s:style,c,c2,c3}=d.gant,[x,y,z]=main,vers=k=>coude.map((v,i)=>v+(main[i]-v)*k),bande=(a,b,r,k)=>os3D(poing,vers(a),vers(b),r,r,k);
-  const main_=(k,r=13.5)=>boule3D(poing,x,y,z+4,r,r+1,r,k);
+  const{s:style,c,c2,c3}=d.gant,[x,y,z]=main,vers=k=>coude.map((v,i)=>v+(main[i]-v)*k),bande=(a,b,r,k)=>{const e=poing.userData.plie?1:.68;os3D(poing,vers(a*.8),vers(b*.8),r*e,r*e,k)};
+  const{cote,plie}=poing.userData;
+  /* le gant habille toute la main ; les très gros deviennent des moufles */
+  const main_=(k,r=13.5)=>{if(r<17)return formeMain(poing,k,r/13.5*1.14,cote,plie);
+    boule3D(poing,x,y+5,z,r*.78,r*.95,r*.6,k);boule3D(poing,x-cote*r*.72,y-3,z+2,r*.34,r*.46,r*.36,k);os3D(poing,[x,y-17,z],[x,y-9,z],r*.5,r*.56,k)};
   if(style>=10)return coupeMain(poing,d,main,bande,main_);
-  if(style===0){for(let i=0;i<4;i++)boule3D(poing,x-8+i*5.4,y-6,z+15,2.6,3.6,2,c,{trait:0})}
+  if(style===0){for(let i=0;i<4;i++){const[u,v,w]=boutDoigt(i,plie);boule3D(poing,u,v-1.5,w+2.4,2,3.4,1.4,c,{trait:.7})}}
   else if(style===1){main_(c);bande(.78,.92,14,c2)}
-  else if(style===2){main_(c,12.8);for(let i=0;i<4;i++)boule3D(poing,x-8+i*5.4,y-9,z+12,3,5,3,d.peau,{trait:.8});bande(.82,.92,13.6,c2)}
+  else if(style===2){main_(c,12.8);for(let i=0;i<4;i++){const[u,v,w]=boutDoigt(i,plie);os3D(poing,[u*.93,v-4,w],[u,v,w],3.2,2.9,d.peau)};bande(.82,.92,13.6,c2)}
   else if(style===3){main_(c);bande(.28,.9,15,c);bande(.28,.36,17,c3)}
-  else if(style===4){main_(0x9aa2ac,15);bande(.38,.9,17,0xaab2bc);bande(.36,.46,19,c);boule3D(poing,x,y+8,z+14,5,5,4,c3,{trait:1.2})}
+  else if(style===4){main_(0x9aa2ac,15);bande(.38,.9,17,0xaab2bc);bande(.36,.46,19,c);boule3D(poing,x,y,z+9,5,5,3,c3,{trait:1.2})}
   else if(style===5){bande(.7,.78,15,c);bande(.82,.88,14,c3)}
   else if(style===6){main_(0xe8e0cc,13);for(let i=0;i<4;i++)bande(.42+i*.13,.5+i*.13,14.4,i%2?0xe8e0cc:c)}
-  else if(style===7){main_(c2);for(let i=0;i<4;i++){const g=new THREE.ConeGeometry(2.4,17,6);g.rotateX(Math.PI/2);g.translate(x-8+i*5.4,y-2,z+23);aplat(poing,g,0xf0ece0,{trait:1})}}
+  else if(style===7){main_(c2);for(let i=0;i<4;i++){const g=new THREE.ConeGeometry(2.4,17,6);g.rotateX(Math.PI/2);const[u,v,w]=boutDoigt(i,plie);g.translate(u,v+2,w+6);aplat(poing,g,0xf0ece0,{trait:1})}}
   else if(style===8){main_(c,15.5);bande(.74,.9,18,0xf0ece0)}
-  else{bande(.76,.84,15,c2);boule3D(poing,vers(.8)[0],vers(.8)[1],vers(.8)[2]+15,8,8,4,c3,{trait:1.4})}
+  else{bande(.76,.84,15,c2);boule3D(poing,vers(.74)[0],vers(.74)[1],vers(.74)[2]+13,8,8,4,c3,{trait:1.4})}
 }
 function dessinerCoiffure(tete,d){
   const t=d.tissu,or=0xf2c14e,g=new THREE.Group();tete.add(g);
@@ -3755,7 +3781,7 @@ function photoLook(look,cadre,w,h){
   const m=chasseur3D(look),g=new THREE.Group();
   if(cadre==="tete"){m.tete.position.set(0,0,0);g.add(m.tete);g.scale.setScalar(METRE)}
   else if(cadre==="pieds"){m.pieds.forEach((p,i)=>{p.position.x=(i?1:-1)*30;g.add(p)});g.scale.setScalar(METRE)}
-  else if(cadre==="main"){g.add(m.poings[1]);g.scale.setScalar(METRE)}
+  else if(cadre==="main"){/* la main à plat, doigts en l'air : on voit bien le gant */const h=construireMain(definirPerso(look),1,false,46);h.rotation.z=-.18;g.add(h);g.scale.setScalar(METRE)}
   else if(cadre==="apercu"){/* dans ses mains, l'arme équipée */const a=modeleDe(s.arme).g.clone();a.position.set(...m.mains);a.scale.setScalar(.85);a.visible=true;g.add(m.tout,a)}
   else g.add(m.tout);
   /* les gros plans se présentent de face à l'appareil photo */

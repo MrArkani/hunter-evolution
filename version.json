@@ -1,10 +1,9 @@
 {
-  "version": 97,
-  "taille": 21918596,
-  "sha256": "448cd7f12f66668fb0e5b61b9b605d453be660ce7cb20354cc0bf3b16d6270d9",
+  "version": 98,
+  "taille": 21920431,
+  "sha256": "f77d99d2e1f362aa9c731329f0582f7ffba28b4815cf8988a4b568bae8ffc0c5",
   "nouveautes": [
-    "Crée ton personnage dès la validation de ton nom.",
-    "Déjà en jeu avec la base neutre ? Retrouve le créateur dans le menu principal."
+    "De vraies mains avec des doigts, et des gants bien visibles dans le créateur"
   ],
   "lanceur": {
     "taille": 639455,
