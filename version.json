@@ -1,9 +1,9 @@
 {
-  "version": 122,
-  "taille": 22097453,
-  "sha256": "ca18c56ab1a6123181419cec04b35ccf202964be7cecdff0d48d167d5c741a95",
+  "version": 123,
+  "taille": 22098399,
+  "sha256": "a973cd41826583f609748d95d922afcfa2af43b1886da0d79e26ae7cc0025c3e",
   "nouveautes": [
-    "Vol plus fluide : chargement du terrain étalé"
+    "Fluidité : minicarte et herbe étalées sur plusieurs images"
   ],
   "lanceur": {
     "taille": 639455,

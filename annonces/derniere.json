@@ -1,10 +1,10 @@
 {
-  "version": 122,
-  "titre": "⚡ Vol encore plus fluide · ⚡ Even smoother flight · ⚡ Vuelo aún más fluido",
+  "version": 123,
+  "titre": "⚡ Fini les micro-coupures · ⚡ No more micro-stutters · ⚡ Adiós a los microtirones",
   "texte": [
-    "🇫🇷 **Correction** : moins de micro-pauses en volant très haut, le terrain se charge plus doucement.",
-    "🇬🇧 **Fix**: fewer micro-stutters when flying high, the terrain now loads more smoothly.",
-    "🇪🇸 **Corrección**: menos microtirones al volar muy alto, el terreno se carga con más suavidad."
+    "🇫🇷 **Correction** : la minicarte et l'herbe ne provoquent plus de petites coupures quand on avance vite ou qu'on vole.",
+    "🇬🇧 **Fix**: the minimap and the grass no longer cause small stutters when you move fast or fly.",
+    "🇪🇸 **Corrección**: el minimapa y la hierba ya no provocan pequeños tirones al moverte rápido o volar."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

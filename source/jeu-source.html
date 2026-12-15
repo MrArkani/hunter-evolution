@@ -1413,6 +1413,7 @@ const secteursDecor=new THREE.Group();scene.add(secteursDecor);
 /* une seule grande carte : forêt au centre et à l'est/ouest, glace au nord, feu au sud */
 const REGIONS=[0,2,4];
 function regionPoids(x,z){const d=Math.hypot(x,z)||1,t=doux(215,290,d),wi=t*doux(.0,.3,-z/d),wv=t*doux(.0,.3,z/d);return[Math.max(0,1-wi-wv),wi,wv]}
+const poidsForet=(x,z)=>{const d=Math.hypot(x,z)||1,t=doux(215,290,d);return Math.max(0,1-t*doux(.0,.3,-z/d)-t*doux(.0,.3,z/d))};
 const regionDe=(x,z)=>{const w=regionPoids(x,z);return w[1]>w[0]&&w[1]>=w[2]?1:w[2]>w[0]?2:0};
 /* 5 portes (grottes et donjons) par niveau : positions fixes, tirées avec leur propre hasard pour ne rien déplacer d'autre */
 const PORTES=(()=>{const tout=[];
@@ -1568,7 +1569,7 @@ let herbeX=1e9,herbeZ=1e9,herbeI=NB_BRINS,bpx=null,bpz=null,lpx=null,lpz=null,lr
 /* le semis se fait par petits paquets d'une image à l'autre : pas d'à-coup quand on avance */
 function semerHerbe(x,z){
   /* l'herbe se met à jour en continu autour du chasseur (par tranches), sans jamais repartir de zéro */
-  if(Math.hypot(x-herbeX,z-herbeZ)>70){herbeX=x;herbeZ=z;herbeI=0;herbe.userData.pret=false}
+  if(Math.hypot(x-herbeX,z-herbeZ)>400){herbeX=x;herbeZ=z;herbeI=0;herbe.userData.pret=false}
   if(herbeI>=NB_BRINS)herbeI=0;
   const o=new THREE.Object3D(),x0=x,z0=z,force=!herbe.userData.pret,fin=Math.min(NB_BRINS,herbeI+(force?NB_BRINS:2600));
   if(!bpx){bpx=new Float32Array(NB_BRINS).fill(1e9);bpz=new Float32Array(NB_BRINS).fill(1e9)}
@@ -1578,7 +1579,7 @@ function semerHerbe(x,z){
     if(!force&&bpx[i]===px&&bpz[i]===pz)continue;
     if(!force&&++trav>900){stop=i;break}
     bpx[i]=px;bpz[i]=pz;chg=true;const y=relief(px,pz);
-    const vide=y<-.15||y>45||Math.hypot(px,pz)<14||regionPoids(px,pz)[0]<.7||distChemin(px,pz)<1.6;
+    const vide=y<-.15||y>45||Math.hypot(px,pz)<14||poidsForet(px,pz)<.7||distChemin(px,pz)<1.6;
     o.position.set(px,y,pz);o.scale.set(vide?0:t,vide?0:t*(.8+.4*grille_(Math.round(px*3),Math.round(pz*3))),vide?0:t);o.rotation.y=a;o.updateMatrix();herbe.setMatrixAt(i,o.matrix);
     /* les fleurs poussent par bouquets, là où la prairie est riche */
     if(i<NB_FLEURS){
@@ -1607,7 +1608,7 @@ function semerLoin(x,z){
     if(!force&&!rol&&lpx[i]===px&&lpz[i]===pz&&(ex===0||d>ex+3))continue;
     if(!force&&++trav>700){stop=i;break}
     lpx[i]=px;lpz[i]=pz;chg=true;const y=relief(px,pz);
-    const ti=Math.floor(px/TUILE),tj=Math.floor(pz/TUILE),vide=y<-.15||y>60||d<ex||!((ti>=-4&&ti<4&&tj>=-4&&tj<4)||tuiles.has(ti+","+tj))||Math.hypot(px,pz)<20||regionPoids(px,pz)[0]<.7||distChemin(px,pz)<2.2;
+    const ti=Math.floor(px/TUILE),tj=Math.floor(pz/TUILE),vide=y<-.15||y>60||d<ex||!((ti>=-4&&ti<4&&tj>=-4&&tj<4)||tuiles.has(ti+","+tj))||Math.hypot(px,pz)<20||poidsForet(px,pz)<.7||distChemin(px,pz)<2.2;
     o.position.set(px,y,pz);const k=vide?0:2.6+r*1.2;o.scale.set(k,vide?0:k*.85,k);o.rotation.y=a;o.updateMatrix();herbeLoin.setMatrixAt(i,o.matrix)}
   herbeLI=stop>=0?stop:fin>=NB_LOIN?0:fin;herbeLoin.userData.pret=true;if(chg)herbeLoin.instanceMatrix.needsUpdate=true;
 }
@@ -1955,16 +1956,22 @@ function appliquerZone(){
 /* ---------- La carte : minicarte autour de soi et plan complet ---------- */
 let imageCarte=null,imageMonde=null,imageAutour=null;
 /* un fond de carte de n points de côté, centré sur (cx,cz), qui couvre ±demi mètres */
-function fondCarte(cx,cz,n,demi){
-  const c=document.createElement("canvas");c.width=c.height=n;const g=c.getContext("2d"),img=g.createImageData(n,n),z=zone(),pas=2*demi/n;
-  const rvb255=c=>[c>>16&255,c>>8&255,c&255],PS=REGIONS.map(zi=>rvb255(PALETTES[zi][0])),PC=REGIONS.map(zi=>rvb255(PALETTES[zi][4])),PE=REGIONS.map(zi=>rvb255(EAUX[zi][0]));const meler=(L,w)=>[0,1,2].map(k=>L[0][k]*w[0]+L[1][k]*w[1]+L[2][k]*w[2]);
-  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-    const x=cx+i*pas-demi,y_=cz+j*pas-demi,a=relief(x,y_),o=(j*n+i)*4,W=regionPoids(x,y_),eau=meler(PE,W),teinteSol=meler(PS,W),chemin=meler(PC,W);
-    let col=a<EAU?eau:teinteSol.map(v=>v*(.9+Math.min(.3,a*.02)+(a-relief(x-2,y_-2))*.09));
-    if(a>=EAU&&distChemin(x,y_)<Math.max(2,pas*.8))col=chemin;
-    img.data[o]=col[0];img.data[o+1]=col[1];img.data[o+2]=col[2];img.data[o+3]=Math.hypot(x,y_)>RAYON+14?0:255;
-  }
-  g.putImageData(img,0,0);return c;
+function fondCarte(cx,cz,n,demi){const e=fondCarteEtat(cx,cz,n,demi);e.faire(n);return e.c}
+/* le même fond, mais calculé par paquets de lignes (e.faire(lignes) renvoie vrai quand c'est fini) : pas de coupure */
+function fondCarteEtat(cx,cz,n,demi){
+  const c=document.createElement("canvas");c.width=c.height=n;const g=c.getContext("2d"),img=g.createImageData(n,n),pas=2*demi/n;
+  const rvb255=c=>[c>>16&255,c>>8&255,c&255],PS=REGIONS.map(zi=>rvb255(PALETTES[zi][0])),PC=REGIONS.map(zi=>rvb255(PALETTES[zi][4])),PE=REGIONS.map(zi=>rvb255(EAUX[zi][0]));
+  let j=0;
+  return{c,faire(lignes){
+    const fin=Math.min(n,j+lignes),d=img.data;
+    for(;j<fin;j++)for(let i=0;i<n;i++){
+      const x=cx+i*pas-demi,y_=cz+j*pas-demi,a=relief(x,y_),o=(j*n+i)*4,W=regionPoids(x,y_);
+      let L=a<EAU?PE:PS,f=1;
+      if(a>=EAU){f=.9+Math.min(.3,a*.02)+(a-relief(x-2,y_-2))*.09;if(distChemin(x,y_)<Math.max(2,pas*.8)){L=PC;f=1}}
+      d[o]=(L[0][0]*W[0]+L[1][0]*W[1]+L[2][0]*W[2])*f;d[o+1]=(L[0][1]*W[0]+L[1][1]*W[1]+L[2][1]*W[2])*f;d[o+2]=(L[0][2]*W[0]+L[1][2]*W[1]+L[2][2]*W[2])*f;
+      d[o+3]=Math.hypot(x,y_)>RAYON+14?0:255;
+    }
+    if(j>=n){g.putImageData(img,0,0);return true}return false}}
 }
 /* le village et ses environs, un point par mètre */
 function dessinerFond(){
@@ -1976,9 +1983,18 @@ function dessinerFond(){
   return imageCarte=c;
 }
 /* dans les terres lointaines, la minicarte se redessine par morceaux (un point par mètre) */
+let calculAutour=null;
 function fondAutour(x,z){
   const cx=Math.round(x/64)*64,cz=Math.round(z/64)*64;
-  if(!imageAutour||imageAutour.cx!==cx||imageAutour.cz!==cz||imageAutour.ici!==s.ici)imageAutour={cx,cz,ici:s.ici,img:fondCarte(cx,cz,256,128)};
+  if(!imageAutour||imageAutour.ici!==s.ici){
+    if(!calculAutour||calculAutour.cx!==cx||calculAutour.cz!==cz)calculAutour={cx,cz,e:fondCarteEtat(cx,cz,256,128)};
+    if(!calculAutour.e.faire(8))return null;
+    imageAutour={cx,cz,ici:s.ici,img:calculAutour.e.c};calculAutour=null;return imageAutour}
+  if(imageAutour.cx!==cx||imageAutour.cz!==cz){
+    if(!calculAutour||calculAutour.cx!==cx||calculAutour.cz!==cz)calculAutour={cx,cz,e:fondCarteEtat(cx,cz,256,128)};
+    /* quelques lignes par image : l'ancienne image reste affichée en attendant la nouvelle */
+    if(calculAutour.e.faire(6)){imageAutour={cx,cz,ici:s.ici,img:calculAutour.e.c};calculAutour=null}
+  }
   return imageAutour;
 }
 const NOMS_REGION=["Forêt","Terres glacées","Terres de feu"];
@@ -9965,7 +9981,7 @@ function minicarte(){
     mini.beginPath();mini.arc(ARENE.x,ARENE.z,18,0,Math.PI*2);
     mini.fillStyle="#252c3b";mini.fill();mini.strokeStyle="#bca578";mini.stroke();
   }else if(Math.hypot(J.x,J.z)<140)mini.drawImage(dessinerFond(),-200,-200);
-  else{const f=fondAutour(J.x,J.z);mini.drawImage(f.img,f.cx-128,f.cz-128,256,256)}
+  else{const f=fondAutour(J.x,J.z);if(f)mini.drawImage(f.img,f.cx-128,f.cz-128,256,256)}
   const rond=(x,z,r,c)=>{mini.fillStyle=c;mini.beginPath();mini.arc(x,z,r/k,0,6.283);mini.fill()};
   for(const L of Object.values(LIEUX))rond(L.porte.x,L.porte.z,6,L.couleur);
   if(!chroniques.dedans){
