@@ -1,10 +1,11 @@
 {
-  "version": 86,
-  "taille": 21744291,
-  "sha256": "3660824f440e47b188ec2d3c6689b704fe34ede0ae293bfb28956cb86e4a4c67",
+  "version": 87,
+  "taille": 21751164,
+  "sha256": "c2beafd9e4882d4d93fa2a66bad095fc292a5f2d8c18ba9890e73ad8de11e5e6",
   "nouveautes": [
-    "Forge et armurerie : nouvelle interface avec les pièces en grand",
-    "Chez les marchands, tu es à la même hauteur qu'eux"
+    "On nage dans l'eau profonde, et les bêtes restent sur la terre ferme",
+    "Les coffres s'ouvrent seulement quand tu le décides",
+    "Un vrai butin en 3D qui jaillit, avec la liste de ce que tu ramasses"
   ],
   "lanceur": {
     "taille": 639455,

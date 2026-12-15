@@ -580,6 +580,13 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .salle .article img[hidden],.salle .scene img[hidden],.salle #rangee img[hidden]{display:block!important;visibility:hidden}
 .salle.enclume .tout{z-index:3}
 @media(max-height:500px){.enclume .tout{position:static}.enclume .fiche-arme>button,.couture .fiche-arme>button{order:-1;margin:0;padding:8px}}
+/* le butin ramassé, et le voile quand on nage */
+#ramasse{position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:48%;display:flex;flex-direction:column;gap:4px;pointer-events:none}
+#ramasse div{display:flex;align-items:center;gap:9px;padding:6px 12px 6px 10px;border-radius:10px;background:linear-gradient(90deg,#000c,#0007);border-left:3px solid var(--r);font-size:14px;animation:arrive .25s ease-out}
+#ramasse i{width:12px;height:12px;transform:rotate(45deg);border-radius:3px;background:linear-gradient(135deg,#fff,var(--r) 55%);box-shadow:0 0 9px var(--r)}#ramasse b{color:var(--r)}
+@keyframes arrive{from{transform:translateX(-24px);opacity:0}}
+#jeu.nage #scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30%;pointer-events:none;background:linear-gradient(#2a90c000,#2a90c066 45%,#1a6a9acc)}
+.au-menu #ramasse,#jeu.dedans #ramasse,#jeu.presente #ramasse{display:none}
 </style>
 <div id="demarrage"><img src="../mobile/logo-v52.jpg" alt="Chargement de Hunter Evolution"></div>
 <div id="jeu">
@@ -596,7 +603,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
   <div><b style="color:var(--or)" id="hArgent">0 &#xE000;</b> · Sac <span id="hSac"></span></div>
 </div>
 <div id="droite"><div id="ips" class="boite" hidden></div><canvas id="carte" width="260" height="260" aria-label="Minicarte"></canvas><button id="bCarte" type="button">Carte</button><div class="paire"><button id="bChat" type="button">Chat</button><button id="bPause" type="button">Pause</button></div><button id="bQualite" type="button" hidden>Qualité</button><button id="bReglages" type="button">Réglages</button></div>
-<div id="message"></div>
+<div id="message"></div><div id="ramasse" aria-live="polite"></div>
 <div id="tactile"><div id="stick"><i></i></div><button id="feu" class="rond" type="button">Tirer</button><button id="bSaut" class="rond" type="button">Sauter</button><button id="bViser" class="rond" type="button">Viser</button><button id="bRech" class="rond" type="button">Rech.</button><button id="bBas" class="rond" type="button">Bas</button></div>
 <div id="tourne"><b>📱↻</b>Tourne ton téléphone en largeur pour jouer.</div>
 <div id="actions">
@@ -604,6 +611,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
   <button id="bMonter" type="button" class="go" hidden>Monter</button>
   <button id="bPerso" type="button">Profil (I)</button>
   <button id="bParler" type="button" hidden>Parler</button>
+  <button id="bCoffre" type="button" class="go" hidden>Ouvrir le coffre</button>
   <button id="bEntrer" type="button" class="go" hidden>Entrer</button>
   <button id="bService" type="button" class="go" hidden>Voir</button>
   <button id="bSortir" type="button" hidden>Sortir</button>
@@ -1068,10 +1076,12 @@ function relief(x,z){
   for(const[c,r]of PLATS){const d=Math.hypot(x-c.x,z-c.z);if(d<r+16)y*=doux(r,r+16,d)}
   /* à l'entrée des ponts, la berge est à la hauteur des planches */
   for(const p of PONTS){const k=(1-doux(3,11,Math.abs(x-p.x)))*(1-doux(13,24,Math.abs(z-p.z)));if(k>0)y=y*(1-k)+.22*k}
-  const dr=Math.abs(z-riviere(x));if(dr<9){const k=1-doux(3,9,dr);y=y*(1-k)-1.7*k}
-  const dl=Math.hypot(x-LAC.x,z-LAC.z);if(dl<LAC.r+10){const k=1-doux(LAC.r-12,LAC.r+10,dl);y=y*(1-k)-2.2*k}
+  const dr=Math.abs(z-riviere(x));if(dr<9){const k=1-doux(3,9,dr);y=y*(1-k)-2.7*k}
+  const dl=Math.hypot(x-LAC.x,z-LAC.z);if(dl<LAC.r+10){const k=1-doux(LAC.r-12,LAC.r+10,dl);y=y*(1-k)-3.4*k}
   return y;
 }
+/* assez profond pour nager */
+const profond=(x,z)=>sol(x,z)<EAU-1.05;
 const surPont=(x,z)=>PONTS.some(p=>Math.abs(x-p.x)<2.3&&Math.abs(z-p.z)<10.5);
 /* la hauteur sur laquelle on marche */
 const sol=(x,z)=>surPont(x,z)?Math.max(.25,relief(x,z)):relief(x,z);
@@ -1456,13 +1466,31 @@ function ouvrirCarte(){
 function ouvrirCoffres(dt){
   for(const c of coffres){
     if(c.ouvert>0){c.ouvert-=dt}
-    else if(Math.hypot(J.x-c.x,J.z-c.z)<2.4){
-      c.ouvert=240;const or=Math.round(80*VENTE[s.ici]);s.argent+=or;
-      for(let i=0;i<4;i++)lacherButin(i<2?tirage():2+(Math.random()<.35?1:0)+(Math.random()<.15?1:0),c.x+hasard(-1.6,1.6),c.z+hasard(-1.6,1.6));
-      son("vente",.45);dire("Coffre trouvé : +"+argent(or),2.5);sauver();
-    }
     const vise=c.ouvert>0?-1.9:0;c.couvercle.rotation.x+=(vise-c.couvercle.rotation.x)*Math.min(1,dt*6);c.lueur.visible=c.ouvert<=0;
+    /* la lueur guide de loin, et s'efface quand on est devant le coffre pour ne pas éblouir */
+    c.lueur.material.opacity=Math.max(.18,Math.min(1,(Math.hypot(J.x-c.x,J.z-c.z)-2)/9));
   }
+}
+/* le coffre à portée de main, doré ou violet */
+function coffreProche(){
+  if(dedans||chroniques.dedans||J.h>3)return null;
+  const pres=c=>Math.hypot(J.x-c.x,J.z-c.z)<2.7;
+  const or=coffres.find(c=>c.ouvert<=0&&pres(c));if(or)return{c:or,armure:false};
+  const violet=coffresArmure.find(c=>c.attente<=0&&pres(c));return violet?{c:violet,armure:true}:null;
+}
+function ouvrirCoffre(){
+  const t=coffreProche();if(!t)return false;const c=t.c;
+  if(t.armure){
+    const cles=Object.keys(PIECES),k=cles[Math.random()*cles.length|0],r=tirerRarete(),suite=recevoirPiece(k,r);
+    c.attente=150;c.g.visible=false;
+    gerbe(c.x,c.g.position.y+1,c.z,RARETES[r].hex,18+r*5,4,.5);son("niveau",.45,{echo:.5,varie:0});
+    dire("Coffre d'armure : "+PIECES[k].nom+" "+RARETES[r].nom+" !"+suite,4);
+  }else{
+    c.ouvert=240;const or=Math.round(80*VENTE[s.ici]);s.argent+=or;
+    for(let i=0;i<4;i++)lacherButin(i<2?tirage():2+(Math.random()<.35?1:0)+(Math.random()<.15?1:0),c.x+hasard(-1.6,1.6),c.z+hasard(-1.6,1.6),c.y+.9);
+    gerbe(c.x,c.y+1,c.z,0xffd060,22,3.5,.4);son("vente",.45);dire("Coffre trouvé : +"+argent(or),2.5);
+  }
+  sauver();return true;
 }
 
 /* ---------- Personnage ---------- */
@@ -3014,15 +3042,7 @@ function cachette(c){
    scene.add(g);const c={g,x:0,z:0,attente:0};coffresArmure.push(c);cachette(c);
  }}
 function ouvrirCoffresArmure(dt){
-  for(const c of coffresArmure){
-    if(c.attente>0){c.attente-=dt;if(c.attente<=0)cachette(c);continue}
-    if(Math.hypot(J.x-c.x,J.z-c.z)<2.4){
-      const cles=Object.keys(PIECES),k=cles[Math.random()*cles.length|0],r=tirerRarete(),suite=recevoirPiece(k,r);
-      c.attente=150;c.g.visible=false;
-      gerbe(c.x,c.g.position.y+1,c.z,RARETES[r].hex,18+r*5,4,.5);son("niveau",.45,{echo:.5,varie:0});
-      dire("Coffre d'armure : "+PIECES[k].nom+" "+RARETES[r].nom+" !"+suite,4);sauver();
-    }
-  }
+  for(const c of coffresArmure)if(c.attente>0){c.attente-=dt;if(c.attente<=0)cachette(c)}
 }
 
 /* ---------- Butin, progression ---------- */
@@ -3033,7 +3053,38 @@ function tirage(){
   for(let i=0;i<p.length;i++){x-=p[i];if(x<=0)return i}
   return 0;
 }
-function lacherButin(i,x,z){const m=piece(scene,gBoule,lueurMat(RESS[i][4]),.16,.22,.16,x,sol(x,z)+.6,z);m.add(halo(RESS[i][4],4,true));butins.push({i,m,t:60})}
+const modelesButin=[];
+function fabriquerButin(i){
+  const g=new THREE.Group(),c=RESS[i][4],clair=metal(c,.35,.35),os=mat(0xf1e6cc,null,.55),sombre=mat(0x3a2a1c);
+  const p=(geo,m,sx,sy,sz,x,y,z,rx=0,ry=0,rz=0)=>{const o=piece(g,geo,m,sx,sy,sz,x,y,z);o.rotation.set(rx,ry,rz);return o};
+  if(i===0){p(gCyl,mat(0x9a6b42),.15,.5,.15,0,0,0,0,0,Math.PI/2);p(gCyl,mat(0xd9b98a),.1,.52,.1,0,0,0,0,0,Math.PI/2);for(const x of[-.11,.11])p(gCyl,sombre,.162,.045,.162,x,0,0,0,0,Math.PI/2)}
+  else if(i===1){for(const[x,a,t]of[[-.13,.35,.3],[0,0,.4],[.13,-.35,.3]])p(gCone,os,.065,t,.065,x,t/2-.14,0,0,0,a);p(gCyl,clair,.19,.07,.11,0,-.15,0)}
+  else if(i===2){for(const x of[-.14,0,.14]){p(gCone,sombre,.06,.2,.06,x,-.02,0,.25);p(gCone,clair,.042,.24,.042,x,.14,.07,.95)}p(gBoule,mat(0x8a5a3a),.22,.09,.12,0,-.13,0)}
+  else if(i===3){p(gCyl,os,.06,.44,.06,0,0,0,0,0,.9);for(const s of[-1,1])for(const d of[-.055,.055])p(gBoule,os,.085,.085,.085,-s*.17+d*.6,s*.135+d*.8,0);p(gAnneau,clair,.11,.11,1.6,0,0,0,0,0,.9)}
+  else if(i===4){const feu=lueurMat(c);p(gCristal,feu,.13,.3,.13,0,.06,0);p(gCristal,feu,.08,.18,.08,-.15,-.06,.03,0,0,.5);p(gCristal,feu,.07,.16,.07,.14,-.07,-.03,0,0,-.55);p(gBoule,mat(0x4a4458),.22,.07,.18,0,-.17,0)}
+  else if(i===5){p(gCyl,new THREE.MeshPhongMaterial({color:0xcfe8ff,transparent:true,opacity:.38,shininess:90}),.11,.42,.11,0,0,0);p(gCyl,lueurMat(c),.085,.26,.085,0,-.06,0);p(gCyl,clair,.125,.07,.125,0,.24,0);p(gCyl,clair,.125,.05,.125,0,-.23,0)}
+  else{p(gBoule,lueurMat(0xffffff),.13,.13,.13,0,0,0);for(const a of[0,Math.PI/3,-Math.PI/3])p(gAnneau,metal(0xf2c14e,.2,1),.26,.26,1.5,0,0,0,Math.PI/2+a);p(gCristal,lueurMat(0xbfe9ff),.05,.16,.05,0,.32,0)}
+  /* un anneau au sol à la couleur de la rareté, et un fin rayon pour les belles trouvailles */
+  const sol_=new THREE.Group();g.add(sol_);
+  const rond=new THREE.Mesh(gAnneau,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.8,toneMapped:false,depthWrite:false}));rond.rotation.x=Math.PI/2;rond.scale.set(.36,.36,.5);rond.position.y=-.4;sol_.add(rond);
+  if(i>=3){const rayon=new THREE.Mesh(gCyl,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.16+(i-3)*.04,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
+    rayon.scale.set(.05,1.2+i*.5,.05);rayon.position.y=(1.2+i*.5)/2-.4;sol_.add(rayon)}
+  g.scale.setScalar(1.15);return g;
+}
+function lacherButin(i,x,z,haut){
+  const m=(modelesButin[i]||(modelesButin[i]=fabriquerButin(i))).clone();m.userData={sol:m.children[m.children.length-1]};
+  const depart=haut!==undefined?haut:sol(x,z)+.9;m.position.set(x,depart,z);scene.add(m);
+  butins.push({i,m,t:60,vy:hasard(3.2,4.6),vx:hasard(-1.3,1.3),vz:hasard(-1.3,1.3),age:0});
+}
+/* ce qu'on vient de ramasser s'affiche sur le côté */
+function ramasse(i){
+  const ou=$("ramasse"),deja=[...ou.children].find(e=>e.dataset.i==i);
+  const n=(deja?+deja.dataset.n:0)+1,e=deja||document.createElement("div");
+  e.dataset.i=i;e.dataset.n=n;e.style.setProperty("--r","#"+RESS[i][4].toString(16).padStart(6,"0"));
+  e.innerHTML=`<i></i><span>${RESS[i][0]}</span><b>+${n}</b>`;ou.prepend(e);
+  clearTimeout(e.fin);e.fin=setTimeout(()=>e.remove(),2600);
+  while(ou.children.length>4)ou.lastElementChild.remove();
+}
 function gagnerXp(n){
   const max=niveauMax();s.xp+=n;
   while(s.niv<max&&s.xp>=xpRequise()){s.xp-=xpRequise();s.niv++;s.points+=3;J.vie=vieMax();son("niveau",.35,{echo:.5,varie:0});dire("Niveau "+s.niv+" ! +3 points de compétence",2.5)}
@@ -3157,6 +3208,7 @@ function briseEclat(rang,v){
     +noteA(t,.55+v*.08,hauteur(base,24+g[2]),.5)*.25;
 }
 const SONS={
+  plouf:[.7,()=>{const b=passeBas(1400),c=resonance(520,3);return t=>b(bruit())*fin(t,.14)*2.2+c(bruit())*Math.min(1,t*25)*fin(t,.22)*1.6+Math.sin(6.283*(220-160*t)*t)*fin(t,.08)*.5}],
   chargeurSort:[.18,declic(700,0)],
   chargeurEntre:[.3,()=>{const a=declic(1100,0)(),b=declic(500,.05)();return t=>a(t)+b(t)}],
   culasse:[.3,()=>{const a=declic(1800,0)(),b=declic(1200,.11)();return t=>a(t)*.8+b(t)}],
@@ -6600,11 +6652,12 @@ const taille_ecran=()=>$("jeu").clientWidth/Math.max(1,$("jeu").clientHeight);
 /* les boutons en bas de l'écran : entrer, sortir, parler */
 let lieuAffiche="";
 function boutonsLieu(){
-  if(passage){for(const b of["bEntrer","bSortir","bService","bParler"])$(b).hidden=true;lieuAffiche=null;return}
-  const porte=dedans?null:lieuProche(),comptoir=presComptoir();
+  if(passage){for(const b of["bEntrer","bSortir","bService","bParler","bCoffre"])$(b).hidden=true;lieuAffiche=null;return}
+  const porte=dedans?null:lieuProche(),comptoir=presComptoir(),coffre=porte?null:coffreProche();
   const e_=R.touches.marchand[1],x_=R.touches.sortir[1];
-  const cle=(dedans?"d:"+dedans+comptoir:porte?"p:"+porte:"")+"|"+e_+"|"+x_;
+  const cle=(dedans?"d:"+dedans+comptoir:porte?"p:"+porte:coffre?"c:"+coffre.armure:"")+"|"+e_+"|"+x_;
   if(cle===lieuAffiche)return;lieuAffiche=cle;
+  $("bCoffre").hidden=!coffre;if(coffre)$("bCoffre").textContent=(coffre.armure?"Ouvrir le coffre d'armure":"Ouvrir le coffre")+(MOBILE?"":" ("+e_+")");
   $("bEntrer").hidden=!porte;if(porte)$("bEntrer").textContent="Ouvrir la porte : "+LIEUX[porte].titre+(MOBILE?"":" ("+e_+")");
   $("bSortir").hidden=!dedans;$("bService").hidden=!comptoir;if(dedans){$("bService").textContent=LIEUX[dedans].action+(MOBILE?"":" ("+e_+")");$("bSortir").textContent="Sortir"+(MOBILE?"":" ("+x_+")")}
   $("bParler").hidden=!comptoir;if(comptoir)$("bParler").textContent=texteParler(LIEUX[dedans].pnj);
@@ -6618,9 +6671,10 @@ function actionLieu(){
   if(passage)return true;
   if(dedans){if(presComptoir())presenter(LIEUX[dedans].pnj,LIEUX[dedans].ouvrir);else dire("Avance jusqu'au comptoir.",2);return true}
   const id=lieuProche();if(id){franchirEntree(id);return true}
-  return false;
+  return ouvrirCoffre();
 }
 $("bEntrer").onclick=e=>{e.target.blur();const id=lieuProche();if(id)franchirEntree(id)};
+$("bCoffre").onclick=e=>{e.target.blur();ouvrirCoffre()};
 $("bSortir").onclick=e=>{e.target.blur();franchirSortie()};
 $("bService").onclick=e=>{e.target.blur();presenter(LIEUX[dedans].pnj,LIEUX[dedans].ouvrir)};
 $("bParler").onclick=e=>{e.target.blur();parler(voisin()||"gaspard")};
@@ -7424,12 +7478,17 @@ function maj(dt){
   J.oeil=lisse(J.oeil||1.65,atteint("terrasse")?.45:atteint("miniature")?.6:1.65,Math.min(1,dt*9));
   const court=(enfonce("courir")||(R.touches.courir[0]==="ShiftLeft"&&touches.ShiftRight)||Math.hypot(stickX,stickY)>.96)&&J.end>1&&l>0&&!(J.vise>.3);
   J.end=Math.max(0,Math.min(endMax(),J.end+(court?-28:16)*dt));
-  const dansEau=sol(J.x,J.z)<EAU&&!(J.h>.3),v=facteurMonture()*7*(1+s.stats.vitesse*.015)*(1+bonusArmure("vit"))*(court?1.55:1)*(dansEau?.6:1)*(1-.4*(J.vise||0))*(atteint("gel")?.4:1)*(atteint("miniature")?.7:1)*dt,sy=Math.sin(J.yaw),cy=Math.cos(J.yaw);
+  const dansEau=sol(J.x,J.z)<EAU&&!(J.h>.3),v=facteurMonture()*7*(1+s.stats.vitesse*.015)*(1+bonusArmure("vit"))*(court?1.55:1)*(dansEau?J.nage?.55:.65:1)*(1-.4*(J.vise||0))*(atteint("gel")?.4:1)*(atteint("miniature")?.7:1)*dt,sy=Math.sin(J.yaw),cy=Math.cos(J.yaw);
   piloter(av,dt);
   if(monture&&J.h>6){ /* bien au-dessus des toits et des arbres, rien ne l'arrête */
     J.x+=(sy*av-cy*cote)*v;J.z+=(cy*av+sy*cote)*v;const d=Math.hypot(J.x,J.z);if(d>RAYON){J.x*=RAYON/d;J.z*=RAYON/d}
   }else deplacer(J,(sy*av-cy*cote)*v,(cy*av+sy*cote)*v,monture?.9:.5);
-  J.y=(J.y||0)+(sol(J.x,J.z)-(J.y||0))*Math.min(1,dt*14);
+  /* dans l'eau profonde, le chasseur flotte et nage : la tête reste dehors, l'arme est rangée */
+  const nage=!monture&&!chroniques.dedans&&!(J.h>.3)&&!surPont(J.x,J.z)&&profond(J.x,J.z);
+  if(nage!==!!J.nage){J.nage=nage;$("jeu").classList.toggle("nage",nage);if(!chroniques.dedans)son("plouf",nage?.6:.3,{varie:.1});if(nage)J.vise=0}
+  if(nage){J.brasse=(J.brasse||0)+dt*(l||av||cote?7:2.4);if((l||av||cote)&&Math.sin(J.brasse)>.98&&!J.gicle){J.gicle=1;son("plouf",.14,{varie:.2,ton:1.5})}else if(Math.sin(J.brasse)<0)J.gicle=0}
+  const niveauSol=nage?Math.max(sol(J.x,J.z),EAU+.34-(J.oeil||1.65)+Math.sin(J.brasse||0)*.07):sol(J.x,J.z);
+  J.y=(J.y||0)+(niveauSol-(J.y||0))*Math.min(1,dt*(nage?5:14));
   /* le saut : on monte puis la pesanteur ramène au sol */
   if(!enVol()&&!(maux.cube&&maux.cube.boite)&&!atteint("apesanteur")&&(J.h>0||J.vh>0)){J.vh-=15*dt;J.h=Math.max(0,(J.h||0)+J.vh*dt);if(!J.h){J.vh=0;atterrir();son(zone().sol==="neige"?"pasNeige":"pasForet",.2)}}
   if(dansEau&&EAUX[s.ici][2]){J.vie-=vieMax()*.05*dt;degatsFlash=Math.max(degatsFlash,.3)}
@@ -7438,7 +7497,7 @@ function maj(dt){
   if(Math.floor(J.marche/Math.PI)!==avantPas&&!(J.h>.3))son(zone().sol==="neige"?"pasNeige":zone().sol==="sable"||zone().sol==="cendre"?"pasSable":"pasForet",court?.16:.11,{varie:.15});
   J.delai-=dt;J.flash-=dt;J.invu-=dt;
   if(J.rech>0){J.rech-=dt;if(J.rech<=0)J.balles=arme().charg}
-  if(feu||enfonce("tirer"))tirer();
+  if((feu||enfonce("tirer"))&&!J.nage)tirer();
   const sauf=Math.hypot(J.x,J.z)<BASE;
   J.vie=Math.min(vieMax(),J.vie+vieMax()*(s.stats.regen*.00027*difficulte().regen+(sauf?.15:0))*dt);
 
@@ -7471,11 +7530,15 @@ function maj(dt){
     if(sol(m.x,m.z)<EAU)vit*=.6;
     if(m.lent>0){m.lent-=dt;vit*=.45}
     if(m.fige>0){m.fige-=dt;vit=0;m.attaque=Math.max(m.attaque,.2)}
+    const px=m.x,pz=m.z;
     deplacer(m,Math.sin(ang)*vit*dt,Math.cos(ang)*vit*dt,m.t.r*.6);
     /* les monstres ne se traversent pas, ni entre eux ni avec le chasseur */
     for(const n of monstres.concat(J)){if(n===m||(n.t&&n.t.vole)||(n===J&&J.h>3))continue;const ex=m.x-n.x,ez=m.z-n.z,e=Math.hypot(ex,ez),min=(m.t.r+(n.t?n.t.r:.5))*.85;if(e<min&&e>0){const p=(min-e)*(n.t?.5:1);m.x+=ex/e*p;m.z+=ez/e*p}}
     const c=Math.hypot(m.x,m.z),lim=BASE+m.t.r;
     if(c<lim&&c>0){m.x*=lim/c;m.z*=lim/c;m.cible=null}
+    /* les bêtes restent sur la terre ferme : au bord de l'eau elles longent la rive (les volantes passent au-dessus) */
+    if(!m.t.vole&&!chroniques.dedans){const la=sol(m.x,m.z);if(la<EAU&&la<sol(px,pz)+.001){
+      if(sol(m.x,pz)>=EAU)m.z=pz;else if(sol(px,m.z)>=EAU)m.x=px;else{m.x=px;m.z=pz}m.cible=null}}
     m.g.visible=d<QUALITES[niveauQ].vue||m.boss;if(!m.g.visible)m.barre.visible=false;else if(m.colere)m.barre.visible=true;
     m.g.rotation.y=ang;m.y=sol(m.x,m.z);m.g.position.set(m.x,m.y,m.z);animer(m,vit);
     m.barre.position.set(m.x,m.y+m.t.haut+.5,m.z);m.barre.quaternion.copy(cam.quaternion);
@@ -7488,11 +7551,16 @@ function maj(dt){
   volerFeu(dt,sauf);majPouvoirs(dt,sauf);majCompagnon(dt,sauf);majMonture(dt,sauf);
   sacPlein-=dt;
   for(let i=butins.length-1;i>=0;i--){
-    const b=butins[i],dx=J.x-b.m.position.x,dz=J.z-b.m.position.z,d=Math.hypot(dx,dz);
-    b.t-=dt;b.m.rotation.y+=dt*3;b.m.position.y=sol(b.m.position.x,b.m.position.z)+.6;
-    if(d>0&&d<4&&remplissage()<capacite()){b.m.position.x+=dx/d*11*dt;b.m.position.z+=dz/d*11*dt}
-    if(d<1.2){
-      if(remplissage()<capacite()){s.orSac=remplissage()?Math.min(s.orSac||1,difficulte().or):difficulte().or;s.sac[b.i]++;chroniques.compter("collecte");scene.remove(b.m);butins.splice(i,1);son("butin",.22);if(b.i>=3)dire(RESS[b.i][3]+" : "+RESS[b.i][0]+" !");sauver();continue}
+    const b=butins[i],dx=J.x-b.m.position.x,dz=J.z-b.m.position.z,d=Math.hypot(dx,dz),plancher=Math.max(sol(b.m.position.x,b.m.position.z),EAU)+.46;
+    b.t-=dt;b.age+=dt;b.m.rotation.y+=dt*(b.vy?7:1.6);
+    if(b.vy){/* il jaillit puis retombe */
+      b.vy-=14*dt;b.m.position.x+=b.vx*dt;b.m.position.z+=b.vz*dt;b.m.position.y+=b.vy*dt;
+      if(b.m.position.y<=plancher&&b.vy<0){b.m.position.y=plancher;b.vy=b.vy<-3?-b.vy*.35:0;b.vx*=.5;b.vz*=.5}
+    }else b.m.position.y=plancher+Math.sin(b.age*3)*.04;
+    b.m.userData.sol.position.y=(plancher-b.m.position.y)/1.15;
+    if(b.age>.6&&d>0&&d<2.4&&remplissage()<capacite()){b.m.position.x+=dx/d*8*dt;b.m.position.z+=dz/d*8*dt}
+    if(d<1.2&&b.age>.6){
+      if(remplissage()<capacite()){s.orSac=remplissage()?Math.min(s.orSac||1,difficulte().or):difficulte().or;s.sac[b.i]++;chroniques.compter("collecte");scene.remove(b.m);butins.splice(i,1);son("butin",.22);ramasse(b.i);if(b.i>=3)dire(RESS[b.i][3]+" : "+RESS[b.i][0]+" !");sauver();continue}
       if(sacPlein<=0){sacPlein=4;dire("Sac plein : retourne vendre à la base")}
     }
     if(b.t<=0){scene.remove(b.m);butins.splice(i,1)}
@@ -7648,7 +7716,7 @@ function dessiner(dt){
   arsenal.rotation.set(recul*.6+pose*.22,.075+pose*.35,-pose*.5);
   animerArme();
   viser(dt);
-  arsenal.visible=!auMenu&&!(J.lunette)&&!passage&&(!monture||viseEnSelle());animerVillageois();
+  arsenal.visible=!auMenu&&!(J.lunette)&&!passage&&!J.nage&&(!monture||viseEnSelle());animerVillageois();
   const choixZone=contenu.className==="zones";
   ambiance(auMenu&&!choixZone);tomberNeige(dt||(auMenu?.016:0));
   if(auMenu&&choixZone){cam.position.set(Math.sin(angleMenu)*12,3.6,Math.cos(angleMenu)*12);cam.lookAt(-Math.sin(angleMenu)*12,1.2,-Math.cos(angleMenu)*12)}

@@ -33,7 +33,7 @@ with sync_playwright() as pw:
           chroniques.clic("pause");click51(chasse.id);const argent=s.argent;
           chroniques.clic(chasse.id);check(s.argent===argent&&argent===chasse.or,"double paiement");
           for(let i=0;i<collecte.cible;i++)lacherButin(0,J.x,J.z);
-          maj(.02);check(collecte.fait===collecte.cible,"collecte");
+          for(let k=0;k<40;k++){J.invu=9;J.vie=vieMax();maj(.05)}check(collecte.fait===collecte.cible,"collecte");
           s.sac[0]=capacite();chroniques.clic(collecte.id);
           check(c.primes.length===1,"réserve");
           s.sac.fill(0);s.sac[0]=1;s.orSac=1.6;click51("livrer");check(s.sac[4]===1&&s.orSac===1.6,"livraison");
