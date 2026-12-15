@@ -8326,7 +8326,7 @@ function banniere(sc,x,y,z,ry,couleur,h=2.2){
 }
 
 /* ce qu'on voit par les fenêtres : un coin de campagne peint */
-const gRocher=new THREE.DodecahedronGeometry(1,0);
+const gPierreTroc=new THREE.DodecahedronGeometry(1,0);
 let texVue=null;
 function vueDehors(){
   return texVue||(texVue=texture(256,(g,t)=>{
@@ -8624,7 +8624,7 @@ function amenagerTroc({sc,decor,F,anim,bougie,fenetre,banniere,bois,boisS,rote})
   const ecorce=mat(0x7a4a28),coeur=mat(0xe2b880);
   for(let r=0;r<4;r++)for(let k=0;k<5-r;k++){const x=-W+1.1+r*.21+k*.42,y=.2+r*.36,z=3.9;M(decor,new THREE.CylinderGeometry(.2,.2,1.5,12).rotateX(rote),ecorce,x,y,z);M(decor,new THREE.CylinderGeometry(.15,.15,1.52,12).rotateX(rote),coeur,x,y,z)}
   for(const[dx,dz,s,h,c]of[[-.9,.1,.55,.42,0x8a9098],[-.1,-.1,.62,.5,0x7a828a],[.7,.15,.5,.38,0x969ea6],[-.45,.7,.45,.34,0x80888f],[.35,.75,.42,.32,0x8a9098],[-.1,.3,.4,.5,0x727a82]]){
-    const ro=M(decor,gRocher,mat(c),W-1.7+dx,h*.55,3.95+dz,0,s,h,s*.9);ro.rotation.y=dx*3;ro.scale.y=h;
+    const ro=M(decor,gPierreTroc,mat(c),W-1.7+dx,h*.55,3.95+dz,0,s,h,s*.9);ro.rotation.y=dx*3;ro.scale.y=h;
     M(decor,gBoule,mat(0x5a8a48),W-1.7+dx+.05,h*1.05,3.95+dz,0,s*.5,h*.15,s*.45)}
   /* de grands cristaux qui luisent aux quatre coins */
   [[-6,-5.4,0x4ae08a],[6,-5.4,0x4a90ff],[-6.2,1,0xc07aff],[6.2,1,0xff4a6a]].forEach(([x,z,c],i)=>{

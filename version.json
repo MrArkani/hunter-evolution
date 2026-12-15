@@ -1,9 +1,9 @@
 {
-  "version": 131,
-  "taille": 22158932,
-  "sha256": "1ccc21a12f696d45accee135e6124236ea888b49e117934acaae98feca4d873f",
+  "version": 132,
+  "taille": 22165653,
+  "sha256": "e13a4a2d4c6dc10f2c1ed15d31dba864081567a211eb8f3a3d74fac2c658ee53",
   "nouveautes": [
-    "Fontaine au centre, maisons vérifiées"
+    "Maisons plus réalistes : fenêtres, boucliers, forge"
   ],
   "lanceur": {
     "taille": 639455,

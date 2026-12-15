@@ -1,10 +1,10 @@
 {
-  "version": 131,
-  "titre": "⛲ Fontaine au centre · ⛲ Fountain in the center · ⛲ Fuente en el centro",
+  "version": 132,
+  "titre": "🪟 Maisons plus réalistes · 🪟 More realistic houses · 🪟 Casas más realistas",
   "texte": [
-    "🇫🇷 La fontaine est maintenant au centre de la place du village, sur la lune d'or. Les maisons ont aussi été vérifiées : tubes à parchemins, torches et épées ne traversent plus les meubles, et les chevalets de l'atelier sont solides.",
-    "🇬🇧 The fountain now stands in the middle of the village square, on the golden moon. We also checked every house: scroll tubes, torches and swords no longer clip through furniture, and the workshop easels are solid.",
-    "🇪🇸 La fuente está ahora en el centro de la plaza del pueblo, sobre la luna dorada. También revisamos todas las casas: los tubos de pergaminos, las antorchas y las espadas ya no atraviesan los muebles, y los caballetes del taller son sólidos."
+    "🇫🇷 Toutes les fenêtres des boutiques sont refaites : cadre et volets en bois, vitres, vue sur la campagne, et les battants s'ouvrent quand tu t'approches. Les comptoirs ont maintenant 3 boucliers avec une vraie tête de loup. La forge reçoit haches, pioches et minerais, et l'atelier n'a plus de peinture au sol.",
+    "🇬🇧 Every shop window has been rebuilt: wooden frame and shutters, glass, a view of the countryside, and the sashes open when you walk up. Counters now have 3 shields with a real wolf head. The forge gets axes, pickaxes and ore, and the workshop no longer has paint on the floor.",
+    "🇪🇸 Se rehicieron todas las ventanas de las tiendas: marco y postigos de madera, cristales, vista al campo, y las hojas se abren al acercarte. Los mostradores tienen ahora 3 escudos con una verdadera cabeza de lobo. La herrería recibe hachas, picos y minerales, y el taller ya no tiene pintura en el suelo."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

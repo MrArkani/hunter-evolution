@@ -5155,7 +5155,7 @@ function cleVoix(qui,t){
   return(origines[t]||[]).map(fr=>qui+"|"+fr).find(k=>REPLIQUES[k])||cle;
 }
 /* Les répliques de discussion sont enregistrées à part, une réserve par personnage, téléchargée au premier échange puis gardée sur l'appareil */
-const PACKS_VOIX={"brunhild": "f65d5324a2", "gaspard": "47c4aa342e", "marcel": "7d3baf50f6", "mireille": "8e9734a806", "ysolde": "5494ab79fa", "zelie": "fa97bcf152"},URL_PACKS="https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/source/voix/packs/",packsVoix={};
+const PACKS_VOIX={"brunhild": "f65d5324a2", "gaspard": "47c4aa342e", "marcel": "a5cc50a99f", "mireille": "8e9734a806", "ysolde": "5494ab79fa", "zelie": "fa97bcf152"},URL_PACKS="https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/source/voix/packs/",packsVoix={};
 function chargerPack(pnj){
   if(!PACKS_VOIX[pnj]||packsVoix[pnj]===true)return null;
   if(packsVoix[pnj])return packsVoix[pnj];
@@ -8305,7 +8305,24 @@ function fabriqueDecor(){
   const tonneau=(parent,x,z,e=1)=>{const g=groupe(parent,x,0,z,0,0,e);M(g,new THREE.LatheGeometry([[0,0],[.34,0],[.42,.25],[.44,.5],[.42,.75],[.34,1],[0,1]].map(p=>new THREE.Vector2(p[0],p[1])),18),manche,0,0,0);
     for(const y of[.14,.4,.62,.86])M(g,new THREE.TorusGeometry(y>.3&&y<.7?.44:.39,.016,6,24).rotateX(Math.PI/2),fer,0,y,0);return g};
   const caisse=(parent,x,y,z,c,ry=0)=>{const g=groupe(parent,x,y,z,ry);boite(g,manche,c,c,c,0,c/2,0);for(const s of[-1,1])for(const k of[-1,1]){boite(g,cuir,.05,c+.02,.05,s*c/2,c/2,k*c/2);boite(g,cuir,c+.02,.05,.05,0,c/2+s*c/2,k*c/2)}return g};
-  return{M,groupe,boite,cyl,boule,epee,hache,marteau,lance,rondache,ecu,trophee,tonneau,caisse,acier,fer,or,cuir,manche};
+  /* la pioche : un long manche, une tête de fer à deux pointes recourbées */
+  const pioche=(parent,x,y,z,ry,rz,e=1)=>{
+    const g=groupe(parent,x,y,z,ry,rz,e);
+    cyl(g,manche,.03,1.3,0,0,0);cyl(g,fer,.04,.1,0,-.62,0);
+    boite(g,fer,.14,.12,.09,0,.6,0);
+    for(const s of[-1,1]){
+      const a=M(g,gCone,acier,s*.22,.585,0,-s*Math.PI/2,.05,.3,.04);a.rotation.z=-s*(Math.PI/2+.22);
+      boite(g,or,.03,.15,.1,s*.07,.6,0)}
+    return g;
+  };
+  /* un bloc de minerai : roche sombre et veines luisantes */
+  const minerai=(parent,x,y,z,c,e=1,ry=0)=>{
+    const g=groupe(parent,x,y,z,ry,0,e);
+    M(g,gCristal,mat(0x55514c),0,.13,0,.3,.2,.15,.18);M(g,gCristal,mat(0x6a655e),.12,.09,.08,1.1,.13,.1,.12);
+    for(const[dx,dy,dz,k]of[[-.05,.24,.04,.05],[.09,.2,-.05,.04],[-.1,.12,.1,.035]])M(g,gCristal,metal(c,.3,.9),dx,dy,dz,k*20,k,k*1.7,k);
+    return g;
+  };
+  return{M,groupe,boite,cyl,boule,epee,hache,pioche,minerai,marteau,lance,rondache,ecu,trophee,tonneau,caisse,acier,fer,or,cuir,manche};
 }
 /* tout le décor immobile est fondu en un objet par matière : la salle reste légère même sur téléphone */
 function souder(groupe,sc,ombres){
@@ -8323,6 +8340,39 @@ function banniere(sc,x,y,z,ry,couleur,h=2.2){
   const t=new THREE.Mesh(gCyl,metal(0xd8a840,.3,1));t.scale.set(.03,h*.56,.03);t.rotation.z=Math.PI/2;const g=new THREE.Group();g.position.set(x,y+h/2,z);g.rotation.y=ry;g.add(t);sc.add(g);
 }
 
+/* ce qu'on voit par les fenêtres : un coin de campagne peint */
+const gPierreTroc=new THREE.DodecahedronGeometry(1,0);
+let texVue=null;
+function vueDehors(){
+  return texVue||(texVue=texture(256,(g,t)=>{
+    const c=g.createLinearGradient(0,0,0,t);c.addColorStop(0,"#6fb0ee");c.addColorStop(.55,"#d6ecff");c.addColorStop(.56,"#9ac8e8");c.addColorStop(1,"#9ac8e8");g.fillStyle=c;g.fillRect(0,0,t,t);
+    g.fillStyle="rgba(255,255,255,.85)";for(const[x,y,r]of[[60,40,22],[84,44,28],[170,64,20],[196,60,26]]){g.beginPath();g.ellipse(x,y,r*1.5,r*.6,0,0,7);g.fill()}
+    g.fillStyle="#7fa6a0";g.beginPath();g.moveTo(0,150);g.quadraticCurveTo(60,100,120,140);g.quadraticCurveTo(190,96,t,138);g.lineTo(t,t);g.lineTo(0,t);g.fill();
+    g.fillStyle="#4e9a48";g.beginPath();g.moveTo(0,170);g.quadraticCurveTo(110,140,t,176);g.lineTo(t,t);g.lineTo(0,t);g.fill();
+    g.fillStyle="#d8c08a";g.beginPath();g.moveTo(112,t);g.quadraticCurveTo(126,200,150,168);g.lineTo(158,170);g.quadraticCurveTo(150,210,170,t);g.fill();
+    g.fillStyle="#e8d8b0";g.fillRect(190,128,26,20);g.fillStyle="#b8452a";g.beginPath();g.moveTo(186,128);g.lineTo(203,112);g.lineTo(220,128);g.fill();
+    for(const[x,y,s]of[[30,176,1],[70,190,1.3],[216,196,1.2],[236,170,.8],[160,150,.7]]){g.fillStyle="#5a3a20";g.fillRect(x-3*s,y,6*s,20*s);g.fillStyle="#2f7a38";g.beginPath();g.arc(x,y-4*s,17*s,0,7);g.fill();g.fillStyle="#3f9a46";g.beginPath();g.arc(x-5*s,y-9*s,11*s,0,7);g.fill()}
+  },1));
+}
+/* le bouclier rond du comptoir : planches cerclées de fer, et une vraie tête de loup en relief */
+function bouclierLoup(F,parent,x,y,z,r){
+  const{M,groupe,boite,boule}=F,g=groupe(parent,x,y,z,0);
+  M(g,new THREE.CylinderGeometry(r,r,.07,40).rotateX(Math.PI/2),mat(0x6a4426,txBois),0,0,0);
+  M(g,new THREE.TorusGeometry(r*.97,.032,8,44),F.fer,0,0,.04);M(g,new THREE.TorusGeometry(r*.8,.014,6,40),F.cuir,0,0,.04);
+  for(let i=0;i<14;i++){const a=i*Math.PI/7;boule(g,F.acier,.017,Math.cos(a)*r*.97,Math.sin(a)*r*.97,.065)}
+  for(const d of[-.45,0,.45])boite(g,F.fer,.02,r*1.7*Math.sqrt(1-d*d),.012,d*r,0,.04);
+  const h=groupe(g,0,-.01,.06,0,0,r/.38),fur=mat(0x7a766e),clair=mat(0xb4aea2),som=mat(0x37342f),chair=mat(0x7a2a2a),dent=mat(0xf4efe0),nez=mat(0x101010),oeil=lueurMat(0xffb020);
+  for(const s of[-1,1]){
+    M(h,gCone,fur,s*.14,.26,-.02,-s*.2,.08,.24,.06);M(h,gCone,som,s*.14,.25,0,-s*.2,.045,.17,.03);
+    M(h,gBoule,clair,s*.17,-.05,.0,0,.11,.1,.08);M(h,gCone,fur,s*.23,-.11,-.01,Math.PI+s*.8,.07,.17,.05);M(h,gCone,clair,s*.19,-.15,.0,Math.PI+s*.5,.05,.13,.04);
+    M(h,gBoule,som,s*.078,.108,.125,0,.034,.02,.02);M(h,gBoule,oeil,s*.078,.108,.138,0,.021,.013,.01);
+    boite(h,som,.11,.028,.05,s*.085,.147,.12,-s*.4);
+    M(h,gCone,dent,s*.048,-.1,.262,Math.PI,.013,.065,.013);M(h,gCone,dent,s*.04,-.128,.25,0,.01,.04,.01)}
+  M(h,gBoule,fur,0,.08,0,0,.2,.19,.15);M(h,gBoule,som,0,.18,.11,0,.022,.06,.02);
+  M(h,gBoule,clair,0,-.045,.15,0,.088,.078,.16);M(h,gBoule,nez,0,-.02,.305,0,.038,.03,.03);
+  M(h,gBoule,chair,0,-.118,.15,0,.066,.026,.11);M(h,gBoule,clair,0,-.14,.16,0,.055,.03,.095);
+  return g;
+}
 function fabriquerSalle(id){
   const sc=new THREE.Scene();sc.background=new THREE.Color(0x0c0908);
   const feu=id==="forge",negoce=id==="boutique",troc=id==="troc",art=id==="atelier",qu=id==="quetes",F=fabriqueDecor(),{M,groupe,boite,cyl,boule}=F,anim=[],decor=new THREE.Group();
@@ -8361,11 +8411,35 @@ function fabriquerSalle(id){
   {const v=new THREE.Group();M(v,gBoite,bois,.88,1.44,0,0,1.74,2.86,.1);for(let i=1;i<6;i++)boite(v,boisS,.03,2.84,.12,i*.29,1.44,0);
    for(const y of[.45,1.45,2.45])boite(v,F.fer,1.74,.13,.14,.88,y,0);for(const c of[-1,1]){M(v,new THREE.TorusGeometry(.11,.022,8,20),F.or,1.45,1.3,c*.11);boule(v,F.or,.05,1.45,1.41,c*.09)}souder(v,porte)}
   /* la grande fenêtre du fond */
-  const fenetre=(x,y,z,ry)=>{const g=groupe(decor,x,y,z,ry);boite(g,bois,1.5,1.5,.12,0,0,0);boite(g,lueurMat(feu?0x6a90c8:0xa8d4ff),1.26,1.26,.14,0,0,0);boite(g,boisS,.07,1.26,.17,0,0,0);boite(g,boisS,1.26,.07,.17,0,0,0);boite(g,bois,1.7,.12,.3,0,-.8,.08);
-    if(!feu)for(const s of[-1,1]){boite(g,mat(art?0xd84a86:qu?0xc8742a:troc?0x2a8a78:negoce?0xb8862c:0x8a2030),.42,1.9,.1,s*.9,-.1,.12);boite(g,F.or,.46,.1,.14,s*.9,-.3,.14)}};
+  /* une vraie fenêtre : cadre et appui en bois, battants vitrés qui s'ouvrent quand on s'approche, vue sur la campagne, volets pliés contre le mur */
+  const fenetre=(x,y,z,ry)=>{
+    const g=groupe(decor,x,y,z,ry);
+    const vue=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.5),new THREE.MeshBasicMaterial({map:vueDehors(),toneMapped:false}));vue.position.set(0,0,.016);g.add(vue);
+    for(const s of[-1,1])boite(g,bois,.14,1.66,.2,s*.67,0,.07);
+    boite(g,bois,1.5,.14,.2,0,.8,.07);boite(g,bois,1.5,.1,.2,0,-.78,.07);
+    boite(g,boisS,1.76,.1,.28,0,.93,.1);boite(g,boisS,1.78,.09,.36,0,-.9,.15);
+    for(const s of[-1,1])boite(g,boisS,.09,.2,.24,s*.62,-1.0,.09);
+    if(!feu){
+      const co=mat(art?0xd84a86:qu?0xc8742a:troc?0x2a8a78:negoce?0xb8862c:0x8a2030),sombre=mat(art?0x9a2e5c:qu?0x8a4e1a:troc?0x1c6254:negoce?0x8a6420:0x5e1622);
+      for(const s of[-1,1]){const sx=s*.98;boite(g,co,.4,1.66,.05,sx,0,.04);
+        for(let i=0;i<7;i++)boite(g,sombre,.34,.04,.03,sx,-.7+i*.235,.075);
+        for(const d of[-.55,.55])boite(g,F.fer,.12,.05,.04,s*.8,d,.07)}}
+    const wg=new THREE.Group();wg.position.set(x,y,z);wg.rotation.y=ry;sc.add(wg);
+    const verre=new THREE.MeshPhongMaterial({color:0xbfe0ff,transparent:true,opacity:.2,depthWrite:false,shininess:90,specular:0xffffff});
+    const battants=[-1,1].map(s=>{const p=new THREE.Group();p.position.set(s*.6,0,.1);wg.add(p);const cx=-s*.3;
+      boite(p,bois,.6,.07,.06,cx,.69,0);boite(p,bois,.6,.07,.06,cx,-.69,0);
+      for(const d of[-1,1])boite(p,bois,.07,1.4,.06,cx+d*.265,0,0);
+      boite(p,boisS,.035,1.34,.04,cx,0,0);boite(p,boisS,.55,.035,.04,cx,0,0);
+      const gl=new THREE.Mesh(new THREE.PlaneGeometry(.54,1.34),verre);gl.position.set(cx,0,.005);p.add(gl);
+      boite(p,F.or,.03,.14,.05,cx-s*.2,0,.04);return p});
+    let ouv=0,t0=0;
+    anim.push(T=>{const dt=Math.min(.1,Math.max(0,T-t0));t0=T;const d=Math.hypot(pieds.x-x,pieds.z-z);
+      ouv+=((d<3.2?1:0)-ouv)*Math.min(1,dt*3.2);const a=ouv*1.4;battants[0].rotation.y=-a;battants[1].rotation.y=a});
+  };
   /* le comptoir */
   boite(decor,bois,7,1,.8,0,.5,-2.5);boite(decor,boisS,7.3,.12,1,0,1.06,-2.5);
-  for(let i=-3;i<=3;i++){boite(decor,boisS,.1,.92,.06,i*1.13,.5,-2.09);if(i<3)rondache(decor,i*1.13+.565,.52,-2.07,.0,.27,blason(feu?"#8a2a20":qu?"#7a3a14":negoce?"#1f4a34":troc?"#4a2a68":art?"#b0306a":"#24406a","#f0d890",i%2?"loup":"chevron"))}
+  for(let i=-3;i<=3;i++)if(i%2)boite(decor,boisS,.1,.92,.06,i*1.13,.5,-2.09);
+  for(const x of[-2.26,0,2.26])bouclierLoup(F,decor,x,.52,-2.06,.4);
   /* de chaque côté du comptoir, une petite barrière de bois : on voit bien qu'on n'entre pas dans l'arrière-boutique */
   for(const sg of[-1,1]){
     const x0=3.5,x1=W-.12,ln=x1-x0,cx=sg*(x0+x1)/2,ma=feu?F.fer:boisS,mp=feu?F.fer:bois;
@@ -8396,7 +8470,20 @@ function fabriquerSalle(id){
     boite(decor,lueurMat(0x2a0c04),1.8,1.2,.1,fx,1.45,fz-.55);
     for(let i=0;i<46;i++)M(decor,gCristal,lueurMat([0xff4a10,0xff8a20,0xffc040,0x3a1208][i%4]),fx+hasard(-.75,.75),1.06+hasard(0,.14),fz+hasard(-.35,.65),hasard(0,3),hasard(.07,.14));
     for(let i=0;i<9;i++)flamme(fx+(i-4)*.17,1.1,fz+((i%3)-1)*.2,.6,.8);
-    M(decor,new THREE.CylinderGeometry(.55,1.7,1.7,4,1).rotateY(Math.PI/4),mat(0x55504a),fx,3.3,fz,0);boite(decor,pierre,.8,1.2,.8,fx,4.6,fz);
+    M(decor,new THREE.CylinderGeometry(.55,1.7,1.7,4,1).rotateY(Math.PI/4),pierre,fx,3.3,fz,0);boite(decor,pierre,.8,1.2,.8,fx,4.6,fz);
+    /* l'âtre : dalle de pierre, grille de fer, bûches calcinées aux bouts rougeoyants, chenets */
+    boite(decor,pierre,3.4,.12,1.5,fx,.06,fz+.55);boite(decor,pierre,3.7,.1,.4,fx,.17,fz+1.2);
+    const noir=mat(0x241810),braise_=lueurMat(0xff5a18);
+    for(let i=0;i<5;i++){const lg=M(decor,new THREE.CylinderGeometry(.09,.1,1.25,9).rotateZ(Math.PI/2),noir,fx+(i-2)*.03,.3+(i%3)*.13,fz+.05+(i-2)*.12,i*.5);lg.rotation.y=(i-2)*.28;
+      boite(decor,braise_,.04,.1,.12,fx+(i-2)*.03+.63*Math.cos((i-2)*.28),.3+(i%3)*.13,fz+.05+(i-2)*.12-.63*Math.sin((i-2)*.28))}
+    for(const s of[-1,1]){boite(decor,F.fer,.07,.5,.07,fx+s*.82,.4,fz+.62);boite(decor,F.fer,.07,.07,.9,fx+s*.82,.62,fz+.2);boule(decor,F.fer,.07,fx+s*.82,.68,fz+.66)}
+    boite(decor,F.fer,1.6,.05,.05,fx,.5,fz+.62);
+    /* le manteau de la cheminée : une tablette de pierre avec une chope, un chandelier, et des outils pendus à côté */
+    boite(decor,pierre,3.2,.12,.7,fx,2.52,fz+.15);cyl(decor,F.acier,.07,.14,fx-.9,2.65,fz+.2);boite(decor,F.manche,.03,.11,.05,fx-.81,2.65,fz+.2);
+    for(const s of[-1,1]){cyl(decor,F.or,.03,.28,fx+s*.4,2.72,fz+.2);cyl(decor,F.or,.07,.02,fx+s*.4,2.59,fz+.2);bougie(fx+s*.4,2.86,fz+.2)}
+    for(const[dx,len]of[[-1.45,.9],[-1.25,.75]])boite(decor,F.fer,.03,len,.03,fx+dx,1.55,fz+.9);
+    boite(decor,F.fer,.5,.03,.03,fx-1.35,2.05,fz+.9);
+    for(const dx of[1.45,1.25])boite(decor,F.fer,.03,.85,.03,fx+dx,1.55,fz+.9);F.pioche(decor,fx+1.65,1.5,fz+.95,0,.12,.8);
     const braise=lampe(0xff6a18,1.7,12,fx+.6,1.9,fz+1.6);anim.push(T=>braise.intensity=1.6+Math.sin(T*11)*.18+Math.sin(T*23)*.1);
     /* le soufflet */
     const so=groupe(decor,fx+2.05,.75,fz-.1,0,0);M(so,gCone,F.cuir,0,0,0,rote,.45,1,.3);boite(so,bois,.1,.5,.34,.52,0,0);cyl(so,F.fer,.05,.6,-.7,0,0,rote);boite(so,bois,.5,.7,.4,0,-.45,0);
@@ -8405,20 +8492,19 @@ function fabriquerSalle(id){
     for(const s of[-1,1])banniere(sc,s*1.95,3.25,Z0+.06,0,"#7a1c1c",2.3);
     /* le mur des épées */
     boite(decor,bois,3.8,.14,.12,4.6,3.35,Z0+.08);boite(decor,bois,3.8,.14,.12,4.6,2.3,Z0+.08);
-    for(let i=0;i<7;i++)F.epee(decor,3+i*.54,2.78,Z0+.2,0,0,i===3?1.35:1.1,[0xff4a30,0x40c8ff,0x8dff3a,0xffd040][i%4]);
-    F.ecu(decor,3.5,4.25,Z0+.14,0,.8,blason("#24406a","#f0d890","croix"));F.ecu(decor,5.7,4.25,Z0+.14,0,.8,blason("#2a5a34","#f0d890","chevron"));fenetre(4.6,1.2,Z0+.02,0);
+    for(let i=0;i<5;i++)(i%2?F.hache:F.pioche)(decor,3.45+i*.62,2.8,Z0+.2,0,0,1.05);
+    boite(decor,bois,3.2,.08,.4,4.6,2.1,Z0+.3);for(let i=0;i<5;i++)F.minerai(decor,3.4+i*.55,2.14,Z0+.3,[0xc87a3a,0xd8c050,0x8ad0ff,0xc87a3a,0xd8c050][i],.9,i);
+    fenetre(4.6,1.2,Z0+.02,0);
     /* les piliers sont à z=-2.4 et z=2 : chaque râtelier tient entre deux piliers */
     boite(decor,bois,.1,.16,3.6,-W+.07,2.75,-.22);
     for(let i=0;i<4;i++){const z=-1.62+i*.93;(i%3===1?F.marteau:F.hache)(decor,-W+.2,2.25,z,rote,0,1.05)}
-    [-4.1,-1.55,-.2,1.15].forEach((z,i)=>rondache(decor,-W+.1,3.95,z,rote,.45,blason(["#8a2a20","#24406a","#2a5a34","#4a2a5a"][i],"#f0d890",["loup","quart","croix","chevron"][i])));
-    F.trophee(decor,-W+.14,2.6,3.8,rote,blason("#24406a","#f0d890","loup"),1.15,false);
+    [-4.1,-1.55,-.2,1.15].forEach((z,i)=>F.pioche(decor,-W+.2,3.85,z,rote,0,1.05));
     /* mur de droite : les armes de la boutique et les lances */
     boite(decor,bois,.08,2.4,3.6,W-.06,2.3,-.2);for(const y of[1.2,3.4])boite(decor,F.or,.12,.07,3.7,W-.08,y,-.2);
-    for(let i=0;i<5;i++){const a=fabriquerArme(i).g;a.position.set(W-.24,[2.95,2.95,2.25,1.55,1.55][i],[-1.05,.75,-.15,-1.05,.75][i]);a.rotation.y=Math.PI;a.scale.setScalar(1.1);decor.add(a)}
-    boite(decor,bois,.5,.14,2.2,W-.45,.9,3.55);boite(decor,bois,.5,.14,2.2,W-.45,.15,3.55);
-    for(let i=0;i<7;i++)F.lance(decor,W-.45,1.375,2.62+i*.31,0,0,1.05);
-    F.trophee(decor,W-.14,3.95,3.55,-rote,blason("#8a2a20","#f0d890","croix"),1);
-    for(const s of[-1,1])F.trophee(decor,s*3.9,2.9,Z1-.14,Math.PI,blason("#4a2a5a","#f0d890",s>0?"loup":"quart"),1.1,s>0);
+    [[-1.05,3],[.75,3],[-1.05,1.7],[.75,1.7]].forEach(([z,y],i)=>(i%2?F.hache:F.pioche)(decor,W-.24,y,z,-rote,0,1.0));
+    F.marteau(decor,W-.24,2.4,-.15,-rote,0,1);
+    boite(decor,bois,.7,.14,2.2,W-.55,.9,3.55);boite(decor,bois,.7,.14,2.2,W-.55,.15,3.55);boite(decor,bois,.06,.9,2.2,W-.2,.55,3.55);
+    for(let i=0;i<7;i++){F.minerai(decor,W-.6,.97,2.6+i*.3,[0xc87a3a,0xd8c050,0x8ad0ff][i%3],.8,i);F.minerai(decor,W-.6,.22,2.6+i*.3,[0x8ad0ff,0xc87a3a,0xd8c050][i%3],.8,i+1)}
     /* l'enclume, la lame chauffée au rouge et ses étincelles */
     const ex=-4.5,ez=.2,en=groupe(decor,ex,0,ez,.5);
     cyl(en,boisS,.42,.6,0,.3,0);boite(en,F.fer,.6,.14,.4,0,.68,0);boite(en,F.fer,.34,.2,.28,0,.83,0);boite(en,F.fer,1.05,.2,.46,0,1,0);M(en,gCone,F.fer,.76,1,0,-rote,.14,.48,.14);
@@ -8448,8 +8534,7 @@ function fabriquerSalle(id){
     F.trophee(decor,0,3.33,Z0+.14,0,blason("#24406a","#f0d890","loup"),1.35,false);
     for(const s of[-1,1])banniere(sc,s*1.85,3.3,Z0+.06,0,"#20345e",2.3);
     for(const s of[-1,1]){for(const y of[1.55,2.55,3.55]){boite(decor,bois,3.4,.09,.55,s*4.7,y,Z0+.3);boite(decor,F.or,3.4,.03,.57,s*4.7,y-.055,Z0+.3)}for(const e of[-1,1])boite(decor,bois,.1,2.6,.55,s*4.7+e*1.72,2.6,Z0+.3)}
-    for(const s of[-1,1]){fenetre(s*(W-.02),2.9,-3.72,-s*rote);fenetre(s*(W-.02),2.9,3.72,-s*rote);
-      F.trophee(decor,s*(W-.14),3.75,-1.35,-s*rote,blason("#8a2030","#f0d890",s>0?"croix":"chevron"),.95);F.trophee(decor,s*(W-.14),3.75,.95,-s*rote,blason("#2a5a34","#f0d890","loup"),.95,false);
+    for(const s of[-1,1]){fenetre(s*(W-.02),2.9,-4.6,-s*rote);fenetre(s*(W-.02),2.9,3.9,-s*rote);
       F.trophee(decor,s*3.9,2.9,Z1-.14,Math.PI,blason("#24406a","#f0d890",s>0?"loup":"quart"),1.15,s<0);banniere(sc,s*5.7,3,Z1-.06,Math.PI,"#7a1c30",2.2)}
     /* le tapis rouge qui mène au comptoir */
     boite(decor,F.or,2.3,.02,7.7,0,.018,1.95);boite(decor,mat(0x8a1c28),2.05,.026,7.55,0,.02,1.95);for(let i=0;i<6;i++)M(decor,gBoite,F.or,0,.036,-1.1+i*1.25,0,.42,.008,.42).rotation.y=Math.PI/4;
@@ -8479,6 +8564,7 @@ function fabriquerSalle(id){
   for(const o of decor.children){boiteDe.setFromObject(o);const{min:a,max:b}=boiteDe;if(b.y>.16&&a.y<1.5&&b.x-a.x<W*1.9)obstacles.push([a.x,b.x,a.z,b.z])}
   /* les chevalets de l'atelier sont posés dans la scène (pas dans le décor) : on les rend solides à la main */
   if(art)for(const s of[-1,1])obstacles.push([s*5.6-.75,s*5.6+.75,.95,1.85]);
+  if(troc)obstacles.push([W-3.0,W-.3,3.0,4.95],[-W+.4,-W+2.6,3.1,4.7]);
   const etageres=new THREE.Group();sc.add(etageres);
   const S={sc,cam:new THREE.PerspectiveCamera(62,1,.1,40),perso,anim,mannequins,etageres,porte,devant,jour:jour,ciel:ciel_,decor,obstacles,habille:0};salles[id]=S;return S;
 }
@@ -8524,11 +8610,11 @@ function amenagerAtelier({sc,decor,F,anim,bougie,fenetre,banniere,bois,boisS}){
   toile(0,-5.4,-3.4,.7);toile(1,5.4,-3.4,-.7);toile(2,-5.6,1.4,1.15);toile(3,5.6,1.4,-1.15);
   /* gros tonneaux de peinture, éclaboussures au sol et guirlande de pinceaux */
   for(const[x,z,c]of[[-6.1,3.9,0],[-5.2,4.4,1],[6.1,3.9,2],[5.2,4.4,4],[-6.3,-1,3],[6.3,-1,5]]){const m=mat(TEINTES[c]);cyl(decor,boisS,.42,.8,x,.4,z);cyl(decor,m,.37,.06,x,.82,z);for(const y of[.18,.62])cyl(decor,F.fer,.44,.07,x,y,z);
-    for(let k=0;k<5;k++)cyl(decor,m,.1+k%3*.06,.012,x-Math.sign(x)*(.55+k*.17),.014+k*.001,z+Math.sin(k*2.6)*.5)}
+    boite(decor,mat(0xe6dfcc),1.5,.012,1.4,x,.008,z);boite(decor,m,.05,.34,.03,x+.2,.62,z+.39);boite(decor,m,.05,.2,.03,x-.15,.64,z+.4)}
   boite(decor,F.or,2.5,.02,7.7,0,.018,1.95);boite(decor,mat(0x2a5a8a),2.25,.026,7.55,0,.02,1.95);
   for(let i=0;i<13;i++){const x=-4.8+i*.8,z=i%2?-.7:-1.3;boite(decor,F.fer,.012,.55,.012,x,H-.57,z);boite(decor,bois,.05,.34,.05,x,H-.98,z);boite(decor,F.acier,.07,.09,.07,x,H-1.19,z);M(decor,gCone,mat(TEINTES[i%6]),x,H-1.32,z,Math.PI,.08,.18,.08)}
   for(const s of[-1,1]){const x=s*2.3;boite(decor,bois,.9,.1,.55,x,1.18,-2.45);for(let i=0;i<6;i++){cyl(decor,mat(TEINTES[(i+(s>0?3:0))%6]),.08,.11,x-.28+(i%3)*.28,1.29,-2.57+Math.floor(i/3)*.24)}bougie(s*3.25,1.14,-2.4)}
-  for(const s of[-1,1]){fenetre(s*(W-.02),2.9,-3.2,-s*rote);fenetre(s*(W-.02),2.9,2.6,-s*rote)}
+  for(const s of[-1,1]){fenetre(s*(W-.02),2.9,-4.6,-s*rote);fenetre(s*(W-.02),2.9,3.9,-s*rote)}
 }
 
 /* ---------- La maison du troc : bois, pierres, fleurs et pierres précieuses ---------- */
@@ -8552,7 +8638,9 @@ function amenagerTroc({sc,decor,F,anim,bougie,fenetre,banniere,bois,boisS,rote})
   /* les tas de bois et de pierre près de l'entrée */
   const ecorce=mat(0x7a4a28),coeur=mat(0xe2b880);
   for(let r=0;r<4;r++)for(let k=0;k<5-r;k++){const x=-W+1.1+r*.21+k*.42,y=.2+r*.36,z=3.9;M(decor,new THREE.CylinderGeometry(.2,.2,1.5,12).rotateX(rote),ecorce,x,y,z);M(decor,new THREE.CylinderGeometry(.15,.15,1.52,12).rotateX(rote),coeur,x,y,z)}
-  for(let i=0;i<26;i++){const r=i<14?0:i<22?1:2,x=W-2.2+(i%5)*.36+r*.15+(i%2)*.07,z=3.5+Math.floor((i%14)/5)*.38;M(decor,gCristal,mat(i%3?0x9aa2ac:0xc2c9d2),x,.18+r*.27,z,i,.25,.2,.25)}
+  for(const[dx,dz,s,h,c]of[[-.9,.1,.55,.42,0x8a9098],[-.1,-.1,.62,.5,0x7a828a],[.7,.15,.5,.38,0x969ea6],[-.45,.7,.45,.34,0x80888f],[.35,.75,.42,.32,0x8a9098],[-.1,.3,.4,.5,0x727a82]]){
+    const ro=M(decor,gPierreTroc,mat(c),W-1.7+dx,h*.55,3.95+dz,0,s,h,s*.9);ro.rotation.y=dx*3;ro.scale.y=h;
+    M(decor,gBoule,mat(0x5a8a48),W-1.7+dx+.05,h*1.05,3.95+dz,0,s*.5,h*.15,s*.45)}
   /* de grands cristaux qui luisent aux quatre coins */
   [[-6,-5.4,0x4ae08a],[6,-5.4,0x4a90ff],[-6.2,1,0xc07aff],[6.2,1,0xff4a6a]].forEach(([x,z,c],i)=>{
     cyl(decor,boisS,.5,.5,x,.25,z);amas(x,.55,z,.34,c);const h=halo(c,1.9,true);h.position.set(x,1.3,z);sc.add(h);anim.push(t=>{h.material.opacity=.4+Math.sin(t*1.7+i*1.6)*.18})});
@@ -8561,7 +8649,7 @@ function amenagerTroc({sc,decor,F,anim,bougie,fenetre,banniere,bois,boisS,rote})
   for(const s of[-1,1]){const x=s*2.3;boite(decor,bois,.9,.2,.55,x,1.22,-2.45);boite(decor,F.or,.94,.04,.59,x,1.32,-2.45);for(let i=0;i<10;i++)gemme(x-.33+(i%5)*.165,1.4,-2.57+Math.floor(i/5)*.22,.06,TEINTES[(i+(s>0?3:0))%6]);
     bougie(s*3.25,1.14,-2.4)}
   for(let i=0;i<14;i++){const x=-5+i*.77,z=i%2?-.6:-1.4;boite(decor,F.fer,.015,.5,.015,x,H-.55,z);for(let k=0;k<5;k++)M(decor,gCone,verdure[k%2],x+(k-2)*.04,H-.98,z+(k%2)*.05,(k-2)*.14+3.14,.06,.42,.06);boule(decor,mat([0xff6fa5,0xffd83a,0xb48cff][i%3]),.08,x,H-1.18,z)}
-  for(const s of[-1,1]){fenetre(s*(W-.02),2.9,-3.2,-s*rote);fenetre(s*(W-.02),2.9,2.6,-s*rote)}
+  for(const s of[-1,1]){fenetre(s*(W-.02),2.9,-4.6,-s*rote);fenetre(s*(W-.02),2.9,3.9,-s*rote)}
 }
 
 /* ---------- La maison d'Aldric : le tableau des quêtes ---------- */
@@ -8588,7 +8676,7 @@ function amenagerQuetes({sc,decor,F,anim,bougie,fenetre,banniere,bois,boisS,rote
   /* le tapis orangé, le comptoir : parchemins, encrier et plume */
   boite(decor,F.or,2.5,.02,7.7,0,.018,1.95);boite(decor,mat(0x7a3a14),2.25,.026,7.55,0,.02,1.95);
   for(const s of[-1,1]){const x=s*2.3;boite(decor,mat(0xf2e6c8),.9,.1,.6,x,1.17,-2.45);boite(decor,mat(0xffe0a0),.7,.06,.5,x+.05,1.25,-2.4);cyl(decor,mat(0x1a1a22),.07,.12,x-.5,1.2,-2.2);boite(decor,mat(0xe8e0d0),.02,.4,.02,x-.5,1.45,-2.2);bougie(s*3.25,1.14,-2.4)}
-  for(const s of[-1,1]){fenetre(s*(W-.02),2.9,-3.2,-s*rote);fenetre(s*(W-.02),2.9,2.6,-s*rote)}
+  for(const s of[-1,1]){fenetre(s*(W-.02),2.9,-4.6,-s*rote);fenetre(s*(W-.02),2.9,3.9,-s*rote)}
 }
 
 /* ---------- La maison de Gaspard : le négoce aux Lunes ---------- */
@@ -8685,7 +8773,7 @@ function amenagerNegoce({sc,decor,F,anim,flamme,bougie,fenetre,phong,bois,boisS,
   roueGaspard(decor,F,W-.14,1.9,3.6,.62,-q);
   for(const z of[-1.6,1.25,3.6]){const g=groupe(decor,W-.1,3.85,z,-q);boite(g,boisS,.42,.5,.07,0,0,0);boule(g,mat(0x8a6238),.14,0,.02,.1);
     for(const s of[-1,1]){boite(g,mat(0xe8dcc0),.06,.55,.06,s*.2,.34,.1,-s*.7);boite(g,mat(0xe8dcc0),.05,.3,.05,s*.42,.62,.1,-s*.15);boite(g,mat(0xe8dcc0),.05,.26,.05,s*.24,.6,.1,s*.3)}}
-  fenetre(-W+.02,2.9,3.72,q);fenetre(-W+.02,2.9,-3.72,q);
+  fenetre(-W+.02,2.9,3.9,q);fenetre(-W+.02,2.9,-4.6,q);
   /* le tapis vert bordé d'or qui mène au comptoir */
   boite(decor,F.or,2.3,.02,7.7,0,.018,1.95);boite(decor,mat(0x1f5a3c),2.05,.026,7.55,0,.02,1.95);for(let i=0;i<6;i++)M(decor,gBoite,F.or,0,.036,-1.1+i*1.25,0,.42,.008,.42).rotation.y=Math.PI/4;
   /* les éclats d'invocation sous verre */
