@@ -54,9 +54,32 @@ p{margin:0;color:var(--doux)}
 .onglets .actif{border-color:var(--or);color:var(--or)}
 .ligne{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--carte);border-radius:6px;padding:7px 10px;font-variant-numeric:tabular-nums}
 .ligne>span{min-width:0}.ligne>span+span,.ligne>button{flex:none}.ligne small{display:block;color:var(--doux)}
-#contenu.codes{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;max-width:420px;margin:auto}
-#champCode{box-sizing:border-box;width:100%;font:700 22px Inter,sans-serif;text-transform:uppercase;text-align:center;color:#fff;background:#172b28;border:2px solid var(--trait);border-radius:8px;padding:10px}
-#retourCode{min-height:1.4em;color:var(--or);margin:0}
+#contenu.codes{width:min(440px,100%)}
+.coffret{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:22px 26px 24px;border-radius:18px;border:2px solid var(--or);
+  background:radial-gradient(120% 70% at 50% 0,#3a5a3f 0,#17302a 48%,#0d1a18 100%);box-shadow:0 0 0 5px #0d1a18,0 0 0 7px #8a6420,0 24px 60px #000c,0 0 60px #f2c14e33;animation:surgir .35s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes surgir{from{opacity:0;transform:scale(.86) translateY(20px)}}
+.coffret h2{font:700 34px "Teko","Chakra Petch",sans-serif;text-transform:uppercase;letter-spacing:.12em;line-height:1;color:var(--or);text-shadow:0 3px 0 #000a}
+.coffret .aideC{margin:-6px 0 0;color:var(--doux);font-size:15px}
+.coffret .coffre{width:160px;height:130px;overflow:visible;flex:none}
+.coffre .rayons{opacity:0;transform-origin:80px 62px;transition:opacity .4s .2s}
+.coffre .couvercle{transform-origin:30px 62px;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.coffret.gagne .couvercle{transform:rotate(-34deg)}.coffret.gagne .rayons{opacity:1;animation:luire 2.4s ease-in-out infinite}
+@keyframes luire{50%{transform:scale(1.14)}}
+.coffret.erreur{animation:secouer .35s}@keyframes secouer{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.coffret .croix{position:absolute;top:10px;right:10px;width:36px;height:36px;padding:0;border-radius:50%;background:#0006;border:1px solid var(--trait)}
+#champCode{box-sizing:border-box;width:100%;font:700 24px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;text-align:center;color:#fff;background:#08110f;border:2px dashed #8a6420;border-radius:12px;padding:13px}
+#champCode:focus{outline:none;border:2px solid var(--or);box-shadow:0 0 18px #f2c14e55}
+#champCode::placeholder{color:#4f665d}
+.coffret .go{width:100%;font:700 24px "Teko","Chakra Petch",sans-serif;text-transform:uppercase;letter-spacing:.16em;padding:8px;border-radius:12px;box-shadow:0 5px 0 #8a6420}
+.coffret .go:active{transform:translateY(3px);box-shadow:0 2px 0 #8a6420}
+#retourCode{margin:0;min-height:1.3em;font-weight:600;color:var(--doux)}
+.coffret.erreur #retourCode{color:#ff8a76}.coffret.gagne #retourCode{color:var(--or);font-size:20px}
+#cadeaux{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column;gap:8px}
+#cadeaux li{display:flex;align-items:center;gap:12px;text-align:left;padding:9px 12px;border-radius:10px;background:#0007;border:1px solid var(--c);border-left-width:5px;animation:surgir .4s cubic-bezier(.2,1.4,.4,1) both}
+#cadeaux i{font-style:normal;font-size:22px;width:28px;text-align:center;color:var(--c)}
+#cadeaux span{font-weight:600}
+.tel .coffret{gap:8px;padding:12px 18px 16px}.tel .coffret .coffre{width:100px;height:81px}.tel .coffret h2{font-size:28px}.tel .coffret .aideC{display:none}
+@media (max-height:500px){.coffret.gagne #champCode,.coffret.gagne .go{display:none}.coffret .coffre{width:92px;height:75px}.coffret{gap:7px;padding-block:10px}.coffret .aideC{display:none}}
 #champNom{font:600 24px Inter,sans-serif;padding:12px 14px;border-radius:8px;border:2px solid var(--or);background:var(--carte);color:var(--texte);text-align:center}
 .mannequin{display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-template-areas:"casque casque" "torse bras" "jambes jambes"}
 .piece{background:var(--carte);border:2px solid var(--trait);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center}
@@ -3529,38 +3552,64 @@ let confirmeEffacer=false;
    Chaque joueur ne peut utiliser un code qu'une fois. Pour en créer : python3 source/code.py */
 const CODES_URL="https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/codes.json";
 let codeEnCours=false;
+/* la fenêtre des codes : un coffre qui s'ouvre et montre ce qu'on a gagné */
+const COFFRE=`<svg class="coffre" viewBox="0 0 160 130" aria-hidden="true">
+  <ellipse cx="80" cy="120" rx="62" ry="7" fill="#000" opacity=".4"/>
+  <g class="rayons" fill="#ffe28a">${Array.from({length:9},(_,i)=>`<path d="M80 62L74 4h12z" opacity="${i%2?.35:.6}" transform="rotate(${-72+i*18} 80 62)"/>`).join("")}</g>
+  <path d="M30 62h100v50q0 6-6 6H36q-6 0-6-6z" fill="#7a4522" stroke="#2b160a" stroke-width="3"/>
+  <path d="M30 88h100" stroke="#4e2a14" stroke-width="3"/>
+  <path d="M44 62h11v56H44zM105 62h11v56h-11z" fill="#f2c14e" stroke="#8a6420" stroke-width="2"/>
+  <g class="couvercle">
+    <path d="M30 62V50q0-22 26-22h48q26 0 26 22v12z" fill="#91552b" stroke="#2b160a" stroke-width="3"/>
+    <path d="M44 61V31q5-2 11-3v33zM105 61V28q6 1 11 3v30z" fill="#f2c14e" stroke="#8a6420" stroke-width="2"/>
+  </g>
+  <path d="M68 54h24v18q0 9-12 13-12-4-12-13z" fill="#ffd872" stroke="#8a6420" stroke-width="2.5"/>
+  <circle cx="80" cy="66" r="4" fill="#3a2408"/><path d="M78 68h4l2 9h-8z" fill="#3a2408"/>
+</svg>`;
 function ecranCode(){
-  ouvrir(`<h2>Code cadeau</h2><p>Tape ton code pour recevoir ton cadeau.</p>
-    <input id="champCode" type="text" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ton code" aria-label="Ton code">
-    ${bouton("code:valider","Valider",false,"go")}<p id="retourCode" role="status"></p>${bouton("codeRetour","Retour")}`);
+  ouvrir(`<div class="coffret">
+    <button type="button" class="croix" data-a="codeRetour" aria-label="Retour">✕</button>
+    ${COFFRE}
+    <h2>Code cadeau</h2><p class="aideC">Tape ton code pour recevoir ton cadeau.</p>
+    <input id="champCode" type="text" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" aria-label="Ton code">
+    ${bouton("code:valider","Valider",false,"go")}
+    <p id="retourCode" role="status"></p><ul id="cadeaux"></ul>
+  </div>`);
   contenu.className="codes";$("champCode").focus();
 }
-const retourCode=t=>{const r=$("retourCode");if(r)r.textContent=t};
+/* genre : « erreur » secoue la fenêtre, « gagne » ouvre le coffre */
+function retourCode(texte,genre="",recu=[]){
+  const r=$("retourCode");if(!r)return;
+  const boite=r.parentElement;
+  r.textContent=texte;boite.classList.remove("erreur","gagne");void boite.offsetWidth;
+  if(genre)boite.classList.add(genre);
+  $("cadeaux").innerHTML=recu.map(([i,t,c],n)=>`<li style="--c:${c};animation-delay:${.35+n*.14}s"><i>${i}</i><span>${t}</span></li>`).join("");
+}
 async function utiliserCode(saisie){
   const c=cleNette(saisie);
   if(!c||codeEnCours)return;
-  if(test){retourCode("Les codes ne marchent pas en mode test.");return}
+  if(test){retourCode("Les codes ne marchent pas en mode test.","erreur");return}
   codeEnCours=true;retourCode("Vérification…");
   try{
     const[octetsH,liste]=await Promise.all([crypto.subtle.digest("SHA-256",octets("hunter-code|"+c)),lireJSON(CODES_URL)]);
     const e=[...new Uint8Array(octetsH)].map(x=>x.toString(16).padStart(2,"0")).join("");
-    if(!liste){retourCode("Impossible de vérifier le code. Vérifie ta connexion internet.");return}
+    if(!liste){retourCode("Impossible de vérifier le code. Vérifie ta connexion internet.","erreur");return}
     const g=liste.codes&&liste.codes[e];
-    if(!g){retourCode("Ce code n'existe pas.");return}
-    if(g.fin&&Date.now()>Date.parse(g.fin+"T23:59:59")){retourCode("Ce code n'est plus valable.");return}
-    if((s.codes||[]).includes(e)){retourCode("Tu as déjà utilisé ce code.");return}
+    if(!g){retourCode("Ce code n'existe pas.","erreur");return}
+    if(g.fin&&Date.now()>Date.parse(g.fin+"T23:59:59")){retourCode("Ce code n'est plus valable.","erreur");return}
+    if((s.codes||[]).includes(e)){retourCode("Tu as déjà utilisé ce code.","erreur");return}
     const recu=donnerCadeau(g);
     s.codes=[...(s.codes||[]),e];sauver();son("niveau",.35,{echo:.5,varie:0});
     if($("champCode"))$("champCode").value="";
-    retourCode("Cadeau reçu : "+recu.join(", ")+" !");
-  }catch(x){console.warn(x);retourCode("Impossible de vérifier le code. Vérifie ta connexion internet.")}
+    retourCode("Cadeau reçu !","gagne",recu);
+  }catch(x){console.warn(x);retourCode("Impossible de vérifier le code. Vérifie ta connexion internet.","erreur")}
   finally{codeEnCours=false}
 }
 function donnerCadeau(g){
   const recu=[],entier=n=>Math.max(0,Math.min(1e6,n|0));
-  if(entier(g.argent)){s.argent+=entier(g.argent);recu.push(argent(entier(g.argent)))}
-  if(entier(g.points)){s.points+=entier(g.points);recu.push(entier(g.points)+" points de compétence")}
-  (g.eclats||[]).slice(0,3).forEach((n,i)=>{if(entier(n)){s.eclats[i]+=entier(n);recu.push(entier(n)+" × Éclat "+RANGS[i].nom)}});
+  if(entier(g.argent)){s.argent+=entier(g.argent);recu.push(["$",argent(entier(g.argent)),"#8fd672"])}
+  if(entier(g.points)){s.points+=entier(g.points);recu.push(["★",entier(g.points)+" points de compétence","#6cc6e8"])}
+  (g.eclats||[]).slice(0,3).forEach((n,i)=>{if(entier(n)){s.eclats[i]+=entier(n);recu.push(["◆",entier(n)+" × Éclat "+RANGS[i].nom,RANGS[i].css])}});
   if(Number.isInteger(g.armure)&&RARETES[g.armure]){
     const possibles=FAMILLES.map((F,m)=>m).filter(m=>FAMILLES[m].r===g.armure),m=possibles[Math.random()*possibles.length|0];
     for(const k in PIECES){
@@ -3568,7 +3617,7 @@ function donnerCadeau(g){
       if(!s.equip[k])s.equip[k]=p;
       else{s.inv.push(p);if(s.inv.length>SAC_ARMURES){const i=s.inv.reduce((n,q,i)=>q.r<s.inv[n].r?i:n,0),v=s.inv.splice(i,1)[0];s.argent+=prixRevente(v)}}
     }
-    recu.push("armure complète "+FAMILLES[m].nom);
+    recu.push(["🛡","armure complète "+FAMILLES[m].nom,RARETES[g.armure].c]);
   }
   J.vie=Math.min(J.vie,vieMax());return recu;
 }
@@ -5423,13 +5472,13 @@ function fabriquerSalle(id){
     for(let i=0;i<60;i++){const r=hasard(0,.8),a=hasard(0,6.28);M(decor,gCristal,mat(i%3?0x1c1a1c:0x302c2e),-6.1+Math.cos(a)*r*.7,.08+(.8-r)*.55*Math.random(),-4.1+Math.sin(a)*r,hasard(0,3),hasard(.09,.17))}
     for(const[bx,by,bz,m]of[[-1.9,1.16,-2.4,F.or],[-1.6,1.16,-2.55,F.or],[-1.75,1.27,-2.47,F.or],[1.8,1.16,-2.45,F.acier],[2.1,1.16,-2.5,F.acier]])boite(decor,m,.28,.1,.14,bx,by,bz);
     F.tonneau(decor,6.2,Z0+.8);F.tonneau(decor,5.35,Z0+.65,.85);F.caisse(decor,6.1,0,-5,.8,.3);F.caisse(decor,6.1,.8,-5,.55,.8);
-    F.tonneau(decor,-6.3,5.3);F.caisse(decor,6.2,0,4.9,.9,.2);F.caisse(decor,6.25,.9,4.9,.6,-.3);F.epee(decor,5.6,.72,4.9,0,.22,1.1);
+    F.tonneau(decor,-6.12,5.08);F.caisse(decor,6.2,0,4.9,.9,.2);F.caisse(decor,6.25,.9,4.9,.6,-.3);F.epee(decor,5.6,.72,4.9,0,.22,1.1);
     /* un tapis de cuir devant le comptoir et des chaînes au plafond */
     boite(decor,mat(0x6a3a22),3.4,.025,1.9,0,.02,-.7);boite(decor,mat(0x8a5030),3,.03,1.5,0,.022,-.7);
     for(const[x,z]of[[-2.6,-3.6],[2.7,-3.4],[-3.4,2.6]])for(let i=0;i<9;i++)M(decor,new THREE.TorusGeometry(.07,.016,6,12).rotateY(i%2?rote:0),F.fer,x,H-.4-i*.11,z);
   }else{
     /* le grand écusson derrière Mireille, les bannières, les fenêtres et les casques en vitrine */
-    F.trophee(decor,0,3.55,Z0+.14,0,blason("#24406a","#f0d890","loup"),1.35,false);
+    F.trophee(decor,0,3.33,Z0+.14,0,blason("#24406a","#f0d890","loup"),1.35,false);
     for(const s of[-1,1])banniere(sc,s*1.85,3.3,Z0+.06,0,"#20345e",2.3);
     for(const s of[-1,1]){for(const y of[1.55,2.55,3.55]){boite(decor,bois,3.4,.09,.55,s*4.7,y,Z0+.3);boite(decor,F.or,3.4,.03,.57,s*4.7,y-.055,Z0+.3)}for(const e of[-1,1])boite(decor,bois,.1,2.6,.55,s*4.7+e*1.72,2.6,Z0+.3)}
     for(const s of[-1,1]){fenetre(s*(W-.02),2.9,-3.72,-s*rote);fenetre(s*(W-.02),2.9,3.72,-s*rote);
@@ -5497,7 +5546,8 @@ function facade(id){
   const tuiles=phong(.9,.9,(c,t)=>appareil(c,t,feu?"#2a0e0a":"#0e1830",feu?["#9a3222","#86281c","#b0402a","#7a2018"]:["#2e4a86","#263e74","#3a5a9c","#1f3460"],6,8));
   const mur=feu?pierre:enduit,bois=feu?mat(0x4e2e1a,txBois):mat(0x24386a),boisS=mat(0x3e2616),rocher=mat(0x6a6660),teinte=feu?"#8a2a20":"#24406a";
   /* les murs, la charpente apparente et le soubassement */
-  boite(d,mur,W*2,H,D*2,0,H/2,0);boite(d,soubassement,W*2+.24,feu?.6:1.1,D*2+.24,0,feu?.3:.55,0);
+  boite(d,mur,W*2,H,D*2,0,H/2,0);/* le soubassement s'arrête de chaque côté de la porte : rien ne barre l'entrée */
+  {const h_=feu?.6:1.1;boite(d,soubassement,W*2+.24,h_,D*2+.11,0,h_/2,-.065);for(const s of[-1,1])boite(d,soubassement,W-.78,h_,.13,s*(W+1.02)/2,h_/2,D+.055)}
   for(const x of[-W,W])for(const z of[-D,D])boite(d,bois,.34,H+.1,.34,x,H/2,z);
   boite(d,bois,W*2+.3,.3,D*2+.3,0,H,0);
   if(!feu){boite(d,F.or,W*2+.34,.07,D*2+.34,0,H-.19,0);for(const x of[-3.45,-1.2,1.2,3.45])boite(d,bois,.16,H-1.1,.08,x,(H+1.1)/2,D+.02);

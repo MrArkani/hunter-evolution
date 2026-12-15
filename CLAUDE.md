@@ -12,3 +12,5 @@ Si un texte parlé change (présentations, saluts, histoire du début), relancer
 Page d’installation à partager : `mobile/installer/` (branche `gh-pages`, https://mrarkani.github.io/hunter-evolution/installer/). Elle télécharge l’installateur de la branche `installateur` (branche sans historique qui ne contient que le `.exe`) : la remplacer après chaque reconstruction.
 
 Bêta : `acces.json` sur `main` (`ouvert`, `invites`, `bloques` par ID, `zones` = nombre de zones visibles par les testeurs, 1 par défaut). Ne pas dévoiler la suite du jeu (notamment sur la page d’installation). Le mode « tout débloqué » (F8) est réservé à la clé éditeur.
+
+Codes cadeaux : `python3 source/code.py CODE argent=500 …` (mode d’emploi en tête du fichier), puis commit et push. Ne jamais écrire un code en clair dans le dépôt.
