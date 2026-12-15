@@ -9165,7 +9165,7 @@ function majDedans(dt){
   const px=pieds.x,pz=pieds.z;marcherDedans(x,z);boutonsLieu();
   pasDedans+=Math.hypot(pieds.x-px,pieds.z-pz);if(pasDedans>(court?1.1:.7)){pasDedans=0;jouerPas(court,.9,"Bo"+"is")}
   /* mission remplie : Aldric paie dès qu'on arrive à son comptoir */
-  if(dedans==="quetes"&&presComptoir()&&!presentation&&s.mission&&s.mission.n>=MISSION_BUT)missionRendue();
+  if(dedans==="quetes"&&presComptoir()&&!presentation)missionRendue();
   tMsg-=dt;if(tMsg<=0&&$("message").textContent)$("message").textContent="";
 }
 /* on ne traverse ni les meubles ni les murs : on glisse le long */
@@ -9913,21 +9913,23 @@ function ouvrirIntro(){
 /* les vraies maisons et ton vrai chasseur, photographiés dans le jeu pour la cinématique */
 function photosArrivee(){
   const P={};
+  const ancien=rendu.getViewport(new THREE.Vector4()),surface=rendu.domElement;
   try{
-    const lieux={fontaine:{x:0,z:0,r:3,d:11,h:3.4,v:1.2}};
-    for(const id in LIEUX){const L=LIEUX[id];lieux[id]={x:L.x,z:L.z,r:L.p/2,d:L.p/2+10.5,h:3.4,v:2.3,ry:L.ry}}
-    const c=document.createElement("canvas"),ancien=rendu.getSize(new THREE.Vector2()),tc=new THREE.PerspectiveCamera(46,4/3,.1,300);
-    for(const id in lieux){
-      const l=lieux[id],ry=l.ry===undefined?Math.atan2(0,1)+0:l.ry,dx=Math.sin(ry),dz=Math.cos(ry),gx=dx*.35+(id==="fontaine"?0:0),gz=dz;
-      /* on se place devant la porte, un peu de côté pour voir la façade et un flanc */
-      const a=ry+(id==="armurerie"?-.5:.45);tc.position.set(l.x+Math.sin(a)*l.d,Math.max(sol(l.x,l.z),0)+l.h,l.z+Math.cos(a)*l.d);tc.lookAt(l.x,sol(l.x,l.z)+l.v,l.z);
-      rendu.setViewport(0,0,ancien.x,ancien.y);
-      const sv=cam.aspect;tc.aspect=ancien.x/ancien.y;tc.updateProjectionMatrix();rendu.render(scene,tc);
-      const w=480,h=360,q=document.createElement("canvas");q.width=w;q.height=h;const g=q.getContext("2d");
-      const k=Math.min(rendu.domElement.width/w,rendu.domElement.height/h),sw=w*k,sh=h*k;
-      g.drawImage(rendu.domElement,(rendu.domElement.width-sw)/2,(rendu.domElement.height-sh)/2,sw,sh,0,0,w,h);P[id]=q;
+    // Même cadrage carré pour les cartes, quelle que soit la largeur du téléphone.
+    const n=Math.min(360,surface.width,surface.height),cote=n/rendu.getPixelRatio();
+    const tc=new THREE.PerspectiveCamera(46,1,.1,300);
+    rendu.setViewport(0,0,cote,cote);
+    for(const [id,l] of Object.entries({fontaine:{x:0,z:0,ry:0},...LIEUX})){
+      const place=id==="fontaine",d=place?11:l.p/2+10.5,y=sol(l.x,l.z);
+      const a=l.ry+(id==="armurerie"?-.5:.45);
+      tc.position.set(l.x+Math.sin(a)*d,Math.max(y,0)+3.4,l.z+Math.cos(a)*d);
+      tc.lookAt(l.x,y+(place?1.2:2.3),l.z);
+      rendu.render(scene,tc);
+      const q=document.createElement("canvas");q.width=q.height=n;
+      q.getContext("2d").drawImage(surface,0,surface.height-n,n,n,0,0,n,n);P[id]=q;
     }
   }catch(e){console.warn("photos maisons",e)}
+  finally{rendu.setViewport(ancien)}
   try{const im=new Image();im.src=photoLook(monChasseur(),"dos",300,470);P.moi=im}catch(e){console.warn("photo chasseur",e)}
   return P;
 }
@@ -10033,6 +10035,7 @@ function missionVictoire(){
   majMission();sauver();
 }
 function missionRendue(){
+  if(!s.mission||!(s.mission.n>=MISSION_BUT))return;
   s.mission=null;s.argent+=MISSION_PRIME;sauver();majMission();son("vente",.3);
   saluer("aldric",`Trois bêtes, déjà ? Voilà ${argent(MISSION_PRIME)}, tu les as bien gagnés.`);
 }

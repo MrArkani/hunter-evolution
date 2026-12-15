@@ -414,17 +414,17 @@ function portes(S){
     A.poly("#1a1430",[[-210,-100],[210,-100],[210,100],[-210,100]],6);
     g.strokeStyle=M.c;g.lineWidth=4;g.strokeRect(-205,-95,410,190);
     const ph=typeof intro==="object"&&intro&&intro.photos&&intro.photos[M.id];
-    if(ph){g.save();g.beginPath();g.rect(-198,-88,176,176);g.clip();g.drawImage(ph,-198-(240-176)/2*0-0,-88,235,176);g.restore();g.strokeStyle=M.c;g.lineWidth=2;g.strokeRect(-198,-88,176,176)}
+    if(ph){g.save();g.beginPath();g.rect(-198,-88,176,176);g.clip();g.drawImage(ph,-198,-88,176,176);g.restore();g.strokeStyle=M.c;g.lineWidth=2;g.strokeRect(-198,-88,176,176)}
     else{g.save();g.translate(-110,20);maisonCarte(g,M,S.t);g.restore()}
-    g.textAlign="center";g.textBaseline="middle";g.fillStyle=M.c;g.font='700 30px "Teko",sans-serif';g.fillText(M.nom,110,-72);
-    g.fillStyle="#e8e0ff";g.font='600 17px "Chakra Petch",sans-serif';M.sous.forEach((l,i)=>g.fillText(l,110,-44+i*20));
+    g.textAlign="center";g.textBaseline="middle";g.fillStyle=M.c;g.font='700 30px "Teko",sans-serif';g.fillText(M.nom,95,-72,200);
+    g.fillStyle="#e8e0ff";g.font='600 17px "Chakra Petch",sans-serif';M.sous.forEach((l,i)=>g.fillText(l,95,-44+i*20,200));
     /* le plan du village : un point montre où est la maison */
     g.fillStyle="#0c0a1c";g.beginPath();g.arc(110,38,52,0,TAU);g.fill();g.strokeStyle="#5a4a8a";g.lineWidth=2;g.stroke();
     for(const[x,z,c]of PLAN_V){g.fillStyle=c===M.c?M.c:"#5d5578";g.beginPath();g.arc(110+x*1.9,38+z*1.9,c===M.c?6+Math.sin(S.t*6)*1.5:3,0,TAU);g.fill()}
     g.fillStyle="#f2c14e";g.beginPath();g.arc(110,38,2.5,0,TAU);g.fill();g.restore()}
   if(k===fin-1){const q=doux(.8,1.3,S.tl),L=A.demi().l,H=A.demi().h,cx=Math.min(330,L-250),cy=-H*.56;g.save();g.globalAlpha=q;g.translate(cx,cy+(1-q)*-30);
     A.poly("#1a1430",[[-230,-70],[230,-70],[230,76],[-230,76]],6);g.textAlign="center";g.textBaseline="middle";g.fillStyle="#f2c14e";g.font='700 34px "Teko",sans-serif';g.fillText("PREMIÈRE MISSION",0,-42);
-    g.fillStyle="#fff";g.font='600 27px "Chakra Petch",sans-serif';g.fillText("Abattre 3 monstres",0,8);g.fillText("Aller voir Gaspard",0,45);g.restore()}
+    g.fillStyle="#fff";g.font='600 27px "Chakra Petch",sans-serif';g.fillText("Abattre 3 monstres",0,8);g.fillText("Voir Aldric à la maison des quêtes",0,45,430);g.restore()}
 }
 
 return{soir,chute,cratere,terre,terres,matin,armes,armure,allie,citadelle,depart,route,volant,portes};

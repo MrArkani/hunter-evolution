@@ -1,10 +1,9 @@
 {
-  "version": 148,
-  "titre": "🎬 Vraies maisons, vrai chasseur · 🎬 Real houses, your hunter · 🎬 Casas reales, tu cazador",
+  "version": 149,
+  "titre": "🐺 Nouvelle mise à jour !",
   "texte": [
-    "🇫🇷 Dans la cinématique d'arrivée, les maisons montrées sont les vraies du jeu, ton propre chasseur apparaît à l'écran, la mission mène à la maison des quêtes d'Aldric, et le Passeur s'envole dans une orbe sombre.",
-    "🇬🇧 In the arrival cutscene, the houses shown are the real ones from the game, your own hunter appears on screen, the mission leads to Aldric's quest house, and the Ferryman flies off into a dark orb.",
-    "🇪🇸 En la cinemática de llegada, las casas son las reales del juego, tu propio cazador aparece en pantalla, la misión lleva a la casa de misiones de Aldric y el Barquero se va volando hacia un orbe oscuro."
+    "🔸 Première mission : retrouver Aldric à la maison des quêtes",
+    "🔸 Photos du village recentrées dans le tutoriel sur PC et mobile"
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

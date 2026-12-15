@@ -1,9 +1,10 @@
 {
-  "version": 148,
-  "taille": 22210867,
-  "sha256": "2977b51b0fc45183d72478c6d6aa06c2eb0cc212330afb528608dd509ee11cb0",
+  "version": 149,
+  "taille": 22210728,
+  "sha256": "ae63e107779618b3a441537c026cdf7bab0506c463ebdc1f3772f77613054720",
   "nouveautes": [
-    "tuto : vraies maisons, chasseur, Aldric, fin orbe"
+    "Première mission : retrouver Aldric à la maison des quêtes",
+    "Photos du village recentrées dans le tutoriel sur PC et mobile"
   ],
   "lanceur": {
     "taille": 639455,
