@@ -1,9 +1,9 @@
 {
-  "version": 111,
-  "taille": 22067370,
-  "sha256": "34f0d152442633f76dd1f2ac628c0d064ce27806a2151718e6bf5dd68805a66f",
+  "version": 112,
+  "taille": 22067854,
+  "sha256": "bdd9e465d77dc49ba2f0d11acdfee465cd22c04dce56a24e3447801bd8e70627",
   "nouveautes": [
-    "Poings refaits, animations de couteaux avec la main, E pour sortir des boutiques, vrais pavés"
+    "10 vrais couteaux, animations par couteau, poings gauche et droite, bras courts, bras du personnage créé"
   ],
   "lanceur": {
     "taille": 639455,

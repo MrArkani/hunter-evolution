@@ -1,10 +1,10 @@
 {
-  "version": 111,
-  "titre": "🥊 Vrais poings, vraies animations de couteaux · 🥊 Real fists, real knife animations · 🥊 Puños de verdad, animaciones de cuchillo de verdad",
+  "version": 112,
+  "titre": "🔪 Dix vrais couteaux, chacun son dessin · 🔪 Ten real knives, each with its own design · 🔪 Diez cuchillos de verdad, cada uno con su diseño",
   "texte": [
-    "🇫🇷 **Mains nues refaites** : de gros poings en garde, comme dans un jeu de tir moderne · **Animations de couteaux refaites** : toute la main bouge avec la lame (retournement, lancer-rattrapé, rotation du poignet, balayage…) · **Coups différents** : balayage, estoc ou coup de haut en bas selon la lame · **E ouvre et ferme** : on sort des boutiques avec la même touche qu'on entre · **Vrais bruits de pavés** sur la place.",
-    "🇬🇧 **Bare hands redone**: big fists in guard, like a modern shooter · **Knife animations redone**: the whole hand moves with the blade (flips, toss-and-catch, wrist spins, sweeps…) · **Different strikes**: sweep, stab or overhead chop depending on the blade · **E opens and closes**: leave shops with the same key you enter with · **Real cobblestone footsteps** on the square.",
-    "🇪🇸 **Manos desnudas rehechas**: grandes puños en guardia, como en un shooter moderno · **Animaciones de cuchillo rehechas**: toda la mano se mueve con la hoja (giros, lanzar y atrapar, giro de muñeca, barridos…) · **Golpes distintos**: barrido, estocada o tajo desde arriba según la hoja · **E abre y cierra**: sales de las tiendas con la misma tecla con la que entras · **Pasos de adoquín de verdad** en la plaza."
+    "🇫🇷 **Les couteaux sont refaits proprement : dix vrais couteaux** à la Forge de Brunhild (chasse, Bowie, survie, poignard de combat, tanto, papillon, kukri, kriss, karambit, dague de poing) · **Un dessin, une animation et une façon de frapper différents pour chacun** · **Mains nues** : un poing à gauche, un poing à droite, plus gros et mieux placés. · **Tes bras sont ceux de ton personnage** : sa peau, ses gants, les manches de sa tenue.",
+    "🇬🇧 **Knives rebuilt from scratch: ten real knives** at Brunhild's Forge (hunting, Bowie, survival, combat dagger, tanto, butterfly, kukri, kris, karambit, push dagger) · **A different design, animation and way of striking for each one** · **Bare hands**: one fist on the left, one on the right, bigger and better placed. · **Your arms are your character's**: their skin, gloves and outfit sleeves.",
+    "🇪🇸 **Cuchillos rehechos desde cero: diez cuchillos de verdad** en la Forja de Brunhild (caza, Bowie, supervivencia, daga de combate, tanto, mariposa, kukri, kris, karambit, daga de puño) · **Un diseño, una animación y una forma de golpear distintos para cada uno** · **Manos desnudas**: un puño a la izquierda, otro a la derecha, más grandes y mejor colocados. · **Tus brazos son los de tu personaje**: su piel, sus guantes y las mangas de su ropa."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

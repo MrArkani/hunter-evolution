@@ -815,54 +815,32 @@ const ARMES=[
 ];
 ["pistolet","revolver","mitraillette","pompe","assaut"].forEach((n,i)=>ARMES[i].son=n);
 /* ---------- Les mains nues et les couteaux ----------
-   50 couteaux : 10 lames × 5 matières, forgés par Brunhild. Pour en ajouter, ajouter une ligne à la fin de FORMES_COUTEAU
-   ou de MATIERES_COUTEAU (l'ordre ne change jamais : la partie enregistre la position du couteau).
-   lg : longueur de la lame · la : largeur · cb : courbure · garde : 0 aucune, 1 petite, 2 grande · cad : secondes entre deux coups
-   fd : dégâts relatifs · fp : prix relatif. dps : dégâts par seconde de la matière, zone : à partir d'où Brunhild la vend. */
-const FORMES_COUTEAU=[
-  {nom:"Couteau de chasse",lg:.22,la:.036,cb:0,garde:1,cad:.45,fd:1,fp:1},
-  {nom:"Dague",lg:.24,la:.03,cb:0,garde:2,cad:.38,fd:.9,fp:1.3},
-  {nom:"Poignard",lg:.27,la:.026,cb:0,garde:2,cad:.42,fd:1.05,fp:1.6},
-  {nom:"Couteau de survie",lg:.25,la:.042,cb:0,garde:1,cad:.5,fd:1.15,fp:1.8},
-  {nom:"Couteau papillon",lg:.16,la:.034,cb:.2,garde:0,cad:.28,fd:.65,fp:1.1},
-  {nom:"Kukri",lg:.31,la:.062,cb:.55,garde:0,cad:.6,fd:1.55,fp:2.2},
-  {nom:"Machette",lg:.42,la:.05,cb:.2,garde:0,cad:.68,fd:1.75,fp:2.4},
-  {nom:"Cimeterre court",lg:.36,la:.045,cb:.8,garde:1,cad:.55,fd:1.45,fp:2.8},
-  {nom:"Stylet",lg:.26,la:.018,cb:0,garde:2,cad:.3,fd:.8,fp:1.4},
-  {nom:"Lame en croissant",lg:.28,la:.055,cb:1.1,garde:0,cad:.5,fd:1.3,fp:3}
-];
-const MATIERES_COUTEAU=[
-  {nom:"en fer",lame:0x9a9fa6,manche:0x5a3a22,zone:1,dps:28,prix:200},
-  {nom:"en acier trempé",lame:0xc8d0d8,manche:0x3a2a1c,zone:2,dps:600,prix:6000},
-  {nom:"en argent",lame:0xe8eef4,manche:0x24324a,zone:4,dps:1100,prix:40000},
-  {nom:"d'obsidienne",lame:0x2a2438,manche:0x4a1c2c,zone:6,dps:2300,prix:220000,lueur:0x8a40ff},
-  {nom:"de lune",lame:0xffe9a8,manche:0x1c3a52,zone:8,dps:5000,prix:700000,lueur:0xffd060}
-];
-const ANIM_FORME={"Couteau de chasse":"jongle","Dague":"jongle","Poignard":"tourne","Couteau de survie":"balance","Couteau papillon":"papillon","Kukri":"tourne","Machette":"balance","Cimeterre court":"tourne","Stylet":"frisson","Lame en croissant":"flotte"};
-const COUTEAUX=MATIERES_COUTEAU.flatMap((m,t)=>FORMES_COUTEAU.map(f=>({nom:f.nom+" "+m.nom,forme:f,mat:m,tier:t,anim:ANIM_FORME[f.nom],pulse:!!m.lueur,deg:Math.max(1,Math.round(m.dps*f.cad*f.fd)),cad:f.cad,portee:+(1.9+f.lg*2.2).toFixed(2),prix:Math.round(m.prix*f.fp/10)*10,zone:m.zone})));
-/* ---- les lames de légende : inspirées des bêtes les plus terrifiantes. Elles s'ajoutent APRÈS les 50 premiers (ne jamais changer l'ordre).
-   profil : croc, griffe, feuille, corne, ondule, dents · orn : gemme, ailes, cornes, dos, double · anim : tourne, papillon, jongle, balance, flotte, frisson, dragon */
-const LEGENDES=[
-  {nom:"Croc de Wyrm",lame:0xefe6cf,manche:0x3a1a10,lueur:0xff5a1a,profil:"croc",lg:.34,la:.07,cb:.7,garde:1,orn:["gemme","dos"],anim:"dragon",cad:.42,deg:1400,prix:90000,zone:3},
-  {nom:"Griffe de Wyverne",lame:0x3a8a4a,manche:0x1c2a18,lueur:0x40ff60,profil:"griffe",lg:.3,la:.06,cb:1.3,garde:0,orn:["dos"],anim:"jongle",cad:.34,deg:1800,prix:130000,zone:3},
-  {nom:"Dent du Loup-garou",lame:0xd8d0c0,manche:0x2a1010,lueur:0xff2020,profil:"dents",lg:.32,la:.065,cb:.35,garde:1,orn:["gemme"],anim:"frisson",cad:.4,deg:2500,prix:190000,zone:4},
-  {nom:"Aiguillon de Scorpion",lame:0x2a1a3a,manche:0x120a1c,lueur:0xb040ff,profil:"croc",lg:.3,la:.05,cb:1.1,garde:1,orn:["gemme"],anim:"balance",cad:.32,deg:3200,prix:260000,zone:4},
-  {nom:"Faux de Mante",lame:0x88c040,manche:0x2a3a16,lueur:0xc0ff40,profil:"dents",lg:.4,la:.06,cb:.9,garde:0,orn:["dos"],anim:"flotte",cad:.46,deg:4200,prix:350000,zone:5},
-  {nom:"Serre de Griffon",lame:0xe8b040,manche:0x4a2a10,lueur:0xffc040,profil:"griffe",lg:.34,la:.07,cb:.95,garde:1,orn:["ailes"],anim:"tourne",cad:.4,deg:5200,prix:470000,zone:5},
-  {nom:"Croc de Vipère",lame:0x40e0a0,manche:0x0e2a20,lueur:0x20ff90,profil:"croc",lg:.28,la:.05,cb:.8,garde:0,orn:["gemme"],anim:"frisson",cad:.3,deg:6500,prix:600000,zone:5},
-  {nom:"Griffe du Dragon de givre",lame:0xbfe8ff,manche:0x1c2c4a,lueur:0x60d0ff,profil:"griffe",lg:.36,la:.075,cb:1,garde:1,orn:["dos","gemme"],anim:"dragon",cad:.44,deg:8000,prix:780000,zone:6},
-  {nom:"Corne de Licorne",lame:0xffffff,manche:0x6a3a7a,lueur:0xff90ff,profil:"corne",lg:.45,la:.05,cb:.15,garde:0,orn:["gemme"],anim:"tourne",cad:.45,deg:10000,prix:980000,zone:6},
-  {nom:"Épine d'Hydre",lame:0x1a5a4a,manche:0x0c2a22,lueur:0x30ffd0,profil:"ondule",lg:.38,la:.06,cb:.2,garde:1,orn:["double"],anim:"papillon",cad:.4,deg:12500,prix:1250000,zone:6},
-  {nom:"Lame de Phénix",lame:0xff7a20,manche:0x5a1408,lueur:0xffd030,profil:"ondule",lg:.4,la:.07,cb:.35,garde:1,orn:["ailes","gemme"],anim:"dragon",cad:.4,deg:15000,prix:1600000,zone:7},
-  {nom:"Croc de Kraken",lame:0x1a3a7a,manche:0x0c1a38,lueur:0x30a0ff,profil:"croc",lg:.36,la:.075,cb:1.2,garde:0,orn:["dos"],anim:"balance",cad:.46,deg:18000,prix:2000000,zone:7},
-  {nom:"Crocs de Cerbère",lame:0x2a2a2a,manche:0x1a0a0a,lueur:0xff4010,profil:"croc",lg:.34,la:.06,cb:.5,garde:2,orn:["double","cornes"],anim:"jongle",cad:.38,deg:22000,prix:2500000,zone:8},
-  {nom:"Faucille de Vampire",lame:0x701030,manche:0x1a0610,lueur:0xff2050,profil:"griffe",lg:.38,la:.08,cb:1.5,garde:0,orn:["ailes"],anim:"flotte",cad:.42,deg:26000,prix:3100000,zone:8},
-  {nom:"Lame du Dragon d'or",lame:0xffd860,manche:0x5a3a08,lueur:0xffb000,profil:"feuille",lg:.42,la:.08,cb:.3,garde:2,orn:["ailes","cornes","gemme"],anim:"dragon",cad:.42,deg:32000,prix:3900000,zone:8},
-  {nom:"Mâchoire de Léviathan",lame:0x3a5a8a,manche:0x0c1a2c,lueur:0x40c0ff,profil:"dents",lg:.46,la:.09,cb:.6,garde:1,orn:["dos","gemme"],anim:"balance",cad:.5,deg:40000,prix:5000000,zone:9},
-  {nom:"Souffle du Dragon ancien",lame:0x1a0a0a,manche:0x3a0a06,lueur:0xff3000,profil:"ondule",lg:.46,la:.085,cb:.5,garde:2,orn:["ailes","cornes","gemme","dos"],anim:"dragon",cad:.44,deg:50000,prix:6500000,zone:9},
-  {nom:"Dernier Croc du Néant",lame:0x0a0a14,manche:0x14041c,lueur:0xa020ff,profil:"croc",lg:.5,la:.09,cb:.8,garde:2,orn:["cornes","gemme","double"],anim:"tourne",cad:.4,deg:65000,prix:8000000,zone:10}
-].map(x=>({nom:x.nom,spec:x,mat:{lame:x.lame,manche:x.manche,lueur:x.lueur},forme:x,tier:9,anim:x.anim,pulse:true,deg:x.deg,cad:x.cad,portee:+(1.9+x.lg*2.2).toFixed(2),prix:x.prix,zone:x.zone,legende:true}));
-COUTEAUX.push(...LEGENDES);
+   Dix couteaux, forgés par Brunhild : chacun a son dessin (fabriqué dans FAB_COUTEAU), sa façon de frapper (coup) et son petit
+   numéro de main (anim). L'ordre ne change jamais : la partie enregistre la position du couteau.
+   poly : contour de la lame [position, hauteur] · coup : taille, estoc ou hache · cad : secondes entre deux coups */
+const ondule=(L,l0,amp,n)=>{const h=[],b=[];for(let i=0;i<=24;i++){const u=i/24,w=l0*(1-u*.9),c=Math.sin(u*Math.PI*n)*amp*(.4+u);h.push([u*L,c+w]);b.push([u*L,c-w])}return[...h,...b.reverse()]};
+const COUTEAUX=[
+  {id:"chasse",nom:"Couteau de chasse",zone:1,deg:14,cad:.45,prix:200,coup:"taille",anim:"lancer",lame:0xb4bac2,manche:0x6a4426,garde:0xc8a040,
+    poly:[[0,.02],[.14,.02],[.19,.012],[.235,-.006],[.2,-.014],[.12,-.022],[0,-.022]],lg:.235},
+  {id:"bowie",nom:"Bowie",zone:1,deg:32,cad:.55,prix:800,coup:"taille",anim:"inspecter",lame:0xd0d6dc,manche:0x2e1a10,garde:0xc8a040,
+    poly:[[0,.032],[.2,.032],[.245,.022],[.29,.004],[.305,-.006],[.255,-.02],[.17,-.032],[0,-.032]],lg:.305},
+  {id:"survie",nom:"Couteau de survie",zone:2,deg:60,cad:.5,prix:2500,coup:"estoc",anim:"inverse",lame:0x2a2d33,manche:0x1a1c20,garde:0x555a62,
+    poly:[[0,.026],[.2,.026],[.27,.002],[.2,-.02],[.1,-.026],[0,-.026]],lg:.27},
+  {id:"poignard",nom:"Poignard de combat",zone:3,deg:110,cad:.38,prix:7000,coup:"estoc",anim:"tourner",lame:0xe4e8ee,manche:0x3a2214,garde:0x9aa0a8,
+    poly:[[0,.016],[.08,.019],[.22,.014],[.3,0],[.22,-.014],[.08,-.019],[0,-.016]],lg:.3},
+  {id:"tanto",nom:"Tanto",zone:4,deg:200,cad:.32,prix:18000,coup:"taille",anim:"degainer",lame:0x7e8792,manche:0x14141a,garde:0xc9b060,
+    poly:[[0,.022],[.23,.022],[.3,.0],[.23,-.02],[0,-.02]],lg:.3},
+  {id:"papillon",nom:"Couteau papillon",zone:5,deg:380,cad:.28,prix:45000,coup:"taille",anim:"papillon",lame:0xdde1e6,manche:0x2a6adc,garde:0xc02020,
+    poly:[[0,.014],[.1,.016],[.17,.008],[.19,-.004],[.12,-.016],[0,-.016]],lg:.19},
+  {id:"kukri",nom:"Kukri",zone:6,deg:700,cad:.62,prix:110000,coup:"hache",anim:"abattre",lame:0xc2c8ce,manche:0x5a3a24,garde:0x8a6a30,
+    poly:[[0,.016],[.1,.02],[.2,.032],[.27,.034],[.33,.002],[.26,-.02],[.18,-.03],[.1,-.026],[.05,-.012],[0,-.016]],lg:.33},
+  {id:"kriss",nom:"Kriss rituel",zone:7,deg:1300,cad:.4,prix:260000,coup:"estoc",anim:"rituel",lame:0x2e3340,manche:0xd4a030,garde:0xd4a030,lueur:0xffb040,
+    poly:ondule(.34,.02,.011,3.5),lg:.34},
+  {id:"karambit",nom:"Karambit",zone:8,deg:2400,cad:.26,prix:600000,coup:"taille",anim:"anneau",lame:0x181a1f,manche:0x15161a,garde:0x303540,lueur:0xff2030,
+    poly:[[0,.012],[.07,.022],[.15,.016],[.215,-.016],[.235,-.075],[.205,-.034],[.14,-.004],[.07,.0],[0,-.01]],lg:.24},
+  {id:"poing",nom:"Dague de poing",zone:9,deg:4500,cad:.3,prix:1400000,coup:"estoc",anim:"jabs",lame:0xf0d070,manche:0x2a1a10,garde:0x6a4a20,lueur:0xffa030,
+    poly:[[0,.024],[.14,.014],[.21,0],[.14,-.014],[0,-.024]],lg:.21}
+].map(c=>({...c,portee:+(1.9+c.lg*2.2).toFixed(2),couleur:c.lueur||c.lame}));
 const MAINS_NUES={nom:"Mains nues",deg:8,cad:.5,portee:2.2};
 /* ce que le chasseur tient : 0 son arme, 1 ses mains, 2 son couteau */
 const modeMain=()=>s.main===2&&!COUTEAUX[s.couteau]?1:s.main||0;
@@ -1061,6 +1039,7 @@ for(const cle of [CLE,CLE+".precedente"]){
   derniereSauvegarde=texte;
   // Avant le créateur, le premier chasseur était implicite.
   s=Object.assign(s,{perso:0,look:null},d);
+  s.couteaux=(Array.isArray(s.couteaux)?s.couteaux:[]).filter(i=>COUTEAUX[i]);if(!COUTEAUX[s.couteau])s.couteau=-1;
   /* sauvegarde de l'ancienne version (10 niveaux) : le Loup alpha vaincu ouvre la zone 2 */
   if(d.chapitre===undefined){s.chapitre=d.boss?1:0;s.ici=s.chapitre}
   break;
@@ -2036,7 +2015,19 @@ function fabriquerArme(i){
 }
 
 /* ---------- Les mains gantées ---------- */
-const gant=mat(0x2c2620,txTissu,.6),manche=mat(0x54402a,txTissu),couture=mat(0x6e5436,txTissu);
+const gant=mat(0x2c2620,txTissu,.6).clone(),manche=mat(0x54402a,txTissu).clone(),couture=mat(0x6e5436,txTissu).clone();
+/* les mains et les bras vus à la première personne sont ceux du personnage choisi : sa peau, ses gants, les manches de sa tenue */
+let brasPerso=-1,brasLook=null;
+function habillerBras(){
+  const n=monChasseur();if(n===brasPerso&&s.look===brasLook)return;brasPerso=n;brasLook=s.look;
+  const d=n===MOI?definirPerso(s.look):CHASSEURS[n]||CHASSEURS[0];
+  const peau=d.peau??0xe3ad86,court=!!d.manchesCourtes,g=d.gant,couvert=g&&![0,5,9].includes(g.s);
+  const chemise=d.tenue?d.tenue.c:d.habit,poignet=d.tenue?d.tenue.c2:d.habitO;
+  const peinte=(m,c,tissu)=>{m.color.copy(lin(c));m.map=tissu?txTissu:null;m.needsUpdate=true};
+  peinte(gant,couvert?g.c:peau,!!couvert);
+  peinte(manche,court?peau:chemise??0x54402a,!court);
+  peinte(couture,court?(couvert?g.c2:peau):poignet??chemise??0x6e5436,!court||!!couvert);
+}
 function boudin(parent,m,a,b,r){const v=new THREE.Vector3().subVectors(b,a),o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,v.length(),10),m);o.position.copy(a).addScaledVector(v,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.clone().normalize());parent.add(o);
   for(const p of[a,b]){const s=new THREE.Mesh(gBoule,m);s.scale.setScalar(r);s.position.copy(p);parent.add(s)}return o}
 /* cote = -1 : main droite (à l'écran), +1 : main gauche */
@@ -2055,12 +2046,12 @@ function fabriquerPoing(cote){
   boudin(h,gant,P(-.034,-.02,.075),P(-.034,.03,.082),.015);
   boudin(h,gant,P(0,0,-.04),P(.002,-.004,-.11),.036);
   boudin(h,couture,P(.002,-.004,-.11),P(.003,-.008,-.14),.045);
-  boudin(h,manche,P(.003,-.008,-.14),P(.01,-.06,-.5),.046);
+  boudin(h,manche,P(.003,-.008,-.14),P(.008,-.03,-.3),.05);
   compacter(h,"poing"+cote);h.traverse(o=>{o.castShadow=o.receiveShadow=false});
   h.userData.cote=cote;h.scale.x=cote;
   return h;
 }
-function fabriquerMain(cote,soutien){
+function fabriquerMain(cote,soutien,court){
   const h=new THREE.Group(),pm=new THREE.Mesh(gBoule,gant);pm.scale.set(.028,soutien?.035:.055,.055);pm.position.set(cote*.05,soutien?-.015:0,-.005);h.add(pm);
   for(let i=0;i<4;i++){
     if(soutien){const z=-.045+i*.03;boudin(h,gant,P(cote*.045,-.035,z),P(0,-.052,z),.015);boudin(h,gant,P(0,-.052,z),P(-cote*.052,-.012,z),.014)}
@@ -2068,8 +2059,8 @@ function fabriquerMain(cote,soutien){
   }
   boudin(h,gant,P(cote*.045,soutien?.0:.035,-.02),P(cote*.012,soutien?.035:.058,.045),.017);
   boudin(h,gant,P(cote*.052,-.02,-.02),P(cote*.1,-.1,-.11),.042);boudin(h,couture,P(cote*.1,-.1,-.11),P(cote*.115,-.125,-.135),.054);
-  boudin(h,manche,P(cote*.115,-.125,-.135),P(cote*.29,-.44,-.46),.058);
-  compacter(h,"main"+cote+soutien);h.traverse(o=>{o.castShadow=o.receiveShadow=false});return h;
+  boudin(h,manche,P(cote*.115,-.125,-.135),court?P(cote*.17,-.23,-.25):P(cote*.29,-.44,-.46),.058);
+  compacter(h,"main"+cote+soutien+(court?"c":""));h.traverse(o=>{o.castShadow=o.receiveShadow=false});return h;
 }
 
 /* les accessoires se posent sur le modèle : on mesure le dessus et le dessous de l'arme pour les coller dessus */
@@ -2161,7 +2152,7 @@ canon.add(mainDroite,...mainGauches);mainDroite.position.set(0,-.12,-.115);
 let armeAffichee=-1,modeleArme=null;
 /* affiche l'arme équipée et anime ses pièces (culasse, pompe, barillet) */
 function animerArme(){
-  const mm=modeMain();canon.visible=!mm;if(mm){animerCorpsACorps(mm);return}corps.visible=false;
+  habillerBras();const mm=modeMain();canon.visible=!mm;if(mm){animerCorpsACorps(mm);return}corps.visible=false;
   const enMain=armeEnMain();
   if(armeAffichee!==enMain){
     if(modeleArme)canon.remove(modeleArme.g);
@@ -2260,90 +2251,137 @@ function animerRechargement(t,m,main){
 arsenal.add(canon,eclair,eclairLum);canon.rotation.y=Math.PI;
 /* mains nues et couteaux : même repère que l'arme (le devant est +z) */
 const corps=new THREE.Group();corps.rotation.y=Math.PI;corps.visible=false;arsenal.add(corps);
-const outilC=new THREE.Group(),gesteC=new THREE.Group(),porteC=new THREE.Group(),mainC=fabriquerMain(-1,false),poingD=fabriquerPoing(1),poingG=fabriquerPoing(-1);
+const outilC=new THREE.Group(),gesteC=new THREE.Group(),porteC=new THREE.Group(),mainC=fabriquerMain(-1,false,true),poingD=fabriquerPoing(1),poingG=fabriquerPoing(-1);
 outilC.add(porteC,mainC);mainC.position.set(.03,-.04,-.01);gesteC.add(outilC);corps.add(gesteC,poingD,poingG);
-const modelesCouteau=[];let couteauAffiche=-2;
-/* le contour d'une lame de légende : liste de points [position le long de la lame, hauteur] */
-function lamePoints(L,w,p){
-  const N=26,h=[],b=[];
-  for(let i=0;i<=N;i++){
-    const u=i/N;let k;
-    switch(p.profil){
-      case"croc":k=Math.pow(1-u,.85);break;
-      case"griffe":k=Math.pow(1-u,1.15)*(1+.25*(1-u));break;
-      case"feuille":k=Math.sin(Math.PI*Math.pow(u,.65))*.95+.12*(1-u);break;
-      case"corne":k=Math.pow(1-u,.9)*.75;break;
-      case"ondule":k=(1-u*.85)*(1+.2*Math.sin(u*Math.PI*7));break;
-      default:k=1-u*.72}
-    const dent=p.profil==="dents"&&i%2?1.45:1,cy=p.cb*L*.3*u*u;
-    h.push([u*L,cy+w/2*k*dent]);b.push([u*L,cy-w/2*k*(p.profil==="dents"?.85:1)]);
+/* ---------- le dessin de chacun des dix couteaux (la lame part vers +z, son épaisseur est sur x, sa hauteur sur y) ---------- */
+function lameExtrudee(g,pts,m,ep=.012,dz=.07,dx=0){
+  const sh=new THREE.Shape();pts.forEach((q,i)=>i?sh.lineTo(q[0],q[1]):sh.moveTo(q[0],q[1]));
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:ep,bevelEnabled:true,bevelThickness:.0022,bevelSize:.0018,bevelSegments:1});
+  geo.rotateY(-Math.PI/2);geo.translate(ep/2+dx,0,dz);const o=new THREE.Mesh(geo,m);g.add(o);return o;
+}
+const acierC=(c,r=.22)=>metal(c,r,.92);
+function manchetteC(g,c,{long=.13,l=.036,h=.044,z=0,col=c.manche}={}){return cube(g,mat(col),l,h,long,0,0,z,0)}
+const FAB_COUTEAU={
+  chasse(c,g,lame){
+    lameExtrudee(g,c.poly,lame);
+    manchetteC(g,c);cube(g,metal(c.garde,.3,.85),.04,.05,.014,0,0,.07,0);cube(g,metal(c.garde,.3,.85),.04,.05,.018,0,0,-.072,0);
+    for(const z of[-.035,0,.035])cube(g,metal(c.garde,.3,.9),.039,.012,.012,0,0,z,0);
+  },
+  bowie(c,g,lame){
+    lameExtrudee(g,c.poly,lame,.016);
+    cube(g,mat(0x2a2e34),.018,.006,.14,0,.004,.15,0);
+    manchetteC(g,c,{long:.15,h:.05});
+    cube(g,metal(c.garde,.28,.88),.034,.1,.018,0,0,.078,0);cube(g,metal(c.garde,.28,.88),.044,.06,.02,0,0,-.085,0);
+    for(const z of[-.04,.0,.04])cube(g,metal(c.garde,.3,.9),.045,.016,.01,0,0,z,0);
+  },
+  survie(c,g,lame){
+    lameExtrudee(g,c.poly,lame,.018);
+    const dent=metal(0x3a3e46,.3,.8);for(let i=0;i<7;i++){const o=cube(g,dent,.016,.016,.02,0,.03,.11+i*.021,0);o.rotation.x=.7}
+    cube(g,metal(0xaab0b8,.3,.8),.012,.003,.15,0,-.027,.17,0);
+    manchetteC(g,c,{long:.15,l:.042,h:.052});
+    for(let i=0;i<6;i++)cube(g,mat(0x0c0d10),.046,.056,.008,0,0,-.065+i*.025,0);
+    cube(g,metal(c.garde,.3,.8),.044,.07,.014,0,0,.078,0);const cap=cube(g,metal(0x6a7078,.3,.85),.048,.058,.022,0,0,-.088,0);
+    cube(g,mat(0x000000),.05,.018,.012,0,0,-.09,0);
+  },
+  poignard(c,g,lame){
+    lameExtrudee(g,c.poly,lame,.012);
+    cube(g,mat(0x8a9098),.014,.006,.22,0,0,.17,0);
+    manchetteC(g,c);for(let i=0;i<7;i++)cube(g,mat(i%2?0x2a1608:0x4a2c18),.038,.046,.012,0,0,-.055+i*.018,0);
+    cube(g,metal(c.garde,.25,.9),.04,.13,.016,0,0,.07,0);cube(g,metal(c.garde,.25,.9),.03,.03,.03,0,0,-.08,0);
+    for(const s_ of[-1,1])cube(g,metal(c.garde,.25,.9),.03,.024,.02,0,s_*.07,.07,0);
+  },
+  tanto(c,g,lame){
+    lameExtrudee(g,c.poly,lame,.013);
+    lameExtrudee(g,[[0,-.012],[.23,-.012],[.3,0],[.23,-.02],[0,-.02]],acierC(0xdfe6ee,.12),.0136,.07);
+    cube(g,mat(0xa8b0ba),.014,.002,.2,0,.008,.18,0);
+    manchetteC(g,c,{long:.14});
+    for(let i=0;i<6;i++){const o=cube(g,mat(0xe4dccb),.039,.016,.016,0,0,-.06+i*.024,0);o.rotation.x=.78}
+    const tsuba=new THREE.Mesh(new THREE.CylinderGeometry(.044,.044,.008,18),metal(c.garde,.3,.8));tsuba.rotation.x=Math.PI/2;tsuba.rotation.z=Math.PI/2;tsuba.position.set(0,0,.072);g.add(tsuba);
+    cube(g,metal(c.garde,.3,.8),.04,.05,.016,0,0,-.075,0);
+  },
+  papillon(c,g,lame){
+    lameExtrudee(g,c.poly,lame,.01,.06);
+    const m1=mat(c.manche),m2=mat(c.garde),pivots=[];
+    for(const[s_,m]of[[-1,m1],[1,m2]]){const p=new THREE.Group();p.position.set(s_*.011,0,.06);cube(p,m,.011,.034,.14,0,0,-.07,0);cube(p,metal(0xaab0b8,.3,.85),.012,.036,.012,0,0,-.138,0);g.add(p);pivots.push(p)}
+    cube(g,metal(0xaab0b8,.3,.85),.034,.01,.012,0,0,.06,0);
+    g.userData.pivots=pivots;
+  },
+  kukri(c,g,lame){
+    lameExtrudee(g,c.poly,lame,.016);
+    cube(g,mat(0x555a62),.01,.004,.19,0,.02,.19,0);
+    manchetteC(g,c,{long:.15,l:.04,h:.05});
+    cube(g,metal(c.garde,.35,.8),.042,.066,.026,0,0,.07,0);cube(g,metal(c.garde,.35,.8),.046,.06,.02,0,-.0,-.09,0);
+    for(let i=0;i<4;i++)cube(g,mat(0x3a2414),.042,.012,.14,0,-.02+i*.013,-.0,0);
+  },
+  kriss(c,g,lame){
+    lameExtrudee(g,c.poly,lame,.013);
+    const veine=new THREE.MeshStandardMaterial({color:c.lueur,emissive:c.lueur,emissiveIntensity:.8,roughness:.4});g.userData.lueurM=veine;
+    cube(g,veine,.016,.004,.24,0,0,.2,0);
+    const or=metal(c.garde,.25,.9);
+    manchetteC(g,c,{long:.12,col:c.manche});cube(g,or,.04,.05,.12,0,0,0,0);
+    for(const z of[-.04,-.01,.02])cube(g,mat(0x2a1608),.044,.036,.01,0,0,z,0);
+    cube(g,or,.04,.1,.016,0,.01,.07,0);const kr=cube(g,or,.04,.04,.04,0,-.008,.08,0);kr.rotation.x=.8;
+    const pom=cube(g,or,.036,.07,.03,0,.02,-.085,0);pom.rotation.x=-.45;const bec=cube(g,or,.03,.04,.05,0,.05,-.11,0);bec.rotation.x=-.9;
+  },
+  karambit(c,g,lame){
+    lameExtrudee(g,c.poly,lame,.012);
+    const fil=new THREE.MeshStandardMaterial({color:c.lueur,emissive:c.lueur,emissiveIntensity:1,roughness:.4});g.userData.lueurM=fil;
+    lameExtrudee(g,[[.14,-.004],[.205,-.034],[.235,-.075],[.228,-.07],[.2,-.03],[.14,-.002]],fil,.0132,.07);
+    manchetteC(g,c,{long:.11,l:.036,h:.048,z:-.0});
+    for(let i=0;i<5;i++)cube(g,mat(0x2a2d34),.04,.052,.008,0,0,-.04+i*.02,0);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.03,.0055,8,18),metal(0x3a3f48,.3,.8));ring.rotation.y=Math.PI/2;ring.position.set(0,-.01,-.1);g.add(ring);
+    cube(g,metal(c.garde,.3,.8),.04,.03,.016,0,.0,.07,0);
+  },
+  poing(c,g,lame){
+    lameExtrudee(g,c.poly,lame,.016,.07);
+    const veine=new THREE.MeshStandardMaterial({color:c.lueur,emissive:c.lueur,emissiveIntensity:1,roughness:.4});g.userData.lueurM=veine;
+    cube(g,veine,.018,.004,.14,0,0,.15,0);
+    manchetteC(g,c,{long:.07,l:.04,h:.1,z:.0,col:c.manche});
+    cube(g,metal(c.garde,.3,.85),.044,.16,.02,0,0,.062,0);cube(g,metal(c.garde,.3,.85),.044,.03,.04,0,.07,-.0,0);cube(g,metal(c.garde,.3,.85),.044,.03,.04,0,-.07,-.0,0);
+    for(const s_ of[-1,1])cube(g,metal(0xd8b050,.3,.85),.046,.02,.022,0,s_*.08,.062,0);
   }
-  return{h,b};
-}
-function fabriquerLegende(c){
-  const f=c.spec,g=new THREE.Group(),L=f.lg*1.5,w=f.la*1.5,{h,b}=lamePoints(L,w,f);
-  const lameM=metal(f.lame,.25,.9).clone();lameM.emissive.setHex(f.lueur);lameM.emissiveIntensity=.45;g.userData.lameM=lameM;
-  const gl=new THREE.MeshStandardMaterial({color:f.lueur,emissive:f.lueur,emissiveIntensity:1.2,roughness:.4});g.userData.lueurM=gl;
-  const lame=(dx,ec,rz)=>{
-    const sh=new THREE.Shape();sh.moveTo(h[0][0],h[0][1]);for(const q of h)sh.lineTo(q[0],q[1]*ec);for(let i=b.length-1;i>=0;i--)sh.lineTo(b[i][0],b[i][1]*ec);
-    const geo=new THREE.ExtrudeGeometry(sh,{depth:.013,bevelEnabled:false});geo.rotateY(-Math.PI/2);geo.translate(.0065+dx,0,.07);
-    const m=new THREE.Mesh(geo,lameM);m.rotation.z=rz;g.add(m);
-  };
-  const dbl=f.orn.includes("double");
-  if(dbl){lame(.018,.9,.05);lame(-.018,.9,-.05)}else lame(0,1,0);
-  // la veine lumineuse au milieu de la lame
-  if(!dbl)cube(g,gl,.016,.0045,L*.72,0,(h[8][1]+b[8][1])/2,.07+L*.38,0);
-  cube(g,mat(f.manche),.036,.044,.13,0,0,0,0);cube(g,metal(0x6a6f78,.3,.8),.04,.048,.016,0,0,-.075,0);
-  if(f.garde)cube(g,metal(0x8a8f98,.28,.85),f.garde===2?.11:.06,.034,.016,0,0,.068,0);
-  const dore=metal(f.lueur,.3,.8);
-  if(f.orn.includes("gemme")){const o=cube(g,gl,.03,.03,.03,0,.0,.06,0);o.rotation.set(.8,.8,0)}
-  if(f.orn.includes("ailes"))for(const s_ of[-1,1])for(let j=0;j<3;j++){const o=cube(g,dore,.012,.012+j*.004,.07-j*.015,s_*(.04+j*.035),.03+j*.012,.058-j*.003,0);o.rotation.z=s_*(-.5-j*.2)}
-  if(f.orn.includes("cornes"))for(const s_ of[-1,1]){const o=cube(g,dore,.014,.014,.1,s_*.03,.03,-.115,0);o.rotation.set(-.5,s_*.35,0);const q=cube(g,gl,.01,.01,.04,s_*.058,.05,-.16,0);q.rotation.set(-.7,s_*.4,0)}
-  if(f.orn.includes("dos"))for(let i=2;i<h.length-3;i+=3){const u=h[i][0],hh=h[i][1];const o=cube(g,dore,.012,.02+.012*(1-i/h.length),.014,0,hh+.006,.07+u,0);o.rotation.x=.5}
-  g.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=false});
-  return g;
-}
+};
+const modelesCouteau=[];let couteauAffiche=-2;
 function fabriquerCouteau(c){
-  if(c.spec)return fabriquerLegende(c);
-  const f=c.forme,m=c.mat,g=new THREE.Group(),L=f.lg*1.5,w=f.la*1.5,cb=f.cb;
-  const lameM=metal(m.lame,.22,.92).clone();if(m.lueur){lameM.emissive.setHex(m.lueur);lameM.emissiveIntensity=.5}
-  const sh=new THREE.Shape();
-  sh.moveTo(0,w/2);sh.lineTo(L*.7,w/2-w*cb*.15);sh.quadraticCurveTo(L*.95,w/2-w*cb*.35,L,-w*.25-w*cb*.3);sh.quadraticCurveTo(L*.6,-w/2-w*cb*.25,0,-w/2);sh.lineTo(0,w/2);
-  const geo=new THREE.ExtrudeGeometry(sh,{depth:.012,bevelEnabled:false});geo.rotateY(-Math.PI/2);geo.translate(.006,0,.07);
-  g.add(new THREE.Mesh(geo,lameM));
-  const bois=mat(m.manche);
-  cube(g,bois,.036,.044,.13,0,0,-.0,0);cube(g,metal(0x6a6f78,.3,.8),.04,.048,.016,0,0,-.075,0);
-  if(f.garde)cube(g,metal(0x8a8f98,.28,.85),f.garde===2?.11:.06,.034,.016,0,0,.068,0);
+  const g=new THREE.Group(),lame=acierC(c.lame,.2).clone();
+  if(c.lueur){lame.emissive.setHex(c.lueur);lame.emissiveIntensity=.35}
+  g.userData.lameM=lame;FAB_COUTEAU[c.id](c,g,lame);
+  g.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=false});
   return g;
 }
 let derniereC=0,derMarche=0,mouvC=0;
 const lis=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 const fen=(ph,a,b)=>lis((ph-a)/(b-a));
 const bosse=(ph,a,b)=>Math.sin(Math.PI*Math.min(1,Math.max(0,(ph-a)/(b-a))));
-/* comment chaque lame frappe : taille (balayage), estoc (coup d'estoc), hache (coup de haut en bas) */
-const typeCoup=c=>c.spec?({corne:"estoc",croc:"estoc",dents:"hache",feuille:"hache"}[c.spec.profil]||"taille"):({"Dague":"estoc","Poignard":"estoc","Stylet":"estoc","Couteau papillon":"estoc","Kukri":"hache","Machette":"hache"}[c.forme.nom]||"taille");
-/* le petit spectacle de chaque couteau quand on ne frappe pas : toute la main bouge avec la lame */
-function geste(c,t,G){
-  const an=c.anim,vit=1+((COUTEAUX.indexOf(c)*37)%5)*.05,sens=COUTEAUX.indexOf(c)%2?-1:1;
-  const T={papillon:4.2,jongle:4.6,tourne:3.8,balance:3.2,flotte:7,frisson:3.4,dragon:5.6}[an]||4,ph=(t*vit/T)%1;
-  const D=2*Math.PI;
-  if(an==="papillon"){
-    G.py+=.05*bosse(ph,.12,.34)+.03*bosse(ph,.4,.58);G.pz+=.05*bosse(ph,.12,.34);
-    G.rx-=D*fen(ph,.12,.34)*sens;G.rz+=D*fen(ph,.4,.58)*sens;G.ry+=.25*Math.sin(t*2);
-  }else if(an==="jongle"){
-    G.py+=-.05*bosse(ph,.1,.2)+.12*bosse(ph,.2,.52)-.035*bosse(ph,.52,.6);G.pz+=.05*bosse(ph,.2,.52);
-    G.rx-=D*fen(ph,.2,.52)*sens;G.rz+=.2*bosse(ph,.2,.52)*sens;
-  }else if(an==="tourne"){
-    G.rz+=D*fen(ph,.08,.38)*sens-D*fen(ph,.5,.8)*sens;G.ry+=.35*bosse(ph,.08,.38)-.35*bosse(ph,.5,.8);G.py+=.03*bosse(ph,.08,.38)+.03*bosse(ph,.5,.8);G.pz+=.05*bosse(ph,.08,.8);
-  }else if(an==="balance"){
-    const a=ph*D;G.rz+=Math.sin(a)*.38;G.ry+=Math.sin(a+.8)*.22;G.px+=Math.sin(a)*.035;G.py+=Math.sin(a*2)*.01;
-  }else if(an==="flotte"){
-    G.ry+=.95*bosse(ph,.12,.88)*sens;G.py+=.04*bosse(ph,.1,.9);G.pz+=.07*bosse(ph,.12,.88);G.rz+=.18*Math.sin(ph*D*2);G.rx-=.25*bosse(ph,.12,.88);
-  }else if(an==="frisson"){
-    const e=bosse(ph,.5,.9);G.rx+=Math.sin(t*47)*.045*e-.35*bosse(ph,.45,.95);G.rz+=Math.sin(t*39+1)*.05*e;G.px+=Math.sin(t*61)*.008*e;G.pz+=.06*bosse(ph,.45,.95);G.py+=.04*bosse(ph,.45,.95);
-  }else if(an==="dragon"){
-    G.ry+=(.8-1.6*fen(ph,.08,.46))*bosse(ph,.06,.5)*sens+(-.8+1.6*fen(ph,.54,.92))*bosse(ph,.52,.94)*sens;
-    G.pz+=.09*bosse(ph,.06,.5)+.09*bosse(ph,.52,.94);G.rz+=.55*Math.sin(ph*D*2)*bosse(ph,.06,.94);G.py+=.04*bosse(ph,.06,.94);G.rx-=.3*bosse(ph,.06,.94);
+/* le petit numéro de chaque couteau quand on ne frappe pas : toute la main bouge avec la lame, qui pivote autour de la main */
+function geste(c,t,G,K,mod){
+  /* G : le mouvement de la main (petit, le bras ne tourne jamais sur lui-même) · K : ce que fait la lame dans la main (tours, retournements) */
+  const D=2*Math.PI,T={lancer:4.4,inspecter:6.5,inverse:5,tourner:3.8,degainer:5.2,papillon:5.6,abattre:5.4,rituel:7,anneau:5,jabs:3.6}[c.anim]||4,ph=(t/T)%1;
+  switch(c.anim){
+    case"lancer": // il est lancé en l'air et rattrapé
+      G.py+=-.05*bosse(ph,.1,.2)+.12*bosse(ph,.2,.52)-.04*bosse(ph,.52,.6);G.pz+=.05*bosse(ph,.2,.52);G.rx-=.25*bosse(ph,.2,.52);K.rx-=D*fen(ph,.2,.52);break;
+    case"inspecter": // on le tourne devant les yeux pour montrer le plat de la lame
+      G.py+=.04*bosse(ph,.1,.9);G.pz+=.08*bosse(ph,.12,.88);G.ry+=.35*bosse(ph,.12,.88);G.rx-=.2*bosse(ph,.12,.88);K.rz+=1.2*bosse(ph,.12,.88);K.ry+=.3*Math.sin(ph*D*2);break;
+    case"inverse": { // prise inversée : il se retourne dans la main, trois petits coups, puis revient
+      const v=fen(ph,.12,.34)-fen(ph,.72,.92);K.rx-=Math.PI*v;G.py+=.03*v;G.pz+=.05*(bosse(ph,.42,.48)+bosse(ph,.52,.58)+bosse(ph,.62,.68));break}
+    case"tourner": // la lame tourne autour de son axe, dans un sens puis dans l'autre
+      K.rz+=D*fen(ph,.08,.38)-D*fen(ph,.5,.8);G.py+=.03*(bosse(ph,.08,.38)+bosse(ph,.5,.8));G.pz+=.05*bosse(ph,.08,.8);break;
+    case"degainer": { // il attend en bas, puis un coup sec façon dégainé
+      const v=fen(ph,.42,.5)-fen(ph,.6,.95);G.rz+=-.8*v;G.ry+=.4*v;G.rx+=.4*v;G.pz+=.12*v;K.rz+=-.5*v;G.py+=-.03*(1-v)*bosse(ph,0,1);break}
+    case"papillon": // flip complet de la lame
+      G.py+=.05*bosse(ph,.3,.52);G.pz+=.05*bosse(ph,.3,.52);K.rx-=D*fen(ph,.3,.52);K.rz+=D*fen(ph,.62,.8);break;
+    case"abattre": { // il le lève, puis l'abat d'un coup
+      const v=fen(ph,.1,.42)-fen(ph,.45,.53);G.rx-=.7*v;G.py+=.1*v;G.pz+=.09*fen(ph,.45,.53)*(1-fen(ph,.6,.9));G.px+=.02*v;K.rx-=.3*v;break}
+    case"rituel": // il flotte, tourne lentement sur lui-même
+      G.py+=.05*bosse(ph,.08,.92);G.pz+=.06*bosse(ph,.1,.9);G.rx-=.2*bosse(ph,.1,.9);G.ry+=.4*Math.sin(ph*D);K.rz+=D*fen(ph,.15,.85);K.ry+=.25*Math.sin(ph*D*3);break;
+    case"anneau": // il tourne autour du doigt, comme un vrai karambit
+      K.rx-=D*2*fen(ph,.12,.42);G.pz+=.05*bosse(ph,.12,.42);G.py+=.03*bosse(ph,.12,.42);G.rz+=.3*bosse(ph,.55,.75);break;
+    case"jabs": // deux directs, avec un éclat
+      G.pz+=.14*(bosse(ph,.2,.3)+bosse(ph,.36,.46));G.rx+=.2*(bosse(ph,.2,.3)+bosse(ph,.36,.46));G.py+=.02*bosse(ph,.2,.46);break;
+  }
+  if(mod&&mod.userData.pivots){
+    const[a,b]=mod.userData.pivots,o=1-fen(ph,.02,.1)+fen(ph,.9,.98);
+    a.rotation.x=Math.PI*o+.08*Math.sin(t*7)*(1-o);b.rotation.x=Math.PI*Math.max(0,o-.08*o)+.08*Math.sin(t*7+1)*(1-o);
   }
 }
 function animerCorpsACorps(mm){
@@ -2353,35 +2391,34 @@ function animerCorpsACorps(mm){
   const bouge=Math.abs((J.marche||0)-derMarche)>.001;derMarche=J.marche||0;mouvC+=((bouge?1:0)-mouvC)*Math.min(1,dt*6);const marche=Math.sin((J.marche||0)*1.0)*mouvC;
   const alt=(J.poing||0)===1?1:-1;
   if(mm===2){
+    corps.position.x=0;
     const c=COUTEAUX[s.couteau];
     if(couteauAffiche!==s.couteau){couteauAffiche=s.couteau;porteC.clear();porteC.add(modelesCouteau[s.couteau]||(modelesCouteau[s.couteau]=fabriquerCouteau(c)))}
     outilC.visible=true;poingD.visible=poingG.visible=false;
-    // la pose de la main et le coup
-    const ty=typeCoup(c);let px=-.05,py=vent+marche*.01,pz=.08,rx=-.55,ry=.2,rz=.45;
-    if(b>0){
+    const ty=c.coup;let px=-.05,py=vent+marche*.01,pz=.08,rx=-.55,ry=.2,rz=.45;
+    if(J.delai>0&&b>.001){
       if(ty==="estoc"){px+=-.02*alt*b;pz+=.3*b;py+=-.02*b;rx+=.75*b;rz+=-.3*b;ry+=-.15*alt*b}
       else if(ty==="hache"){const w=Math.min(1,k*3),f=Math.max(0,(k-.3)/.7);py+=.07*Math.sin(w*Math.PI/2)*(1-f)-.07*f;pz+=.14*f;rx+=-.5*(1-f)*w+1.5*f;rz+=-.2*f*alt;ry+=.2*alt*f}
-      else{px+=-.14*alt*b;py+=-.04*b;pz+=.14*b;rx+=.9*b;ry+=-.5*alt*b;rz+=-1.5*alt*b+(alt<0?.0:0)}
+      else{px+=-.14*alt*b;py+=-.04*b;pz+=.14*b;rx+=.9*b;ry+=-.5*alt*b;rz+=-1.5*alt*b}
     }
-    outilC.position.set(px,py,pz);outilC.rotation.set(rx,ry,rz);
-    const G={px:0,py:0,pz:0,rx:0,ry:0,rz:0};geste(c,t,G);const f=calme*calme;
-    gesteC.position.set(G.px*f,G.py*f,G.pz*f);gesteC.rotation.set(G.rx*f,G.ry*f,G.rz*f);
-    porteC.position.set(0,0,0);porteC.rotation.set(0,0,0);
-    const mod=modelesCouteau[s.couteau],an=c.anim;
+    const mod=modelesCouteau[s.couteau],G={px:0,py:0,pz:0,rx:0,ry:0,rz:0},K={rx:0,ry:0,rz:0};geste(c,t,G,K,mod);const f=calme*calme;
+    gesteC.position.set(px+G.px*f,py+G.py*f,pz+G.pz*f);gesteC.rotation.set(G.rx*f,G.ry*f,G.rz*f);
+    outilC.position.set(0,0,0);outilC.rotation.set(rx,ry,rz);
+    porteC.position.set(0,0,0);porteC.rotation.set(K.rx*f,K.ry*f,K.rz*f);
     if(mod&&mod.userData.lameM){
-      const e=an==="dragon"?.55+.3*Math.sin(t*9)*Math.sin(t*5.3)+.15*Math.sin(t*2):.5+.3*Math.sin(t*3.2);
-      mod.userData.lameM.emissiveIntensity=e+b*.6;if(mod.userData.lueurM)mod.userData.lueurM.emissiveIntensity=1+.6*Math.sin(t*4)+b
-    }else if(mod&&c.mat.lueur){mod.traverse(o=>{if(o.isMesh&&o.material.emissive&&o.material.emissive.getHex()===c.mat.lueur)o.material.emissiveIntensity=.5+.25*Math.sin(t*2.6)+b*.5})}
+      const e=c.lueur?.45+.3*Math.sin(t*3.2):.15;
+      mod.userData.lameM.emissiveIntensity=c.lueur?e+b*.6:0;if(mod.userData.lueurM)mod.userData.lueurM.emissiveIntensity=1+.6*Math.sin(t*4)+b*1.2
+    }
   }else{
-    // mains nues : deux gros poings en garde, écartés, qui respirent ; un crochet à chaque coup, l'autre poing recule
-    gesteC.position.set(0,0,0);gesteC.rotation.set(0,0,0);
+    // mains nues : deux gros poings en garde, un à gauche et un à droite, qui respirent ; un crochet à chaque coup, l'autre poing recule
+    corps.position.x=-.05;gesteC.position.set(0,0,0);gesteC.rotation.set(0,0,0);
     outilC.visible=false;poingD.visible=poingG.visible=true;
     const fr=J.delai>0,jD=alt>0&&fr?b:0,jG=alt<0&&fr?b:0,rD=alt<0&&fr?b:0,rG=alt>0&&fr?b:0;
     const resp=Math.sin(t*2.1)*.008,resp2=Math.sin(t*2.1+1.2)*.008,bob=marche*.014,bal=marche*.02;
-    poingD.scale.setScalar(2);poingG.scale.set(-2,2,2);
-    poingD.position.set(-.25+.17*jD+.03*rD+bal,.02+resp+bob+.06*jD-.04*rD,.35+.34*jD-.1*rD);
+    poingD.scale.setScalar(2.4);poingG.scale.set(-2.4,2.4,2.4);
+    poingD.position.set(-.55+.14*jD+.03*rD+bal,-.12+resp+bob+.06*jD-.04*rD,.38+.34*jD-.1*rD);
     poingD.rotation.set(-.6+.5*jD-.15*rD,.4-.5*jD,.2-.2*jD);
-    poingG.position.set(.25-.17*jG-.03*rG+bal,.02+resp2-bob+.06*jG-.04*rG,.35+.34*jG-.1*rG);
+    poingG.position.set(.55-.14*jG-.03*rG+bal,-.12+resp2-bob+.06*jG-.04*rG,.38+.34*jG-.1*rG);
     poingG.rotation.set(-.6+.5*jG-.15*rG,-.4+.5*jG,-.2+.2*jG);
   }
 }
@@ -7684,31 +7721,19 @@ let ongletF="reparer",pieceF="";
 const dessinDe=p=>p.m!==undefined?p.m:Math.max(0,FAMILLES.findIndex(F=>F.r===p.r));
 let couteauF=-1;
 /* un petit dessin de la lame, d'après sa forme et sa matière */
-function vignetteLegende(c,w,h){
-  const f=c.spec,col=n=>"#"+n.toString(16).padStart(6,"0"),L=118,lw=f.la/.036*12,y0=h/2,x0=26,{h:hh,b:bb}=lamePoints(L,lw,f);
-  const pt=(q,s_=1)=>`${(x0+q[0]).toFixed(1)} ${(y0-q[1]*s_+ (0)).toFixed(1)}`;
-  const d="M"+hh.map(q=>pt(q)).join("L")+"L"+bb.slice().reverse().map(q=>pt(q)).join("L")+"Z";
-  const orn=f.orn,or=col(f.lueur),dore=col(f.lueur);
-  let ex="";
-  if(orn.includes("ailes"))ex+=[-1,1].map(s_=>`<path d="M${x0-2} ${y0}L${x0+14} ${y0+s_*(26)}L${x0+3} ${y0+s_*10}L${x0+22} ${y0+s_*(20)}L${x0+6} ${y0+s_*5}Z" fill="${dore}" stroke="#0008" stroke-width="1"/>`).join("");
-  if(orn.includes("cornes"))ex+=[-1,1].map(s_=>`<path d="M${x0-8} ${y0}Q${x0-24} ${y0+s_*8} ${x0-32} ${y0+s_*22}" stroke="${dore}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`).join("");
-  if(orn.includes("dos"))for(let i=2;i<hh.length-3;i+=3)ex+=`<path d="M${(x0+hh[i][0]-3).toFixed(1)} ${(y0-hh[i][1]).toFixed(1)}l3 -${6+(hh.length-i)/5}l3 ${6+(hh.length-i)/5}z" fill="${dore}"/>`;
-  if(orn.includes("gemme"))ex+=`<circle cx="${x0+2}" cy="${y0}" r="4.5" fill="${or}" stroke="#fff9" stroke-width="1"/>`;
-  return`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" style="display:block;width:100%;height:auto;filter:drop-shadow(0 0 5px ${or})">
-    <rect x="${x0-22}" y="${y0-6}" width="24" height="12" rx="4" fill="${col(f.manche)}" stroke="#0008" stroke-width="1.5"/>${ex}
-    <path d="${d}" fill="${col(f.lame)}" stroke="${or}" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M${x0+8} ${y0-1}L${x0+L*.7} ${y0-1}" stroke="${or}" stroke-width="2" stroke-linecap="round" opacity=".85"/>
-  </svg>`;
-}
 function vignetteCouteau(c,w=168,h=70){
-  if(c.spec)return vignetteLegende(c,w,h);
-  const f=c.forme,m=c.mat,col=n=>"#"+n.toString(16).padStart(6,"0"),L=118,lw=f.la/.036*20,cb=f.cb,y0=h/2,x0=26;
-  const lame=`M${x0} ${y0-lw/2}L${x0+L*.7} ${y0-lw/2+lw*cb*.15}Q${x0+L*.95} ${y0-lw/2+lw*cb*.35} ${x0+L} ${y0+lw*.25+lw*cb*.3}Q${x0+L*.6} ${y0+lw/2+lw*cb*.25} ${x0} ${y0+lw/2}Z`;
-  return`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" style="display:block;width:100%;height:auto">
-    <rect x="${x0-22}" y="${y0-6}" width="24" height="12" rx="4" fill="${col(m.manche)}" stroke="#0008" stroke-width="1.5"/>
-    ${f.garde?`<rect x="${x0-2}" y="${y0-(f.garde===2?15:10)}" width="5" height="${f.garde===2?30:20}" rx="2" fill="#aab0b8" stroke="#0008" stroke-width="1.2"/>`:""}
-    <path d="${lame}" fill="${col(m.lame)}" stroke="${m.lueur?col(m.lueur):"#0009"}" stroke-width="${m.lueur?2:1.5}" stroke-linejoin="round"/>
-    <path d="M${x0+4} ${y0-lw/2+2}L${x0+L*.65} ${y0-lw/2+2}" stroke="#fff8" stroke-width="1.5" stroke-linecap="round"/>
+  const col=n=>"#"+n.toString(16).padStart(6,"0"),k=w>200?330:300,x0=w>200?44:30,y0=h/2,pt=q=>`${(x0+q[0]*k).toFixed(1)} ${(y0-q[1]*k).toFixed(1)}`;
+  const lame="M"+c.poly.map(pt).join("L")+"Z",lueur=c.lueur?col(c.lueur):null,mc=col(c.manche),gc=col(c.garde);
+  const lh=k*.13;
+  let manche=`<rect x="${x0-lh-2}" y="${y0-7}" width="${lh}" height="14" rx="4" fill="${mc}" stroke="#0008" stroke-width="1.5"/>`;
+  if(c.id==="papillon")manche=`<rect x="${x0-lh-2}" y="${y0-9}" width="${lh}" height="8" rx="3" fill="${mc}" stroke="#0008"/><rect x="${x0-lh-2}" y="${y0+1}" width="${lh}" height="8" rx="3" fill="${gc}" stroke="#0008"/>`;
+  if(c.id==="karambit")manche+=`<circle cx="${x0-lh-8}" cy="${y0}" r="9" fill="none" stroke="#3a3f48" stroke-width="3.5"/>`;
+  if(c.id==="poing")manche=`<rect x="${x0-14}" y="${y0-34}" width="12" height="68" rx="4" fill="${gc}" stroke="#0008" stroke-width="1.5"/><rect x="${x0-lh+2}" y="${y0-6}" width="${lh-14}" height="12" rx="3" fill="${mc}" stroke="#0008"/>`;
+  const garde=["bowie","poignard","survie","chasse","tanto","kukri","kriss"].includes(c.id)?`<rect x="${x0-3}" y="${y0-(c.id==="poignard"?30:c.id==="bowie"?24:15)}" width="6" height="${(c.id==="poignard"?60:c.id==="bowie"?48:30)}" rx="2" fill="${gc}" stroke="#0008" stroke-width="1.2"/>`:"";
+  return`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" style="display:block;width:100%;height:auto${lueur?";filter:drop-shadow(0 0 4px "+lueur+")":""}">
+    ${manche}${garde}
+    <path d="${lame}" fill="${col(c.lame)}" stroke="${lueur||"#0009"}" stroke-width="${lueur?2:1.5}" stroke-linejoin="round"/>
+    <path d="M${x0+6} ${y0-c.poly[0][1]*k*.6}L${x0+c.lg*k*.6} ${y0-c.poly[0][1]*k*.6}" stroke="#fff8" stroke-width="1.5" stroke-linecap="round"/>
   </svg>`;
 }
 function forgeCouteaux(){
@@ -7717,13 +7742,13 @@ function forgeCouteaux(){
   const rail=railArtisan("ongletF",[["reparer","🛠️","Réparer"],["ameliorer","⚒️","Améliorer"],["couteaux","🔪","Couteaux"]],"couteaux","brunhild","Parler à Brunhild");
   const touche=(R.touches.couteau||["","J"])[1];
   const h=`<div id="rangee">${liste.map(i=>{const x=COUTEAUX[i];return`<button type="button" data-a="cou:${i}" class="arme${i===sel?" actif":""}${s.couteaux.includes(i)?" mienne":""}">${vignetteCouteau(x)}<strong>${TR(x.nom)}</strong><small>${s.couteau===i?TR("Équipé"):s.couteaux.includes(i)?TR("Possédé"):argent(x.prix)}</small></button>`}).join("")}</div>
-    <div class="vitrine" style="--r:#${(c.mat.lueur||c.mat.lame).toString(16).padStart(6,"0")}"><div class="scene grande">${vignetteCouteau(c,300,110)}<span class="socle"></span></div>
+    <div class="vitrine" style="--r:#${c.couleur.toString(16).padStart(6,"0")}"><div class="scene grande">${vignetteCouteau(c,300,110)}<span class="socle"></span></div>
     <div class="fiche-arme"><h3>${TR(c.nom)}</h3><small>${TR("Au corps à corps, devant toi. Touche")} ${touche} ${TR("pour le sortir ou ranger ton arme.")} ${TR("Couteau suivant")} : ${(R.touches.couteauSuiv||["","K"])[1]}.</small>
       <div class="stat"><span>${TR("Dégâts")}</span><b>${nombre(c.deg)}</b></div>
       <div class="stat"><span>${TR("Rapidité")}</span><b>${(1/c.cad).toFixed(1).replace(".",",")} ${TR("coups/s")}</b></div>
       <div class="stat"><span>${TR("Allonge")}</span><b>${c.portee.toFixed(1).replace(".",",")} m</b></div>
       ${porte?bouton("","Équipé",true):a?bouton("couE:"+sel,"Équiper",false,"go"):bouton("couA:"+sel,"Acheter · "+argent(c.prix),s.argent<c.prix,"go")}</div></div>
-    <small class="relais">${TR("Brunhild forge des lames dans des métaux de plus en plus rares, et des armes de légende inspirées des bêtes les plus terrifiantes. Les plus précieuses se débloquent en avançant dans l'aventure.")}</small>`;
+    <small class="relais">${TR("Brunhild forge dix couteaux, chacun avec son dessin et sa façon de se manier. Les plus précieux se débloquent en avançant dans l'aventure.")}</small>`;
   salle({o:"f-couteaux",cls:"enclume"},teteArtisan("brunhild","Forge de Brunhild","Une bonne lame, ça ne se rate jamais."),rail,h);
 }
 function acheterCouteau(i){
