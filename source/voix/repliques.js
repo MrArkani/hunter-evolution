@@ -4,7 +4,7 @@ const fs=require("fs"),path=require("path"),acorn=require("../langues/acorn.js")
 const ici=__dirname,src=fs.readFileSync(path.join(ici,"..","jeu-source.html"),"utf8");
 const code=[...src.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join("\n;\n");
 const ast=acorn.parse(code,{ecmaVersion:"latest"});
-const PNJ=["gaspard","brunhild","mireille","marcel","zelie","ysolde"];
+const PNJ=["gaspard","brunhild","mireille","marcel","zelie","ysolde","aldric"];
 const txt=n=>n&&n.type==="Literal"&&typeof n.value==="string"?n.value:null;
 const chaines=n=>{const o=[];(function v(x){if(!x||typeof x.type!=="string")return;const t=txt(x);if(t!==null)o.push(t);else for(const k in x){const y=x[k];if(Array.isArray(y))y.forEach(v);else if(y&&typeof y.type==="string")v(y)}})(n);return o};
 const decl={};
@@ -40,6 +40,10 @@ const fn=ast.body.find(n=>n.type==="FunctionDeclaration"&&n.id.name==="comprendr
     else if(a.type==="ArrayExpression")chaines(a).forEach(t=>PNJ.forEach(p=>dit(p,t)));
     else if(a.type==="BinaryExpression"&&a.operator==="+"){const g=txt(a.left);if(g!==null&&g.length>20)PNJ.forEach(p=>dit(p,g.trim()))}}
   for(const k in n){const y=n[k];if(Array.isArray(y))y.forEach(v);else if(y&&typeof y.type==="string")v(y)}})(fn);
+// réponses calculées (fiches des monstres, chefs) relevées dans le jeu : dynamiques.json ; et les conseils écrits en dur
+if(fs.existsSync(path.join(ici,"dynamiques.json")))for(const t of JSON.parse(fs.readFileSync(path.join(ici,"dynamiques.json"),"utf8")))PNJ.forEach(p=>dit(p,t));
+const cf=ast.body.find(n=>n.type==="FunctionDeclaration"&&n.id.name==="conseil");
+if(cf)chaines(cf).filter(t=>t.length>25).forEach(t=>PNJ.forEach(p=>dit(p,t)));
 // l'histoire de l'« histoire » (tableau dans return r([...]) géré ci-dessus) ; les moqueries et blagues
 const vu=new Set(),res=sortie.filter(([p,t])=>{const k=p+"|"+t;if(vu.has(k))return false;vu.add(k);return true});
 process.stdout.write(JSON.stringify(res));

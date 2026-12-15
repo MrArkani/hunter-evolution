@@ -1,9 +1,9 @@
 {
-  "version": 126,
-  "taille": 22154546,
-  "sha256": "3a77f3a86b30d6d0933b5acee46b7763e328bf9ae854afdc8326e7c5f658b713",
+  "version": 127,
+  "taille": 22154331,
+  "sha256": "3ef641af6dfab7c5717e72fdd7ebbfcde85a7fc18e60fc7a19fc2df87739e558",
   "nouveautes": [
-    "Aldric et ses quêtes, grimoire des marchands, sortie des maisons sur E"
+    "Voix de Marcel rétablie, Aldric a sa voix"
   ],
   "lanceur": {
     "taille": 639455,

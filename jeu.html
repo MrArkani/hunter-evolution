@@ -5166,16 +5166,15 @@ function chargerPack(pnj){
     }catch(e){delete packsVoix[pnj]}
   })();
 }
-/* dialogue=true : dans la discussion, Marcel parle toujours avec la voix de l'appareil, pour que ce soit la même voix à chaque réplique */
-function parlerVoix(texte,pnj,dialogue){
+function parlerVoix(texte,pnj){
   taire();
-  const t=String(texte).replace(/^(?:Gaspard|Brunhild|Mireille|Marcel) ?: « (.*) »$/,"$1"),voix=voixActive={pnj,t0:performance.now(),duree:Math.min(9,.3+t.length*.062),vol:null};
+  const t=String(texte).replace(/^(?:Gaspard|Brunhild|Mireille|Marcel|Aldric) ?: « (.*) »$/,"$1"),voix=voixActive={pnj,t0:performance.now(),duree:Math.min(9,.3+t.length*.062),vol:null};
   if(!ac||!R.voix||muet||!R.general)return;
   const jeton=voixJeton;
   const joue=()=>{
     if(jeton!==voixJeton)return;
     let cle=cleVoix(pnj,t);
-    if(!REPLIQUES[cle]||dialogue&&pnj==="marcel"){
+    if(!REPLIQUES[cle]){
       if(voixAppareil(t,pnj,voix))return;
       const l=Object.keys(REPLIQUES).filter(k=>k.startsWith(pnj+"|~"));cle=l[Math.random()*l.length|0]}
     if(!cle)return;
@@ -5183,7 +5182,7 @@ function parlerVoix(texte,pnj,dialogue){
   };
   /* la réserve du personnage n'est pas encore là : on l'attend un instant (la voix de l'appareil prend le relais si elle tarde) */
   const attente=chargerPack(pnj);
-  if(attente&&!(dialogue&&pnj==="marcel")&&!REPLIQUES[cleVoix(pnj,t)])Promise.race([attente,new Promise(r=>setTimeout(r,2500))]).then(joue);else joue();
+  if(attente&&!REPLIQUES[cleVoix(pnj,t)])Promise.race([attente,new Promise(r=>setTimeout(r,2500))]).then(joue);else joue();
 }
 addEventListener("pagehide",taire);
 
@@ -9333,7 +9332,7 @@ function suitePresentation(passer){
   (s.vus||(s.vus={}))[P.pnj]=1;sauver();fermer();P.suite();
 }
 function parler(pnj){presenter(pnj,()=>discuter(pnj))}
-function discuter(pnj){interlocuteur=pnj;memoire="";if(!fils[pnj])fils[pnj]=[{q:"",r:PNJ[pnj].accueil,actions:[]}];vueDialogue();parlerVoix(fils[pnj][fils[pnj].length-1].r,pnj,true);if(!MOBILE)$("champDial").focus()}
+function discuter(pnj){interlocuteur=pnj;memoire="";if(!fils[pnj])fils[pnj]=[{q:"",r:PNJ[pnj].accueil,actions:[]}];vueDialogue();parlerVoix(fils[pnj][fils[pnj].length-1].r,pnj);if(!MOBILE)$("champDial").focus()}
 function vueDialogue(){
   const P=PNJ[interlocuteur],f=fils[interlocuteur];
   ouvrir(`<header><h2>${P.nom} <small>${P.metier}</small></h2>${bouton("fermer", TR("Fermer"))}</header>
@@ -9348,11 +9347,11 @@ function dire_(texte){
   if(bloque){
     const f=fils[interlocuteur],texteB=varier("interdit"+bloque+interlocuteur,REPONSES_INTERDITES[bloque]);
     f.push({q:"•••",r:texteB,actions:[]});if(f.length>20)f.shift();
-    memoire="";vueDialogue();parlerVoix(texteB,interlocuteur,true);if(!MOBILE)$("champDial").focus();return;
+    memoire="";vueDialogue();parlerVoix(texteB,interlocuteur);if(!MOBILE)$("champDial").focus();return;
   }
   const rep=comprendre(simple(LANGUE!=="fr"?versFrancais(t):t),interlocuteur,memoire);memoire=rep.sujet||memoire;
   const f=fils[interlocuteur];f.push({q:t,r:rep.texte,actions:rep.actions||[]});if(f.length>20)f.shift();
-  son("vente",.12);vueDialogue();parlerVoix(rep.texte,interlocuteur,true);if(!MOBILE)$("champDial").focus();
+  son("vente",.12);vueDialogue();parlerVoix(rep.texte,interlocuteur);if(!MOBILE)$("champDial").focus();
 }
 function dialogue(a,v){
   if(a==="envoyer")dire_($("champDial").value);
