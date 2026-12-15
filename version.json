@@ -1,8 +1,9 @@
 {
   "version": 96,
-  "taille": 21894073,
-  "sha256": "579aa80f3e1ac4a245565eab12e8af7d88d0ebb20c22398963a49b85b1c58c3d",
+  "taille": 21901170,
+  "sha256": "d8563552da2537fb6f73a90299afb76cbd864923aea72a2d8e9e9b6020ab2d5e",
   "nouveautes": [
+    "36 nouvelles coiffures personnalisables, soit 50 choix au total.",
     "Essaie ton personnage avant de valider ou annule pour retrouver ton chasseur.",
     "Les capes et les ailes se présentent de dos.",
     "Tourne ton personnage sans recharger les vignettes."

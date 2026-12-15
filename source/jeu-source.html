@@ -3313,6 +3313,7 @@ function chasseur3D(n){
   else if(d.coiffe==="afro"){calotte(tete,57,63,54,.42,-.55,d.cheveux);for(const c of[-1,1]){boule3D(tete,c*52,48,-12,36,36,34,d.cheveux,{trait:2.6});boule3D(tete,c*34,38,-6,10,10,12,d.ruban,{trait:1.8})}}
   else if(d.coiffe==="tresse"){frange();for(let k=0;k<6;k++)boule3D(tete,52+k*3.2,-8-k*25,6+Math.min(k,3)*13,18-k*1.6,17-k,17-k*1.6,d.cheveux,{trait:2.6});boule3D(tete,70,-154,45,10,8,9,0xf2c14e,{trait:2})}
   else if(d.coiffe==="carre"){frange();dos(-64);for(const c of[-1,1])boule3D(tete,c*47,-22,8,15,40,26,d.cheveux,{trait:2.4})}
+  else if(!chauve)coiffureLibre(tete,d,frange,dos);
   if(d.barbeStyle===2){relief3D(tete,[[-44,-22],[-40,-52],[-18,-66],[0,-70],[18,-66],[40,-52],[44,-22],[34,-48],[0,-56],[-34,-48]],34,10,d.cheveux,22)}
   else if(d.barbeStyle===3)relief3D(tete,[[0,-25],[-18,-23],[-34,-38],[-14,-34],[0,-31],[14,-34],[34,-38],[18,-23]],46,5,d.cheveux,9,{trait:2});
   else if(d.barbeStyle===4){relief3D(tete,[[-12,-46],[-14,-60],[0,-74],[14,-60],[12,-46],[0,-50]],42,8,d.cheveux,6);relief3D(tete,[[0,-25],[-16,-24],[-22,-32],[0,-30],[22,-32],[16,-24]],46,4,d.cheveux,6,{trait:1.8})}
@@ -3347,7 +3348,94 @@ const AMBIANCES=[["Forêt",0x3f7a48,0x2b5532,0x8a6a44],["Nuit",0x2f3440,0x1d2029
 const STYLES_T=["Tunique","Chemise","Veste","Manteau long","Armure légère","Armure lourde","Sweat à capuche","Robe","Salopette","Costume"];
 const STYLES_P=["Bottes","Grandes bottes","Baskets","Baskets montantes","Sandales","Souliers","Bottes fourrées","Bottes d'acier","Chaussons","Bottines à talon"];
 const STYLES_M=["Ongles vernis","Gants","Mitaines","Gants longs","Gantelets","Bracelets","Bandages","Griffes","Gants fourrés","Montre"];
-const COIFFES=[["chauve","Chauve"],["court","Court"],["meche","Mèche"],["pics","En pics"],["crete","Crête"],["boucles","Boucles"],["afro","Afro"],["carre","Carré"],["milong","Mi-long"],["long","Long"],["queue","Queue de cheval"],["chignon","Chignon"],["couettes","Couettes"],["tresse","Tresse"]];
+// Les mèches utilisent les mêmes matériaux et contours que les coiffures historiques.
+function coiffureLibre(tete,d,frange,dos){
+  const c=d.cheveux, deux=f=>{f(-1);f(1)};
+  const rond=(x,y,z,r,h,p,col=c)=>boule3D(tete,x,y,z,r,h,p,col,{trait:2});
+  const m=(a,b,r,t=1)=>os3D(tete,a,b,r,t,c);
+  const ligne=(n,f)=>{for(let i=0;i<n;i++)f(i-(n-1)/2)};
+  const rideau=()=>deux(s=>m([s*7,48,29],[s*46,6,36],16,8));
+  const nattes=(s,n)=>{for(let i=0;i<n;i++)rond(s*(52+i*2+4*(i%2)),5-i*19,12+i*4,15-i,14,13-i)};
+  const pics=(n,h,largeur,biais)=>ligne(n,i=>{
+    const a=i*largeur;
+    m([42*Math.sin(a),44*Math.cos(a)+5,4],[88*Math.sin(a)+biais,h*Math.cos(a)+6,-14],15);
+  });
+  switch(d.coiffe){
+    case "brosse":ligne(7,i=>m([13*i,37,8],[13*i,65,6],12,9));break;
+    case "banane":rond(0,63,20,43,23,34);rond(-14,62,42,29,17,14);break;
+    case "rideau":rideau();break;
+    case "droit":dos(-76);ligne(7,i=>m([13*i,38,33],[13*i,22,44-i*i],13,8));break;
+    case "pixie":ligne(5,i=>m([i*13-9,48,27],[i*12+20,21+i*6,44],13));break;
+    case "asym":rideau();dos(-54);deux(s=>m([s*47,22,9],[s*51,-58-s*33,20],17,6));break;
+    case "mulet":dos(-108);pics(5,66,.3,0);break;
+    case "vague":m([-38,32,24],[25,59,25],18,24);m([25,59,25],[52,0,31],23,6);break;
+    case "plaque":ligne(5,i=>m([17*i,50-i*i*3,19],[15*i,43,-55],14,6));break;
+    case "vanilles":ligne(7,i=>m([14*i,46,22],[14*i+8,15+3*Math.abs(i),45-i*i],9,5));deux(s=>nattes(s,3));break;
+    case "locks":deux(s=>ligne(5,i=>m([s*43,30,i*13],[s*(57+3*i),-88+i*9,i*17],10,6)));break;
+    case "nattes":rideau();deux(s=>nattes(s,7));break;
+    case "couronne":ligne(13,i=>rond(51*Math.sin(i*.25),36+14*Math.cos(i*.25),33*Math.cos(i*.25),11,10,12));break;
+    case "macarons":rideau();deux(s=>rond(s*43,56,-8,24,24,23));break;
+    case "samourai":rond(0,64,-20,17,9,16,d.ruban);rond(0,80,-24,24,15,20);break;
+    case "cascade":frange();dos(-133);deux(s=>{nattes(s,4);m([s*60,-50,20],[s*38,-106,28],16,5)});break;
+    case "boule":rond(0,39,-18,79,58,56);ligne(9,i=>rond(14*i,43-i*i,27-i*i,18,19,17));break;
+    case "ananas":ligne(7,i=>rond(12*i,85-i*i*2,12*Math.sin(i*3),17,19,20));break;
+    case "heros":pics(7,106,.37,0);frange();break;
+    case "anime":ligne(5,i=>m([17*i,45,28],[20*i+5,2+Math.abs(i)*10,51-i*i*3],15));break;
+    case "double":rideau();deux(s=>m([0,52,6],[s*32,97,5],11));break;
+    case "ronin":dos(-89);m([-28,45,25],[14,-12,53],22);m([0,53,-28],[-66,77,-47],17,6);break;
+    case "eclair":pics(5,86,.32,-34);m([-28,45,29],[24,4,50],17);break;
+    case "comete":rond(24,49,-29,21,21,20);ligne(3,i=>m([28,52,-26],[104,32+i*31,-64],16));break;
+    case "jumelles":frange();deux(s=>{m([s*40,35,-8],[s*73,67,-16],15,19);m([s*73,67,-16],[s*93,-110,-25],21,4)});break;
+    case "oursin":pics(11,84,.34,0);ligne(5,i=>m([16*i,38,26],[22*i,49,60],12));break;
+    case "lame":ligne(5,i=>m([i*13,43,0],[84-i*i*5,74-i*16,-12],19));break;
+    case "loup":frange();deux(s=>{m([s*32,38,2],[s*54,97,-5],22);m([s*47,11,0],[s*76,-45,10],16)});break;
+    case "flamme":ligne(7,i=>m([13*i,41,7],[13*i+14,112-i*i*6,9*i],15));break;
+    case "elfe":dos(-134);rideau();deux(s=>{m([s*44,18,0],[s*94,49,-10],12);nattes(s,5)});break;
+    case "dragon":pics(3,88,.28,0);deux(s=>{m([s*40,34,4],[s*72,55,0],17,11);m([s*72,55,0],[s*67,99,-18],12)});break;
+    case "meduse":deux(s=>ligne(4,i=>{const b=[s*(64+i*6),-20,20*i];m([s*42,30,10*i],b,13,9);m(b,[s*(74+i*17),-63+12*i,24*i],10)}));break;
+    case "glace":ligne(5,i=>{const b=[i*19,72-i*i*5,15];m([i*14,40,9],b,6,12);m(b,[i*26,107-i*i*7,18],12)});break;
+    case "aile":rideau();deux(s=>ligne(4,i=>m([s*43,26+i*9,0],[s*(96-i*6),40+i*28,-16],12)));break;
+    case "lotus":ligne(7,i=>rond(i*14,66-i*i*3,9*Math.cos(i*3),12,25,18));break;
+    case "aurore":dos(-112);deux(s=>ligne(3,i=>{m([s*40,36,i*17],[s*75,-17,i*20],16,11);m([s*75,-17,i*20],[s*(62+i*24),-105+i*19,i*22],12)}));break;
+  }
+}
+const COIFFES=[["chauve","Chauve"],["court","Court"],["meche","Mèche"],["pics","En pics"],["crete","Crête"],["boucles","Boucles"],["afro","Afro"],["carre","Carré"],["milong","Mi-long"],["long","Long"],["queue","Queue de cheval"],["chignon","Chignon"],["couettes","Couettes"],["tresse","Tresse"],
+["brosse", "Brosse"],
+["banane", "Banane rétro"],
+["rideau", "Frange rideau"],
+["droit", "Frange droite"],
+["pixie", "Pixie"],
+["asym", "Carré asymétrique"],
+["mulet", "Mulet"],
+["vague", "Vague latérale"],
+["plaque", "Plaqué arrière"],
+["vanilles", "Vanilles"],
+["locks", "Locks longues"],
+["nattes", "Deux nattes"],
+["couronne", "Couronne tressée"],
+["macarons", "Macarons"],
+["samourai", "Chignon samouraï"],
+["cascade", "Cascade"],
+["boule", "Afro ronde"],
+["ananas", "Boucles hautes"],
+["heros", "Pics héroïques"],
+["anime", "Frange manga"],
+["double", "Double épi"],
+["ronin", "Ronin"],
+["eclair", "Éclair"],
+["comete", "Comète"],
+["jumelles", "Queues célestes"],
+["oursin", "Oursin"],
+["lame", "Lame de vent"],
+["loup", "Loup lunaire"],
+["flamme", "Brasier"],
+["elfe", "Sylvestre"],
+["dragon", "Dragon"],
+["meduse", "Méduse"],
+["glace", "Cristaux de givre"],
+["aile", "Ailes du vent"],
+["lotus", "Fleur de lotus"],
+["aurore", "Aurore boréale"]];
 const BARBES=["Aucune","Pleine","Collier","Moustache","Bouc","Très longue"];
 const CHAPEAUX=[["","Aucun"],["chasseur","Chapeau de chasseur"],["bandeau","Bandeau"],["lunettes","Lunettes sur le front"],["casquette","Casquette"],["bonnet","Bonnet"],["couronne","Couronne"],["beret","Béret"],["sorcier","Chapeau de sorcier"],["cornes","Cornes"],["casque","Casque"],["chat","Oreilles de chat"],["aureole","Auréole"]];
 const EXTRAS=["Aucun","Lunettes","Lunettes noires","Cache-œil","Boucles d'oreilles","Écharpe","Cicatrice","Peinture de guerre","Taches de rousseur","Masque"];
