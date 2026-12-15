@@ -1,10 +1,11 @@
 {
-  "version": 95,
-  "taille": 21893388,
-  "sha256": "1ec7a6f45623e85f488e382c5e65806420fdf873fa04d3dc148429ed72b8b1b9",
+  "version": 96,
+  "taille": 21894073,
+  "sha256": "579aa80f3e1ac4a245565eab12e8af7d88d0ebb20c22398963a49b85b1c58c3d",
   "nouveautes": [
-    "Crée ton personnage : sexe, visage, coiffure, 50 tenues, 50 chaussures, 50 modèles de mains",
-    "Profil du téléphone : les onglets prennent toute la largeur sur les petits écrans"
+    "Essaie ton personnage avant de valider ou annule pour retrouver ton chasseur.",
+    "Les capes et les ailes se présentent de dos.",
+    "Tourne ton personnage sans recharger les vignettes."
   ],
   "lanceur": {
     "taille": 639455,

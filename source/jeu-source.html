@@ -3446,7 +3446,8 @@ function dessinerDos(corps,d){
 }
 /* l'écran du créateur */
 let crRubrique="corps",crAngle=.5,crFile=0;
-const vignettesLook={};
+let crEssai=null;
+const vignettesLook=new Map();
 function liberer(o){o.traverse(x=>{if(x.geometry&&x.geometry!==gBoite)x.geometry.dispose();if(x.material&&x.material.map&&x.material!==APLAT)x.material.map.dispose()})}
 function photoLook(look,cadre,w,h){
   const m=chasseur3D(look),g=new THREE.Group();
@@ -3456,7 +3457,7 @@ function photoLook(look,cadre,w,h){
   else if(cadre==="apercu"){/* dans ses mains, l'arme équipée */const a=modeleDe(s.arme).g.clone();a.position.set(...m.mains);a.scale.setScalar(.85);a.visible=true;g.add(m.tout,a)}
   else g.add(m.tout);
   /* les gros plans se présentent de face à l'appareil photo */
-  g.rotation.y=cadre==="tete"?.5:cadre==="pieds"?.9:cadre==="main"?-.25:crAngle;
+  g.rotation.y=cadre==="tete"?.5:cadre==="pieds"?.9:cadre==="main"?-.25:cadre==="apercu"?crAngle:cadre==="dos"?Math.PI+.5:.5;
   const h_=new THREE.Group();h_.add(g);
   const image=photoObjet(h_,w,h);if(cadre!=="apercu")liberer(h_);liberer(m.tout);return image;
 }
@@ -3465,19 +3466,24 @@ function remplirVignettes(){
   const tour=++crFile,reste=[...contenu.querySelectorAll("img[data-vig]:not([src])")];
   const suite=()=>{
     const img=reste.shift();if(!img||tour!==crFile||!img.isConnected)return;
-    const[champ,val,cadre]=img.dataset.vig.split("|"),look={...s.look,[champ]:+val};
+    const[champ,val,cadre]=img.dataset.vig.split("|"),look={...crEssai,[champ]:+val};
     if(cadre==="tete"&&champ!=="chapeau")look.chapeau=0;
     /* pour les yeux, la bouche, le nez : crâne nu, le visage se voit en grand */
     if(champ==="yeux"||champ==="sourcil"||champ==="bouche"||champ==="nez")look.coiffe=look.barbe=look.extra=0;
     const cle=champ+val+"|"+(champ==="chaussure"||champ==="gant"?look.sexe+"."+look.peau:JSON.stringify(look));
-    try{img.src=vignettesLook[cle]||(vignettesLook[cle]=photoLook(look,cadre,128,128))}catch(e){console.warn("vignette",champ,val,e)}
+    try{
+      if(!vignettesLook.has(cle)){
+        vignettesLook.set(cle,photoLook(look,cadre,128,128));
+        if(vignettesLook.size>160)vignettesLook.delete(vignettesLook.keys().next().value);
+      }
+      img.src=vignettesLook.get(cle);
+    }catch(e){console.warn("vignette",champ,val,e)}
     setTimeout(suite,0);
   };
   setTimeout(suite,30);
 }
 function createur(){
-  if(!s.look)s.look=lookNeutre();
-  const k=s.look;
+  const k=crEssai;
   const choix=(champ,noms,cadre,debut=0)=>`<div class="grille-cr">${noms.map((n,i)=>`<button type="button" data-a="cr:set:${champ}:${i+debut}" class="${k[champ]===i+debut?"actif":""}">${cadre?`<img data-vig="${champ}|${i+debut}|${cadre}" alt="">`:""}<small>${n}</small></button>`).join("")}</div>`;
   const teintes=(champ,liste)=>`<div class="teintes">${liste.map((c,i)=>`<button type="button" data-a="cr:set:${champ}:${i}" class="${k[champ]===i?"actif":""}" style="background-color:${typeof c==="string"?c:hex(c)}" aria-label="${champ} ${i+1}"></button>`).join("")}</div>`;
   const cinquante=styles=>styles.flatMap(st=>AMBIANCES.map(a=>`${st} · ${a[0]}`));
@@ -3492,25 +3498,40 @@ function createur(){
     gant:()=>choix("gant",["Mains nues"],"main",-1)+choix("gant",cinquante(STYLES_M),"main"),
     chapeau:()=>choix("chapeau",CHAPEAUX.map(c=>c[1]),"tete"),
     extra:()=>choix("extra",EXTRAS,"tete"),
-    dos:()=>choix("dos",DOS,"corps")
+    dos:()=>choix("dos",DOS,"dos")
   }[crRubrique]();
-  const tete=`<div class="qui"><h2>${"Mon personnage"}</h2><p>${"Tout se change à volonté, gratuitement."}</p></div>${bouton("cr:fini","✔ Terminé",false,"go")}`;
+  const tete=`<div class="qui"><h2>${"Mon personnage"}</h2><p>${"Tout se change à volonté, gratuitement."}</p></div>${bouton("cr:annuler","Annuler")}${bouton("cr:fini","✔ Terminé",false,"go")}`;
   const rail=onglets_("cr:rubrique",RUBRIQUES,crRubrique);
-  let apercu="";try{apercu=photoLook(s.look,"apercu",300,440)}catch(e){console.warn("aperçu",e)}
+  let apercu="";try{apercu=photoLook(crEssai,"apercu",300,440)}catch(e){console.warn("aperçu",e)}
   salle({o:"cr-"+crRubrique,cls:"profil"},tete,rail,`<div class="createur"><div class="apercu"><img src="${apercu}" alt=""><div>${bouton("cr:tourner:-1","⟲")}${bouton("cr:tourner:1","⟳")}</div><div>${bouton("cr:hasard","🎲 Au hasard")}${bouton("cr:neutre","Neutre")}</div></div><div class="options">${h}</div></div>`);
   remplirVignettes();
 }
 function actionCreateur(quoi,k,val){
-  if(quoi==="rubrique")crRubrique=k;
-  else if(quoi==="set"){s.look[k]=+val;s.perso=MOI}
-  else if(quoi==="tourner")crAngle+=+k*.7;
-  else if(quoi==="neutre"){s.look=lookNeutre();s.perso=MOI}
+  if(quoi==="ouvrir"){crEssai={...lookNeutre(),...s.look};crRubrique="corps";crAngle=.5}
+  else if(!crEssai)return;
+  else if(quoi==="rubrique"){
+    if(k==="dos"||crRubrique==="dos")crAngle=k==="dos"?Math.PI+.5:.5;
+    crRubrique=k;
+  }
+  else if(quoi==="set"){crEssai[k]=+val}
+  else if(quoi==="tourner"){
+    crAngle+=+k*.7;
+    // Conserver les vignettes en cours de chargement et le défilement.
+    const image=contenu.querySelector(".createur .apercu img");
+    if(image)try{image.src=photoLook(crEssai,"apercu",300,440)}catch(e){console.warn("aperçu",e)}
+    return;
+  }
+  else if(quoi==="neutre"){crEssai=lookNeutre()}
   else if(quoi==="hasard"){const h=n=>Math.random()*n|0;
-    s.look={sexe:h(3),taille:h(5),carrure:h(4),peau:h(11),coiffe:h(COIFFES.length),cheveux:h(TEINTES_C.length),yeux:h(6),cyeux:h(TEINTES_Y.length),sourcil:h(4),bouche:h(8),nez:h(4),barbe:0,tenue:h(50),bas:h(5),cbas:h(16),chaussure:h(50),gant:h(51)-1,chapeau:Math.random()<.5?h(CHAPEAUX.length):0,extra:Math.random()<.4?h(EXTRAS.length):0,dos:Math.random()<.3?h(DOS.length):0};s.perso=MOI}
-  if(quoi==="ouvrir"){if(!s.look)s.look=lookNeutre();s.perso=MOI;crRubrique="corps"}
-  if(monture){scene.remove(monture.cav);monture.cav=cavalier();scene.add(monture.cav);monture.arme=monture.cav.userData.arme}
-  portraitHud=-1;
-  if(quoi==="fini"){ongletP="perso";personnage()}else createur();
+    crEssai={sexe:h(3),taille:h(5),carrure:h(4),peau:h(11),coiffe:h(COIFFES.length),cheveux:h(TEINTES_C.length),yeux:h(6),cyeux:h(TEINTES_Y.length),sourcil:h(4),bouche:h(8),nez:h(4),barbe:0,tenue:h(50),bas:h(5),cbas:h(16),chaussure:h(50),gant:h(51)-1,chapeau:Math.random()<.5?h(CHAPEAUX.length):0,extra:Math.random()<.4?h(EXTRAS.length):0,dos:Math.random()<.3?h(DOS.length):0}}
+  if(quoi!=="fini"&&quoi!=="annuler")return createur();
+  ++crFile;
+  if(quoi==="fini"){
+    s.look=crEssai;s.perso=MOI;sauver();
+    if(monture){scene.remove(monture.cav);monture.cav=cavalier();scene.add(monture.cav);monture.arme=monture.cav.userData.arme}
+    portraitHud=-1;
+  }
+  crEssai=null;ongletP="perso";personnage();
 }
 const photosPerso={};
 function photoPerso(n){
@@ -4844,7 +4865,7 @@ contenu.addEventListener("click",e=>{
   else if(a==="vit"){vueArme=+v;boutique()}
   else if(a==="perso"){s.perso=+v;if(monture){scene.remove(monture.cav);monture.cav=cavalier();scene.add(monture.cav);monture.arme=monture.cav.userData.arme}personnage()}
   else if(a==="coul"){s.couleur=+v;personnage()}
-  else if(a==="cr"){const[,quoi,k,val]=b.dataset.a.split(":");actionCreateur(quoi,k,val);sauver()}
+  else if(a==="cr"){const[,quoi,k,val]=b.dataset.a.split(":");actionCreateur(quoi,k,val)}
   else if(a==="coulf"){s.couleurF=+v;personnage()}
   else if(a==="pe"){s.arme=+v;J.balles=arme().charg;J.rech=0;son("chargeurEntre",.5);personnage()}
   else if(a==="vc"){retourCollection="profil";vueAllie=v;ongletColl="creatures";collection();return}
