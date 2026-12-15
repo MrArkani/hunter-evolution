@@ -2,7 +2,7 @@ name: Annonce X
 on:
   push:
     branches: [main]
-    paths: [version.json]
+    paths: [version.json, annonces/bienvenue.txt]
 permissions:
   contents: read
 concurrency: annonce-x
