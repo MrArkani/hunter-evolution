@@ -9,6 +9,8 @@
 html,body{height:100%;margin:0}
 [hidden]{display:none!important}
 body{background:var(--fond);color:var(--texte);font:14px/1.45 "Lune","Inter",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+/* dans un champ, on doit pouvoir appuyer longtemps et coller (code, clé, nom) */
+input:not([type=range]):not([type=checkbox]),textarea{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}
 #jeu{position:relative;height:100%;overflow:hidden}
 #scene canvas{display:block;touch-action:none;cursor:none}
 #scene{position:absolute;inset:0}
@@ -4599,7 +4601,7 @@ addEventListener("mousedown",e=>{
   assigner({code:"Mouse"+e.button,key:""});
 },true);
 for(const t of["click","auxclick"])addEventListener(t,e=>{if(clicPris){clicPris=false;e.preventDefault();e.stopImmediatePropagation()}},true);
-addEventListener("contextmenu",e=>e.preventDefault());
+addEventListener("contextmenu",e=>{if(!e.target.closest("input:not([type=range]):not([type=checkbox]),textarea"))e.preventDefault()});
 for(const t of["pointerup","pointercancel"])addEventListener(t,e=>{if(e.pointerType==="mouse")feu=false;if(glisse&&e.pointerId===glisse.id)glisse=null});
 document.addEventListener("pointerlockchange",()=>{if(document.pointerLockElement){verrou=true;ignorerSouris=performance.now()+300}else{if(verrou&&!enPause&&performance.now()-dernierEchap>800)reglages();verrou=false}});
 const stick=$("stick"),btnFeu=$("feu");let idStick=null;

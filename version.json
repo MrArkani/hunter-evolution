@@ -1,10 +1,9 @@
 {
-  "version": 91,
-  "taille": 21848083,
-  "sha256": "651051adba09fc7c1001ec98548feba5bb341c431a3e5be5c7178b09f328359e",
+  "version": 92,
+  "taille": 21848403,
+  "sha256": "39cafc82e7c3c334b1fa6184542429182ecd7c632b7757c7498d286ee44fdf23",
   "nouveautes": [
-    "Transfère ton compte du PC au téléphone avec un code (bouton « Mon compte » au menu)",
-    "L'Atelier de Zélie : 5 camouflages pour chaque arme"
+    "Tu peux de nouveau coller un code ou une clé (appui long dans le champ)"
   ],
   "lanceur": {
     "taille": 639455,
