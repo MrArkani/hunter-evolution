@@ -1,10 +1,10 @@
 {
-  "version": 143,
-  "titre": "🌦️ Vraie météo · 🌦️ Real weather · 🌦️ Clima real",
+  "version": 144,
+  "titre": "🎬 Nouvelle arrivée au village · 🎬 New arrival cutscene · 🎬 Nueva llegada al pueblo",
   "texte": [
-    "🇫🇷 Le moulin disparaît et le ciel est refait : le jour et la nuit se succèdent, avec du beau temps, des nuages, de la pluie et des orages avec éclairs. Et la souris répond mieux après les dialogues.",
-    "🇬🇧 The windmill is gone and the sky is rebuilt: day and night now follow each other, with fair weather, clouds, rain and thunderstorms with lightning. The mouse also responds better after dialogues.",
-    "🇪🇸 El molino desaparece y el cielo se rehace: el día y la noche se suceden, con buen tiempo, nubes, lluvia y tormentas con relámpagos. Y el ratón responde mejor tras los diálogos."
+    "🇫🇷 À ton arrivée, le Passeur te présente tout le village (qui tient quelle boutique), t'explique le but de la chasse et pourquoi la météorite est tombée, puis disparaît d'un coup : « On se reverra bientôt. »",
+    "🇬🇧 When you arrive, the Ferryman introduces the whole village (who runs which shop), explains the goal of the hunt and why the meteorite fell, then vanishes: “We'll meet again soon.”",
+    "🇪🇸 Al llegar, el Barquero te presenta todo el pueblo (quién lleva cada tienda), te explica el objetivo de la caza y por qué cayó el meteorito, y desaparece de golpe: «Nos veremos pronto»."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

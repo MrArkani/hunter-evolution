@@ -358,19 +358,21 @@ function volant(S){
 function portes(S){
   const g=A.ctx(),k=S.k,arrive=doux(0,S.d[0]-.2,S.t),x=A.mel(-1150,-300,1-(1-arrive)*(1-arrive)),roule=arrive<1;
   if(S.une("m"))S.bruit("moteur",.5);if(S.t>S.d[0]-.4&&S.une("p"))S.bruit("impact",.12);
-  if(k<0)S.camera(A.mel(-260,0,arrive),90,.95,"p0");else if(k===0)S.camera(A.mel(60,110,doux(0,4,S.tl)),95,1,"p1");else if(k===1)S.camera(110,85,A.mel(1.05,1.12,doux(0,4,S.tl)),"p2");else S.camera(A.mel(110,0,doux(0,3,S.tl)),90,A.mel(1.05,.88,doux(0,4,S.tl)),"p3");
+  const fin=S.P.repliques.length-1;
+  if(k<0)S.camera(A.mel(-260,0,arrive),90,.95,"p0");else if(k===0)S.camera(A.mel(60,110,doux(0,4,S.tl)),95,1,"p1");else if(k<fin)S.camera(k%2?110:60,k%2?85:100,A.mel(1.05,1.12,doux(0,4,S.tl)),k%2?"p2":"p1b");else S.camera(A.mel(110,0,doux(0,3,S.tl)),90,A.mel(1.05,.88,doux(0,4,S.tl)),"p3");
   A.village(true,false);
   for(const s of[-1,1]){const px=A.mel(0,0,0)+s*640;A.poly("#3a2a22",[[px-22,330],[px+22,330],[px+18,-90],[px-18,-90]],6);A.halo(px,-110,170,"rgba(255,190,80,.6)");A.rond("#ffd878",px,-110,22,28,6)}
-  const fondu=k===2?1-doux(3,4.4,S.tl):1;
+  const fondu=k===fin?1-doux(2.2,2.6,S.tl):1;
+  if(k===fin&&S.tl>2.1&&S.tl<3){const q=doux(2.1,2.5,S.tl)*(1-doux(2.5,3,S.tl));A.halo(20,250,260*q+10,"rgba(190,170,255,.7)");A.debris(20,300,q,14,"#b8a8f0",200)}
   g.globalAlpha=1;A.voiture(x,335-(roule?Math.abs(Math.sin(S.t*13))*4:0),.95,x/40,fondu,roule?()=>A.perso("passeur",{x:-10,y:-20,e:.5,id:"vitre2",pose:"volant",regard:.6,sol:-600}):null);
   if(!roule){
     const sorti=doux(S.d[0]-.1,S.d[0]+.9,S.t);
-    g.globalAlpha=fondu;P(S,"passeur",{x:A.mel(-280,20,sorti),y:322,sol:324,e:.86,pose:k===1?"explique":k===2?(S.tl<2.2?"salut":"repos"):"montre",regard:k===0?.7:0,marche:sorti<1});g.globalAlpha=1;
+    g.globalAlpha=fondu;P(S,"passeur",{x:A.mel(-280,20,sorti),y:322,sol:324,e:.86,pose:k===fin?(S.tl<1.6?"salut":"repos"):k%2?"explique":"montre",regard:k===0?.7:0,marche:sorti<1});g.globalAlpha=1;
     A.chasseur(A.mel(-40,330,doux(S.d[0]-.1,S.d[0]+1,S.t)),345+(S.t<S.d[0]+1.8?Math.abs(Math.sin(S.t*9))*-8:0),.78,1,0);
   }
   for(let i=0;i<14;i++){const u=(A.alea(i)*2400+S.t*(20+A.alea(i+1)*40))%2400-1200;g.globalAlpha=.1+(k===2?doux(2,3.4,S.tl)*.25:0);A.rond("#b8b0e0",u,300+A.alea(i+2)*90,190,42,0)}g.globalAlpha=1;
   S.ecran();
-  if(k===1){const q=doux(1.2,1.7,S.tl),L=A.demi().l,H=A.demi().h,cx=Math.min(330,L-250),cy=-H*.56;g.save();g.globalAlpha=q;g.translate(cx,cy+(1-q)*-30);
+  if(k===fin-1){const q=doux(.8,1.3,S.tl),L=A.demi().l,H=A.demi().h,cx=Math.min(330,L-250),cy=-H*.56;g.save();g.globalAlpha=q;g.translate(cx,cy+(1-q)*-30);
     A.poly("#1a1430",[[-230,-70],[230,-70],[230,76],[-230,76]],6);g.textAlign="center";g.textBaseline="middle";g.fillStyle="#f2c14e";g.font='700 34px "Teko",sans-serif';g.fillText("PREMIÈRE MISSION",0,-42);
     g.fillStyle="#fff";g.font='600 27px "Chakra Petch",sans-serif';g.fillText("Abattre 3 monstres",0,8);g.fillText("Aller voir Gaspard",0,45);g.restore()}
 }
