@@ -28,6 +28,13 @@
     "411a4b61e71e180b6a5c27a53bff7a3fc67c592ce93a4ba98d863cd6406f99c3": {
       "armure": 3,
       "argent": 2000
+    },
+    "2142382c63ac02291bf6d2c57edb822a7d9cf34f9efb7f5e31a088990a445ea0": {
+      "eclats": [
+        0,
+        0,
+        50
+      ]
     }
   }
 }
