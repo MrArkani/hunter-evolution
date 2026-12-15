@@ -1,9 +1,9 @@
 {
-  "version": 132,
-  "taille": 22165653,
-  "sha256": "e13a4a2d4c6dc10f2c1ed15d31dba864081567a211eb8f3a3d74fac2c658ee53",
+  "version": 133,
+  "taille": 22174717,
+  "sha256": "5e6d7b386bfc5da25dc2faf3cc019f9b832449d549dcd2ec68bc70747c07e601",
   "nouveautes": [
-    "Maisons plus réalistes : fenêtres, boucliers, forge"
+    "Vraies fenêtres, allées soignées, tableaux mystérieux"
   ],
   "lanceur": {
     "taille": 639455,

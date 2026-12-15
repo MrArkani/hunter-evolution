@@ -1,10 +1,10 @@
 {
-  "version": 132,
-  "titre": "🪟 Maisons plus réalistes · 🪟 More realistic houses · 🪟 Casas más realistas",
+  "version": 133,
+  "titre": "🪟 Vraies fenêtres et allées soignées · 🪟 Real windows and tidy paths · 🪟 Ventanas reales y caminos cuidados",
   "texte": [
-    "🇫🇷 Toutes les fenêtres des boutiques sont refaites : cadre et volets en bois, vitres, vue sur la campagne, et les battants s'ouvrent quand tu t'approches. Les comptoirs ont maintenant 3 boucliers avec une vraie tête de loup. La forge reçoit haches, pioches et minerais, et l'atelier n'a plus de peinture au sol.",
-    "🇬🇧 Every shop window has been rebuilt: wooden frame and shutters, glass, a view of the countryside, and the sashes open when you walk up. Counters now have 3 shields with a real wolf head. The forge gets axes, pickaxes and ore, and the workshop no longer has paint on the floor.",
-    "🇪🇸 Se rehicieron todas las ventanas de las tiendas: marco y postigos de madera, cristales, vista al campo, y las hojas se abren al acercarte. Los mostradores tienen ahora 3 escudos con una verdadera cabeza de lobo. La herrería recibe hachas, picos y minerales, y el taller ya no tiene pintura en el suelo."
+    "🇫🇷 Chaque boutique a maintenant de grandes fenêtres : de l'intérieur tu vois le vrai village en direct, et de l'extérieur tu vois l'intérieur de la maison. Les allées sont dégagées de l'herbe, avec des bordures, des barrières, des lanternes et des massifs fleuris. À l'atelier, les tableaux cachent maintenant de mystérieuses silhouettes…",
+    "🇬🇧 Every shop now has large windows: from inside you see the real village live, and from outside you can see into the house. The paths are clear of grass, with curbs, fences, lanterns and flower beds. At the workshop, the paintings now hide mysterious silhouettes…",
+    "🇪🇸 Cada tienda tiene ahora grandes ventanas: desde dentro ves el pueblo real en directo, y desde fuera ves el interior de la casa. Los caminos están libres de hierba, con bordillos, vallas, farolas y parterres. En el taller, los cuadros esconden ahora misteriosas siluetas…"
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",
