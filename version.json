@@ -1,11 +1,10 @@
 {
-  "version": 101,
-  "taille": 22005192,
-  "sha256": "2d8408f627572ceb5a6818fe5dee0d7a26997a306a7856826b877b4ea0c08670",
+  "version": 102,
+  "taille": 22007145,
+  "sha256": "f219c0e89ef8d3c305a075c8b9361aaea9335749b97838e7917f340d09dd6884",
   "nouveautes": [
-    "Les personnages te répondent à tout : météo, âge, amis, humeur, nourriture, MrArkani…",
-    "Ysolde et Zélie répondent enfin quand on leur parle (elles ne disaient rien)",
-    "Ils ne disent plus « tu me poses une colle » : plusieurs réponses différentes à chaque fois"
+    "Tous les habitants parlent à voix haute, même pour les réponses qu'ils n'avaient pas enregistrées",
+    "Zélie et Ysolde ont maintenant une voix"
   ],
   "lanceur": {
     "taille": 639455,

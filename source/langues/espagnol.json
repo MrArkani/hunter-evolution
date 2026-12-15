@@ -2043,7 +2043,8 @@
 "`{0}, je n'ai pas bien compris. Redis-moi ça autrement ?": "{0}, no lo he entendido bien. ¿Me lo dices de otra forma?",
 "`{0}, celle-là, je ne la connais pas. Mais demande-moi mon métier, mon passé, ou ce qui se passe dans la forêt.": "{0}, esa no me la sé. Pero pregúntame por mi oficio, mi pasado o lo que pasa en el bosque.",
 "`Hm. Je ne sais pas quoi te répondre, {0}. Parle-moi d'armes, de monstres, ou de toi.": "Mm. No sé qué responderte, {0}. Háblame de armas, de monstruos o de ti.",
-"`{0}, tu m'as eu. Pose-moi une autre question, je suis là.": "{0}, me has pillado. Hazme otra pregunta, aquí estoy."
+"`{0}, tu m'as eu. Pose-moi une autre question, je suis là.": "{0}, me has pillado. Hazme otra pregunta, aquí estoy.",
+"Les habitants du village te parlent à voix haute": "Los habitantes del pueblo te hablan en voz alta"
 },
 "mots": [
 [

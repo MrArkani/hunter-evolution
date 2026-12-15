@@ -2043,7 +2043,8 @@
 "`{0}, je n'ai pas bien compris. Redis-moi ça autrement ?": "{0}, I didn't quite get that. Can you say it another way?",
 "`{0}, celle-là, je ne la connais pas. Mais demande-moi mon métier, mon passé, ou ce qui se passe dans la forêt.": "{0}, that one I don't know. But ask me about my trade, my past, or what's going on in the forest.",
 "`Hm. Je ne sais pas quoi te répondre, {0}. Parle-moi d'armes, de monstres, ou de toi.": "Hm. I don't know what to answer, {0}. Talk to me about weapons, monsters, or yourself.",
-"`{0}, tu m'as eu. Pose-moi une autre question, je suis là.": "{0}, you got me. Ask me another question, I'm here."
+"`{0}, tu m'as eu. Pose-moi une autre question, je suis là.": "{0}, you got me. Ask me another question, I'm here.",
+"Les habitants du village te parlent à voix haute": "The villagers speak out loud"
 },
 "mots": [
 [

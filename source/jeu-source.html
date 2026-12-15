@@ -4463,7 +4463,27 @@ function bouche(pnj){
   if(voixActive.vol)return voixActive.vol[a/.04|0]||0;
   return a<voixActive.duree?.35+Math.sin(a*17)*.3+Math.sin(a*11)*.2:0;
 }
-function taire(){voixActive=null;voixJeton++;if(voixSource){try{voixSource.stop()}catch(e){}voixSource=null}}
+function taire(){voixActive=null;voixJeton++;if(voixSource){try{voixSource.stop()}catch(e){}voixSource=null}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+/* Une réplique sans enregistrement est dite par la voix de l'appareil (Windows, iPhone, Android), grave ou aiguë selon le personnage */
+const VOIX_PNJ={gaspard:{h:1,p:.8,v:.95},marcel:{h:1,p:.65,v:.85},brunhild:{h:0,p:.9,v:.95},mireille:{h:0,p:1.05,v:1},zelie:{h:0,p:1.25,v:1.05},ysolde:{h:0,p:1.1,v:.98},passeur:{h:1,p:.5,v:.85}};
+const VOIX_FEMME=/hortense|amelie|am[ée]lie|marie|julie|denise|eloise|[ée]lodie|audrey|aur[ée]lie|chantal|sylvie|virginie|zira|helena|elvira|paulina|monica|sabina|lucia|laura|samantha|susan|karen|female|femme|google fran|google espa|google uk english female|google us english/i;
+let voixSys=[];
+const chargerVoix=()=>{try{voixSys=speechSynthesis.getVoices()}catch(e){}};
+try{if(window.speechSynthesis){chargerVoix();speechSynthesis.addEventListener("voiceschanged",chargerVoix)}}catch(e){}
+function voixAppareil(t,pnj,voix){
+  if(!window.speechSynthesis||typeof SpeechSynthesisUtterance==="undefined")return false;
+  try{
+    const C=VOIX_PNJ[pnj]||VOIX_PNJ.gaspard,u=new SpeechSynthesisUtterance(String(t).replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim());
+    u.lang={fr:"fr-FR",en:"en-GB",es:"es-ES"}[LANGUE]||"fr-FR";
+    const l=voixSys.filter(x=>x.lang.toLowerCase().replace("_","-").startsWith(LANGUE)),v=l.find(x=>VOIX_FEMME.test(x.name)===!C.h)||l[0];
+    if(v)u.voice=v;
+    u.pitch=C.p;u.rate=C.v;u.volume=Math.min(1,R.general*1.25);
+    voix.duree=Math.min(40,.5+u.text.length*.075);
+    u.onstart=()=>{voix.t0=performance.now()};
+    u.onend=u.onerror=()=>{if(voixActive===voix)voix.duree=(performance.now()-voix.t0)/1000};
+    speechSynthesis.cancel();speechSynthesis.speak(u);return true;
+  }catch(e){return false}
+}
 /* les voix sont enregistrées en français : on retrouve la phrase d'origine d'un texte traduit */
 let origines=null;
 function cleVoix(qui,t){
@@ -4476,7 +4496,9 @@ function parlerVoix(texte,pnj){
   const t=String(texte).replace(/^(?:Gaspard|Brunhild|Mireille|Marcel) ?: « (.*) »$/,"$1"),voix=voixActive={pnj,t0:performance.now(),duree:Math.min(9,.3+t.length*.062),vol:null};
   if(!ac||!R.voix||muet||!R.general)return;
   let cle=cleVoix(pnj,t);
-  if(!REPLIQUES[cle]){const l=Object.keys(REPLIQUES).filter(k=>k.startsWith(pnj+"|~"));cle=l[Math.random()*l.length|0]}
+  if(!REPLIQUES[cle]){
+    if(voixAppareil(t,pnj,voix))return;
+    const l=Object.keys(REPLIQUES).filter(k=>k.startsWith(pnj+"|~"));cle=l[Math.random()*l.length|0]}
   if(!cle)return;
   const jeton=voixJeton;
   jouerClip(cle,Math.min(1.5,R.general*1.25)).then(s=>{if(!s)return;if(jeton!==voixJeton){s.stop();return}voixSource=s;voix.t0=performance.now();mesurer(cle).then(v=>voix.vol=v)});
@@ -4829,7 +4851,7 @@ function reglages(){
   }else corps=curseur("general","Volume général","Tout le son du jeu ; à 0, silence complet",0,1,.05,R.general,Math.round(R.general*100)+" %")+
     curseur("musique","Musique","Menu, exploration et combat",0,1,.05,R.musique,Math.round(R.musique*100)+" %")+
     curseur("volume","Bruitages","Tirs, monstres, feu et vent",0,1,.05,R.volume,Math.round(R.volume*100)+" %")+
-    option("Voix des personnages","Gaspard, Brunhild, Mireille et Marcel te parlent en français",`<input type="checkbox" class="interrupteur" id="voix" ${R.voix?"checked":""} aria-label="Voix des personnages">`);
+    option("Voix des personnages","Les habitants du village te parlent à voix haute",`<input type="checkbox" class="interrupteur" id="voix" ${R.voix?"checked":""} aria-label="Voix des personnages">`);
   const defile=$("corps")?$("corps").scrollTop:0,memeOnglet=$("corps")&&$("corps").dataset.o===ongletR;
   ouvrir(`<header><h2>Réglages</h2><span>${origine==="accueil"?"":"Partie en pause"}</span></header>
     <div class="milieu"><nav>${Object.entries(ONGLETS).map(([k,n])=>`<button type="button" data-a="t:${k}" class="${ongletR===k?"actif":""}">${n}</button>`).join("")}</nav>
