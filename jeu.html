@@ -2775,7 +2775,7 @@ function animerCorpsACorps(mm){
 }
 eclair.scale.setScalar(.35);eclairLum.position.set(0,0,-1.2);
 
-const J={x:0,z:3,yaw:Math.PI,pitch:-.08,vie:vieMax(),end:endMax(),balles:arme().charg,rech:0,delai:0,marche:0,flash:0,invu:0};
+const J={x:0,z:6,yaw:Math.PI,pitch:-.08,vie:vieMax(),end:endMax(),balles:arme().charg,rech:0,delai:0,marche:0,flash:0,invu:0};
 
 /* ---------- Monstres ---------- */
 let monstres=[],butins=[],traces=[],cadavres=[],alpha=null,recul=0;
@@ -4563,7 +4563,7 @@ function voyager(i){
   annulerMonture();
   chroniques.effacer();
   guerir();s.ici=i;while(boules.length)eteindre(0);jets.splice(0).forEach(j=>{scene.remove(j.s);reserve.push(j.s)});monstres.slice().forEach(retirer);cadavres.forEach(c=>scene.remove(c.g));cadavres=[];butins.forEach(x=>scene.remove(x.m));butins=[];
-  Object.assign(J,{x:0,z:3,yaw:Math.PI,pitch:-.08,vie:vieMax(),end:endMax(),balles:arme().charg,rech:0});
+  Object.assign(J,{x:0,z:6,yaw:Math.PI,pitch:-.08,vie:vieMax(),end:endMax(),balles:arme().charg,rech:0});
   appliquerZone();peupler();sauver();
 }
 function abattre(m){scene.remove(m.barre);monstres.splice(monstres.indexOf(m),1);if(m===alpha)alpha=null;cri(m,"death",.9);cadavres.push({g:m.g,t:0,cote:Math.random()<.5?1:-1,forme:m.t.forme,y0:m.t.vole?sol(m.x,m.z):m.g.position.y,air:m.t.vole?m.g.position.y-sol(m.x,m.z):0,chute:0})}
@@ -5994,7 +5994,7 @@ contenu.addEventListener("click",e=>{
   }
   else if(a==="fermer")fermer();
   else if(a==="cm"){
-    if(v==="rentrer"){annulerMonture();Object.assign(J,{x:0,z:3,yaw:Math.PI,h:0});J.y=sol(J.x,J.z);monstres.filter(m=>!m.boss&&!m.special).forEach(retirer);peupler();fermer()}
+    if(v==="rentrer"){annulerMonture();Object.assign(J,{x:0,z:6,yaw:Math.PI,h:0});J.y=sol(J.x,J.z);monstres.filter(m=>!m.boss&&!m.special).forEach(retirer);peupler();fermer()}
     else ouvrirCarte(v);
   }
   else if(a==="d"){chroniques.effacer();R.mode=v;sauverReglages();monstres.slice().forEach(retirer);peupler();accueil()}
@@ -8387,7 +8387,7 @@ function fabriquerSalle(id){
   }
   const torche=(x,y,z,ry)=>{const g=groupe(decor,x,y,z,ry);boite(g,F.fer,.12,.3,.06,0,0,0);cyl(g,F.manche,.035,.4,0,.12,.14).rotation.x=.5;cyl(g,F.fer,.07,.1,0,.32,.25);
     flamme(x+Math.sin(ry)*.25,y+.42,z+Math.cos(ry)*.25,.34,.26)};
-  for(const s of[-1,1]){torche(s*2.1,2.3,Z1-.04,Math.PI);torche(s*(W-.04),2.4,feu?-4.6:-.2,-s*Math.PI/2)}
+  for(const s of[-1,1]){torche(s*2.1,2.3,Z1-.04,Math.PI);torche(s*(W-.04),2.4,feu?-4.6:negoce?2.05:-.2,-s*Math.PI/2)}
   const rote=Math.PI/2;
   if(feu){
     /* la grande fournaise et sa hotte */
@@ -8431,7 +8431,7 @@ function fabriquerSalle(id){
     for(let i=0;i<60;i++){const r=hasard(0,.8),a=hasard(0,6.28);M(decor,gCristal,mat(i%3?0x1c1a1c:0x302c2e),-6.1+Math.cos(a)*r*.7,.08+(.8-r)*.55*Math.random(),-4.1+Math.sin(a)*r,hasard(0,3),hasard(.09,.17))}
     for(const[bx,by,bz,m]of[[-1.9,1.16,-2.4,F.or],[-1.6,1.16,-2.55,F.or],[-1.75,1.27,-2.47,F.or],[1.8,1.16,-2.45,F.acier],[2.1,1.16,-2.5,F.acier]])boite(decor,m,.28,.1,.14,bx,by,bz);
     F.tonneau(decor,6.2,Z0+.8);F.tonneau(decor,5.35,Z0+.65,.85);F.caisse(decor,6.1,0,-5,.8,.3);F.caisse(decor,6.1,.8,-5,.55,.8);
-    F.tonneau(decor,-6.12,5.08);F.caisse(decor,6.2,0,4.9,.9,.2);F.caisse(decor,6.25,.9,4.9,.6,-.3);F.epee(decor,5.65,.72,4.9,0,-.22,1.1);
+    F.tonneau(decor,-6.12,5.08);F.caisse(decor,6.2,0,4.9,.9,.2);F.caisse(decor,6.25,.9,4.9,.6,-.3);F.epee(decor,5.4,.72,5.15,0,-.22,1.1);
     /* un tapis de cuir devant le comptoir et des chaînes au plafond */
     boite(decor,mat(0x6a3a22),3.4,.025,1.9,0,.02,-.7);boite(decor,mat(0x8a5030),3,.03,1.5,0,.022,-.7);
     for(const[x,z]of[[-2.6,-3.6],[2.7,-3.4],[-3.4,2.6]])for(let i=0;i<9;i++)M(decor,new THREE.TorusGeometry(.07,.016,6,12).rotateY(i%2?rote:0),F.fer,x,H-.4-i*.11,z);
@@ -8477,6 +8477,8 @@ function fabriquerSalle(id){
   /* tout ce qui dépasse du sol à hauteur de jambes arrête le joueur */
   const obstacles=[],boiteDe=new THREE.Box3();
   for(const o of decor.children){boiteDe.setFromObject(o);const{min:a,max:b}=boiteDe;if(b.y>.16&&a.y<1.5&&b.x-a.x<W*1.9)obstacles.push([a.x,b.x,a.z,b.z])}
+  /* les chevalets de l'atelier sont posés dans la scène (pas dans le décor) : on les rend solides à la main */
+  if(art)for(const s of[-1,1])obstacles.push([s*5.6-.75,s*5.6+.75,.95,1.85]);
   const etageres=new THREE.Group();sc.add(etageres);
   const S={sc,cam:new THREE.PerspectiveCamera(62,1,.1,40),perso,anim,mannequins,etageres,porte,devant,jour:jour,ciel:ciel_,decor,obstacles,habille:0};salles[id]=S;return S;
 }
@@ -8580,7 +8582,7 @@ function amenagerQuetes({sc,decor,F,anim,bougie,fenetre,banniere,bois,boisS,rote
    boite(decor,mat(0xe8d6a8),2.5,.02,1.4,x,1.07,z);boite(decor,mat(0x6a9a4a),.9,.025,.7,x-.5,1.08,z-.1);boite(decor,mat(0x6a8ac0),.6,.025,.5,x+.5,1.08,z+.3);boite(decor,mat(0xe8f0f8),.6,.025,.4,x+.4,1.08,z-.45);
    for(const[dx,dz,c]of[[-.6,.1,0xc8302a],[.5,.2,0xf2c14e],[.5,-.5,0x4a90ff]])M(decor,gCone,mat(c),x+dx,1.2,z+dz,0,.07,.22,.07);bougie(x+1.05,1.07,z-.55)}
   /* à droite : un râtelier de tubes à parchemins, un coffre et des caisses */
-  for(let i=0;i<7;i++)cyl(decor,mat(i%2?0xe8d8b0:0xf2e6c8),.11,1.1,4.1+(i%4)*.3,.6+Math.floor(i/4)*.05,-.4+Math.floor(i/4)*.3);
+  for(let i=0;i<7;i++){const r=i<4?0:1,k=i<4?i:i-4,tube=cyl(decor,mat(i%2?0xe8d8b0:0xf2e6c8),.075,1.05,4.7,.66+r*.14,-.45+k*.2+r*.1);tube.rotation.z=Math.PI/2;tube.rotation.y=(i%3-1)*.06}
   boite(decor,bois,1.5,.12,.9,4.7,.52,-.1);for(const a of[-1,1])boite(decor,boisS,.1,.52,.7,4.7+a*.66,.26,-.1);
   F.caisse(decor,5.6,0,2.4,.7,-.3);F.caisse(decor,5.9,0,-4.4,.7,.3);F.caisse(decor,-5.9,0,-4.4,.7,-.3);
   /* le tapis orangé, le comptoir : parchemins, encrier et plume */
@@ -9397,7 +9399,7 @@ function dialogue(a,v){
     for(const s of[-1,1]){const x=ux*(a-.9)+uz*s*1.75,z=uz*(a-.9)-ux*s*1.75;piece(scene,gCyl,mat(0x8a8078),.3,.34,.3,x,.17,z);piece(scene,gBoule,mat(0x3f8a3a),.34,.3,.34,x,.52,z);
       for(let k=0;k<5;k++)piece(scene,gBoule,mat([0xff6fa5,0xffd83a,0xb48cff][k%3]),.09,.09,.09,x+Math.cos(k*1.26)*.25,.66,z+Math.sin(k*1.26)*.25)}}
   /* la fontaine de la lune */
-  {const x=-8,z=13,g=new THREE.Group(),pierre=mat(0xc9c2b4),sombre=mat(0x8f877a),or=metal(0xf2c14e,.25,.8);
+  {const x=0,z=0,g=new THREE.Group(),pierre=mat(0xc9c2b4),sombre=mat(0x8f877a),or=metal(0xf2c14e,.25,.8);
     piece(g,gCyl,sombre,2.55,.18,2.55,0,.09,0);
     const bassin=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.3,.62,10,1,true),pierre);bassin.material=bassin.material.clone();bassin.material.side=THREE.DoubleSide;bassin.position.y=.47;g.add(bassin);
     const rebord=new THREE.Mesh(new THREE.TorusGeometry(2.2,.14,8,10),sombre);rebord.rotation.x=Math.PI/2;rebord.position.y=.78;g.add(rebord);
@@ -9406,10 +9408,10 @@ function dialogue(a,v){
     const lune=new THREE.Mesh(new THREE.TorusGeometry(.62,.15,10,32,4.5),lueurMat(0xffd878));lune.position.y=3.15;lune.rotation.z=.9;g.add(lune);piece(g,gBoule,or,.13,.13,.13,0,2.6,0);
     const aura=halo(0xffd878,2.8,true);aura.material.opacity=.45;aura.position.y=3.15;g.add(aura);
     for(let i=0;i<26;i++){const s=halo(0xbfe8ff,.2,false),a=i/26*6.283;g.add(s);feuxVillage.push(T=>{const k=(T*.8+i*.19)%1,r=.9+k*.75;s.position.set(Math.cos(a)*r,1.88+Math.sin(k*3.14)*.35-k*1.2,Math.sin(a)*r);s.material.opacity=.85*(1-k*.5)})}
-    g.position.set(x,0,z);g.rotation.y=Math.atan2(-x,-z);scene.add(g);bloquer(x,z,2.4)}
+    g.position.set(x,0,z);scene.add(g);bloquer(x,z,2.4)}
   /* les guirlandes de lanternes et de fanions, hautes, au-dessus de la place */
   {const bois=mat(0x6a4426),mats=[];for(let i=0;i<48;i++){const a=i/48*6.283+.07,x=Math.cos(a)*13.6,z=Math.sin(a)*13.6;
-      if(distChemin(x,z)<1.7||Object.values(LIEUX).some(L=>Math.abs(Math.atan2(Math.sin(a-Math.atan2(L.z,L.x)),Math.cos(a-Math.atan2(L.z,L.x))))<.12)||Math.hypot(x+8,z-13)<3.2)continue;
+      if(distChemin(x,z)<1.7||Object.values(LIEUX).some(L=>Math.abs(Math.atan2(Math.sin(a-Math.atan2(L.z,L.x)),Math.cos(a-Math.atan2(L.z,L.x))))<.12))continue;
       if(mats.length&&a-mats[mats.length-1].a<.5)continue;mats.push({a,x,z})}
     for(const m of mats){piece(scene,gCyl,bois,.11,5,.11,m.x,2.5,m.z);piece(scene,gBoule,metal(0xf2c14e,.3,.8),.18,.18,.18,m.x,5.08,m.z);bloquer(m.x,m.z,.25)}
     const BULBES=[0xffd878,0xff8a6a,0x8ae0ff,0xc8ff8a,0xffa8e0],fil=mat(0x3a2a1c);

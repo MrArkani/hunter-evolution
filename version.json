@@ -1,9 +1,9 @@
 {
-  "version": 130,
-  "taille": 22158725,
-  "sha256": "d75bd18eaf3935d8acc470743aee79648b80943995cf40b5b6aa1bc48f03c110",
+  "version": 131,
+  "taille": 22158932,
+  "sha256": "1ccc21a12f696d45accee135e6124236ea888b49e117934acaae98feca4d873f",
   "nouveautes": [
-    "Quêtes : petite notification de progression, la fenêtre ne se rouvre plus"
+    "Fontaine au centre, maisons vérifiées"
   ],
   "lanceur": {
     "taille": 639455,

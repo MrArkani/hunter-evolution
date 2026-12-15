@@ -1,10 +1,10 @@
 {
-  "version": 130,
-  "titre": "🔔 Petites notifications de quêtes · 🔔 Small quest notifications · 🔔 Pequeñas notificaciones de misiones",
+  "version": 131,
+  "titre": "⛲ Fontaine au centre · ⛲ Fountain in the center · ⛲ Fuente en el centro",
   "texte": [
-    "🇫🇷 **Correction** : la fenêtre des quêtes ne se rouvre plus toute seule quand tu avances dans une quête. À la place, une petite notification affiche la progression (par exemple « Casser 8 rochers 3/8 »).",
-    "🇬🇧 **Fix**: the quest window no longer reopens by itself when you make progress. Instead, a small notification shows your progress (for example \"Break 8 rocks 3/8\").",
-    "🇪🇸 **Corrección**: la ventana de misiones ya no se reabre sola cuando avanzas. En su lugar, una pequeña notificación muestra el progreso (por ejemplo «Romper 8 rocas 3/8»)."
+    "🇫🇷 La fontaine est maintenant au centre de la place du village, sur la lune d'or. Les maisons ont aussi été vérifiées : tubes à parchemins, torches et épées ne traversent plus les meubles, et les chevalets de l'atelier sont solides.",
+    "🇬🇧 The fountain now stands in the middle of the village square, on the golden moon. We also checked every house: scroll tubes, torches and swords no longer clip through furniture, and the workshop easels are solid.",
+    "🇪🇸 La fuente está ahora en el centro de la plaza del pueblo, sobre la luna dorada. También revisamos todas las casas: los tubos de pergaminos, las antorchas y las espadas ya no atraviesan los muebles, y los caballetes del taller son sólidos."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",
