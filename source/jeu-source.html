@@ -3599,13 +3599,15 @@ async function utiliserCode(saisie){
   if(test){retourCode("Les codes ne marchent pas en mode test.","erreur");return}
   codeEnCours=true;retourCode("Vérification…");
   try{
-    const[octetsH,liste]=await Promise.all([crypto.subtle.digest("SHA-256",octets("hunter-code|"+c)),lireJSON(CODES_URL)]);
+    const[octetsH,liste]=await Promise.all([crypto.subtle.digest("SHA-256",octets("hunter-code|"+c)),lireCodes()]);
     const e=[...new Uint8Array(octetsH)].map(x=>x.toString(16).padStart(2,"0")).join("");
     if(!liste){retourCode("Impossible de vérifier le code. Vérifie ta connexion internet.","erreur");return}
     const g=liste.codes&&liste.codes[e];
     if(!g){retourCode("Ce code n'existe pas.","erreur");return}
     if(g.fin&&Date.now()>Date.parse(g.fin+"T23:59:59")){retourCode("Ce code n'est plus valable.","erreur");return}
     if((s.codes||[]).includes(e)){retourCode("Tu as déjà utilisé ce code.","erreur");return}
+    /* un cadeau d'un genre que cette version ne connaît pas : on ne grille pas le code */
+    if(Object.keys(g).some(k=>!CADEAUX.includes(k))){retourCode("Ce code demande la dernière version : relance le jeu.","erreur");return}
     const recu=donnerCadeau(g);
     s.codes=[...(s.codes||[]),e];sauver();son("niveau",.35,{echo:.5,varie:0});
     if($("champCode"))$("champCode").value="";
@@ -3613,6 +3615,7 @@ async function utiliserCode(saisie){
   }catch(x){console.warn(x);retourCode("Impossible de vérifier le code. Vérifie ta connexion internet.","erreur")}
   finally{codeEnCours=false}
 }
+const CADEAUX=["argent","points","eclats","armure","armes","fin"];
 function donnerCadeau(g){
   const recu=[],entier=n=>Math.max(0,Math.min(1e6,n|0));
   if(entier(g.argent)){s.argent+=entier(g.argent);recu.push(["$",argent(entier(g.argent)),"#8fd672"])}
@@ -3630,6 +3633,17 @@ function donnerCadeau(g){
     recu.push(["🛡","armure complète "+FAMILLES[m].nom,RARETES[g.armure].c]);
   }
   J.vie=Math.min(J.vie,vieMax());return recu;
+}
+/* GitHub garde plusieurs minutes l'ancienne liste à l'adresse « main » : on demande d'abord le numéro du dernier
+   envoi, puis la liste à ce numéro, pour qu'un code tout juste créé marche sans relancer le jeu */
+async function lireCodes(){
+  const c=new AbortController(),m=setTimeout(()=>c.abort(),5000);
+  try{
+    const r=await fetch("https://api.github.com/repos/MrArkani/hunter-evolution/commits/main",{headers:{Accept:"application/vnd.github.sha"},cache:"no-store",signal:c.signal});
+    const sha=r.ok?(await r.text()).trim():"";
+    if(/^[0-9a-f]{40}$/.test(sha)){const liste=await lireJSON(CODES_URL.replace("/main/","/"+sha+"/"));if(liste)return liste}
+  }catch(e){}finally{clearTimeout(m)}
+  return lireJSON(CODES_URL);
 }
 async function lireJSON(url){
   const c=new AbortController(),m=setTimeout(()=>c.abort(),8000);
@@ -7087,7 +7101,6 @@ function dessiner(dt){
   cam.position.set(J.x,(J.y||0)+(J.h||0)+(J.oeil||1.65)+Math.abs(Math.cos(J.marche))*.05*J.amp,J.z);
   cam.lookAt(J.x+sy*ct,cam.position.y+Math.sin(tang),J.z+cy*ct);
   if(monture&&!auMenu)camMonture();
-  arsenal.visible=!monture;
   boutonMonture();
   if(!auMenu&&atteint("etourdi"))cam.rotateZ(Math.sin(performance.now()/130)*.07);
   if(!auMenu&&!enPause){
@@ -7104,7 +7117,7 @@ function dessiner(dt){
   arsenal.rotation.set(recul*.6+pose*.22,.075+pose*.35,-pose*.5);
   animerArme();
   viser(dt);
-  arsenal.visible=!auMenu&&!(J.lunette)&&!passage;animerMarchand();animerVillageois();
+  arsenal.visible=!auMenu&&!(J.lunette)&&!passage&&!monture;animerMarchand();animerVillageois();
   const choixZone=contenu.className==="zones";
   ambiance(auMenu&&!choixZone);tomberNeige(dt||(auMenu?.016:0));
   if(auMenu&&choixZone){cam.position.set(Math.sin(angleMenu)*12,3.6,Math.cos(angleMenu)*12);cam.lookAt(-Math.sin(angleMenu)*12,1.2,-Math.cos(angleMenu)*12)}

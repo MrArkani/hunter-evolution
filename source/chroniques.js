@@ -275,7 +275,7 @@ const chroniques=(()=>{
   function purgerTirs(){
     guerir();while(boules.length)eteindre(0);
     jets.splice(0).forEach(j=>{scene.remove(j.s);reserve.push(j.s)});
-    tirsAllies.splice(0).forEach(t=>scene.remove(t.s));
+    effetsDon.splice(0).forEach(oublierDon);annulerMonture();
   }
   function entrer(){
     purgerTirs();

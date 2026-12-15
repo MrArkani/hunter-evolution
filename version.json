@@ -1,10 +1,12 @@
 {
-  "version": 78,
-  "taille": 21502804,
-  "sha256": "1c9cf7360cbd085aafbc680e8f6f327a416287a4d6ca82c76ae5491d18941e96",
+  "version": 79,
+  "taille": 21539224,
+  "sha256": "27a90db8dc7e8ef315491174137b4c1a47222e22a1a9afa40b57fb7d110fdf65",
   "nouveautes": [
-    "Codes cadeaux : le loup animé en fond de la fenêtre",
-    "Forge : le marteau, l'épée et les lances sont bien posés, plus rien ne flotte à côté"
+    "Chaque créature a son propre pouvoir quand elle attaque",
+    "Tu peux monter tes créatures (G sur PC, bouton Monter sur téléphone)",
+    "Les créatures volantes s'envolent avec toi",
+    "Un nouveau code cadeau marche tout de suite, sans relancer le jeu"
   ],
   "lanceur": {
     "taille": 639803,
