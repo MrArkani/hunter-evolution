@@ -661,6 +661,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .salle .camos .camo{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:0;height:74px;padding:0;overflow:hidden;border-radius:11px;background-size:cover;border:2px solid #ffffff30}
 .salle .camos .camo.actif{border-color:#fff;box-shadow:0 0 12px var(--accent)}.camo span,.camo small{background:#000b;color:#fff;font-size:11px;padding:1px 4px;text-align:center;line-height:1.35}.camo small{color:var(--or)}.camo.mien small{color:#9dff8a}
 /* mon compte sur un autre appareil */
+.cartes-choix{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.cartes-choix button{width:auto;margin:0;padding:8px 18px}
 .code-tr{font:700 clamp(24px,7vw,38px) "Chakra Petch",monospace;letter-spacing:.08em;text-align:center;color:var(--or);margin:14px 0!important;user-select:all}
 .deux-tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.deux-tr>div{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:12px;background:#0006;border:1px solid #ffffff26;text-align:center}.deux-tr b{font-size:24px}.deux-tr p{margin:0;flex:1}
 </style>
@@ -1168,7 +1169,8 @@ function membre(parent,m,x,y,z,l1,l2,ep){
 
 /* ---------- Le monde : une grande carte avec relief, eau et lieux à découvrir ----------
    Le nord est vers -z. La forme de la carte est la même dans les dix zones ; couleurs, végétation et monstres changent. */
-const RAYON=170,BASE=30,obstacles=[];
+/* COEUR : le pays d'origine (village, lieux) ; au-delà s'étendent les terres lointaines, 20 fois plus grandes en tout */
+const RAYON=760,COEUR=170,BASE=30,obstacles=[];
 /* hasard reproductible : la carte est identique à chaque lancement */
 let graine=20261213;
 const tirageFixe=()=>{graine=graine+0x6D2B79F5|0;let t=Math.imul(graine^graine>>>15,1|graine);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -1178,13 +1180,22 @@ const grille_=(i,j)=>{const n=Math.sin(i*127.1+j*311.7)*43758.5453;return n-Math
 function vagues(x,z){const i=Math.floor(x),j=Math.floor(z),u=doux(0,1,x-i),v=doux(0,1,z-j),a=grille_(i,j),b=grille_(i+1,j),c=grille_(i,j+1),d=grille_(i+1,j+1);
   return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
 const VILLAGE={x:0,z:0},LAC={x:-85,z:-35,r:27},RUINES={x:-74,z:-102},GROTTE={x:92,z:-66},ARENE={x:0,z:-112},PICS=[{x:100,z:20,r:42,h:17},{x:-72,z:118,r:40,h:14},{x:62,z:124,r:34,h:11}];
-const PLATS=[[VILLAGE,34],[RUINES,19],[GROTTE,15],[ARENE,19]];
+const CAMPS=[{n:"Camp de l'Est",x:540,z:-40},{n:"Camp du Sud",x:-80,z:560},{n:"Camp de l'Ouest",x:-540,z:-60},{n:"Camp du Nord",x:100,z:-560}];
+const PLATS=[[VILLAGE,34],[RUINES,19],[GROTTE,15],[ARENE,19],...CAMPS.map(c=>[c,11])];
 const riviere=x=>62+13*Math.sin(x/37)+5*Math.sin(x/14),EAU=-.55;
 const PONTS=[-58,0,72].map(x=>({x,z:riviere(x)}));
 function relief(x,z){
   let y=Math.max(0,vagues(x/46+7,z/46+3)-.42)*11+vagues(x/13,z/13)*.45;
   for(const p of PICS){const d=Math.hypot(x-p.x,z-p.z);if(d<p.r){const k=1-(d/p.r)**2;y+=p.h*k*k}}
-  const bord=Math.min(Math.hypot(x,z),184);if(bord>150)y+=((bord-150)/22)**2*9;
+  const loin=Math.hypot(x,z);
+  if(loin>COEUR+5){
+    /* les terres lointaines : des collines et des lacs, jamais en travers des routes */
+    const k=doux(COEUR+5,COEUR+90,loin),hors=k*doux(3,22,distChemin(x,z));
+    y+=hors*Math.max(0,vagues(x/110+3,z/110+9)-.42)*30;
+    const lac=hors*doux(.27,.15,vagues(x/90+31,z/90+17));y=y*(1-lac)-3*lac;
+  }
+  /* les montagnes qui ferment le monde */
+  const bord=Math.min(loin,RAYON+20);if(bord>RAYON-20)y+=((bord-RAYON+20)/22)**2*9;
   for(const[c,r]of PLATS){const d=Math.hypot(x-c.x,z-c.z);if(d<r+16)y*=doux(r,r+16,d)}
   /* à l'entrée des ponts, la berge est à la hauteur des planches */
   for(const p of PONTS){const k=(1-doux(3,11,Math.abs(x-p.x)))*(1-doux(13,24,Math.abs(z-p.z)));if(k>0)y=y*(1-k)+.22*k}
@@ -1199,9 +1210,14 @@ const surPont=(x,z)=>PONTS.some(p=>Math.abs(x-p.x)<2.3&&Math.abs(z-p.z)<10.5);
 const sol=(x,z)=>surPont(x,z)?Math.max(.25,relief(x,z)):relief(x,z);
 /* les chemins partent du village vers chaque lieu */
 const CHEMINS=[[[0,6],[0,PONTS[1].z-10],[0,PONTS[1].z+10],[-20,100],[-62,112],[-72,118]],[[4,4],[36,28],[72,PONTS[2].z-10],[72,PONTS[2].z+10],[62,124]],
-  [[-4,4],[-34,24],[-58,PONTS[0].z-10],[-58,PONTS[0].z+10],[-72,118]],[[-6,-2],[-34,-16],[-58,-30]],[[0,-8],[2,-40],[-4,-76],[0,-112]],[[-4,-76],[-40,-96],[-74,-102]],[[4,-10],[40,-40],[72,-52],[92,-66]],[[12,0],[50,8],[76,16],[100,20]]];
-function distChemin(x,z){let m=99;for(const c of CHEMINS)for(let i=1;i<c.length;i++){const[ax,az]=c[i-1],[bx,bz]=c[i],vx=bx-ax,vz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*vx+(z-az)*vz)/(vx*vx+vz*vz)));m=Math.min(m,Math.hypot(x-ax-vx*t,z-az-vz*t))}return m}
-/* obstacles rangés par cases, pour ne tester que les voisins */
+  [[-4,4],[-34,24],[-58,PONTS[0].z-10],[-58,PONTS[0].z+10],[-72,118]],[[-6,-2],[-34,-16],[-58,-30]],[[0,-8],[2,-40],[-4,-76],[0,-112]],[[-4,-76],[-40,-96],[-74,-102]],[[4,-10],[40,-40],[72,-52],[92,-66]],[[12,0],[50,8],[76,16],[100,20]],
+  /* les grandes routes vers les camps lointains */
+  [[100,20],[190,0],[300,-20],[430,-25],[540,-40]],[[-72,118],[-110,200],[-150,300],[-120,430],[-80,560]],[[-74,-102],[-180,-125],[-300,-120],[-420,-80],[-540,-60]],[[92,-66],[140,-180],[180,-300],[150,-430],[100,-560]]];
+/* chaque tronçon avec sa boîte élargie : au-delà de 25 m d'un chemin, peu importe la distance exacte */
+const TRONCONS=CHEMINS.flatMap(c=>c.slice(1).map(([bx,bz],i)=>{const[ax,az]=c[i],vx=bx-ax,vz=bz-az;
+  return[ax,az,vx,vz,vx*vx+vz*vz,Math.min(ax,bx)-25,Math.max(ax,bx)+25,Math.min(az,bz)-25,Math.max(az,bz)+25]}));
+function distChemin(x,z){let m=99;for(const t of TRONCONS){if(x<t[5]||x>t[6]||z<t[7]||z>t[8])continue;const k=Math.max(0,Math.min(1,((x-t[0])*t[2]+(z-t[1])*t[3])/t[4]));m=Math.min(m,Math.hypot(x-t[0]-t[2]*k,z-t[1]-t[3]*k))}return m}
+/* obstacles rangés par cases, pour ne tester que les voisins (r0 : rayon d'origine, pour les retirer) */
 const cases=new Map();
 function bloquer(x,z,r){const o={x,z,r};obstacles.push(o);bloquer.dernier=o;
   for(let i=Math.floor((x-r-4)/8);i<=Math.floor((x+r+4)/8);i++)for(let j=Math.floor((z-r-4)/8);j<=Math.floor((z+r+4)/8);j++){const k=i+","+j;if(!cases.has(k))cases.set(k,[]);cases.get(k).push(o)}}
@@ -1210,39 +1226,43 @@ const voisins=(x,z)=>cases.get(Math.floor(x/8)+","+Math.floor(z/8))||[];
 /* le sol : des carrés de 50 m peints en aplats, aux couleurs de la zone */
 const matSol=new THREE.MeshLambertMaterial({vertexColors:true});
 const carreaux=[];
-{
+function carreau(i,j){
   const pas=50,n=32;
-  for(let i=-4;i<4;i++)for(let j=-4;j<4;j++){
-    const g=new THREE.PlaneGeometry(pas,pas,n,n);g.rotateX(-Math.PI/2);g.translate(i*pas+pas/2,0,j*pas+pas/2);
-    const p=g.attributes.position,poids=new Float32Array(p.count*7);
-    for(let k=0;k<p.count;k++){
-      const x=p.getX(k),z=p.getZ(k),y=relief(x,z);p.setY(k,y);
-      const pente=Math.hypot(relief(x+1,z)-y,relief(x,z+1)-y);
-      poids.set([doux(.38,.62,vagues(x/11,z/11)),doux(.55,1.05,pente),doux(13,19,y)*doux(148,166,Math.hypot(x,z)),1-doux(1.5,2.3,distChemin(x,z)),
-        Math.max(1-doux(9,13,Math.hypot(x,z)),1-doux(14,17,Math.hypot(x-RUINES.x,z-RUINES.z))),doux(.15,-.3,y),doux(-.7,-1.4,y)],k*7);
-    }
-    g.setAttribute("color",new THREE.BufferAttribute(new Float32Array(p.count*3),3));g.computeVertexNormals();
-    const m=new THREE.Mesh(g,matSol);m.receiveShadow=true;scene.add(m);carreaux.push({g,poids});
+  const g=new THREE.PlaneGeometry(pas,pas,n,n);g.rotateX(-Math.PI/2);g.translate(i*pas+pas/2,0,j*pas+pas/2);
+  const p=g.attributes.position,poids=new Float32Array(p.count*7);
+  /* les hauteurs d'abord : au loin, la pente se lit sur le point voisin (deux fois moins de calculs) */
+  const dehors=!(i>=-4&&i<4&&j>=-4&&j<4),haut=new Float32Array(p.count);
+  for(let k=0;k<p.count;k++)haut[k]=relief(p.getX(k),p.getZ(k));
+  for(let k=0;k<p.count;k++){
+    const x=p.getX(k),z=p.getZ(k),y=haut[k],col=k%(n+1),lig=k/(n+1)|0;p.setY(k,y);
+    const pente=dehors?Math.hypot(haut[col<n?k+1:k-1]-y,haut[lig<n?k+n+1:k-n-1]-y)*n/pas:Math.hypot(relief(x+1,z)-y,relief(x,z+1)-y);
+    poids.set([doux(.38,.62,vagues(x/11,z/11)),doux(.55,1.05,pente),doux(13,19,y)*doux(148,166,Math.hypot(x,z)),1-doux(1.5,2.3,distChemin(x,z)),
+      Math.max(1-doux(9,13,Math.hypot(x,z)),1-doux(14,17,Math.hypot(x-RUINES.x,z-RUINES.z))),doux(.15,-.3,y),doux(-.7,-1.4,y)],k*7);
   }
+  g.setAttribute("color",new THREE.BufferAttribute(new Float32Array(p.count*3),3));g.computeVertexNormals();
+  const m=new THREE.Mesh(g,matSol);m.receiveShadow=true;scene.add(m);return{g,poids,m};
+}
+for(let i=-4;i<4;i++)for(let j=-4;j<4;j++)carreaux.push(carreau(i,j));
+let teintesSol=null;
+function peindreCarreau({g,poids}){
+  const t=teintesSol,c=g.attributes.color;
+  for(let k=0;k<c.count;k++){
+    let r=t[0].r,v=t[0].g,b=t[0].b;
+    for(let j=0;j<7;j++){const f=poids[k*7+j];if(f>0){const o=t[j+1];r+=(o.r-r)*f;v+=(o.g-v)*f;b+=(o.b-b)*f}}
+    c.setXYZ(k,r,v,b);
+  }
+  c.needsUpdate=true;
 }
 function peindreSol(a){
-  const t=[a.sol,a.sol2,a.roche,a.sommet,a.chemin,a.place,a.berge,a.fond].map(lin);
-  for(const{g,poids}of carreaux){
-    const c=g.attributes.color;
-    for(let k=0;k<c.count;k++){
-      let r=t[0].r,v=t[0].g,b=t[0].b;
-      for(let j=0;j<7;j++){const f=poids[k*7+j];if(f>0){const o=t[j+1];r+=(o.r-r)*f;v+=(o.g-v)*f;b+=(o.b-b)*f}}
-      c.setXYZ(k,r,v,b);
-    }
-    c.needsUpdate=true;
-  }
+  teintesSol=[a.sol,a.sol2,a.roche,a.sommet,a.chemin,a.place,a.berge,a.fond].map(lin);
+  carreaux.forEach(peindreCarreau);
 }
 /* l'eau (ou la lave) */
 const matEau=new THREE.MeshPhongMaterial({color:0xffffff,transparent:true,opacity:.85,shininess:60,specular:0x334455,map:texture(256,(g,t)=>{
   g.fillStyle="#dcdcdc";g.fillRect(0,0,t,t);g.strokeStyle="#ffffff";g.lineCap="round";g.lineWidth=5;
   for(let i=0;i<22;i++){const x=hasard(20,t-60),y=hasard(14,t-14),l=hasard(16,40);g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+l/2,y-9,x+l,y);g.stroke()}},1)});
-{const g=new THREE.PlaneGeometry(400,400);g.rotateX(-Math.PI/2);const uv=g.attributes.uv;for(let k=0;k<uv.count;k++)uv.setXY(k,uv.getX(k)*50,uv.getY(k)*50);
- const m=new THREE.Mesh(g,matEau);m.position.y=EAU;scene.add(m)}
+const mareeEau=(()=>{const g=new THREE.PlaneGeometry(1200,1200);g.rotateX(-Math.PI/2);const uv=g.attributes.uv;for(let k=0;k<uv.count;k++)uv.setXY(k,uv.getX(k)*150,uv.getY(k)*150);
+ const m=new THREE.Mesh(g,matEau);m.position.y=EAU;scene.add(m);return m})();
 /* Fusion de géométries pour dessiner des centaines d'objets en une fois */
 function fusion(liste){
   const pos=[],nor=[],uv=[];
@@ -1325,14 +1345,15 @@ function emplacement(rMin,rMax,marge,hMax=12){
   return null;
 }
 const places=[];
-for(let i=0;i<950;i++){const p=emplacement(BASE+2,RAYON,3.6);if(p)places.push([...p,fixe(.75,1.4),true])}
-for(let i=0;i<420;i++){const a=i/420*6.283,d=RAYON+2+(i%4)*4,x=Math.cos(a)*d,z=Math.sin(a)*d;places.push([x,z,relief(x,z)-.4,fixe(.9,1.6),false])}
+for(let i=0;i<950;i++){const p=emplacement(BASE+2,COEUR,3.6);if(p)places.push([...p,fixe(.75,1.4),true])}
+/* (ancienne ceinture d'arbres : on consomme les mêmes tirages pour que le reste de la carte ne bouge pas) */
+for(let i=0;i<420;i++)fixe(.9,1.6);
 const arbres=[];
 for(const p of places)if(p[4]){bloquer(p[0],p[1],.4*p[3]);arbres.push({x:p[0],z:p[1],y:p[2],t:p[3],obstacle:bloquer.dernier,r:.4*p[3],coups:4,attente:0,p})}
 /* répète des objets : une seule commande de dessin par secteur de 40 m */
-function repartir(liste,parties){
+function repartir(liste,parties,cote=40){
   const groupe=new THREE.Group(),secteurs=new Map(),o=new THREE.Object3D(),c=new THREE.Color();secteursDecor.add(groupe);
-  for(const p of liste){const k=Math.floor(p[0]/40)+","+Math.floor(p[1]/40);if(!secteurs.has(k))secteurs.set(k,[]);secteurs.get(k).push(p)}
+  for(const p of liste){const k=Math.floor(p[0]/cote)+","+Math.floor(p[1]/cote);if(!secteurs.has(k))secteurs.set(k,[]);secteurs.get(k).push(p)}
   for(const l of secteurs.values()){
     const cx=l.reduce((t,p)=>t+p[0],0)/l.length,cz=l.reduce((t,p)=>t+p[1],0)/l.length,cy=l.reduce((t,p)=>t+p[2],0)/l.length;
     const rayon=Math.max(...l.map(p=>Math.hypot(p[0]-cx,p[1]-cz,p[2]-cy)))+10;
@@ -1357,10 +1378,10 @@ const forets=[repartir(places,[[gFut,mTronc,null,false]]),repartir(pointus,[[gSa
 const montrerForet=v=>{for(const g of forets)g.visible=v};
 const rochers=[];
 const pierres=[];
-for(let i=0;i<330;i++){const p=emplacement(BASE+1,RAYON,3,30);if(p){const r=fixe(.4,1.6);rochers.push([p[0],p[1],p[2]+r*.2,r]);bloquer(p[0],p[1],r*.85);pierres.push({x:p[0],z:p[1],y:p[2],t:r,obstacle:bloquer.dernier,r:r*.85,coups:4,attente:0,p:rochers[rochers.length-1]})}}
-for(let i=0;i<110;i++){const a=i/110*6.283,d=RAYON+4,x=Math.cos(a)*d,z=Math.sin(a)*d;rochers.push([x,z,relief(x,z),fixe(3,6)])}
+for(let i=0;i<330;i++){const p=emplacement(BASE+1,COEUR,3,30);if(p){const r=fixe(.4,1.6);rochers.push([p[0],p[1],p[2]+r*.2,r]);bloquer(p[0],p[1],r*.85);pierres.push({x:p[0],z:p[1],y:p[2],t:r,obstacle:bloquer.dernier,r:r*.85,coups:4,attente:0,p:rochers[rochers.length-1]})}}
+for(let i=0;i<110;i++)fixe(3,6);
 const matRocher=uni(0xaab2bd);
-{const g=roche();g.scale(1,.75,1);repartir(rochers,[[g,matRocher]])}
+const gRocher=roche();gRocher.scale(1,.75,1);repartir(rochers,[[gRocher,matRocher]]);
 /* l'herbe suit le chasseur : chaque touffe reste au même endroit tant qu'il est à portée */
 const HERBE=70,brins=[];
 for(let i=0;i<4000;i++)brins.push([fixe(0,HERBE),fixe(0,HERBE),fixe(.5,1.1),fixe(0,6.283)]);
@@ -1388,14 +1409,18 @@ function semerHerbe(x,z){
 
 /* ---------- Les plantes à cueillir ---------- */
 const plantes=[];
-function semerPlantes(){
+function dessinPlante(champignon,i){
   const tige=mat(0x3f8a3a),pied=mat(0xf1e6cc);
-  for(let i=0;i<260;i++){
-    const champignon=i%3===0,p=emplacement(BASE-4,RAYON-8,1.6,9);if(!p)continue;
     const g=new THREE.Group();
     if(champignon)for(const[x,z,t]of[[0,0,1],[.22,.1,.65],[-.14,.18,.5]]){piece(g,gCyl,pied,.06*t,.26*t,.06*t,x,.13*t,z);piece(g,gBoule,mat(0xd8453a),.17*t,.11*t,.17*t,x,.29*t,z);piece(g,gBoule,pied,.04*t,.02*t,.04*t,x+.07*t,.38*t,z)}
     else{const teinte=[0xff6fa5,0xffd83a,0xb48cff,0x6fd0ff][i%4];for(const[x,z,t]of[[0,0,.52],[.2,.08,.4],[-.16,.14,.34]]){piece(g,gCyl,tige,.018,t,.018,x,t/2,z);for(let a=0;a<5;a++)piece(g,gBoule,mat(teinte),.075,.035,.075,x+Math.cos(a*1.26)*.085,t,z+Math.sin(a*1.26)*.085);piece(g,gBoule,mat(0xfff2b0),.05,.05,.05,x,t+.02,z)}
       for(let a=0;a<3;a++)piece(g,gCone,tige,.05,.24,.05,Math.cos(a*2.1)*.12,.1,Math.sin(a*2.1)*.12)}
+    return g;
+}
+function semerPlantes(){
+  for(let i=0;i<260;i++){
+    const champignon=i%3===0,p=emplacement(BASE-4,COEUR-8,1.6,9);if(!p)continue;
+    const g=dessinPlante(champignon,i);
     g.position.set(p[0],p[2],p[1]);scene.add(g);plantes.push({x:p[0],z:p[1],y:p[2],g,ressource:champignon?10:9,attente:0});
   }
 }
@@ -1488,7 +1513,7 @@ const ailes=new THREE.Group();
 /* ---------- Les coffres cachés ---------- */
 const coffres=[];
 {const bois=mat(0xa0602c),fer=mat(0xffd050,null,.25);
- for(const[x,z]of[[GROTTE.x+4.5,GROTTE.z-4],[RUINES.x+9,RUINES.z-9],[PICS[0].x,PICS[0].z],[PICS[1].x,PICS[1].z],[LAC.x+2,LAC.z-LAC.r-4],[PICS[2].x,PICS[2].z],[-120,30],[40,-130]]){
+ for(const[x,z]of[[GROTTE.x+4.5,GROTTE.z-4],[RUINES.x+9,RUINES.z-9],[PICS[0].x,PICS[0].z],[PICS[1].x,PICS[1].z],[LAC.x+2,LAC.z-LAC.r-4],[PICS[2].x,PICS[2].z],[-120,30],[40,-130],...CAMPS.map(c=>[c.x,c.z])]){
    const y=relief(x,z),g=new THREE.Group(),couvercle=new THREE.Group();
    piece(g,gBoite,bois,1.2,.6,.8,0,.3,0);for(const c of[-.45,.45])piece(g,gBoite,fer,.1,.63,.83,c,.3,0);
    couvercle.position.set(0,.6,-.4);g.add(couvercle);piece(couvercle,gBoite,bois,1.2,.28,.8,0,.14,.4);for(const c of[-.45,.45])piece(couvercle,gBoite,fer,.1,.31,.83,c,.14,.4);piece(couvercle,gBoite,fer,.18,.2,.06,0,.06,.83);
@@ -1511,6 +1536,99 @@ const decorMorts=repartir(places,[[fusion([branche(0,0,0,4.6,.34,0,0),branche(0,
 const decorCristaux=repartir(places,[[fusion([eclat(0,0,3.6,.55,0,0),eclat(.5,.1,2,.34,.1,-.4),eclat(-.45,.2,2.4,.36,.2,.35),eclat(0,-.5,1.5,.3,-.45,0)]),matCristal]]);
 const decorColonnes=(()=>{const fut=new THREE.CylinderGeometry(.34,.38,3.8,10);fut.translate(0,1.9,0);const base=new THREE.BoxGeometry(1,.3,1);base.translate(0,.15,0);const haut=new THREE.BoxGeometry(.95,.3,.95);haut.translate(0,3.85,0);const casse=new THREE.BoxGeometry(.6,.45,.5);casse.rotateY(.6);casse.rotateZ(.3);casse.translate(.8,.2,.4);
   return repartir(places,[[fusion([base,fut,haut,casse]),uni(0xd8ccae)]])})();
+/* ---------- Les camps au bout des grandes routes ---------- */
+{const bois=mat(0x8a5a34),toile=mat(0xd8b27a),rouge=mat(0xc8413a),gris=mat(0x9aa2ab);
+ for(const c of CAMPS){
+   const g=new THREE.Group();g.position.set(c.x,0,c.z);scene.add(g);
+   for(const[x,z,a]of[[-4.5,-2,.6],[4,-3.5,-.8]]){const t=piece(g,gCone,toile,2,2.4,2,x,1.2,z);t.rotation.y=a;bloquer(c.x+x,c.z+z,1.5)}
+   for(let i=0;i<9;i++)piece(g,gBoule,gris,.28,.2,.25,Math.cos(i*.698)*.85,.1,3+Math.sin(i*.698)*.85);
+   for(let i=0;i<4;i++){const b=piece(g,gCyl,bois,.11,1.2,.11,0,.17,3);b.rotation.set(Math.PI/2,0,i*.785,"ZXY");b.rotation.y=i*.785}
+   const f=halo(0xff8a30,2.2,true);f.position.set(0,.7,3);g.add(f);
+   piece(g,gCyl,bois,.1,6,.1,0,3,-4);piece(g,gBoite,rouge,1.6,.9,.05,.85,5.4,-4);bloquer(c.x,c.z-4,.25);
+ }
+}
+
+/* ---------- Les terres lointaines : elles se chargent autour du chasseur ---------- */
+const TUILE=50,tuiles=new Map(),recoltees=new Map(),PORTEES=[110,150,230];
+let zoneTuiles=-1,tuilesPres=[];
+/* chaque tuile a son propre hasard : elle est la même à chaque visite */
+function semence(i,j){let g=(Math.imul(i+101,73856093)^Math.imul(j+211,19349663))|0;
+  return(a,b)=>{g=g+0x6D2B79F5|0;let t=Math.imul(g^g>>>15,1|g);t=t+Math.imul(t^t>>>7,61|t)^t;return a+((t^t>>>14)>>>0)/4294967296*(b-a)}}
+function debloquer(o){
+  const i=obstacles.indexOf(o);if(i>=0)obstacles.splice(i,1);
+  const{x,z}=o,r=Math.max(o.r0,0);
+  for(let a=Math.floor((x-r-4)/8);a<=Math.floor((x+r+4)/8);a++)for(let b=Math.floor((z-r-4)/8);b<=Math.floor((z+r+4)/8);b++){
+    const l=cases.get(a+","+b),k=l?l.indexOf(o):-1;if(k>=0)l.splice(k,1)}
+}
+/* la végétation de la zone, hors forêt de sapins */
+const modeleDecor=nom=>({cactus:decorDesert,morts:decorMorts,cristaux:decorCristaux,colonnes:decorColonnes})[nom]?.children[0];
+function chargerTuile(i,j){
+  const T={i,j,groupes:[],obstacles:[],elements:[],objets:[],sol:null};
+  if(!(i>=-4&&i<4&&j>=-4&&j<4)){T.sol=carreau(i,j);peindreCarreau(T.sol)}
+  const h=semence(i,j),x0=i*TUILE,z0=j*TUILE;
+  const libre=(marge,hMax=14)=>{
+    const x=x0+h(0,TUILE),z=z0+h(0,TUILE),r=Math.hypot(x,z);
+    if(r<COEUR+2||r>RAYON+24)return null;
+    const y=relief(x,z);
+    if(y<-.1||y>(r>RAYON-4?40:hMax)||distChemin(x,z)<marge||CAMPS.some(c=>Math.hypot(x-c.x,z-c.z)<13)||surPont(x,z))return null;
+    return{x,z,y,r};
+  };
+  const obstacle=(x,z,r)=>{bloquer(x,z,r);bloquer.dernier.r0=r;T.obstacles.push(bloquer.dernier);return bloquer.dernier};
+  const ajouter_=(liste,c,genre,n)=>{c.cle=i+","+j+","+genre+n;liste.push(c);T.elements.push([liste,c])};
+  /* arbres (ou cactus, cristaux…) : des bois plus ou moins denses */
+  const bois=vagues(x0/130+5,z0/130+8),nb=Math.round(3+bois*bois*42),troncs=[],sapins=zone().decor==="sapins";
+  for(let n=0;n<nb;n++){
+    const p=libre(3.6),t=h(.75,1.4);if(!p)continue;
+    const place=[p.x,p.z,p.r>RAYON-4?p.y-.4:p.y,t,true];troncs.push(place);
+    if(p.r<RAYON){const o=obstacle(p.x,p.z,.4*t);if(sapins)ajouter_(arbres,{x:p.x,z:p.z,y:p.y,t,obstacle:o,r:.4*t,coups:4,attente:0,p:place},"a",n)}
+  }
+  if(troncs.length){
+    if(sapins){
+      const rond=p=>grille_(p[0],p[1])<.4,pointus=troncs.filter(p=>!rond(p)),ronds_=troncs.filter(rond);
+      T.groupes.push(repartir(troncs,[[gFut,mTronc,null,false]],1e5));
+      if(pointus.length)T.groupes.push(repartir(pointus,[[gSapinRond,mSapin,null,true]],1e5));
+      if(ronds_.length)T.groupes.push(repartir(ronds_,[[gHouppier,mHouppier,null,true]],1e5));
+    }else{const m=modeleDecor(zone().decor);if(m)T.groupes.push(repartir(troncs,[[m.geometry,m.material]],1e5))}
+  }
+  /* rochers */
+  const blocs=[];
+  for(let n=0;n<6;n++){
+    const p=libre(3,30),t=h(.4,1.7);if(!p||p.r>=RAYON)continue;
+    const place=[p.x,p.z,p.y+t*.2,t];blocs.push(place);
+    ajouter_(pierres,{x:p.x,z:p.z,y:p.y,t,obstacle:obstacle(p.x,p.z,t*.85),r:t*.85,coups:4,attente:0,p:place},"p",n);
+  }
+  if(blocs.length)T.groupes.push(repartir(blocs,[[gRocher,matRocher]],1e5));
+  /* quelques plantes à cueillir, visibles seulement de près */
+  for(let n=0;n<3;n++){
+    const p=libre(1.6,9),champignon=n===0;if(!p||p.r>=RAYON)continue;
+    const g=dessinPlante(champignon,Math.abs(i*7+j*3+n)),w=new THREE.Group();g.position.set(p.x,p.y,p.z);w.add(g);scene.add(w);T.objets.push(w);
+    ajouter_(plantes,{x:p.x,z:p.z,y:p.y,g,ressource:champignon?10:9,attente:0},"f",n);
+  }
+  /* ce qui a été récolté n'a pas encore repoussé */
+  const maintenant=performance.now();
+  for(const[,c]of T.elements){const fin=recoltees.get(c.cle);if(fin>maintenant){c.attente=(fin-maintenant)/1000;if(c.g)c.g.visible=false;else montrerRecolte(c,false)}recoltees.delete(c.cle)}
+  tuiles.set(i+","+j,T);
+}
+function dechargerTuile(k){
+  const T=tuiles.get(k);tuiles.delete(k);
+  for(const g of T.groupes){secteursDecor.remove(g);for(const m of g.children){m.geometry.dispose();if(m.dispose)m.dispose()}}
+  T.obstacles.forEach(debloquer);
+  for(const[liste,c]of T.elements){if(c.attente>0)recoltees.set(c.cle,performance.now()+c.attente*1000);const n=liste.indexOf(c);if(n>=0)liste.splice(n,1)}
+  T.objets.forEach(o=>scene.remove(o));
+  if(T.sol){scene.remove(T.sol.m);T.sol.g.dispose()}
+}
+function majMonde(x,z){
+  if(zoneTuiles!==s.ici){[...tuiles.keys()].forEach(dechargerTuile);zoneTuiles=s.ici}
+  const portee=PORTEES[niveauQ],ci=Math.floor(x/TUILE),cj=Math.floor(z/TUILE),n=Math.ceil((portee+40)/TUILE),loin=(i,j)=>Math.hypot((i+.5)*TUILE-x,(j+.5)*TUILE-z),manque=[];
+  for(let i=Math.max(-16,ci-n);i<=Math.min(15,ci+n);i++)for(let j=Math.max(-16,cj-n);j<=Math.min(15,cj+n);j++){
+    const d=loin(i,j);if(d<portee+35&&!tuiles.has(i+","+j))manque.push([d,i,j])}
+  /* les plus proches d'abord, une par image ; celles qu'on a sous les pieds tout de suite */
+  manque.sort((a,b)=>a[0]-b[0]);
+  for(let k=0;k<manque.length&&(k<1||manque[k][0]<60);k++)chargerTuile(manque[k][1],manque[k][2]);
+  for(const[k,T]of tuiles){const d=loin(T.i,T.j);if(d>portee+90)dechargerTuile(k);else for(const o of T.objets)o.visible=d<80}
+  const e=mareeEau.position;e.x=Math.round(x/8)*8;e.z=Math.round(z/8)*8;
+}
+
 /* neige, braises, spores ou cendres autour du chasseur */
 const neige=(()=>{const n=900,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=hasard(-18,18);p[i*3+1]=hasard(0,12);p[i*3+2]=hasard(-18,18)}
   const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(p,3));
@@ -1559,35 +1677,58 @@ function appliquerZone(){
   fleurs.visible=s.ici===0||s.ici===5;
   const u=ciel.material.uniforms;u.haut.value.set(...rvb(a.haut));u.bas.value.set(...rvb(a.brume));u.nuage.value.set(...rvb(a.nuage));
   hemi.color.copy(lin(z.ciel));hemi.groundColor.copy(lin(a.sol2));
-  modeNuit=null;imageCarte=null;
+  modeNuit=null;imageCarte=null;imageMonde=null;imageAutour=null;
 }
 
 /* ---------- La carte : minicarte autour de soi et plan complet ---------- */
-let imageCarte=null;
-function dessinerFond(){
-  if(imageCarte)return imageCarte;
-  const n=400,c=document.createElement("canvas");c.width=c.height=n;const g=c.getContext("2d"),img=g.createImageData(n,n),z=zone();
-  const pal=apparence(),rvb255=c=>[c>>16&255,c>>8&255,c&255],teinteSol=rvb255(pal.sol),h=EAUX[s.ici][0];
+let imageCarte=null,imageMonde=null,imageAutour=null;
+/* un fond de carte de n points de côté, centré sur (cx,cz), qui couvre ±demi mètres */
+function fondCarte(cx,cz,n,demi){
+  const c=document.createElement("canvas");c.width=c.height=n;const g=c.getContext("2d"),img=g.createImageData(n,n),z=zone(),pas=2*demi/n;
+  const pal=apparence(),rvb255=c=>[c>>16&255,c>>8&255,c&255],teinteSol=rvb255(pal.sol),chemin=rvb255(pal.chemin),h=EAUX[s.ici][0],eau=[h>>16,h>>8&255,h&255];
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-    const x=i-200,y_=j-200,a=relief(x,y_),o=(j*n+i)*4;
-    let col=a<EAU?[h>>16,h>>8&255,h&255]:teinteSol.map(v=>v*(.9+Math.min(.3,a*.02)+(a-relief(x-2,y_-2))*.09));
-    if(a>=EAU&&distChemin(x,y_)<2)col=rvb255(pal.chemin);
+    const x=cx+i*pas-demi,y_=cz+j*pas-demi,a=relief(x,y_),o=(j*n+i)*4;
+    let col=a<EAU?eau:teinteSol.map(v=>v*(.9+Math.min(.3,a*.02)+(a-relief(x-2,y_-2))*.09));
+    if(a>=EAU&&distChemin(x,y_)<Math.max(2,pas*.8))col=chemin;
     img.data[o]=col[0];img.data[o+1]=col[1];img.data[o+2]=col[2];img.data[o+3]=Math.hypot(x,y_)>RAYON+14?0:255;
   }
-  g.putImageData(img,0,0);
+  g.putImageData(img,0,0);return c;
+}
+/* le village et ses environs, un point par mètre */
+function dessinerFond(){
+  if(imageCarte)return imageCarte;
+  const c=fondCarte(0,0,400,200),g=c.getContext("2d");
   g.fillStyle="#1c302066";for(const[x,y_,,,dur]of places)if(dur)g.fillRect(x+199,y_+199,2,2);
   g.fillStyle="#8a5a38";for(const p of PONTS)g.fillRect(p.x+197,p.z+190,6,20);
   g.fillStyle="#d8b080";for(const[x,y_]of[[-17,-13],[-22,4],[-13,19],[13,20],[23,11],[23,-12],[-9,-25],[10,-26]])g.fillRect(x+197,y_+197,6,6);
   return imageCarte=c;
 }
-function ouvrirCarte(){
-  ouvrir(`<h2>Carte · ${zone().court}</h2><canvas id="grandeCarte" width="800" height="800" style="width:min(72vh,100%);aspect-ratio:1;align-self:center"></canvas>${bouton("fermer","Fermer",false,"go")}`);
-  const g=$("grandeCarte").getContext("2d"),k=800/370,X=x=>400+x*k;
-  g.imageSmoothingEnabled=true;g.drawImage(dessinerFond(),15,15,370,370,0,0,800,800);
+/* dans les terres lointaines, la minicarte se redessine par morceaux */
+function fondAutour(x,z){
+  const cx=Math.round(x/100)*100,cz=Math.round(z/100)*100;
+  if(!imageAutour||imageAutour.cx!==cx||imageAutour.cz!==cz||imageAutour.ici!==s.ici)imageAutour={cx,cz,ici:s.ici,img:fondCarte(cx,cz,160,160)};
+  return imageAutour;
+}
+function ouvrirCarte(vue){
+  const loin=Math.hypot(J.x,J.z)>185;vue=vue||(loin?"monde":"village");
+  const monde=vue==="monde";
+  ouvrir(`<h2>Carte · ${zone().court}</h2><canvas id="grandeCarte" width="800" height="800" style="width:min(64vh,100%);aspect-ratio:1;align-self:center"></canvas>
+    <div class="cartes-choix">${bouton("cm:village","Village",false,monde?"":"go")}${bouton("cm:monde","Monde",false,monde?"go":"")}${Math.hypot(J.x,J.z)>60&&!chroniques.dedans?bouton("cm:rentrer","Rentrer au village"):""}${bouton("fermer","Fermer")}</div>`);
+  const g=$("grandeCarte").getContext("2d"),demi=monde?RAYON+20:185,k=400/demi,X=x=>400+x*k;
+  g.imageSmoothingEnabled=true;
+  if(monde){
+    if(!imageMonde||imageMonde.ici!==s.ici){imageMonde=fondCarte(0,0,360,RAYON+20);imageMonde.ici=s.ici}
+    g.drawImage(imageMonde,0,0,800,800);
+  }else g.drawImage(dessinerFond(),15,15,370,370,0,0,800,800);
   g.font="600 19px Inter,sans-serif";g.textAlign="center";g.lineWidth=5;g.strokeStyle="#000b";
   const nom=(t,x,z,c="#fff")=>{g.strokeText(t,X(x),X(z));g.fillStyle=c;g.fillText(t,X(x),X(z))};
-  nom("Village",0,-34,"#f2c14e");nom("Lac",LAC.x,LAC.z);nom("Ruines",RUINES.x,RUINES.z-20);nom("Grotte",GROTTE.x,GROTTE.z-17);nom("Arène du chef",ARENE.x,ARENE.z-22,"#d8b0ff");
-  nom("Pic du Guet",PICS[0].x,PICS[0].z-12);nom("Mont du Sud",PICS[1].x,PICS[1].z+20);nom("Colline",PICS[2].x,PICS[2].z+18);nom("Rivière",36,riviere(36)+16,"#bfe4ff");
+  if(monde){
+    g.strokeStyle="#ffffff66";g.lineWidth=2;g.beginPath();g.arc(400,400,COEUR*k,0,6.283);g.stroke();g.strokeStyle="#000b";g.lineWidth=5;
+    nom("Village",0,-COEUR-20,"#f2c14e");for(const c of CAMPS)nom(c.n,c.x,c.z-34,"#ffd874");
+  }else{
+    nom("Village",0,-34,"#f2c14e");nom("Lac",LAC.x,LAC.z);nom("Ruines",RUINES.x,RUINES.z-20);nom("Grotte",GROTTE.x,GROTTE.z-17);nom("Arène du chef",ARENE.x,ARENE.z-22,"#d8b0ff");
+    nom("Pic du Guet",PICS[0].x,PICS[0].z-12);nom("Mont du Sud",PICS[1].x,PICS[1].z+20);nom("Colline",PICS[2].x,PICS[2].z+18);nom("Rivière",36,riviere(36)+16,"#bfe4ff");
+  }
   for(const c of coffres){g.fillStyle=c.ouvert>0?"#777":"#ffd040";g.fillRect(X(c.x)-6,X(c.z)-5,12,10);g.strokeRect(X(c.x)-6,X(c.z)-5,12,10)}
   for(const c of coffresArmure)if(c.attente<=0){g.fillStyle="#c58bff";g.beginPath();g.moveTo(X(c.x),X(c.z)-11);g.lineTo(X(c.x)+9,X(c.z));g.lineTo(X(c.x),X(c.z)+11);g.lineTo(X(c.x)-9,X(c.z));g.closePath();g.stroke();g.fill()}
   if(alpha){g.fillStyle="#c58bff";g.beginPath();g.arc(X(alpha.x),X(alpha.z),11,0,6.283);g.fill();g.stroke()}
@@ -3225,7 +3366,7 @@ function recevoirPiece(k,r){
 const coffresArmure=[];
 function cachette(c){
   for(let i=0;i<200;i++){
-    const a=Math.random()*6.283,d=hasard(BASE+10,RAYON-12),x=Math.cos(a)*d,z=Math.sin(a)*d,y=relief(x,z);
+    const a=Math.random()*6.283,d=hasard(BASE+10,COEUR-12),x=Math.cos(a)*d,z=Math.sin(a)*d,y=relief(x,z);
     if(y<EAU+.5||voisins(x,z).some(b=>Math.hypot(b.x-x,b.z-z)<b.r+1.5)||Math.hypot(x-J.x,z-J.z)<25||coffresArmure.some(o=>o!==c&&Math.hypot(o.x-x,o.z-z)<45))continue;
     if(Math.abs(relief(x+2,z)-y)+Math.abs(relief(x,z+2)-y)>1.4)continue;
     c.x=x;c.z=z;c.g.position.set(x,y,z);c.g.rotation.y=hasard(0,6.283);c.attente=0;c.g.visible=true;return;
@@ -4449,6 +4590,10 @@ contenu.addEventListener("click",e=>{
     ouvrirIntro();
   }
   else if(a==="fermer")fermer();
+  else if(a==="cm"){
+    if(v==="rentrer"){annulerMonture();Object.assign(J,{x:0,z:3,yaw:Math.PI,h:0});J.y=sol(J.x,J.z);monstres.filter(m=>!m.boss&&!m.special).forEach(retirer);peupler();fermer()}
+    else ouvrirCarte(v);
+  }
   else if(a==="d"){chroniques.effacer();R.mode=v;sauverReglages();monstres.slice().forEach(retirer);peupler();accueil()}
   else if(a==="reglages"){reglages();return}
   else if(a==="retour"){quitterReglages();return}
@@ -8275,7 +8420,8 @@ function minicarte(){
   if(chroniques.dedans){
     mini.beginPath();mini.arc(ARENE.x,ARENE.z,18,0,Math.PI*2);
     mini.fillStyle="#252c3b";mini.fill();mini.strokeStyle="#bca578";mini.stroke();
-  }else mini.drawImage(dessinerFond(),-200,-200);
+  }else if(Math.hypot(J.x,J.z)<140)mini.drawImage(dessinerFond(),-200,-200);
+  else{const f=fondAutour(J.x,J.z);mini.drawImage(f.img,f.cx-160,f.cz-160,320,320)}
   const rond=(x,z,r,c)=>{mini.fillStyle=c;mini.beginPath();mini.arc(x,z,r/k,0,6.283);mini.fill()};
   for(const L of Object.values(LIEUX))rond(L.porte.x,L.porte.z,6,L.couleur);
   if(chroniques.dedans)rond(ARENE.x,ARENE.z,8,"#ffcf76");
@@ -8427,6 +8573,7 @@ function dessiner(dt){
     cam.position.set((etroit?5:3.6)+b,1.7+b*.15,etroit?7.5:5.6);
     cam.lookAt(etroit?5:2.4,etroit?.4:1.9,-4);
   }
+  majMonde(cam.position.x,cam.position.z);
   const porte=QUALITES[niveauQ].arbres;
   for(const groupe of secteursDecor.children)if(groupe.visible)for(const m of groupe.children){const b=m.geometry.boundingSphere;m.visible=Math.hypot(b.center.x-cam.position.x,b.center.z-cam.position.z)-b.radius+8<porte}
   ciel.position.copy(cam.position);

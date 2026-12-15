@@ -1604,7 +1604,13 @@
 "Code incorrect.": "Código incorrecto.",
 "Rien à ce code. Vérifie-le, et garde la fenêtre ouverte sur l'autre appareil.": "No hay nada con este código. Compruébalo y deja la ventana abierta en el otro dispositivo.",
 "Impossible d'enregistrer sur cet appareil.": "No se pudo guardar en este dispositivo.",
-"Compte installé. Le jeu redémarre…": "Cuenta instalada. Reiniciando…"
+"Compte installé. Le jeu redémarre…": "Cuenta instalada. Reiniciando…",
+"Camp de l'Est": "Campamento del Este",
+"Camp du Sud": "Campamento del Sur",
+"Camp de l'Ouest": "Campamento del Oeste",
+"Camp du Nord": "Campamento del Norte",
+"Monde": "Mundo",
+"Rentrer au village": "Volver al pueblo"
 },
 "mots": [
 [

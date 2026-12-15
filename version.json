@@ -1,9 +1,10 @@
 {
-  "version": 93,
-  "taille": 21848845,
-  "sha256": "e8e06073ac65d47487b115d86b58f78c86cabb75a939b16bd627d779dc0ba3d0",
+  "version": 94,
+  "taille": 21859114,
+  "sha256": "1c4629134005f3bc5b1f9cbc34e0eb8e857e40c7553fe22da07f752841c48e6d",
   "nouveautes": [
-    "Page Armes corrigée sur téléphone : rien ne dépasse, boutons alignés"
+    "La carte est 20 fois plus grande : grandes routes, 4 camps avec coffre, forêts et lacs à explorer",
+    "Carte du monde et bouton « Rentrer au village »"
   ],
   "lanceur": {
     "taille": 639455,

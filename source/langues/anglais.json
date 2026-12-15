@@ -1604,7 +1604,13 @@
 "Code incorrect.": "Wrong code.",
 "Rien à ce code. Vérifie-le, et garde la fenêtre ouverte sur l'autre appareil.": "Nothing at this code. Check it, and keep the window open on the other device.",
 "Impossible d'enregistrer sur cet appareil.": "Couldn't save on this device.",
-"Compte installé. Le jeu redémarre…": "Account installed. Restarting…"
+"Compte installé. Le jeu redémarre…": "Account installed. Restarting…",
+"Camp de l'Est": "East camp",
+"Camp du Sud": "South camp",
+"Camp de l'Ouest": "West camp",
+"Camp du Nord": "North camp",
+"Monde": "World",
+"Rentrer au village": "Back to the village"
 },
 "mots": [
 [
