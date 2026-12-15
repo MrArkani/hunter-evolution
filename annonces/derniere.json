@@ -1,10 +1,10 @@
 {
-  "version": 106,
-  "titre": "🐺 Le loup rouge veille sur tout le menu ! · The red wolf watches over the whole menu! · ¡El lobo rojo vigila todo el menú!",
+  "version": 107,
+  "titre": "🖱️ La souris apparaît tout de suite ! · The mouse shows up instantly! · ¡El ratón aparece al instante!",
   "texte": [
-    "🇫🇷 **Classement, Mon compte, Profil, Réglages, Amis…** : le loup du jeu reste maintenant derrière toutes les fenêtres du menu, sur PC comme sur téléphone.",
-    "🇬🇧 **Ranking, My account, Profile, Settings, Friends…**: the game's wolf now stays behind every menu window, on PC and on phone.",
-    "🇪🇸 **Clasificación, Mi cuenta, Perfil, Ajustes, Amigos…**: el lobo del juego se queda ahora detrás de todas las ventanas del menú, en PC y en móvil."
+    "🇫🇷 **Quand tu parles à un habitant** (ou ouvres une fenêtre), le curseur de la souris apparaît instantanément. Plus besoin d'appuyer sur la touche Windows !",
+    "🇬🇧 **When you talk to a villager** (or open a window), the mouse cursor now appears instantly. No more pressing the Windows key!",
+    "🇪🇸 **Cuando hablas con un aldeano** (o abres una ventana), el cursor del ratón aparece al instante. ¡Ya no hace falta pulsar la tecla Windows!"
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

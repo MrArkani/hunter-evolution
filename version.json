@@ -1,9 +1,9 @@
 {
-  "version": 106,
-  "taille": 22026528,
-  "sha256": "f5fb4a4a74ec3a590ed44d481ef15a42a81d0bda3b10fe310279b1099e5c3e92",
+  "version": 107,
+  "taille": 22026920,
+  "sha256": "81533fe7b155ffc283bf3d833784f9b7c2c2b2df9c3f4ee2cc713174ee5913fa",
   "nouveautes": [
-    "Le vrai loup rouge reste derrière toutes les fenêtres du menu (classement, mon compte, profil, réglages, amis…)"
+    "La souris apparaît instantanément quand on parle à un habitant ou qu'on ouvre une fenêtre"
   ],
   "lanceur": {
     "taille": 639455,

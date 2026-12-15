@@ -49,7 +49,7 @@ button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
 #ouverture>div>strong,#ouverture>div>em{display:block;font-family:"Lune","Teko","Chakra Petch",sans-serif;font-style:normal;font-weight:700;line-height:.82}
 #ouverture>div>strong{font-size:min(19vw,25vh);letter-spacing:.06em;color:#fff;text-shadow:0 0 18px #ff1a0a,0 0 60px #c40000,0 4px 0 #5a0000}
 #ouverture>div>em{font-size:min(7vw,9vh);letter-spacing:.62em;padding-left:.62em;color:#ff3b28;text-shadow:0 0 22px #a00000,0 2px 0 #000}
-#panneau{position:absolute;inset:0;display:flex;background:rgba(6,14,12,.78);overflow:auto;padding:16px;z-index:5}
+#panneau{cursor:default;position:absolute;inset:0;display:flex;background:rgba(6,14,12,.78);overflow:auto;padding:16px;z-index:5}
 #contenu{margin:auto;width:min(620px,100%);display:flex;flex-direction:column;gap:12px}
 #contenu h2{font-size:28px;color:var(--or)}
 p{margin:0;color:var(--doux)}
@@ -4615,8 +4615,10 @@ let enPause=true,onglet="vendre";
 const panneau=$("panneau"),contenu=$("contenu");
 function ouvrir(html){
   quitterInvocation();enPause=true;dansReglages=false;contenu.className="";quitterPresentation();panneau.classList.remove("flou","principal","choix-zone","fond-loup");if(auMenu)panneau.classList.add("fond-loup");contenu.innerHTML=html;panneau.hidden=false;lacher();
-  if(document.pointerLockElement)document.exitPointerLock();
+  rendreSouris();
 }
+/* une fenêtre est ouverte : la souris doit être libre tout de suite, même si la capture n'était pas encore accordée (elle arrivait après et cachait le curseur) */
+function rendreSouris(){try{if(document.exitPointerLock)document.exitPointerLock()}catch(_){}}
 /* la souris est capturée dès qu'on lance ou reprend la partie ; si le navigateur refuse, elle dirige quand même la vue */
 function capturer(){
   /* jamais pendant Échap : le navigateur relâcherait aussitôt la souris et ouvrirait les réglages */
@@ -5413,7 +5415,7 @@ addEventListener("mousedown",e=>{
 for(const t of["click","auxclick"])addEventListener(t,e=>{if(clicPris){clicPris=false;e.preventDefault();e.stopImmediatePropagation()}},true);
 addEventListener("contextmenu",e=>{if(!e.target.closest("input:not([type=range]):not([type=checkbox]),textarea"))e.preventDefault()});
 for(const t of["pointerup","pointercancel"])addEventListener(t,e=>{if(e.pointerType==="mouse")feu=false;if(glisse&&e.pointerId===glisse.id)glisse=null});
-document.addEventListener("pointerlockchange",()=>{if(document.pointerLockElement){verrou=true;ignorerSouris=performance.now()+300}else{if(verrou&&!enPause&&performance.now()-dernierEchap>800)reglages();verrou=false}});
+document.addEventListener("pointerlockchange",()=>{if(document.pointerLockElement&&enPause&&!panneau.hidden){rendreSouris();return}if(document.pointerLockElement){verrou=true;ignorerSouris=performance.now()+300}else{if(verrou&&!enPause&&performance.now()-dernierEchap>800)reglages();verrou=false}});
 const stick=$("stick"),btnFeu=$("feu");let idStick=null;
 function bougerStick(e){const r=stick.getBoundingClientRect();let x=(e.clientX-r.left-55)/45,y=(e.clientY-r.top-55)/45;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}stickX=x;stickY=y;stick.firstElementChild.style.transform=`translate(${x*35}px,${y*35}px)`}
 stick.addEventListener("pointerdown",e=>{e.stopPropagation();idStick=e.pointerId;stick.setPointerCapture(idStick);bougerStick(e)});
@@ -9478,6 +9480,7 @@ let avant=performance.now(),dernierDessin=0;
 const fondLoup=()=>auMenu&&(FOND_LANCEUR||contenu.className!=="zones"&&contenu.className!=="invocation")||enPause&&contenu.className==="codes";
 function boucle(t){
   const ecart=t-avant,dt=Math.min(.05,Math.max(0,ecart/1000));avant=t;
+  if(enPause&&!panneau.hidden&&document.pointerLockElement)rendreSouris();
   if(monture&&(auMenu||dedans||passage||invocation||J.vie<=0))annulerMonture();
   if(!monture)boutonMonture();
   if(invocation){dessinerInvocation(dt);requestAnimationFrame(boucle);return}
