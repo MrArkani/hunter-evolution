@@ -8184,6 +8184,21 @@ const CONTES={
     {si:/ (passeur|capuche|conducteur) /,dit:["Sa voiture n'a jamais eu besoin de réparation. Pas une rayure. Moi, ça, je ne trouve pas normal."]},
     {si:/ (peur|reve\w*|dragon|citadelle|cheveux) /,dit:["Mon rêve ? Forger une armure que même le Dragon ne pourrait pas fendre. Il me manque juste le métal."]}
   ],
+  zelie:[
+    {si:/ (devenu\w*|appris|commence\w*|avant|passe|metier|pourquoi (tu )?(peins|peindre|peintre)) /,dit:["Je peignais des enseignes pour les auberges. Un chasseur m'a demandé de décorer son fusil, pour plaisanter. Le lendemain, dix chasseurs attendaient devant ma porte.","Depuis, je n'ai plus touché une seule enseigne. Les armes sont de meilleures toiles : elles voyagent."]},
+    {si:/ (famille|soeur|frere|mere|pere|marie\w*|enfant\w*) /,dit:["Ma sœur peint aussi, mais des portraits. Elle dit que mes couleurs sont trop vives. Je lui réponds qu'elles tiennent mieux que ses visages."]},
+    {si:/ (chute|etoile|meteor\w*|ciel|cette nuit) /,dit:["La nuit de la chute, le ciel est devenu vert. J'ai cherché ce vert pendant des semaines. Je ne l'ai jamais retrouvé, et je ne suis pas sûre de le vouloir."]},
+    {si:/ (passeur|capuche|conducteur) /,dit:["Le Passeur m'a demandé une seule fois de peindre quelque chose : un cercle noir, rien d'autre. Je l'ai fait. Et j'ai eu froid toute la journée."]},
+    {si:/ (peur|reve\w*|dragon|citadelle|cauchemar\w*) /,dit:["Mon rêve ? Peindre le Dragon. Une fois qu'il dort, bien sûr. Pas avant."]},
+    {si:/ (pinceau\w*|couleur\w*|rouge|braise) /,dit:["Ma couleur préférée ? Le rouge braise. C'est la première que j'ai réussie, et elle ne ment jamais."]}
+  ],
+  ysolde:[
+    {si:/ (devenu\w*|appris|commence\w*|avant|passe|metier|pourquoi (tu )?(troques?|troqueuse|achetes?)) /,dit:["J'ai été colporteuse sur toutes les routes, une balance dans le sac. Un jour je suis arrivée ici : des arbres à perte de vue, des chasseurs avec du butin plein les bras.","Je me suis dit : ici, tout se vend. Et je suis restée."]},
+    {si:/ (famille|soeur|frere|mere|pere|marie\w*|enfant\w*) /,dit:["J'ai un frère qui commerce de l'autre côté des montagnes. On s'écrit quand la route est libre. Je n'ai plus reçu de lettre depuis un moment."]},
+    {si:/ (chute|etoile|meteor\w*|ciel|cette nuit) /,dit:["La nuit de la chute, ma meilleure balance a explosé d'un coup. Depuis j'en ai une neuve, et je pèse tout deux fois."]},
+    {si:/ (passeur|capuche|conducteur) /,dit:["Le Passeur ne marchande jamais. Il paie ce que je demande, sans un mot. Un client qui ne discute pas, c'est louche."]},
+    {si:/ (peur|reve\w*|dragon|citadelle|cauchemar\w*) /,dit:["Mon rêve ? Une pierre précieuse plus grosse que mon poing. Il paraît que le Dragon en garde une."]}
+  ],
   mireille:[
     {si:/ (devenu\w*|appris|commence\w*|avant|passe|metier|pourquoi (tu )?(couds|armur\w*)) /,dit:["J'étais couturière. Des robes de mariée, figure-toi. Après la chute, on m'a demandé de recoudre des cuirs.","J'ai gardé mon dé et mes aiguilles. La dentelle en moins, les clous en plus."]},
     {si:/ (famille|mari|enfant\w*|marie\w*|lunettes) /,dit:["Ces lunettes étaient à ma mère. Elle disait qu'elles voyaient les mauvaises coutures, et les mauvaises gens."]},
@@ -8192,6 +8207,65 @@ const CONTES={
     {si:/ (peur|reve\w*|dragon|citadelle) /,dit:["Je rêve d'une nuit où je laisserai la porte grande ouverte. Toi, tu pourrais nous l'offrir."]}
   ]
 };
+/* ---------- Le bavardage : de quoi parler quand ce n'est pas du jeu (plusieurs répliques, jamais deux fois la même d'affilée) ---------- */
+const rotation={};
+const varier=(cle,l)=>{let i=Math.random()*l.length|0;if(l.length>1&&i===rotation[cle])i=(i+1)%l.length;rotation[cle]=i;return l[i]};
+const BAVARDAGE=[
+  {id:"exploit",si:/ (j ai|je l ai|on a) (tue|battu|vaincu|gagne|reussi|fini|termine|eu)\w* /,
+   tous:["Bien joué ! Raconte-moi ça : qu'est-ce qui t'a donné le plus de mal ?","Une victoire de plus pour le village. Pense à réparer ton armure avant de repartir.","Ha ! Je savais que tu y arriverais. Les débutants ne durent pas, toi si."]},
+  {id:"fatigue",si:/ (suis|etre|me sens) \w* ?(fatigue|epuise|creve|vide)\w* | (fatigue|epuise|creve)\w* /,
+   tous:["Alors assieds-toi un instant. Un chasseur reposé tire mieux qu'un chasseur héroïque.","Une nuit de repos, un bon repas, et ça repart. Les bêtes seront encore là demain, hélas.","Repose-toi. Ne t'inquiète pas, le village veille."]},
+  {id:"triste",si:/ (triste|deprime\w*|decourage\w*|je vais mal|pas le moral|pas bien|j en peux plus) /,
+   tous:["Ça arrive à tout le monde, même aux meilleurs chasseurs. Respire, et reviens quand ça ira mieux.","Je suis là pour discuter. Dis-moi ce qui ne va pas, ou parlons d'autre chose, comme tu préfères.","Une mauvaise journée n'a jamais fait un mauvais chasseur. Demain sera meilleur."]},
+  {id:"content",si:/ (content|contente|heureux|heureuse|je suis bien|trop fort|je vais bien|ca roule) /,
+   tous:["Ça fait plaisir à entendre ! Garde cette bonne humeur, elle vaut une armure.","Tant mieux ! Un chasseur content tire plus juste.","Voilà qui me réjouit. Continue comme ça !"]},
+  {id:"bravo",si:/ (bravo|felicitation\w*|bien joue|bien vu|chapeau|gg|merveilleux) /,
+   tous:["Merci, c'est gentil ! Mais c'est toi le chasseur, pas moi.","Je prends le compliment. Le prochain, je le garde pour quand tu auras battu le chef.","Merci ! Et bravo à toi aussi : je vois que tu avances bien."]},
+  {id:"affection",si:/ (je t aime|t aime bien|t es (sympa|gentil\w*|cool|genial\w*|top|le meilleur|la meilleure)|tu es (sympa|gentil\w*|cool|genial\w*|top|le meilleur|la meilleure)|j adore|trop bien|tu geres) /,
+   tous:["Ça me fait plaisir, ça. Reviens quand tu veux, la porte est toujours ouverte.","Toi aussi, tu es de ceux qu'on est content de voir passer. Prends soin de toi dehors.","Ah, tu sais parler aux gens, toi ! C'est rare chez les chasseurs."]},
+  {id:"cava",si:/ (ca va|comment vas|comment tu vas|tu vas bien|la forme|comment ca va|quoi de beau) /,
+   tous:["Tant que les monstres restent dehors, ça va. Et toi, pas trop de griffures ?","Ça va, merci de demander ! La journée a été calme. Et ta chasse ?","On fait aller. Les bêtes ne se fatiguent pas, alors nous non plus. Et toi, comment tu te sens ?"],
+   par:{marcel:["Mes genoux grincent, mais le reste tient. Et toi, petit, tu tiens le coup ?"],gaspard:["Les affaires vont bien quand tu me rapportes du butin. Et toi, la forêt t'a épargné ?"],brunhild:["Le feu est chaud, le marteau est lourd : tout va bien. Et ton armure, elle ?"],mireille:["Tout va bien, la lampe est allumée et le fil est solide. Et toi ?"],zelie:["Je nage dans la peinture, donc tout va bien ! Et toi ?"],ysolde:["Ma balance est juste et ma bourse pleine : ça va. Et toi, ta récolte ?"]}},
+  {id:"meteo",si:/ (meteo|pleut|pleuvoir|pluie|soleil|neige|orage|brouillard|quel temps|beau temps|mauvais temps|il fait (beau|chaud|froid|mauvais|gris|nuit|jour)|fait il (beau|chaud|froid)|froid|chaud|vent) /,
+   tous:["Le temps ? Il change vite par ici. Un jour de soleil, le lendemain les bêtes sortent sous la pluie.","Je regarde le ciel tous les matins, depuis la nuit de la chute. On ne sait jamais ce qui peut en tomber.","Beau ou pas, un chasseur sort quand même. Prends ton manteau, c'est tout ce que je dis."],
+   par:{marcel:["Mes genoux me le disent avant le ciel. Ils ne se trompent jamais."],zelie:["Quand il fait beau, mes peintures sèchent plus vite. Alors oui, j'aime le soleil."],ysolde:["La pluie fait pousser les fleurs, donc je suis pour. Plus de fleurs, plus de commerce."],gaspard:["Beau temps, chasseurs dehors, butin le soir. Le soleil, c'est bon pour les affaires."],brunhild:["Chez moi il fait toujours chaud : la forge ne s'éteint jamais. Dehors, je te crois sur parole."],mireille:["S'il pleut, le cuir se raidit. Alors je garde les armures près de la lampe."]}},
+  {id:"ennui",si:/ (ennuie|ennui|ennuyeux|ennuyeuse|rien a faire|je m emmerde|c est long) /,
+   tous:["Tu t'ennuies ? Il y a toujours une bête à chasser ou un coffre à trouver. Ou reste discuter, ça m'arrange.","Va donc faire un tour dans une zone que tu ne connais pas. Un chasseur qui s'ennuie, c'est un chasseur qui s'endort.","L'ennui, ça se soigne : un chef à battre, un compagnon à entraîner, un camouflage à choisir."]},
+  {id:"amis",si:/ (amis|copains|copines|solitude|seul|seule|compagnie) /,
+   tous:["Des amis ? Les chasseurs de passage, surtout. Toi, tu en as ? Il y a la liste d'amis et le chat dans le menu."],
+   par:{marcel:["Mon meilleur ami s'appelait Aubin. Maintenant, ce sont les corbeaux qui me tiennent compagnie."],gaspard:["Mes amis ? Ceux qui paient comptant. Non, je plaisante : il y a Marcel, même s'il me doit des tournées."],brunhild:["Mon marteau, mon enclume, et Mireille quand elle passe m'apporter du cuir."],mireille:["Brunhild et moi, on se passe du travail : elle forge, je couds. C'est une amitié solide."],zelie:["Tous ceux dont j'ai peint l'arme ! On finit par se connaître, même sans se parler."],ysolde:["Les marchands de passage, les cueilleuses de fleurs, et toi, si tu continues à m'apporter du bois."]}},
+  {id:"age",si:/ (quel age|ton age|tu as quel age|t as quel age|tu as quel|t as quel|c est vieux|ans) /,
+   tous:["Mon âge ? On ne demande pas ça, voyons ! Disons que j'ai l'âge d'avoir tout vu.","J'ai perdu le compte depuis la nuit de la chute. Les années passent autrement, ici."],
+   par:{marcel:["Assez pour avoir des histoires, trop pour courir après les sangliers."],zelie:["Assez jeune pour peindre toute la nuit, assez grande pour ne plus m'en excuser."]}},
+  {id:"sommeil",si:/ (tu dors|dormir|sommeil|insomnie|tu te couches|tu te reposes) /,
+   tous:["Je dors quand les bêtes me laissent tranquille. C'est-à-dire pas souvent.","Une heure ou deux, la porte fermée à clé. Et toi, tu dors assez ?","Le sommeil ? Un luxe de village tranquille. Ici, on dort d'un œil."],
+   par:{marcel:["Je dors peu. Quand je ferme les yeux, je revois la neige. Alors je surveille le puits."]}},
+  {id:"aimes",si:/ (tu aimes|t aimes|aimes tu|ta passion|passion|hobby|loisirs?|passe temps|temps libre|ton favori|ta preferee?|ton prefere|qu est ce que tu aimes|tu kiffes) /,
+   tous:["Ce que j'aime ? Que mon travail serve à quelqu'un. Et toi, qu'est-ce qui te plaît dans cette chasse ?"],
+   par:{gaspard:["J'aime un bon marché bien conclu, le tintement des pièces, et la plume sur mon chapeau."],brunhild:["Le bruit du marteau sur le métal chaud. Rien ne lui ressemble."],ysolde:["L'odeur du bois frais, le poids d'une pierre précieuse dans la main. Et un bon prix."],zelie:["Mélanger les couleurs jusqu'à trouver LA bonne. Le moment où l'arme change, c'est ma récompense."],mireille:["Le cuir neuf, le fil bien tendu, et une armure qui revient intacte de la chasse."],marcel:["Le feu de camp, la neige qui tombe sans bruit, et une bonne histoire racontée à quelqu'un qui écoute."]}},
+  {id:"plat",si:/ (manger|mange|plat|cuisine|repas|faim|soupe|gateau|boire|boisson|cafe|biere|vin|miel|pain|fromage|dejeuner|diner) /,
+   tous:["Manger ? Une soupe chaude après la chasse, il n'y a rien de meilleur. Et toi ?","Du pain, du fromage, et un feu devant soi. Le reste, c'est du luxe."],
+   par:{gaspard:["Du gigot de sanglier, avec beaucoup d'oignons. Mais seulement le dimanche : c'est cher."],marcel:["Le lapin au feu de bois, comme ma première proie. Celui-là, je l'ai attrapé pour de bon."],brunhild:["Un ragoût qui tient au corps. On ne forge pas le ventre vide."],zelie:["Des tartines au miel, que je mange en peignant. Il y a du miel sur la moitié de mes pinceaux."],mireille:["Une tisane et un biscuit, à l'heure où je ferme la boutique."],ysolde:["Des noisettes et des baies, tout ce que je trouve en cueillant."]}},
+  {id:"mrarkani",si:/ (mrarkani|arkani|createur|developpeur|qui a fait le jeu|qui a cree|streamer|streameur|twitch) /,
+   tous:["MrArkani ? C'est lui qui a imaginé le village, les bêtes et tout le reste. Si tu veux le retrouver, il y a le Discord.","Un certain MrArkani a monté tout ça. Il passe en direct sur Twitch, paraît-il, et les chasseurs se retrouvent sur son Discord."],
+   actions:[["discord","Voir le Discord"]]},
+  {id:"nom",si:/ (je m appelle|mon nom|mon prenom|mon pseudo|tu sais qui je suis|tu me connais|tu te souviens de moi) /,
+   gabarit:true},
+  {id:"robot",si:/ (robot|intelligence artificielle|tu es (vrai|reel|vivant)|t es (vrai|reel|vivant)|tu existes) /,
+   tous:["Un robot ? Je suis de chair et d'os, et j'ai du caractère, regarde.","Aussi réel que le feu devant toi. Pourquoi, tu en doutes ?"]},
+  {id:"court",court:true,si:/ (pourquoi|hein|quoi|comment|vraiment|ah bon|et alors|euh|hmm|mdr|lol|ptdr) /,
+   tous:["Je me suis mal fait comprendre ? Pose-moi ta question autrement, je te réponds.","Reprends depuis le début, je suis tout ouïe.","Quoi donc ? Dis-m'en un peu plus."]}
+];
+function bavarder(q,pnj){
+  const a=(re)=>re.test(" "+q+" ");
+  for(const b of BAVARDAGE){
+    if(!a(b.si))continue;
+    if(b.court&&q.split(" ").length>2)continue;
+    if(b.gabarit)return{texte:varier("nom"+pnj,[`Bien sûr que je sais : tu es ${nomJoueur()}, niveau ${s.niv}. On ne t'oublie pas, ici.`,`${nomJoueur()}, bien sûr. Niveau ${s.niv} déjà : le village en parle.`]),sujet:"nom"};
+    return{texte:varier(b.id+pnj,((b.par&&b.par[pnj])||[]).concat(b.tous)),sujet:b.id,actions:b.actions};
+  }
+  return null;
+}
 function comprendre(q,pnj,memoire){
   const P=PNJ[pnj],a=(re)=>re.test(" "+q+" "),r=(texte,sujet,actions)=>({texte,sujet,actions});
   const boutiqueG=pnj==="gaspard"?[["boutique:vendre","Vendre mon butin"]]:[];
@@ -8199,9 +8273,24 @@ function comprendre(q,pnj,memoire){
   const raconter=(i,n)=>{const d=CONTES[pnj][i].dit;return r(d[n],`recit:${pnj}:${i}:${n}`,n+1<d.length?[["suite","Et après ?"]]:[])};
   const[quoi,qui,i0,n0]=String(memoire||"").split(":");
   if(quoi==="recit"&&qui===pnj&&a(/ (et apres|apres|la suite|continue\w*|ensuite|et alors|encore|oui|vas y|ok|raconte) /)&&+n0+1<CONTES[pnj][+i0].dit.length)return raconter(+i0,+n0+1);
-  if(!a(/ (repar\w*|combien|prix|acheter|vendre|arme\w*|ou est|ou se) /)){const i=CONTES[pnj].findIndex(x=>x.si.test(" "+q+" "));if(i>=0)return raconter(i,0)}
+  const bav=bavarder(q,pnj);
+  if(bav&&bav.sujet!=="court"&&!a(/ (repar\w*|combien|prix|acheter|vendre|arme\w*|ou est|ou se) /))return r(bav.texte,bav.sujet,bav.actions||[]);
+  if(!a(/ (repar\w*|combien|prix|acheter|vendre|arme\w*|ou est|ou se) /)){const i=(CONTES[pnj]||[]).findIndex(x=>x.si.test(" "+q+" "));if(i>=0)return raconter(i,0)}
   if(a(/ (con|connard|connasse|merde|nul|idiot|debile|ta gueule|ferme la|pute|salope|encule) /))return r("Oh, doucement. On parle poliment ici, et après on s'entend bien.");
   if(a(/ discord|communaute|serveur /))return r("Le Discord de MrArkani ? Toute la bande des chasseurs s'y retrouve. Tiens, je te montre.","discord",[["discord","Voir le Discord"]]);
+  /* Zélie et Ysolde : leur métier */
+  if(pnj==="zelie"){
+    if(a(/ (puissance|degats?|plus fort|force|bonus|efficace|stats?) /))return r("Non : la peinture ne change que l'allure. Ton arme tape pareil, mais elle a bien plus de gueule.","camo");
+    if(a(/ (plus beau|plus belle|prefer\w*|meilleur\w*|joli\w*) /))return r("Galaxie, sans hésiter. Mais l'Or royal, bien posé, ça fait taire tout le monde.","camo");
+    if(a(/ (peins|peindre|peinture\w*|camouflage\w*|decor\w*|atelier|motif\w*|prix|combien|cout\w*) /))return r("Cinq camouflages pour chaque arme : Forêt, Désert, Tigre de braise, Galaxie et Or royal, du plus simple au plus précieux. Une fois payée, la peinture est à toi : tu la mets et tu l'enlèves quand tu veux.","camo",[["atelier","Voir les camouflages"]]);
+  }
+  if(pnj==="ysolde"){
+    if(a(/ (pierre\w*|gemme\w*|emeraude\w*|saphir\w*|rubis|diamant\w*|cours) /))return r("Émeraude, saphir, rubis, diamant : les pierres précieuses se gardent, et leur cours change chaque nuit. Quand il monte, tu les revends ; quand il baisse, tu attends.","troc",[["troc","Voir les pierres"]]);
+    if(a(/ (recolt\w*|couper|arbres?|rochers?|fleurs?|cueill\w*|hache|bois|ramasser) /))return r("Approche-toi d'un arbre, d'un rocher ou d'une plante : un bouton apparaît à l'écran. Tu rapportes du bois, de la pierre, des fleurs, des champignons, parfois du minerai ou du cristal. Ça repousse au bout d'un moment.","troc");
+    if(a(/ (achet\w*|prends|reprends|paies?|payes|vends|vendre|troquer|troc|echanger) /))return r("Tout ce que la forêt donne : bois, pierre, fleurs, champignons, minerai, cristal. Et ton butin de chasse aussi. Je paie en lunes, ou en pierres précieuses si tu préfères.","troc",[["troc","Échanger"]]);
+  }
+  if(pnj!=="zelie"&&a(/ (camouflage\w*|peins|peindre|peinture\w*) /))return r("Zélie peint les armes, à l'enseigne « L'Atelier ». "+ouEst(LIEUX.atelier.porte.x,LIEUX.atelier.porte.z),"lieu");
+  if(pnj!=="ysolde"&&a(/ (recolt\w*|couper|cueill\w*|hache|pierres? precieuse\w*|gemme\w*|emeraude\w*|saphir\w*|rubis|diamant\w*) /))return r("Pour ça, va voir Ysolde, la troqueuse, à l'enseigne « Le Troc ». "+ouEst(LIEUX.troc.porte.x,LIEUX.troc.porte.z),"lieu");
   const ally=nomme(q,LISTE_ALLIES.map(id=>[id,ALLIES[id].nom]));
   if(ally){const A=ALLIES[ally];return r(`${A.nom}, une créature ${RANGS[A.rang].nom.toLowerCase()}. ${HISTOIRES[ally]||""} ${s.invoc[ally]?"Tu l'as déjà, veinard.":"Tu ne l'as pas encore."}`,"creature")}
   const mon=nomme(q,Object.entries(TYPES).map(([id,t])=>[id,t.nom]).concat([["loup","loup"],["sanglier","sanglier"],["araignee","araignee"],["scorpion","scorpion"],["yeti","yeti"],["grizzly","grizzly"],["ours","ours"],["dragon","dragon"],["goule","goule"],["demon","demon"],["croco","crocodile"],["drake","drake"],["cerbere","cerbere"],["corbeau","harpie"],["alpha","loup alpha"]]));
@@ -8254,15 +8343,15 @@ function comprendre(q,pnj,memoire){
   if(a(/ (blague|rigol\w*|drole) /))return r(["Pourquoi le loup mutant ne joue jamais aux cartes ? Il mange toujours la donne.","J'ai vendu un parapluie à un golem de lave. Il n'est jamais revenu se plaindre.","Un chasseur entre dans ma boutique avec un seul gant. Je lui demande où est l'autre. Il me dit : « Dans le yéti. »"][Math.random()*3|0]);
   if(a(/ (merci|thanks) /))return r("Avec plaisir. Bonne chasse !");
   if(a(/ (au revoir|a plus|bye|ciao|salut a plus|a bientot) /))return r("Fais attention à toi, chasseur.");
-  if(a(/ (ca va|comment vas|tu vas bien|la forme) /))return r("Tant que les monstres restent dehors, ça va. Et toi, pas trop de griffures ?");
-  if(a(/ (salut|bonjour|bonsoir|coucou|hello|hey|yo|wesh) /))return r(`Salut ${nomJoueur()} ! ${P.accueil.split("!").pop().trim()}`);
+  if(a(/ (salut|bonjour|bonsoir|coucou|hello|hey|yo|wesh) /))return r(varier("salut"+pnj,[`Salut ${nomJoueur()} ! ${P.accueil.split("!").pop().trim()}`,SALUTS[pnj][Math.random()*SALUTS[pnj].length|0]]));
   if(a(/ (qui es|qui tu es|tu es qui|ton nom|t appelles|tu fais quoi|ton metier|c est qui) /))return r(P.soi);
   if(a(/ (oui|ok|d accord|vas y) /))return r("Très bien. Dis-moi ce qui t'intéresse.");
   if(a(/ (combien|prix|cout\w*) /)){
     if(memoire==="reparer")return comprendre("reparer",pnj);if(memoire==="arme")return comprendre("arme",pnj);if(memoire==="armure")return comprendre("armure",pnj);
     return r("Le prix de quoi ? Une arme, une armure, une réparation, un éclat, ou ton butin ?");
   }
-  return r(`${P.bouf}, là tu me poses une colle. Demande-moi mon passé, la nuit de la chute, le Passeur, ou parle-moi d'armes et de monstres.`);
+  if(bav)return r(bav.texte,bav.sujet);
+  return r(varier("fond"+pnj,[`${P.bouf}, je n'ai pas bien compris. Redis-moi ça autrement ?`,`${P.bouf}, celle-là, je ne la connais pas. Mais demande-moi mon métier, mon passé, ou ce qui se passe dans la forêt.`,`Hm. Je ne sais pas quoi te répondre, ${P.bouf.toLowerCase()}. Parle-moi d'armes, de monstres, ou de toi.`,`${P.bouf}, tu m'as eu. Pose-moi une autre question, je suis là.`]));
 }
 const fils={};let interlocuteur="gaspard",memoire="";
 /* ---------- La première rencontre : chacun se présente, une seule fois par partie ---------- */

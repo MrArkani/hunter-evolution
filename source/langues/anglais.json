@@ -1941,9 +1941,179 @@
 "Tu n'as pas encore de pièce d'armure.": "You don't have any armor piece yet.",
 "CASSÉE": "BROKEN",
 "Solidité": "Durability",
-"Forge de Brunhild": "Brunhild's Forge"
+"Forge de Brunhild": "Brunhild's Forge",
+"Je peignais des enseignes pour les auberges. Un chasseur m'a demandé de décorer son fusil, pour plaisanter. Le lendemain, dix chasseurs attendaient devant ma porte.": "I used to paint signs for inns. A hunter asked me to decorate his rifle, as a joke. The next day, ten hunters were waiting at my door.",
+"Depuis, je n'ai plus touché une seule enseigne. Les armes sont de meilleures toiles : elles voyagent.": "Since then, I haven't touched a single sign. Weapons make better canvases: they travel.",
+"Ma sœur peint aussi, mais des portraits. Elle dit que mes couleurs sont trop vives. Je lui réponds qu'elles tiennent mieux que ses visages.": "My sister paints too, but portraits. She says my colors are too bright. I tell her they hold up better than her faces.",
+"La nuit de la chute, le ciel est devenu vert. J'ai cherché ce vert pendant des semaines. Je ne l'ai jamais retrouvé, et je ne suis pas sûre de le vouloir.": "The night of the fall, the sky turned green. I looked for that green for weeks. I never found it again, and I'm not sure I want to.",
+"Le Passeur m'a demandé une seule fois de peindre quelque chose : un cercle noir, rien d'autre. Je l'ai fait. Et j'ai eu froid toute la journée.": "The Ferryman only asked me to paint something once: a black circle, nothing else. I did it. And I was cold all day.",
+"Mon rêve ? Peindre le Dragon. Une fois qu'il dort, bien sûr. Pas avant.": "My dream? To paint the Dragon. Once it's asleep, of course. Not before.",
+"Ma couleur préférée ? Le rouge braise. C'est la première que j'ai réussie, et elle ne ment jamais.": "My favorite color? Ember red. It's the first one I got right, and it never lies.",
+"J'ai été colporteuse sur toutes les routes, une balance dans le sac. Un jour je suis arrivée ici : des arbres à perte de vue, des chasseurs avec du butin plein les bras.": "I was a peddler on every road, with a scale in my bag. One day I arrived here: trees as far as the eye could see, hunters with arms full of loot.",
+"Je me suis dit : ici, tout se vend. Et je suis restée.": "I told myself: here, everything sells. And I stayed.",
+"J'ai un frère qui commerce de l'autre côté des montagnes. On s'écrit quand la route est libre. Je n'ai plus reçu de lettre depuis un moment.": "I have a brother who trades on the other side of the mountains. We write when the road is clear. I haven't received a letter in a while.",
+"La nuit de la chute, ma meilleure balance a explosé d'un coup. Depuis j'en ai une neuve, et je pèse tout deux fois.": "The night of the fall, my best scale blew apart in an instant. I have a new one now, and I weigh everything twice.",
+"Le Passeur ne marchande jamais. Il paie ce que je demande, sans un mot. Un client qui ne discute pas, c'est louche.": "The Ferryman never haggles. He pays what I ask, without a word. A customer who doesn't argue is suspicious.",
+"Mon rêve ? Une pierre précieuse plus grosse que mon poing. Il paraît que le Dragon en garde une.": "My dream? A gemstone bigger than my fist. They say the Dragon keeps one.",
+"Bien joué ! Raconte-moi ça : qu'est-ce qui t'a donné le plus de mal ?": "Well done! Tell me about it: what gave you the most trouble?",
+"Une victoire de plus pour le village. Pense à réparer ton armure avant de repartir.": "One more victory for the village. Remember to repair your armor before heading out again.",
+"Ha ! Je savais que tu y arriverais. Les débutants ne durent pas, toi si.": "Ha! I knew you'd do it. Beginners don't last, but you do.",
+"Alors assieds-toi un instant. Un chasseur reposé tire mieux qu'un chasseur héroïque.": "Then sit down for a moment. A rested hunter shoots better than a heroic one.",
+"Une nuit de repos, un bon repas, et ça repart. Les bêtes seront encore là demain, hélas.": "A night's rest, a good meal, and you're off again. The beasts will still be there tomorrow, sadly.",
+"Repose-toi. Ne t'inquiète pas, le village veille.": "Get some rest. Don't worry, the village is watching over things.",
+"Ça arrive à tout le monde, même aux meilleurs chasseurs. Respire, et reviens quand ça ira mieux.": "It happens to everyone, even the best hunters. Breathe, and come back when you feel better.",
+"Je suis là pour discuter. Dis-moi ce qui ne va pas, ou parlons d'autre chose, comme tu préfères.": "I'm here to talk. Tell me what's wrong, or let's talk about something else, whichever you prefer.",
+"Une mauvaise journée n'a jamais fait un mauvais chasseur. Demain sera meilleur.": "A bad day never made a bad hunter. Tomorrow will be better.",
+"Ça fait plaisir à entendre ! Garde cette bonne humeur, elle vaut une armure.": "Good to hear! Keep that good mood, it's worth a suit of armor.",
+"Tant mieux ! Un chasseur content tire plus juste.": "Good! A happy hunter shoots straighter.",
+"Voilà qui me réjouit. Continue comme ça !": "That makes me glad. Keep it up!",
+"Merci, c'est gentil ! Mais c'est toi le chasseur, pas moi.": "Thanks, that's kind! But you're the hunter, not me.",
+"Je prends le compliment. Le prochain, je le garde pour quand tu auras battu le chef.": "I'll take the compliment. I'm saving the next one for when you've beaten the boss.",
+"Merci ! Et bravo à toi aussi : je vois que tu avances bien.": "Thanks! And well done to you too: I can see you're making good progress.",
+"Ça me fait plaisir, ça. Reviens quand tu veux, la porte est toujours ouverte.": "That makes me happy. Come back whenever you like, the door is always open.",
+"Toi aussi, tu es de ceux qu'on est content de voir passer. Prends soin de toi dehors.": "You're one of those people it's good to see walk by, too. Take care out there.",
+"Ah, tu sais parler aux gens, toi ! C'est rare chez les chasseurs.": "Ah, you know how to talk to people! That's rare among hunters.",
+"Ça va, merci de demander ! La journée a été calme. Et ta chasse ?": "I'm fine, thanks for asking! It's been a quiet day. How's your hunting?",
+"On fait aller. Les bêtes ne se fatiguent pas, alors nous non plus. Et toi, comment tu te sens ?": "Getting by. The beasts never get tired, so neither do we. And you, how are you feeling?",
+"Mes genoux grincent, mais le reste tient. Et toi, petit, tu tiens le coup ?": "My knees creak, but the rest holds up. And you, kid, are you holding on?",
+"Les affaires vont bien quand tu me rapportes du butin. Et toi, la forêt t'a épargné ?": "Business is good when you bring me loot. And you, did the forest spare you?",
+"Le feu est chaud, le marteau est lourd : tout va bien. Et ton armure, elle ?": "The fire is hot, the hammer is heavy: all is well. And your armor?",
+"Tout va bien, la lampe est allumée et le fil est solide. Et toi ?": "All is well, the lamp is lit and the thread is strong. And you?",
+"Je nage dans la peinture, donc tout va bien ! Et toi ?": "I'm swimming in paint, so all is well! And you?",
+"Ma balance est juste et ma bourse pleine : ça va. Et toi, ta récolte ?": "My scale is fair and my purse is full: I'm fine. And you, how's your harvest?",
+"Le temps ? Il change vite par ici. Un jour de soleil, le lendemain les bêtes sortent sous la pluie.": "The weather? It changes fast around here. One sunny day, and the next the beasts come out in the rain.",
+"Je regarde le ciel tous les matins, depuis la nuit de la chute. On ne sait jamais ce qui peut en tomber.": "I look at the sky every morning, ever since the night of the fall. You never know what might drop out of it.",
+"Beau ou pas, un chasseur sort quand même. Prends ton manteau, c'est tout ce que je dis.": "Fair or foul, a hunter goes out anyway. Take your coat, that's all I'm saying.",
+"Mes genoux me le disent avant le ciel. Ils ne se trompent jamais.": "My knees tell me before the sky does. They're never wrong.",
+"Quand il fait beau, mes peintures sèchent plus vite. Alors oui, j'aime le soleil.": "When the weather is nice, my paints dry faster. So yes, I like the sun.",
+"La pluie fait pousser les fleurs, donc je suis pour. Plus de fleurs, plus de commerce.": "Rain makes the flowers grow, so I'm for it. More flowers, more business.",
+"Beau temps, chasseurs dehors, butin le soir. Le soleil, c'est bon pour les affaires.": "Fine weather, hunters outside, loot in the evening. Sunshine is good for business.",
+"Chez moi il fait toujours chaud : la forge ne s'éteint jamais. Dehors, je te crois sur parole.": "It's always warm at my place: the forge never goes out. Outside, I'll take your word for it.",
+"S'il pleut, le cuir se raidit. Alors je garde les armures près de la lampe.": "When it rains, leather stiffens. So I keep the armors near the lamp.",
+"Tu t'ennuies ? Il y a toujours une bête à chasser ou un coffre à trouver. Ou reste discuter, ça m'arrange.": "Bored? There's always a beast to hunt or a chest to find. Or stay and chat, that suits me.",
+"Va donc faire un tour dans une zone que tu ne connais pas. Un chasseur qui s'ennuie, c'est un chasseur qui s'endort.": "Go explore a zone you don't know. A bored hunter is a hunter about to fall asleep.",
+"L'ennui, ça se soigne : un chef à battre, un compagnon à entraîner, un camouflage à choisir.": "Boredom can be cured: a boss to beat, a companion to train, a camouflage to pick.",
+"Des amis ? Les chasseurs de passage, surtout. Toi, tu en as ? Il y a la liste d'amis et le chat dans le menu.": "Friends? The passing hunters, mostly. Do you have any? There's the friends list and the chat in the menu.",
+"Mon meilleur ami s'appelait Aubin. Maintenant, ce sont les corbeaux qui me tiennent compagnie.": "My best friend was called Aubin. Now it's the crows who keep me company.",
+"Mes amis ? Ceux qui paient comptant. Non, je plaisante : il y a Marcel, même s'il me doit des tournées.": "My friends? Those who pay cash. No, I'm joking: there's Marcel, even if he owes me a few rounds.",
+"Mon marteau, mon enclume, et Mireille quand elle passe m'apporter du cuir.": "My hammer, my anvil, and Mireille when she drops by with leather.",
+"Brunhild et moi, on se passe du travail : elle forge, je couds. C'est une amitié solide.": "Brunhild and I send each other work: she forges, I sew. It's a solid friendship.",
+"Tous ceux dont j'ai peint l'arme ! On finit par se connaître, même sans se parler.": "Everyone whose weapon I've painted! You end up knowing each other, even without talking.",
+"Les marchands de passage, les cueilleuses de fleurs, et toi, si tu continues à m'apporter du bois.": "Passing merchants, flower pickers, and you, if you keep bringing me wood.",
+"Mon âge ? On ne demande pas ça, voyons ! Disons que j'ai l'âge d'avoir tout vu.": "My age? You don't ask that! Let's say I'm old enough to have seen it all.",
+"J'ai perdu le compte depuis la nuit de la chute. Les années passent autrement, ici.": "I've lost count since the night of the fall. Years pass differently here.",
+"Assez pour avoir des histoires, trop pour courir après les sangliers.": "Old enough to have stories, too old to chase boars.",
+"Assez jeune pour peindre toute la nuit, assez grande pour ne plus m'en excuser.": "Young enough to paint all night, old enough to stop apologizing for it.",
+"Je dors quand les bêtes me laissent tranquille. C'est-à-dire pas souvent.": "I sleep when the beasts leave me alone. Which isn't often.",
+"Une heure ou deux, la porte fermée à clé. Et toi, tu dors assez ?": "An hour or two, with the door locked. And you, do you sleep enough?",
+"Le sommeil ? Un luxe de village tranquille. Ici, on dort d'un œil.": "Sleep? A luxury of quiet villages. Here, we sleep with one eye open.",
+"Ce que j'aime ? Que mon travail serve à quelqu'un. Et toi, qu'est-ce qui te plaît dans cette chasse ?": "What do I like? That my work helps someone. And you, what do you enjoy about this hunt?",
+"J'aime un bon marché bien conclu, le tintement des pièces, et la plume sur mon chapeau.": "I like a deal well made, the jingle of coins, and the feather on my hat.",
+"Le bruit du marteau sur le métal chaud. Rien ne lui ressemble.": "The sound of the hammer on hot metal. Nothing compares.",
+"L'odeur du bois frais, le poids d'une pierre précieuse dans la main. Et un bon prix.": "The smell of fresh wood, the weight of a gemstone in my hand. And a good price.",
+"Mélanger les couleurs jusqu'à trouver LA bonne. Le moment où l'arme change, c'est ma récompense.": "Mixing colors until I find THE right one. The moment the weapon changes is my reward.",
+"Le cuir neuf, le fil bien tendu, et une armure qui revient intacte de la chasse.": "New leather, well-pulled thread, and an armor that comes back intact from the hunt.",
+"Le feu de camp, la neige qui tombe sans bruit, et une bonne histoire racontée à quelqu'un qui écoute.": "A campfire, snow falling without a sound, and a good story told to someone who listens.",
+"Manger ? Une soupe chaude après la chasse, il n'y a rien de meilleur. Et toi ?": "Food? A hot soup after the hunt, nothing beats it. And you?",
+"Du pain, du fromage, et un feu devant soi. Le reste, c'est du luxe.": "Bread, cheese, and a fire in front of you. The rest is luxury.",
+"Du gigot de sanglier, avec beaucoup d'oignons. Mais seulement le dimanche : c'est cher.": "Roast leg of boar, with lots of onions. But only on Sundays: it's expensive.",
+"Le lapin au feu de bois, comme ma première proie. Celui-là, je l'ai attrapé pour de bon.": "Rabbit over a wood fire, like my first prey. That one, I actually caught.",
+"Un ragoût qui tient au corps. On ne forge pas le ventre vide.": "A stew that sticks to the ribs. You don't forge on an empty stomach.",
+"Des tartines au miel, que je mange en peignant. Il y a du miel sur la moitié de mes pinceaux.": "Honey toast, which I eat while painting. There's honey on half of my brushes.",
+"Une tisane et un biscuit, à l'heure où je ferme la boutique.": "A herbal tea and a biscuit, when I close up the shop.",
+"Des noisettes et des baies, tout ce que je trouve en cueillant.": "Hazelnuts and berries, whatever I find while foraging.",
+"MrArkani ? C'est lui qui a imaginé le village, les bêtes et tout le reste. Si tu veux le retrouver, il y a le Discord.": "MrArkani? He's the one who dreamed up the village, the beasts and all the rest. If you want to find him, there's the Discord.",
+"Un certain MrArkani a monté tout ça. Il passe en direct sur Twitch, paraît-il, et les chasseurs se retrouvent sur son Discord.": "A certain MrArkani set all this up. He streams live on Twitch, apparently, and hunters meet on his Discord.",
+"Un robot ? Je suis de chair et d'os, et j'ai du caractère, regarde.": "A robot? I'm flesh and bone, and I've got character, look.",
+"Aussi réel que le feu devant toi. Pourquoi, tu en doutes ?": "As real as the fire in front of you. Why, do you doubt it?",
+"Je me suis mal fait comprendre ? Pose-moi ta question autrement, je te réponds.": "Did I explain myself badly? Ask me your question another way, I'll answer.",
+"Reprends depuis le début, je suis tout ouïe.": "Start over from the beginning, I'm all ears.",
+"Quoi donc ? Dis-m'en un peu plus.": "What do you mean? Tell me a bit more.",
+"`Bien sûr que je sais : tu es {0}, niveau {1}. On ne t'oublie pas, ici.": "Of course I know: you're {0}, level {1}. We don't forget you around here.",
+"`{0}, bien sûr. Niveau {1} déjà : le village en parle.": "{0}, of course. Level {1} already: the village is talking about you.",
+"Non : la peinture ne change que l'allure. Ton arme tape pareil, mais elle a bien plus de gueule.": "No: paint only changes the look. Your weapon hits the same, but it looks way better.",
+"Galaxie, sans hésiter. Mais l'Or royal, bien posé, ça fait taire tout le monde.": "Galaxy, no hesitation. But Royal Gold, properly applied, silences everyone.",
+"Cinq camouflages pour chaque arme : Forêt, Désert, Tigre de braise, Galaxie et Or royal, du plus simple au plus précieux. Une fois payée, la peinture est à toi : tu la mets et tu l'enlèves quand tu veux.": "Five camouflages for each weapon: Forest, Desert, Ember Tiger, Galaxy and Royal Gold, from the simplest to the most precious. Once paid for, the paint is yours: you put it on and take it off whenever you like.",
+"Émeraude, saphir, rubis, diamant : les pierres précieuses se gardent, et leur cours change chaque nuit. Quand il monte, tu les revends ; quand il baisse, tu attends.": "Emerald, sapphire, ruby, diamond: gemstones keep, and their price changes every night. When it rises, you sell; when it drops, you wait.",
+"Voir les pierres": "See the gems",
+"Approche-toi d'un arbre, d'un rocher ou d'une plante : un bouton apparaît à l'écran. Tu rapportes du bois, de la pierre, des fleurs, des champignons, parfois du minerai ou du cristal. Ça repousse au bout d'un moment.": "Walk up to a tree, a rock or a plant: a button appears on screen. You bring back wood, stone, flowers, mushrooms, sometimes ore or crystal. It grows back after a while.",
+"Tout ce que la forêt donne : bois, pierre, fleurs, champignons, minerai, cristal. Et ton butin de chasse aussi. Je paie en lunes, ou en pierres précieuses si tu préfères.": "Everything the forest gives: wood, stone, flowers, mushrooms, ore, crystal. And your hunting loot too. I pay in moons, or in gemstones if you prefer.",
+"Zélie peint les armes, à l'enseigne « L'Atelier ». ": "Zélie paints weapons, at the sign of « The Workshop ». ",
+"Pour ça, va voir Ysolde, la troqueuse, à l'enseigne « Le Troc ». ": "For that, go see Ysolde, the trader, at the sign of « The Barter ». ",
+"`{0}, je n'ai pas bien compris. Redis-moi ça autrement ?": "{0}, I didn't quite get that. Can you say it another way?",
+"`{0}, celle-là, je ne la connais pas. Mais demande-moi mon métier, mon passé, ou ce qui se passe dans la forêt.": "{0}, that one I don't know. But ask me about my trade, my past, or what's going on in the forest.",
+"`Hm. Je ne sais pas quoi te répondre, {0}. Parle-moi d'armes, de monstres, ou de toi.": "Hm. I don't know what to answer, {0}. Talk to me about weapons, monsters, or yourself.",
+"`{0}, tu m'as eu. Pose-moi une autre question, je suis là.": "{0}, you got me. Ask me another question, I'm here."
 },
 "mots": [
+[
+"bored|boring",
+"ennuie"
+],
+[
+"how old|your age",
+"quel age"
+],
+[
+"tired|exhausted",
+"fatigue"
+],
+[
+"weather|rain|sunny|sunshine|snow|cold|hot|wind",
+"meteo"
+],
+[
+"do you like|what do you like|favou?rite|hobbies|hobby",
+"tu aimes"
+],
+[
+"food|eat|meal|dinner|lunch|hungry|soup",
+"manger"
+],
+[
+"congrats|congratulations|well done|great job",
+"bravo"
+],
+[
+"i (?:killed|beat|defeated|won|finished)",
+"j ai battu"
+],
+[
+"sad|depressed|discouraged",
+"triste"
+],
+[
+"happy|glad",
+"content"
+],
+[
+"i like you|i love you|you(?: are|'re) (?:nice|great|cool|awesome)|you rock",
+"je t aime bien"
+],
+[
+"who made|creator|developer|streamer",
+"createur"
+],
+[
+"my name|who am i",
+"mon nom"
+],
+[
+"robot|are you real",
+"robot"
+],
+[
+"paint|colou?rs?",
+"peindre"
+],
+[
+"gems?|stones?|emeralds?|rubies|ruby|sapphire|diamonds?",
+"pierre precieuse"
+],
+[
+"harvest|chop|pick",
+"recolter"
+],
 [
 "why did you (?:stop|quit) hunting",
 "pourquoi tu as arrete de chasser"

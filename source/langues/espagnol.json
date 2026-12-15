@@ -1941,9 +1941,179 @@
 "Tu n'as pas encore de pièce d'armure.": "Aún no tienes ninguna pieza de armadura.",
 "CASSÉE": "ROTA",
 "Solidité": "Resistencia",
-"Forge de Brunhild": "Forja de Brunhild"
+"Forge de Brunhild": "Forja de Brunhild",
+"Je peignais des enseignes pour les auberges. Un chasseur m'a demandé de décorer son fusil, pour plaisanter. Le lendemain, dix chasseurs attendaient devant ma porte.": "Pintaba carteles para las posadas. Un cazador me pidió que decorase su fusil, como broma. Al día siguiente, diez cazadores esperaban en mi puerta.",
+"Depuis, je n'ai plus touché une seule enseigne. Les armes sont de meilleures toiles : elles voyagent.": "Desde entonces no he vuelto a tocar un cartel. Las armas son mejores lienzos: viajan.",
+"Ma sœur peint aussi, mais des portraits. Elle dit que mes couleurs sont trop vives. Je lui réponds qu'elles tiennent mieux que ses visages.": "Mi hermana también pinta, pero retratos. Dice que mis colores son demasiado vivos. Le respondo que duran más que sus caras.",
+"La nuit de la chute, le ciel est devenu vert. J'ai cherché ce vert pendant des semaines. Je ne l'ai jamais retrouvé, et je ne suis pas sûre de le vouloir.": "La noche de la caída, el cielo se puso verde. Busqué ese verde durante semanas. Nunca lo volví a encontrar, y no estoy segura de querer hacerlo.",
+"Le Passeur m'a demandé une seule fois de peindre quelque chose : un cercle noir, rien d'autre. Je l'ai fait. Et j'ai eu froid toute la journée.": "El Barquero solo me pidió pintar algo una vez: un círculo negro, nada más. Lo hice. Y pasé frío todo el día.",
+"Mon rêve ? Peindre le Dragon. Une fois qu'il dort, bien sûr. Pas avant.": "¿Mi sueño? Pintar al Dragón. Cuando esté dormido, claro. No antes.",
+"Ma couleur préférée ? Le rouge braise. C'est la première que j'ai réussie, et elle ne ment jamais.": "¿Mi color favorito? El rojo brasa. Fue el primero que me salió bien, y nunca miente.",
+"J'ai été colporteuse sur toutes les routes, une balance dans le sac. Un jour je suis arrivée ici : des arbres à perte de vue, des chasseurs avec du butin plein les bras.": "Fui buhonera por todos los caminos, con una balanza en el saco. Un día llegué aquí: árboles hasta donde alcanzaba la vista, cazadores con los brazos llenos de botín.",
+"Je me suis dit : ici, tout se vend. Et je suis restée.": "Me dije: aquí todo se vende. Y me quedé.",
+"J'ai un frère qui commerce de l'autre côté des montagnes. On s'écrit quand la route est libre. Je n'ai plus reçu de lettre depuis un moment.": "Tengo un hermano que comercia al otro lado de las montañas. Nos escribimos cuando el camino está libre. Hace tiempo que no recibo ninguna carta.",
+"La nuit de la chute, ma meilleure balance a explosé d'un coup. Depuis j'en ai une neuve, et je pèse tout deux fois.": "La noche de la caída, mi mejor balanza estalló de golpe. Ahora tengo una nueva, y lo peso todo dos veces.",
+"Le Passeur ne marchande jamais. Il paie ce que je demande, sans un mot. Un client qui ne discute pas, c'est louche.": "El Barquero nunca regatea. Paga lo que pido, sin una palabra. Un cliente que no discute es sospechoso.",
+"Mon rêve ? Une pierre précieuse plus grosse que mon poing. Il paraît que le Dragon en garde une.": "¿Mi sueño? Una piedra preciosa más grande que mi puño. Dicen que el Dragón guarda una.",
+"Bien joué ! Raconte-moi ça : qu'est-ce qui t'a donné le plus de mal ?": "¡Bien hecho! Cuéntamelo: ¿qué te costó más?",
+"Une victoire de plus pour le village. Pense à réparer ton armure avant de repartir.": "Una victoria más para el pueblo. Acuérdate de reparar tu armadura antes de volver a salir.",
+"Ha ! Je savais que tu y arriverais. Les débutants ne durent pas, toi si.": "¡Ja! Sabía que lo conseguirías. Los novatos no duran, tú sí.",
+"Alors assieds-toi un instant. Un chasseur reposé tire mieux qu'un chasseur héroïque.": "Entonces siéntate un momento. Un cazador descansado dispara mejor que uno heroico.",
+"Une nuit de repos, un bon repas, et ça repart. Les bêtes seront encore là demain, hélas.": "Una noche de descanso, una buena comida, y a seguir. Las bestias seguirán ahí mañana, por desgracia.",
+"Repose-toi. Ne t'inquiète pas, le village veille.": "Descansa. No te preocupes, el pueblo vela.",
+"Ça arrive à tout le monde, même aux meilleurs chasseurs. Respire, et reviens quand ça ira mieux.": "Le pasa a todo el mundo, incluso a los mejores cazadores. Respira y vuelve cuando estés mejor.",
+"Je suis là pour discuter. Dis-moi ce qui ne va pas, ou parlons d'autre chose, comme tu préfères.": "Estoy aquí para charlar. Dime qué te pasa, o hablemos de otra cosa, como prefieras.",
+"Une mauvaise journée n'a jamais fait un mauvais chasseur. Demain sera meilleur.": "Un mal día nunca hizo a un mal cazador. Mañana será mejor.",
+"Ça fait plaisir à entendre ! Garde cette bonne humeur, elle vaut une armure.": "¡Me alegra oírlo! Conserva ese buen humor, vale tanto como una armadura.",
+"Tant mieux ! Un chasseur content tire plus juste.": "¡Mejor así! Un cazador contento dispara más certero.",
+"Voilà qui me réjouit. Continue comme ça !": "Eso me alegra. ¡Sigue así!",
+"Merci, c'est gentil ! Mais c'est toi le chasseur, pas moi.": "¡Gracias, qué amable! Pero el cazador eres tú, no yo.",
+"Je prends le compliment. Le prochain, je le garde pour quand tu auras battu le chef.": "Acepto el cumplido. El siguiente lo guardo para cuando hayas vencido al jefe.",
+"Merci ! Et bravo à toi aussi : je vois que tu avances bien.": "¡Gracias! Y enhorabuena a ti también: veo que avanzas bien.",
+"Ça me fait plaisir, ça. Reviens quand tu veux, la porte est toujours ouverte.": "Eso me alegra. Vuelve cuando quieras, la puerta siempre está abierta.",
+"Toi aussi, tu es de ceux qu'on est content de voir passer. Prends soin de toi dehors.": "Tú también eres de los que da gusto ver pasar. Cuídate ahí fuera.",
+"Ah, tu sais parler aux gens, toi ! C'est rare chez les chasseurs.": "¡Ah, tú sabes hablar con la gente! Es raro entre los cazadores.",
+"Ça va, merci de demander ! La journée a été calme. Et ta chasse ?": "¡Bien, gracias por preguntar! El día ha sido tranquilo. ¿Y tu caza?",
+"On fait aller. Les bêtes ne se fatiguent pas, alors nous non plus. Et toi, comment tu te sens ?": "Vamos tirando. Las bestias no se cansan, así que nosotros tampoco. ¿Y tú, cómo te sientes?",
+"Mes genoux grincent, mais le reste tient. Et toi, petit, tu tiens le coup ?": "Me crujen las rodillas, pero el resto aguanta. ¿Y tú, chaval, aguantas?",
+"Les affaires vont bien quand tu me rapportes du butin. Et toi, la forêt t'a épargné ?": "El negocio va bien cuando me traes botín. ¿Y a ti, el bosque te ha perdonado?",
+"Le feu est chaud, le marteau est lourd : tout va bien. Et ton armure, elle ?": "El fuego está caliente, el martillo pesa: todo va bien. ¿Y tu armadura?",
+"Tout va bien, la lampe est allumée et le fil est solide. Et toi ?": "Todo va bien, la lámpara está encendida y el hilo es fuerte. ¿Y tú?",
+"Je nage dans la peinture, donc tout va bien ! Et toi ?": "¡Nado en pintura, así que todo va bien! ¿Y tú?",
+"Ma balance est juste et ma bourse pleine : ça va. Et toi, ta récolte ?": "Mi balanza es justa y mi bolsa está llena: bien. ¿Y tú, qué tal tu cosecha?",
+"Le temps ? Il change vite par ici. Un jour de soleil, le lendemain les bêtes sortent sous la pluie.": "¿El tiempo? Cambia rápido por aquí. Un día de sol y al siguiente las bestias salen bajo la lluvia.",
+"Je regarde le ciel tous les matins, depuis la nuit de la chute. On ne sait jamais ce qui peut en tomber.": "Miro el cielo cada mañana, desde la noche de la caída. Nunca se sabe qué puede caer de él.",
+"Beau ou pas, un chasseur sort quand même. Prends ton manteau, c'est tout ce que je dis.": "Haga bueno o malo, un cazador sale igualmente. Coge tu abrigo, es todo lo que digo.",
+"Mes genoux me le disent avant le ciel. Ils ne se trompent jamais.": "Mis rodillas me lo dicen antes que el cielo. Nunca se equivocan.",
+"Quand il fait beau, mes peintures sèchent plus vite. Alors oui, j'aime le soleil.": "Cuando hace buen tiempo, mis pinturas se secan antes. Así que sí, me gusta el sol.",
+"La pluie fait pousser les fleurs, donc je suis pour. Plus de fleurs, plus de commerce.": "La lluvia hace crecer las flores, así que estoy a favor. Más flores, más negocio.",
+"Beau temps, chasseurs dehors, butin le soir. Le soleil, c'est bon pour les affaires.": "Buen tiempo, cazadores fuera, botín por la noche. El sol es bueno para los negocios.",
+"Chez moi il fait toujours chaud : la forge ne s'éteint jamais. Dehors, je te crois sur parole.": "En mi casa siempre hace calor: la forja nunca se apaga. Fuera, te creo bajo palabra.",
+"S'il pleut, le cuir se raidit. Alors je garde les armures près de la lampe.": "Si llueve, el cuero se endurece. Por eso guardo las armaduras cerca de la lámpara.",
+"Tu t'ennuies ? Il y a toujours une bête à chasser ou un coffre à trouver. Ou reste discuter, ça m'arrange.": "¿Te aburres? Siempre hay una bestia que cazar o un cofre que encontrar. O quédate a charlar, me viene bien.",
+"Va donc faire un tour dans une zone que tu ne connais pas. Un chasseur qui s'ennuie, c'est un chasseur qui s'endort.": "Ve a dar una vuelta por una zona que no conozcas. Un cazador aburrido es un cazador que se duerme.",
+"L'ennui, ça se soigne : un chef à battre, un compagnon à entraîner, un camouflage à choisir.": "El aburrimiento se cura: un jefe que vencer, un compañero que entrenar, un camuflaje que elegir.",
+"Des amis ? Les chasseurs de passage, surtout. Toi, tu en as ? Il y a la liste d'amis et le chat dans le menu.": "¿Amigos? Sobre todo los cazadores de paso. ¿Y tú tienes? Hay una lista de amigos y un chat en el menú.",
+"Mon meilleur ami s'appelait Aubin. Maintenant, ce sont les corbeaux qui me tiennent compagnie.": "Mi mejor amigo se llamaba Aubin. Ahora me hacen compañía los cuervos.",
+"Mes amis ? Ceux qui paient comptant. Non, je plaisante : il y a Marcel, même s'il me doit des tournées.": "¿Mis amigos? Los que pagan al contado. No, es broma: está Marcel, aunque me debe unas rondas.",
+"Mon marteau, mon enclume, et Mireille quand elle passe m'apporter du cuir.": "Mi martillo, mi yunque y Mireille cuando pasa a traerme cuero.",
+"Brunhild et moi, on se passe du travail : elle forge, je couds. C'est une amitié solide.": "Brunhild y yo nos pasamos trabajo: ella forja, yo coso. Es una amistad sólida.",
+"Tous ceux dont j'ai peint l'arme ! On finit par se connaître, même sans se parler.": "¡Todos aquellos cuya arma he pintado! Acabas conociéndolos, incluso sin hablar.",
+"Les marchands de passage, les cueilleuses de fleurs, et toi, si tu continues à m'apporter du bois.": "Los comerciantes de paso, las recolectoras de flores y tú, si sigues trayéndome madera.",
+"Mon âge ? On ne demande pas ça, voyons ! Disons que j'ai l'âge d'avoir tout vu.": "¿Mi edad? ¡Eso no se pregunta! Digamos que tengo edad para haberlo visto todo.",
+"J'ai perdu le compte depuis la nuit de la chute. Les années passent autrement, ici.": "He perdido la cuenta desde la noche de la caída. Los años pasan de otra manera aquí.",
+"Assez pour avoir des histoires, trop pour courir après les sangliers.": "Los suficientes para tener historias, demasiados para correr tras los jabalíes.",
+"Assez jeune pour peindre toute la nuit, assez grande pour ne plus m'en excuser.": "Lo bastante joven para pintar toda la noche, lo bastante mayor para no pedir perdón por ello.",
+"Je dors quand les bêtes me laissent tranquille. C'est-à-dire pas souvent.": "Duermo cuando las bestias me dejan en paz. O sea, no muy a menudo.",
+"Une heure ou deux, la porte fermée à clé. Et toi, tu dors assez ?": "Una hora o dos, con la puerta cerrada con llave. ¿Y tú, duermes lo suficiente?",
+"Le sommeil ? Un luxe de village tranquille. Ici, on dort d'un œil.": "¿El sueño? Un lujo de pueblo tranquilo. Aquí se duerme con un ojo abierto.",
+"Ce que j'aime ? Que mon travail serve à quelqu'un. Et toi, qu'est-ce qui te plaît dans cette chasse ?": "¿Qué me gusta? Que mi trabajo le sirva a alguien. ¿Y a ti, qué te gusta de esta caza?",
+"J'aime un bon marché bien conclu, le tintement des pièces, et la plume sur mon chapeau.": "Me gusta un buen trato bien cerrado, el tintineo de las monedas y la pluma de mi sombrero.",
+"Le bruit du marteau sur le métal chaud. Rien ne lui ressemble.": "El sonido del martillo sobre el metal caliente. Nada se le parece.",
+"L'odeur du bois frais, le poids d'une pierre précieuse dans la main. Et un bon prix.": "El olor de la madera fresca, el peso de una piedra preciosa en la mano. Y un buen precio.",
+"Mélanger les couleurs jusqu'à trouver LA bonne. Le moment où l'arme change, c'est ma récompense.": "Mezclar colores hasta encontrar EL bueno. El momento en que el arma cambia es mi recompensa.",
+"Le cuir neuf, le fil bien tendu, et une armure qui revient intacte de la chasse.": "El cuero nuevo, el hilo bien tenso y una armadura que vuelve intacta de la caza.",
+"Le feu de camp, la neige qui tombe sans bruit, et une bonne histoire racontée à quelqu'un qui écoute.": "La hoguera, la nieve que cae sin ruido y una buena historia contada a alguien que escucha.",
+"Manger ? Une soupe chaude après la chasse, il n'y a rien de meilleur. Et toi ?": "¿Comer? Una sopa caliente después de la caza, no hay nada mejor. ¿Y tú?",
+"Du pain, du fromage, et un feu devant soi. Le reste, c'est du luxe.": "Pan, queso y un fuego delante. Lo demás es un lujo.",
+"Du gigot de sanglier, avec beaucoup d'oignons. Mais seulement le dimanche : c'est cher.": "Pierna de jabalí con mucha cebolla. Pero solo los domingos: es cara.",
+"Le lapin au feu de bois, comme ma première proie. Celui-là, je l'ai attrapé pour de bon.": "El conejo a la leña, como mi primera presa. Ese sí lo atrapé de verdad.",
+"Un ragoût qui tient au corps. On ne forge pas le ventre vide.": "Un guiso que alimente. No se forja con el estómago vacío.",
+"Des tartines au miel, que je mange en peignant. Il y a du miel sur la moitié de mes pinceaux.": "Tostadas con miel, que como mientras pinto. Hay miel en la mitad de mis pinceles.",
+"Une tisane et un biscuit, à l'heure où je ferme la boutique.": "Una infusión y una galleta, a la hora de cerrar la tienda.",
+"Des noisettes et des baies, tout ce que je trouve en cueillant.": "Avellanas y bayas, lo que encuentro mientras recolecto.",
+"MrArkani ? C'est lui qui a imaginé le village, les bêtes et tout le reste. Si tu veux le retrouver, il y a le Discord.": "¿MrArkani? Es quien imaginó el pueblo, las bestias y todo lo demás. Si quieres encontrarlo, está el Discord.",
+"Un certain MrArkani a monté tout ça. Il passe en direct sur Twitch, paraît-il, et les chasseurs se retrouvent sur son Discord.": "Un tal MrArkani montó todo esto. Dicen que emite en directo en Twitch y que los cazadores se reúnen en su Discord.",
+"Un robot ? Je suis de chair et d'os, et j'ai du caractère, regarde.": "¿Un robot? Soy de carne y hueso, y tengo carácter, mira.",
+"Aussi réel que le feu devant toi. Pourquoi, tu en doutes ?": "Tan real como el fuego que tienes delante. ¿Por qué, dudas de ello?",
+"Je me suis mal fait comprendre ? Pose-moi ta question autrement, je te réponds.": "¿Me he explicado mal? Hazme la pregunta de otra forma y te respondo.",
+"Reprends depuis le début, je suis tout ouïe.": "Empieza desde el principio, soy todo oídos.",
+"Quoi donc ? Dis-m'en un peu plus.": "¿El qué? Cuéntame un poco más.",
+"`Bien sûr que je sais : tu es {0}, niveau {1}. On ne t'oublie pas, ici.": "Claro que lo sé: eres {0}, nivel {1}. Aquí no se te olvida.",
+"`{0}, bien sûr. Niveau {1} déjà : le village en parle.": "{0}, por supuesto. Ya nivel {1}: el pueblo habla de ti.",
+"Non : la peinture ne change que l'allure. Ton arme tape pareil, mais elle a bien plus de gueule.": "No: la pintura solo cambia el aspecto. Tu arma pega igual, pero tiene mucho más estilo.",
+"Galaxie, sans hésiter. Mais l'Or royal, bien posé, ça fait taire tout le monde.": "Galaxia, sin dudar. Pero el Oro real, bien aplicado, hace callar a todo el mundo.",
+"Cinq camouflages pour chaque arme : Forêt, Désert, Tigre de braise, Galaxie et Or royal, du plus simple au plus précieux. Une fois payée, la peinture est à toi : tu la mets et tu l'enlèves quand tu veux.": "Cinco camuflajes para cada arma: Bosque, Desierto, Tigre de brasa, Galaxia y Oro real, del más sencillo al más valioso. Una vez pagada, la pintura es tuya: te la pones y te la quitas cuando quieras.",
+"Émeraude, saphir, rubis, diamant : les pierres précieuses se gardent, et leur cours change chaque nuit. Quand il monte, tu les revends ; quand il baisse, tu attends.": "Esmeralda, zafiro, rubí, diamante: las piedras preciosas se guardan y su precio cambia cada noche. Cuando sube, las vendes; cuando baja, esperas.",
+"Voir les pierres": "Ver las piedras",
+"Approche-toi d'un arbre, d'un rocher ou d'une plante : un bouton apparaît à l'écran. Tu rapportes du bois, de la pierre, des fleurs, des champignons, parfois du minerai ou du cristal. Ça repousse au bout d'un moment.": "Acércate a un árbol, una roca o una planta: aparece un botón en la pantalla. Traes madera, piedra, flores, setas, a veces mineral o cristal. Vuelve a crecer pasado un tiempo.",
+"Tout ce que la forêt donne : bois, pierre, fleurs, champignons, minerai, cristal. Et ton butin de chasse aussi. Je paie en lunes, ou en pierres précieuses si tu préfères.": "Todo lo que da el bosque: madera, piedra, flores, setas, mineral, cristal. Y también tu botín de caza. Pago en lunas, o en piedras preciosas si prefieres.",
+"Zélie peint les armes, à l'enseigne « L'Atelier ». ": "Zélie pinta las armas, en el cartel de « El Taller ». ",
+"Pour ça, va voir Ysolde, la troqueuse, à l'enseigne « Le Troc ». ": "Para eso, ve a ver a Ysolde, la trocadora, en el cartel de « El Trueque ». ",
+"`{0}, je n'ai pas bien compris. Redis-moi ça autrement ?": "{0}, no lo he entendido bien. ¿Me lo dices de otra forma?",
+"`{0}, celle-là, je ne la connais pas. Mais demande-moi mon métier, mon passé, ou ce qui se passe dans la forêt.": "{0}, esa no me la sé. Pero pregúntame por mi oficio, mi pasado o lo que pasa en el bosque.",
+"`Hm. Je ne sais pas quoi te répondre, {0}. Parle-moi d'armes, de monstres, ou de toi.": "Mm. No sé qué responderte, {0}. Háblame de armas, de monstruos o de ti.",
+"`{0}, tu m'as eu. Pose-moi une autre question, je suis là.": "{0}, me has pillado. Hazme otra pregunta, aquí estoy."
 },
 "mots": [
+[
+"aburrid[oa]|aburro|aburrimiento",
+"ennuie"
+],
+[
+"cuantos anos|tu edad|edad",
+"quel age"
+],
+[
+"cansad[oa]|agotad[oa]|cansancio",
+"fatigue"
+],
+[
+"tiempo|lluvia|llueve|sol|nieve|frio|calor|viento",
+"meteo"
+],
+[
+"te gusta|que te gusta|favorit[oa]|pasatiempo|aficion",
+"tu aimes"
+],
+[
+"comida|comer|cena|almuerzo|hambre|sopa",
+"manger"
+],
+[
+"enhorabuena|felicidades|bien hecho|felicitaciones",
+"bravo"
+],
+[
+"he (?:matado|vencido|derrotado|ganado|terminado)",
+"j ai battu"
+],
+[
+"triste|deprimid[oa]|desanimad[oa]",
+"triste"
+],
+[
+"contento|contenta|feliz",
+"content"
+],
+[
+"te quiero|eres (?:simpatic[oa]|genial|amable|guay)|me caes bien",
+"je t aime bien"
+],
+[
+"quien (?:hizo|creo)|creador|desarrollador|streamer",
+"createur"
+],
+[
+"me llamo|mi nombre|quien soy",
+"mon nom"
+],
+[
+"robot|eres real",
+"robot"
+],
+[
+"pintar|pintura|colores",
+"peindre"
+],
+[
+"gemas?|piedras?|esmeraldas?|rubi|zafiro|diamantes?",
+"pierre precieuse"
+],
+[
+"cosechar|recolectar|talar|cortar",
+"recolter"
+],
 [
 "por que dejaste de cazar|por que dejaste la caza",
 "pourquoi tu as arrete de chasser"

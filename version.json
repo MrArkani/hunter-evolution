@@ -1,10 +1,11 @@
 {
-  "version": 100,
-  "taille": 21951833,
-  "sha256": "d23d2260a7f43a4ba6607192b21cdeb5d38e5da34a4e548e128920a6a5926dca",
+  "version": 101,
+  "taille": 22005192,
+  "sha256": "2d8408f627572ceb5a6818fe5dee0d7a26997a306a7856826b877b4ea0c08670",
   "nouveautes": [
-    "Menu principal : tous les boutons tiennent à l'écran sur téléphone",
-    "Anglais et espagnol : les phrases restées en français sont traduites"
+    "Les personnages te répondent à tout : météo, âge, amis, humeur, nourriture, MrArkani…",
+    "Ysolde et Zélie répondent enfin quand on leur parle (elles ne disaient rien)",
+    "Ils ne disent plus « tu me poses une colle » : plusieurs réponses différentes à chaque fois"
   ],
   "lanceur": {
     "taille": 639455,
