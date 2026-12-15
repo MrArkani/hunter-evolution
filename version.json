@@ -1,9 +1,9 @@
 {
-  "version": 83,
-  "taille": 21602672,
-  "sha256": "eba444cec099a6fdcc49255bf41582928878c59fb87699629dfaf409cfd887da",
+  "version": 84,
+  "taille": 21613044,
+  "sha256": "0e5e17857861ed969ea5ce5aadaa29573c1b17401e8194fdd50978b451191207",
   "nouveautes": [
-    "Le bouton Discord mène au serveur Hunter Evolution"
+    "La maison de Gaspard : une vraie boutique où entrer, avec sa charrette, ses étagères et sa cheminée"
   ],
   "lanceur": {
     "taille": 639455,
