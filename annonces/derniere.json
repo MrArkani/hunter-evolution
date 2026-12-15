@@ -1,10 +1,10 @@
 {
-  "version": 145,
-  "titre": "☀️ Ciel vivant · ☀️ Living sky · ☀️ Cielo vivo",
+  "version": 146,
+  "titre": "🎬 Tuto d'arrivée complété · 🎬 Fuller arrival tutorial · 🎬 Tutorial más completo",
   "texte": [
-    "🇫🇷 Le ciel est refait : vrais nuages qui défilent, soleil bien visible qui traverse le ciel (un jour dure 15 minutes), pluie plus réaliste et éclairs zigzagants pendant les orages.",
-    "🇬🇧 The sky is rebuilt: drifting clouds, a clearly visible sun crossing the sky (a day lasts 15 minutes), more realistic rain and zigzag lightning bolts during storms.",
-    "🇪🇸 El cielo se rehace: nubes que avanzan, un sol bien visible que cruza el cielo (un día dura 15 minutos), lluvia más realista y relámpagos en zigzag durante las tormentas."
+    "🇫🇷 Le Passeur explique maintenant aussi pourquoi la météorite est tombée, ce qui se cache sous la terre, et les bases de la chasse.",
+    "🇬🇧 The Ferryman now also explains why the meteorite fell, what hides beneath the ground, and the basics of hunting.",
+    "🇪🇸 El Barquero ahora también explica por qué cayó el meteorito, qué se esconde bajo la tierra y lo básico de la caza."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",
