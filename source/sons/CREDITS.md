@@ -52,3 +52,11 @@ Enregistrements CC0 ou du domaine public, découpés par le projet https://githu
 # Les portes
 
 - RPG Audio — Kenney (kenney.nl) — CC0 — door_open_2 (porte-ouvre-1.mp3), door_close_1 (porte-ferme-1.mp3)
+
+## Tirs
+
+Vraies armes enregistrées en stand de tir pour The Free Firearm Sound Library, CC0 — https://opengameart.org/content/the-free-firearm-sound-library — découpes reprises de https://github.com/atlesque/mbp-scrum-city (`public/sfx`, voir son CREDITS.md), puis retravaillées.
+
+- `tir11-*` (Arquebuse fantôme) : fusil à pompe Benelli Nova, abaissé ; pompe par springyspringo (CC0, https://opengameart.org/content/gun-reload-sounds).
+- `tir12-*` (Fusil des abysses) : AK-47, abaissé.
+- `tir13-*` (Tueur de dragon) : carabines .30-06 (Tikka T3, Springfield 1917).

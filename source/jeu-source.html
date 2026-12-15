@@ -561,13 +561,19 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 #choixLangue button{display:flex;align-items:center;gap:14px;margin:0;width:100%;padding:12px 16px;border-radius:12px;border:2px solid #ffffff22;background:#0006;color:#fff;font-weight:700;font-size:19px;font-family:inherit;cursor:pointer}
 #choixLangue button .drapeau{width:48px;height:32px}#choixLangue button.actif{border-color:#f2c14e;background:#f2c14e22}
 @media(max-height:420px){#choixLangue>div{gap:6px;padding:12px}#choixLangue button{padding:7px 14px}}
+/* l'atelier : niveaux et accessoires */
+.fiche-arme .pips i{width:14px}.amelio.acc.mis{border-color:var(--accent);box-shadow:0 0 12px color-mix(in srgb,var(--accent) 35%,transparent)}.amelio.acc.verrou{opacity:.55}.choix-atelier{flex:0 0 auto}
+/* les réticules des viseurs */
+#reticule{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;filter:drop-shadow(0 0 2px #0009)}#reticule[hidden]{display:none}
+#lunette.nue{background:radial-gradient(circle,transparent 0 37vmin,#111 37.3vmin)}
+#jeu.dedans #reticule,#jeu.presente #reticule,.au-menu #reticule,#jeu:has(#panneau.fond-loup:not([hidden])) #reticule,#jeu:has(#panneau:not([hidden])) #reticule{display:none}
 </style>
 <div id="demarrage"><img src="../mobile/logo-v52.jpg" alt="Chargement de Hunter Evolution"></div>
 <div id="jeu">
 <div id="scene"></div>
 <div id="degats"></div>
 <div id="voileMal" aria-hidden="true"></div><div id="alerte" role="status"></div><div id="maux"></div>
-<div id="lunette"></div><div id="viseur"></div>
+<div id="lunette"></div><div id="reticule" hidden></div><div id="viseur"></div>
 <div id="etatJ" class="boite">
   <div class="t"><span id="hNom">Chasseur</span> · niveau <span id="hNiv">1</span></div>
   <div id="mission" hidden style="color:#c8b6ff;font-size:12px;font-weight:700"></div><div id="suivi51" style="color:#ffda8b;font-size:12px"></div><div id="hZone" style="color:var(--doux);font-size:12px"></div>
@@ -679,6 +685,20 @@ const ARMES=[
 ];
 ["pistolet","revolver","mitraillette","pompe","assaut"].forEach((n,i)=>ARMES[i].son=n);
 const AMELIOS={deg:["Dégâts","+15 %"],cad:["Cadence de tir","+10 %"],rech:["Rechargement","12 % plus rapide"],charg:["Chargeur","+25 %"],crit:["Coup critique","+6 % de chances"]};
+/* chaque arme monte jusqu'au niveau 10 ; à certains paliers on peut lui installer un accessoire */
+const NIVEAU_ARME=10;
+const ACCESSOIRES={
+  chargeur:{niv:2,prix:1.5,icone:"📦",nom:"Chargeur long",texte:"+30 % de balles"},
+  point:{niv:3,prix:2,icone:"🔴",nom:"Viseur point rouge",texte:"+10 % de portée, tir plus précis",viseur:1,zoom:1.5,precis:.6,portee:1.1},
+  silencieux:{niv:4,prix:2.5,icone:"🤫",nom:"Silencieux",texte:"Tir étouffé, +10 % de critiques"},
+  holo:{niv:5,prix:3,icone:"🟦",nom:"Viseur holographique",texte:"+15 % de portée, vise vite et juste",viseur:1,zoom:1.8,precis:.5,portee:1.15},
+  poignee:{niv:6,prix:4,icone:"✊",nom:"Poignée tactique",texte:"Rechargement 20 % plus rapide"},
+  lunette3:{niv:7,prix:4.5,icone:"🔭",nom:"Lunette x3",texte:"Grossit trois fois, +25 % de portée",viseur:1,zoom:3,precis:.45,portee:1.25,lunette:1},
+  laser:{niv:8,prix:5,icone:"✨",nom:"Visée laser",texte:"+10 % de cadence de tir"},
+  lunette6:{niv:9,prix:6,icone:"🎯",nom:"Lunette de précision x6",texte:"Grossit six fois, +40 % de portée",viseur:1,zoom:5.2,precis:.3,portee:1.4,lunette:1},
+  lune:{niv:10,prix:8,icone:"🌙",nom:"Viseur de Lune",texte:"Le viseur des maîtres : +30 % de portée, +10 % de critiques",viseur:1,zoom:2.4,precis:.35,portee:1.3}
+};
+const viseurDe=i=>Object.keys(ACCESSOIRES).find(k=>ACCESSOIRES[k].viseur&&s.acc[i]?.[k]===1);
 const STAT_MAX={vie:100,force:100,vitesse:30,resist:50,butin:100,sac:100,regen:100,endur:100};
 const STATS={vie:["Points de vie","+1 % de PV"],force:["Force","+3 % de dégâts"],vitesse:["Vitesse","+1,5 %"],resist:["Résistance","-1,5 % de dégâts subis"],butin:["Chance de butin","+3 %"],sac:["Capacité du sac","+3 places"],regen:["Régénération","récupère les PV plus vite"],endur:["Endurance","+10 pour courir"]};
 /* nom, prix, poids de rareté, rareté, couleur */
@@ -829,7 +849,7 @@ const ensemble=()=>{const l=equipees();return l.length===4&&l[0][1].m!==undefine
 const bonusFamille=quoi=>{const t=equipees().reduce((t,[,p])=>t+(p.m!==undefined&&FAMILLES[p.m].bonus===quoi?PAR_BONUS[quoi]*.4*forceDe(p):0),0),e=ensemble();return e>=0&&FAMILLES[e].bonus===quoi?t*2:t};
 const texteFamille=p=>p.m===undefined?"":` · famille : ${pc(PAR_BONUS[FAMILLES[p.m].bonus]*.4*forceDe(p))} ${TEXTE_BONUS[FAMILLES[p.m].bonus]}`;
 
-const neuf=()=>({nom:"",inv:[],equip:{casque:null,torse:null,bras:null,jambes:null},niv:1,xp:0,argent:0,points:0,stats:Object.fromEntries(Object.keys(STATS).map(k=>[k,0])),armes:[0],arme:0,am:ARMES.map(()=>({deg:0,cad:0,rech:0,charg:0,crit:0})),sac:RESS.map(()=>0),grandSac:0,boss:false,chapitre:0,ici:0,invoc:{},allie:"",eclats:[0,0,0]});
+const neuf=()=>({nom:"",inv:[],equip:{casque:null,torse:null,bras:null,jambes:null},niv:1,xp:0,argent:0,points:0,stats:Object.fromEntries(Object.keys(STATS).map(k=>[k,0])),armes:[0],arme:0,am:ARMES.map(()=>({deg:0,cad:0,rech:0,charg:0,crit:0})),nv:{},acc:{},sac:RESS.map(()=>0),grandSac:0,boss:false,chapitre:0,ici:0,invoc:{},allie:"",eclats:[0,0,0]});
 let s=neuf();
 let derniereSauvegarde=null;
 function lirePartie(texte){
@@ -896,12 +916,20 @@ const xpRequise=()=>40+s.niv*30;
 /* un monstre peut arracher l'arme : on se bat alors avec le premier pistolet, le temps de la reprendre */
 let armeForcee=null;
 const armeEnMain=()=>armeForcee??s.arme;
+/* les anciennes améliorations comptent toujours : elles donnent le niveau de départ, et rien n'est perdu */
+const nivArme=i=>s.nv[i]||Math.min(NIVEAU_ARME,1+Math.floor(Object.values(s.am[i]).reduce((a,b)=>a+b,0)*9/25));
+const accMonte=(i,k)=>s.acc[i]?.[k]===1;
+/* ce que vaut une arme avec son niveau et ses accessoires (sans les bonus du chasseur) */
+function valeursArme(i){
+  const V=ACCESSOIRES[viseurDe(i)],b=ARMES[i],palier=(nivArme(i)-1)*5/9,a=Object.fromEntries(Object.keys(s.am[i]).map(k=>[k,Math.max(s.am[i][k],palier)])),m=k=>accMonte(i,k);
+  return{deg:b.deg*(1+a.deg*.15),cad:1/(b.cad/(1+a.cad*.1)/(m("laser")?1.1:1)),delai:b.cad/(1+a.cad*.1)/(m("laser")?1.1:1),rech:b.rech*Math.pow(.88,a.rech)*(m("poignee")?.8:1),
+    charg:Math.round(b.charg*(1+a.charg*.25)*(m("chargeur")?1.3:1)),portee:Math.round(b.portee*(V?.portee||1)),crit:.05+a.crit*.06+(m("silencieux")?.1:0)+(m("lune")?.1:0),precis:V?.precis||1};
+}
 function arme(){
-  const b=ARMES[armeEnMain()],a=s.am[armeEnMain()];
-  return{nom:b.nom,portee:b.portee,plombs:b.plombs,
-    deg:b.deg*(1+a.deg*.15)*(1+s.stats.force*.03)*(s.boss?1.2:1)*(1+bonusArmure("deg"))*(1+(s.chroniques?.rang||0)*.02),
-    cad:b.cad/(1+a.cad*.1),rech:b.rech*Math.pow(.88,a.rech),
-    charg:Math.round(b.charg*(1+a.charg*.25)),crit:.05+a.crit*.06+bonusArmure("crit")};
+  const i=armeEnMain(),b=ARMES[i],v=valeursArme(i);
+  return{nom:b.nom,portee:v.portee,plombs:b.plombs,
+    deg:v.deg*(1+s.stats.force*.03)*(s.boss?1.2:1)*(1+bonusArmure("deg"))*(1+(s.chroniques?.rang||0)*.02),
+    cad:v.delai,rech:v.rech,charg:v.charg,crit:v.crit+bonusArmure("crit"),precis:v.precis};
 }
 
 /* ---------- Scène ---------- */
@@ -1634,6 +1662,48 @@ function fabriquerMain(cote,soutien){
   compacter(h,"main"+cote+soutien);h.traverse(o=>{o.castShadow=o.receiveShadow=false});return h;
 }
 
+/* les accessoires se posent sur le modèle : on mesure le dessus et le dessous de l'arme pour les coller dessus */
+let matAcc=null;
+function equiper(m,i){
+  if(!Object.keys(ACCESSOIRES).some(k=>accMonte(i,k)))return m;
+  if(!matAcc)matAcc={noir:metal(0x23262b,.45,.6),gris:metal(0x6a727c,.3,.9)};
+  const{noir,gris}=matAcc,g=m.g,[zb,yb]=m.bouche,rayon=new THREE.Raycaster();g.updateMatrixWorld(true);
+  const corps=g.clone();corps.updateMatrixWorld(true);
+  const surface=(z,dessus,defaut)=>{rayon.set(new THREE.Vector3(0,dessus?1:-1,z),new THREE.Vector3(0,dessus?-1:1,0));const t=rayon.intersectObject(corps,true)[0];return t?t.point.y:defaut};
+  const arriere=m.gauche[0]<0;
+  if(accMonte(i,"chargeur")){
+    const z=arriere?m.gauche[0]-.03:.05,y=surface(z,false,-.05);
+    cube(m.chargeur,noir,.052,.11,.075,0,y-.045,z,.12);cube(m.chargeur,noir,.052,.09,.075,0,y-.13,z+.022,.36);cube(m.chargeur,gris,.062,.018,.09,0,y-.178,z+.042,.36);
+  }
+  const vis=viseurDe(i);
+  if(vis){
+    const z=.02,y=surface(z,true,.11),anneau=(r,e,yy,zz,mat_=noir)=>{const o=cercle(g,mat_,r,e,0,yy,zz);o.rotation.y=0;return o};
+    cube(g,noir,.05,.018,.13,0,y+.006,z);
+    /* la hauteur du centre du viseur, pour l'amener pile au milieu de l'écran quand on vise */
+    m.viseurY=y+(vis==="lune"?.075:.058);
+    if(vis==="point"){anneau(.036,.009,y+.058,z+.02);cube(g,noir,.028,.028,.04,0,y+.024,z+.02);gemme(g,0xff2a20,.006,0,y+.058,z+.02)}
+    else if(vis==="holo"){for(const x of[-.04,.04])cube(g,noir,.01,.085,.05,x,y+.055,z+.02);cube(g,noir,.09,.012,.05,0,y+.099,z+.02);cube(g,gris,.07,.02,.09,0,y+.02,z);
+      const vitre=new THREE.Mesh(gBoite,new THREE.MeshBasicMaterial({color:0x40d8ff,transparent:true,opacity:.16,depthWrite:false,toneMapped:false}));vitre.scale.set(.07,.07,.004);vitre.position.set(0,y+.058,z+.03);g.add(vitre);gemme(g,0x40f0ff,.008,0,y+.058,z+.02)}
+    else if(vis==="lune"){anneau(.05,.011,y+.075,z+.02,metal(0xf2c14e,.25,1));anneau(.036,.005,y+.075,z+.02,noir);cube(g,noir,.022,.04,.04,0,y+.028,z+.02);gemme(g,0x9fd8ff,.011,0,y+.136,z+.02);gemme(g,0xffd860,.008,0,y+.075,z+.02)}
+    else{const long=vis==="lunette6"?.34:.2,r=vis==="lunette6"?.032:.028,yy=y+.058;
+      tube(g,noir,r,long,0,yy,z);tube(g,noir,r*1.5,.07,0,yy,z+long/2);tube(g,noir,r*1.25,.055,0,yy,z-long/2);gemme(g,0x4ab0ff,r*.8,0,yy,z+long/2+.037);
+      for(const d of[-long*.25,long*.25])cube(g,gris,.022,.045,.022,0,y+.022,z+d);if(vis==="lunette6"){tube(g,gris,.012,.03,0,yy+.04,z);tube(g,gris,r*1.08,.016,0,yy,z+.07)}}
+  }
+  if(accMonte(i,"poignee")){
+    const z=arriere?.13:m.gauche[0]+.06,y=surface(z,false,-.04);cube(g,noir,.036,.11,.042,0,y-.05,z,-.12);cube(g,gris,.044,.015,.05,0,y-.108,z-.008,-.12);
+  }
+  if(accMonte(i,"laser")){
+    const z=zb-.1,y=surface(z,false,yb-.04);cube(g,noir,.04,.038,.1,0,y-.018,z);gemme(g,0xff2a20,.012,0,y-.018,z+.055);
+    const trait=new THREE.Mesh(gBoite,new THREE.MeshBasicMaterial({color:0xff2a20,transparent:true,opacity:.35,depthWrite:false,toneMapped:false}));trait.scale.set(.004,.004,.55);trait.position.set(0,y-.018,z+.33);trait.name="laser";g.add(trait);
+  }
+  if(accMonte(i,"silencieux")){
+    tube(g,noir,.034,.2,0,yb,zb+.09);for(const d of[.01,.17])tube(g,gris,.037,.014,0,yb,zb+d);m.bouche=[zb+.19,yb];
+  }
+  return m;
+}
+const modeleDe=i=>modelesArmes[i]||(modelesArmes[i]=equiper(fabriquerArme(i),i));
+/* après un achat, l'arme et ses photos sont refaites */
+function refaireArme(i){delete modelesArmes[i];delete photos[i];if(armeAffichee===i)armeAffichee=-1}
 const canon=new THREE.Group(),modelesArmes=[];
 const mainDroite=fabriquerMain(-1,false),mainGauches=[fabriquerMain(1,false),fabriquerMain(1,true)];
 canon.add(mainDroite,...mainGauches);mainDroite.position.set(0,-.12,-.115);
@@ -1643,10 +1713,10 @@ function animerArme(){
   const enMain=armeEnMain();
   if(armeAffichee!==enMain){
     if(modeleArme)canon.remove(modeleArme.g);
-    armeAffichee=enMain;modeleArme=modelesArmes[enMain]||(modelesArmes[enMain]=fabriquerArme(enMain));canon.add(modeleArme.g);
+    armeAffichee=enMain;modeleArme=modeleDe(enMain);canon.add(modeleArme.g);
     const[z,y]=modeleArme.gauche,sousArme=z>0;
     mainGauches.forEach((h,i)=>{h.visible=i===(sousArme?1:0)});mainGauches[sousArme?1:0].position.set(sousArme?0:.012,sousArme?y:y+.045,sousArme?z:z-.004);
-    const[zb,yb]=modeleArme.bouche;eclair.position.set(0,yb,-(zb+.07));
+    const[zb,yb]=modeleArme.bouche;eclair.position.set(0,yb,-(zb+.07));eclair.scale.setScalar(accMonte(enMain,"silencieux")?.13:.35);
     if(!modeleArme.propre&&!modeleArme.ajout){modeleArme.ajout=fabriquerChargeur(enMain);modeleArme.chargeur.add(modeleArme.ajout)}
   }
   const a=arme(),depuis=Math.max(0,a.cad-J.delai),mob=modeleArme.mobile;
@@ -2768,7 +2838,7 @@ function chasseur3D(n){
   const tout=new THREE.Group(),corps=new THREE.Group(),tete=new THREE.Group(),jambes=[];
   /* jambes pliables : la hanche et le genou pivotent quand il monte en selle */
   for(const c of[-1,1]){
-    const hanche=new THREE.Group(),genou=new THREE.Group();hanche.position.set(c*26*L,170,0);genou.position.set(c*4*L,-82,2);tout.add(hanche);hanche.add(genou);
+    const hanche=new THREE.Group(),genou=new THREE.Group();hanche.position.set(c*30*L,170,0);hanche.scale.set(1.15,1,1.1);genou.position.set(c*4*L,-82,2);tout.add(hanche);hanche.add(genou);
     os3D(hanche,[0,0,0],[c*4*L,-82,2],femme?26:29,femme?20:22,d.bas);os3D(genou,[0,0,0],[c*4*L,-62,-2],femme?20:22,femme?16:18,d.bas);
     os3D(genou,[c*4*L,-42,-2],[c*4*L,-72,-2],22,23,d.botte);boule3D(genou,c*6,-75,10,24,15,34,d.botte);
     hanche.userData.genou=genou;jambes.push(hanche);
@@ -2790,7 +2860,7 @@ function chasseur3D(n){
     const coude=[c*12,-56,14],main=[-c*(46*L-11),-42,c<0?52:86];
     os3D(b,[0,0,0],coude,20*gros,16*gros,d.habit);os3D(b,coude,main,15*gros,12*gros,d.habit);boule3D(b,main[0],main[1],main[2]+4,12,13,12,d.peau);
   }
-  tete.position.set(0,362,0);corps.add(tete);
+  tete.position.set(0,362,0);corps.add(tete);tete.scale.set(.92,1.05,.95);corps.scale.set(1.15,1,1.1);
   boule3D(tete,0,2,0,50,57,46,d.peau);
   for(const c of[-1,1])boule3D(tete,c*49,-4,-2,10,15,8,d.peau);
   if(d.coiffe!=="afro")boule3D(tete,0,4,-10,54,56,44,d.cheveux,{trait:2.6});
@@ -2820,18 +2890,18 @@ function chasseur3D(n){
   }else if(d.chapeau==="bandeau"){const b=new THREE.TorusGeometry(1,.085,8,44);b.rotateX(Math.PI/2);b.scale(53,62,51);b.translate(0,30,-1);aplat(tete,b,d.tissu,{trait:1.4})}
   else if(d.chapeau==="lunettes"){for(const c of[-1,1]){anneau(tete,c*19,42,45,13,4,0x22202a);boule3D(tete,c*19,42,43,11,11,5,d.tissu,{trait:0})}os3D(tete,[-52,36,12],[-30,43,44],3,3,0x22202a);os3D(tete,[52,36,12],[30,43,44],3,3,0x22202a)}
   tout.add(corps);tout.scale.setScalar(METRE*d.haut*1.08);
-  return{tout,jambes,hanche:170*METRE*d.haut*1.08,mains:[0,244*METRE*1.08,70*METRE*1.08]};
+  return{tout,jambes,hanche:170*METRE*d.haut*1.08,mains:[0,244*METRE*1.08,77*METRE*1.08]};
 }
 /* le chasseur choisi, avec son arme dans les mains */
 function chasseurArme(n=monChasseur(),arme_=s.arme){
   const m=chasseur3D(n),g=new THREE.Group();g.add(m.tout);
-  const mo=modelesArmes[arme_]||(modelesArmes[arme_]=fabriquerArme(arme_)),a=mo.g.clone();
+  const mo=modeleDe(arme_),a=mo.g.clone();
   a.position.set(...m.mains);a.scale.setScalar(.85);a.visible=true;g.add(a);
   g.userData={jambes:m.jambes,hanche:m.hanche,fusil:a,arme:arme_};return g;
 }
 const photosPerso={};
 function photoPerso(n){
-  const cle=n+"|"+s.arme;
+  const cle=n+"|"+s.arme+"|"+nivArme(s.arme)+JSON.stringify(s.acc[s.arme]||"");
   if(photosPerso[cle]===undefined)try{const g=chasseurArme(n),h=new THREE.Group();g.rotation.y=.62;h.add(g);photosPerso[cle]=photoObjet(h,300,440)}catch(e){console.warn("portrait du chasseur",n,e);photosPerso[cle]=""}
   return photosPerso[cle];
 }
@@ -3046,6 +3116,33 @@ const tir=(d,corps,grave)=>()=>{const bas=passeBas(corps),mec=resonance(2600,4);
 const declic=(f,quand)=>()=>{const r=resonance(f,9);return t=>t>quand?r(bruit())*fin(t-quand,.018):0};
 /* pas : grains qui craquent (feuilles, sable ou neige) */
 const pasSol=(f,q)=>()=>{const r=resonance(f,q),b=passeBas(260);let g=0;return t=>{if(Math.random()<.012)g=Math.random();g*=.994;return r(bruit())*g*fin(t,.05)*2+b(bruit())*fin(t,.03)*1.5}};
+/* les éclats d'invocation : le Rare tinte comme du verre, l'Épique est un chœur arcanique, le Légendaire une fanfare */
+const onde=(f,t)=>Math.sin(6.283*f*t),noteA=(t,q,f,d)=>t>q?onde(f,t-q)*fin(t-q,d)*Math.min(1,(t-q)*200):0;
+const GAMMES=[[0,2,4,7,9,12,16],[0,3,5,7,10,12,15],[0,4,7,11,12,16,19]];
+const hauteur=(base,d)=>base*Math.pow(2,d/12);
+function monteeEclat(rang,v){
+  const g=GAMMES[v],ton=[0,-3,2][v],env=t=>Math.min(1,t*1.6)*Math.min(1,Math.max(0,2.6-t)*5);
+  if(rang===0){const notes=Array.from({length:18},(_,i)=>[i*.125+(i%3)*.012*v,hauteur(880,ton+g[(i*(v+2))%g.length]+(i>11?12:0))]),b=passeBas(2400);
+    return t=>(notes.reduce((y,[q,f])=>y+(noteA(t,q,f,.22)+noteA(t,q,f*2.76,.07)*.4)*.5,0)+b(bruit())*.1*t)*env(t)}
+  if(rang===1){const base=hauteur(147,ton),vent=resonance(900+v*350,1.4);
+    return t=>{const glisse=1+t*t*.09,vib=1+.006*Math.sin(t*(29+v*4));
+      return([0,g[1],g[3],12].reduce((y,d,i)=>{const f=hauteur(base,d)*glisse*vib;return y+(onde(f,t)+.5*onde(f*2.003,t)+.25*onde(f*3.01,t))*(i?.55:.8)},0)*.3*(.75+.25*Math.sin(t*(6+t*5)))+vent(bruit())*t*t*.16)*env(t)}}
+  const base=hauteur(196,ton),pas=[0,.36,.72,1.08,1.44,1.68,1.92],b=passeBas(160);
+  return t=>{let y=0;pas.forEach((q,i)=>{const d=t-q;if(d<0)return;const f=hauteur(base,g[i%g.length]);for(let k=1;k<6;k++)y+=onde(f*k*1.002,d)/k*fin(d,.3)*Math.min(1,d*40)*.34;y+=b(bruit())*fin(d,.05)*.55});
+    return(y+onde(base/2,t)*.3*t/2.6)*env(t)};
+}
+function briseEclat(rang,v){
+  const g=GAMMES[v],ton=[0,-3,2][v];
+  if(rang===0){const h=resonance(6200+v*700,2),eclats=Array.from({length:14},()=>[Math.random()*.5,hauteur(1760,ton+g[Math.random()*g.length|0]+(Math.random()<.4?12:0))]);
+    return t=>h(bruit())*fin(t,.06)*3+eclats.reduce((y,[q,f])=>y+noteA(t,q,f,.14)*.35,0)}
+  if(rang===1){const b=passeBas(500),h=resonance(1500+v*400,1.2),base=hauteur(294,ton);
+    return t=>Math.tanh(onde(46+v*6+70*fin(t,.09),t)*fin(t,.35)*1.6+b(bruit())*fin(t,.12)*4+h(bruit())*Math.min(1,t*6)*fin(t,.35)*1.2)
+      +[0,g[1],g[3],g[5]].reduce((y,d,i)=>{const f=hauteur(base,d);return y+noteA(t,.08+i*.07,f*(1+.012*Math.sin(t*34)),.55)*.3+noteA(t,.08+i*.07,f*1.006,.55)*.2},0)}
+  const b=passeBas(900),base=hauteur(262,ton),accord=[0,g[1],g[2],12,12+g[1]];
+  return t=>Math.tanh(onde(40+60*fin(t,.06),t)*fin(t,.3)*2+b(bruit())*fin(t,.18)*4)*.8
+    +accord.reduce((y,d,i)=>{const q=.05+i*(.05+v*.02),f=hauteur(base,d);if(t<q)return y;const u=t-q,e=Math.min(1,u*25)*fin(u,.9);return y+(onde(f,u)+.5*onde(f*2,u)+.35*onde(f*3,u)+.2*onde(f*4,u))*e*.22},0)
+    +noteA(t,.55+v*.08,hauteur(base,24+g[2]),.5)*.25;
+}
 const SONS={
   chargeurSort:[.18,declic(700,0)],
   chargeurEntre:[.3,()=>{const a=declic(1100,0)(),b=declic(500,.05)();return t=>a(t)+b(t)}],
@@ -3064,11 +3161,16 @@ const SONS={
   foudre:[.9,()=>{const b=passeBas(3200),g=passeBas(240);return t=>Math.tanh(b(bruit())*fin(t,.035)*5+g(bruit())*fin(t,.3)*6+Math.sin(6.283*(70-30*t)*t)*fin(t,.18))}],
   tonnerre:[3,()=>{const g=passeBas(150),b=passeBas(700);return t=>Math.tanh(g(bruit())*fin(t,1)*9*(1+Math.sin(t*13)*.4)+b(bruit())*fin(t,.15)*2)}],
   orage:[3.4,()=>{const g=passeBas(110),p=passeBas(2600);return t=>(g(bruit())*4*(.6+Math.sin(t*4.5)*.4)+p(bruit())*.18)*Math.min(1,t*2)*Math.min(1,(3.4-t)*2)}],
-  invoMontee:[2.6,()=>t=>{const e=Math.min(1,t*1.5)*Math.min(1,(2.6-t)*5);return(Math.sin(6.283*(130*t+75*t*t))*.6+Math.sin(6.283*(196*t+112*t*t))*.35+Math.sin(6.283*1760*t)*.12*(Math.sin(6.283*(3*t+2.5*t*t))>.6?1:0))*e}],
-  invoBrise:[1.6,()=>t=>bruit()*fin(t,.07)*.9+[1047,1319,1568,2093].reduce((y,f,i)=>{const q=t-i*.05;return q>0?y+Math.sin(6.283*f*q)*fin(q,.4)*.3:y},0)],
   niveau:[1.4,()=>{const n=[523,659,784,1047];return t=>n.reduce((y,f,i)=>{const q=t-i*.11;return q>0?y+(Math.sin(6.283*f*q)+.3*Math.sin(12.566*f*q))*fin(q,.35)*Math.min(1,q*90):y},0)}],
 
 };
+for(let r=0;r<3;r++)for(let v=0;v<3;v++){SONS["eclatMontee"+r+"_"+v]=[2.6,()=>monteeEclat(r,v)];SONS["eclatBrise"+r+"_"+v]=[2.2,()=>briseEclat(r,v)]}
+/* on ne rejoue jamais la variante qu'on vient d'entendre */
+const derniereVariante={};
+function sonEclat(quoi,rang,volume){
+  const avant=derniereVariante[quoi+rang];let v=Math.random()*3|0;if(v===avant)v=(v+1)%3;derniereVariante[quoi+rang]=v;
+  son("eclat"+quoi+rang+"_"+v,volume,{varie:.02,echo:.3});
+}
 /* ---------- Un bruit de tir par arme, en trois variantes pour ne pas entendre deux fois le même ---------- */
 const sinus=()=>{let ph=0;return f=>Math.sin(ph+=6.283*f/ac.sampleRate)};
 const TIRS=[
@@ -3088,13 +3190,19 @@ const TIRS=[
   /* tueur de dragon : le feu et le grondement du dragon */ [.9,v=>()=>{const b=passeBas(900+v*150),g=resonance(340+v*40,2),a=sinus();let ph=0;return t=>{ph+=(62+v*7+18*Math.sin(t*23))/ac.sampleRate;const gorge=g((ph%1*2-1)+bruit()*.6);return Math.tanh(2.5*(gorge*Math.min(1,t/.04)*fin(t,.25)*4+b(bruit())*Math.min(1,t/.02)*fin(t,.2)*2+a(55)*fin(t,.14)))}}]
 ];
 TIRS.forEach(([d,f],i)=>{for(let v=0;v<3;v++)SONS["arme"+i+"_"+v]=[d,()=>f(v-1)()]});
-let dernierTir=-1,rugit=0;
+let dernierTir=-1;
 function sonTir(i){
   if(!ac||ac.state!=="running")return;
   dernierTir=(dernierTir+1+(Math.random()*2|0))%3;
-  son("arme"+i+"_"+dernierTir,.5,{echo:.35,varie:.07});
-  /* la dernière arme fait aussi rugir un vrai dragon, sans empiler les rugissements */
-  if(i===ARMES.length-1&&ac.currentTime>=rugit){const d=jouerCri("dragon-attack",J.x,J.z,.75,hasard(.78,1.05),.6);if(d)rugit=ac.currentTime+Math.max(1.1,d*.75)}
+  const discret=accMonte(i,"silencieux"),vrais=cris["tir"+i];
+  /* l'arquebuse, le fusil des abysses et le tueur de dragon : de vraies détonations enregistrées */
+  if(vrais&&vrais.length){
+    if(muet||!R.general||!R.volume)return;
+    const source=ac.createBufferSource(),g=ac.createGain();source.buffer=vrais[dernierTir%vrais.length];source.playbackRate.value=1+bruit()*.04;g.gain.value=discret?.2:.75;
+    source.connect(g).connect(gEffets);if(!discret){const e=ac.createGain();e.gain.value=.18;g.connect(e).connect(echoFx)}
+    source.start();return;
+  }
+  son("arme"+i+"_"+dernierTir,discret?.16:.5,{echo:discret?0:.35,varie:.07});
 }
 function son(nom,volume,o={}){
   if(!ac||ac.state!=="running"||muet||!R.general||!R.volume)return;
@@ -3329,7 +3437,7 @@ function tirer(){
   J.balles--;J.delai=a.cad;J.flash=.05;sonTir(armeEnMain());recul=a.plombs>1?.22:.08;
   const axe=cible?Math.atan2(cible.x-J.x,cible.z-J.z):J.yaw;
   for(let p=0;p<a.plombs;p++){
-    const ang=axe+(a.plombs>1?(p-(a.plombs-1)/2)*.06*(1-.35*(J.vise||0)):hasard(-.012,.012)*(1-.8*(J.vise||0))),dx=Math.sin(ang),dz=Math.cos(ang);
+    const ang=axe+(a.plombs>1?(p-(a.plombs-1)/2)*.06*(1-.35*(J.vise||0))*a.precis:hasard(-.012,.012)*(1-.8*(J.vise||0))*a.precis),dx=Math.sin(ang),dz=Math.cos(ang);
     let touche=null,dist=a.portee;
     for(const m of monstres){
       const rx=m.x-J.x,rz=m.z-J.z,t=rx*dx+rz*dz;
@@ -3378,7 +3486,9 @@ let ignorerSouris=0;
 function fermer(){quitterPresentation();taire();ignorerSouris=performance.now()+200;capturer();auMenu=false;$("jeu").classList.remove("au-menu");attente=null;dansReglages=false;enPause=false;panneau.hidden=true;J.balles=Math.min(J.balles,arme().charg)}
 const ligne=(titre,detail,bouton)=>`<div class="ligne"><span>${titre}<small>${detail}</small></span>${bouton}</div>`;
 const bouton=(a,texte,off,cls="")=>`<button type="button" class="${cls}" data-a="${a}" ${off?"disabled":""}>${texte}</button>`;
-const prixAm=(n)=>Math.round(Math.max(100*(s.arme+1),ARMES[s.arme].prix*.1))*Math.pow(2,n);
+const prixBase=i=>Math.max(100*(i+1),ARMES[i].prix*.1);
+const prixNv=(i,n=nivArme(i))=>Math.round(prixBase(i)*2*Math.pow(1.5,n-1)/10)*10;
+const prixAcc=(i,k)=>Math.round(prixBase(i)*ACCESSOIRES[k].prix/10)*10;
 /* la photo de chaque arme, pour la boutique */
 let studio=null;const photos={};
 function photo(i){
@@ -3389,7 +3499,7 @@ function photo(i){
       const sc=new THREE.Scene(),c=new THREE.OrthographicCamera(-1,1,.42,-.42,.1,10),l=new THREE.DirectionalLight(0xffffff,1.8);l.position.set(-2,2,1);sc.add(l,new THREE.HemisphereLight(0xdde6ff,0x40362a,.9));
       studio={r,sc,c};
     }
-    const m=modelesArmes[i]||(modelesArmes[i]=fabriquerArme(i)),copie=m.g.clone();studio.sc.add(copie);
+    const m=modeleDe(i),copie=m.g.clone();studio.sc.add(copie);
     const boite=new THREE.Box3().setFromObject(copie),centre=boite.getCenter(new THREE.Vector3()),taille_=boite.getSize(new THREE.Vector3());
     const demi=Math.max(taille_.z*.54,taille_.y*1.3);Object.assign(studio.c,{left:-demi,right:demi,top:demi/2.4,bottom:-demi/2.4});studio.c.updateProjectionMatrix();
     studio.c.position.set(centre.x-3,centre.y+.25,centre.z+.3);studio.c.lookAt(centre);
@@ -3412,9 +3522,6 @@ function medaillon(qui,faire){
   if(tetes[qui]===undefined)try{const g=faire();tetes[qui]=photoObjet(g,320,520)}catch(e){console.warn("medaillon",qui,e);tetes[qui]=""}
   return`<div class="medaillon ${qui}">${tetes[qui]?`<img src="${tetes[qui]}" alt="">`:""}</div>`;
 }
-/* ce que vaut une arme avec les améliorations déjà payées */
-function valeursArme(i){const b=ARMES[i],a=s.am[i];return{deg:b.deg*(1+a.deg*.15),cad:1/(b.cad/(1+a.cad*.1)),charg:Math.round(b.charg*(1+a.charg*.25)),portee:b.portee}}
-const niveauArme=i=>Object.values(s.am[i]).reduce((a,b)=>a+b,0);
 const armesEnVente=()=>ARMES.map((a,i)=>i).filter(i=>s.armes.includes(i)||(ARMES[i].zone||1)<=s.chapitre+1);
 function barres(i){
   const v=valeursArme(i),ref=valeursArme(s.arme),listes=[...new Set([...armesEnVente(),i])].map(valeursArme);
@@ -3435,7 +3542,7 @@ function exposer(i){
       l.position.set(-2,3,2);l2.position.set(3,1,-2);sc.add(l,l2,new THREE.HemisphereLight(0xfff0d8,0x40301c,.8));
       presentoir={r,sc,c,pivot:new THREE.Group(),t:0,boucle:false};sc.add(presentoir.pivot);
     }
-    const P=presentoir,m=modelesArmes[i]||(modelesArmes[i]=fabriquerArme(i)),copie=m.g.clone();
+    const P=presentoir,m=modeleDe(i),copie=m.g.clone();
     P.pivot.clear();P.pivot.rotation.y=Math.PI/2;P.pivot.add(copie);
     const boite=new THREE.Box3().setFromObject(copie),centre=boite.getCenter(new THREE.Vector3()),dim=boite.getSize(new THREE.Vector3());
     copie.position.sub(P.pivot.worldToLocal(centre.clone()));
@@ -3462,14 +3569,21 @@ function boutique(){
     if(!armesEnVente().includes(vueArme))vueArme=s.arme;
     const a=ARMES[vueArme];
     h=`<div class="vitrine"><div class="scene"><div id="presentoir"></div><span class="socle"></span></div>
-      <div class="fiche-arme"><h3>${a.nom}</h3><small>${a.plombs>1?a.plombs+" plombs par tir":"Un tir à la fois"}${s.armes.includes(vueArme)?` · Améliorations ${niveauArme(vueArme)}/25`:""}</small>${barres(vueArme)}${boutonArme(vueArme)}</div></div>
+      <div class="fiche-arme"><h3>${a.nom}</h3><small>${a.plombs>1?a.plombs+" plombs par tir":"Un tir à la fois"}${s.armes.includes(vueArme)?` · ${"Niveau "}${nivArme(vueArme)}/${NIVEAU_ARME}`:""}</small>${barres(vueArme)}${boutonArme(vueArme)}</div></div>
       <div id="rangee">`+armesEnVente().map(i=>`<button type="button" data-a="vit:${i}" class="arme${i===vueArme?" actif":""}${s.armes.includes(i)?" mienne":""}">${vignette(i)}<strong>${ARMES[i].nom}</strong><small>${s.arme===i?"✔ Équipée":s.armes.includes(i)?"Dans ton coffre":argent(ARMES[i].prix)}</small></button>`).join("")+
       (ARMES.some(a=>(a.zone||1)===s.chapitre+2)&&s.chapitre+1<limite?`<button type="button" class="arme secret" disabled><i>?</i><strong>Nouvelle arme</strong><small>Bats le chef de la zone</small></button>`:"")+`</div>`;
   }else if(onglet==="amelio"){
-    const p=300*(s.grandSac+1),ICONES={deg:"💥",cad:"⚡",rech:"🔄",charg:"📦",crit:"🎯"};
-    h=`<div class="etabli">${vignette(s.arme)}<div><h3>${ARMES[s.arme].nom}</h3><small>Arme équipée · Améliorations ${niveauArme(s.arme)}/25</small></div></div><div class="ameliorations">`+
-      Object.entries(AMELIOS).map(([k,[n,d]])=>{const niv=s.am[s.arme][k];return`<div class="amelio"><i>${ICONES[k]}</i><div><strong>${n}</strong><small>${d}</small>${pips(niv,5)}</div>${niv>=5?bouton("","Max",true):bouton("u:"+k,argent(prixAm(niv)),s.argent<prixAm(niv),"go")}</div>`}).join("")+
-      `<div class="amelio sac"><i>🎒</i><div><strong>Sac plus grand</strong><small>+10 places · ${enSac}/${capacite()}</small>${pips(s.grandSac,5)}</div>${s.grandSac>=5?bouton("","Max",true):bouton("sac",argent(p),s.argent<p,"go")}</div></div>`;
+    const p=300*(s.grandSac+1),n=s.arme,niv=nivArme(n),v=valeursArme(n);
+    const carte=([k,a])=>{const possede=s.acc[n]?.[k]!==undefined,mis=accMonte(n,k),prix=prixAcc(n,k);
+      return`<div class="amelio acc${mis?" mis":""}${niv<a.niv?" verrou":""}"><i>${a.icone}</i><div><strong>${a.nom}</strong><small>${a.texte}</small></div>${
+        possede?bouton("acc:"+k,mis?"Retirer":"Installer",false,mis?"":"go"):niv<a.niv?bouton("","🔒 "+"Niveau "+a.niv,true):bouton("acc:"+k,argent(prix),s.argent<prix,"go")}</div>`};
+    h=`<div id="rangee" class="choix-atelier">${s.armes.slice().sort((x,y)=>x-y).map(i=>`<button type="button" data-a="e:${i}" class="arme${i===n?" actif":""}">${vignette(i)}<strong>${ARMES[i].nom}</strong><small>${"Niveau "}${nivArme(i)}</small></button>`).join("")}</div>
+      <div class="vitrine"><div class="scene"><div id="presentoir"></div><span class="socle"></span></div>
+      <div class="fiche-arme"><h3>${ARMES[n].nom}</h3><small>${"Niveau "}${niv}/${NIVEAU_ARME}</small>${pips(niv,NIVEAU_ARME)}
+        <small>${nombre(v.deg)} ${"dégâts"} · ${"chargeur"} ${v.charg} · ${"portée"} ${v.portee}</small>
+        ${niv>=NIVEAU_ARME?bouton("","Niveau maximum",true):bouton("nv","Monter au niveau "+(niv+1)+" · "+argent(prixNv(n)),s.argent<prixNv(n),"go")}</div></div>
+      <h3>${"Viseurs"}</h3><div class="ameliorations">${Object.entries(ACCESSOIRES).filter(([,a])=>a.viseur).map(carte).join("")}</div><h3>${"Accessoires"}</h3><div class="ameliorations">${Object.entries(ACCESSOIRES).filter(([,a])=>!a.viseur).map(carte).join("")}
+      <div class="amelio sac"><i>🎒</i><div><strong>Sac plus grand</strong><small>+10 places · ${enSac}/${capacite()}</small>${pips(s.grandSac,5)}</div>${s.grandSac>=5?bouton("","Max",true):bouton("sac",argent(p),s.argent<p,"go")}</div></div>`;
   }else if(onglet==="invoc"){
     h=`<div class="eclats etal">`+RANGS.map((r,i)=>{const prix=prixEclat(i);
       return`<div class="eclat" style="--r:${r.css}"><span class="cristal"><i></i></span><strong>Éclat ${r.nom.toLowerCase()}</strong><div class="chances">${texteChances(i)}</div><small>Dans ton sac : <b>${s.eclats[i]}</b></small>${bouton("achat:"+i+":1","× 1 · "+argent(prix),s.argent<prix,"go")}${bouton("achat:"+i+":10","× 10 · "+argent(prix*10),s.argent<prix*10)}</div>`}).join("")+`</div>`+bouton("sacEclats","Ouvrir mon sac ("+s.eclats.reduce((a,b)=>a+b,0)+")",false,"large");
@@ -3478,7 +3592,7 @@ function boutique(){
       :`<div class="rien"><i>🎒</i><p>Ton sac est vide. Va chasser dans la forêt.</p></div>`;
   }
   salle({o:"b-"+onglet,cls:"echoppe"},tete,rail,h);
-  if(onglet==="armes")exposer(vueArme);
+  if(onglet==="armes")exposer(vueArme);else if(onglet==="amelio")exposer(s.arme);
 }
 const propre=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const nomJoueur=()=>s.nom||"Chasseur";
@@ -3532,7 +3646,7 @@ function personnage(){
       <h3>${"Garçons"}</h3><div class="persos">${[0,1,2,3,4].map(carte).join("")}</div><h3>${"Filles"}</h3><div class="persos">${[5,6,7,8,9].map(carte).join("")}</div>`;
   }else if(ongletP==="armes"){
     h=`<div class="arsenal">`+s.armes.slice().sort((x,y)=>x-y).map(i=>{const v=valeursArme(i);return`<div class="possedee${s.arme===i?" actif":""}">${vignette(i)}<strong>${ARMES[i].nom}</strong>
-      <small>${nombre(v.deg)} dégâts · chargeur ${v.charg}</small><div class="niveaux">${Object.entries(AMELIOS).map(([k,[n]])=>`<span>${n}</span>${pips(s.am[i][k],5)}`).join("")}</div>${s.arme===i?bouton("","✔ Équipée",true):bouton("pe:"+i,"Équiper",false,"go")}</div>`}).join("")+`</div>`;
+      <small>${nombre(v.deg)} dégâts · chargeur ${v.charg}</small><div class="niveaux"><span>${"Niveau "}${nivArme(i)}/${NIVEAU_ARME}</span>${pips(nivArme(i),NIVEAU_ARME)}<span>${Object.entries(ACCESSOIRES).filter(([k])=>accMonte(i,k)).map(([,a])=>a.icone+" "+a.nom).join(" · ")}</span></div>${s.arme===i?bouton("","✔ Équipée",true):bouton("pe:"+i,"Équiper",false,"go")}</div>`}).join("")+`</div>`;
   }else if(ongletP==="creatures"){
     h=mesCreatures.length?`<p class="aide">Touche une créature pour voir sa fiche, la prendre avec toi ou l'entraîner.</p>`+[2,1,0].map(r=>{const l=mesCreatures.filter(i=>ALLIES[i].rang===r);
       return l.length?`<h3 style="color:${RANGS[r].css}">${RANGS[r].pluriel} · ${l.length}</h3><div class="bestioles">${l.map(i=>`<button type="button" data-a="vc:${i}" class="${s.allie===i?"actif":""}" style="--r:${RANGS[r].css}">${imageAllie(i)}<small>${s.allie===i?"✔ ":""}${ALLIES[i].nom}</small><small class="niv">Niv. ${nivC(i)} ${"★".repeat(etoiles(i))}</small></button>`).join("")}</div>`:""}).join("")
@@ -3890,7 +4004,7 @@ function donnerCadeau(g){
   if(entier(g.points)){s.points+=entier(g.points);recu.push(["★",entier(g.points)+" points de compétence","#6cc6e8"])}
   (g.eclats||[]).slice(0,3).forEach((n,i)=>{if(entier(n)){s.eclats[i]+=entier(n);recu.push(["◆",entier(n)+" × Éclat "+RANGS[i].nom,RANGS[i].css])}});
   /* des armes, avec toutes leurs améliorations au maximum ; la dernière est prise en main */
-  for(const i of g.armes||[]){if(!ARMES[i])continue;if(!s.armes.includes(i))s.armes.push(i);s.am[i]=Object.fromEntries(Object.keys(AMELIOS).map(k=>[k,5]));s.arme=i;J.balles=arme().charg;J.rech=0;recu.push(["🔫",ARMES[i].nom+" (niveau max)","#ff6fae"])}
+  for(const i of g.armes||[]){if(!ARMES[i])continue;if(!s.armes.includes(i))s.armes.push(i);s.am[i]=Object.fromEntries(Object.keys(AMELIOS).map(k=>[k,5]));s.nv[i]=NIVEAU_ARME;refaireArme(i);s.arme=i;J.balles=arme().charg;J.rech=0;recu.push(["🔫",ARMES[i].nom+" (niveau max)","#ff6fae"])}
   if(Number.isInteger(g.armure)&&RARETES[g.armure]){
     const possibles=FAMILLES.map((F,m)=>m).filter(m=>FAMILLES[m].r===g.armure),m=possibles[Math.random()*possibles.length|0];
     for(const k in PIECES){
@@ -4005,7 +4119,11 @@ contenu.addEventListener("click",e=>{
   else if(a==="tout"){s.argent+=s.sac.reduce((t,n,i)=>t+n*prixRess(i),0);s.sac.fill(0);son("vente",.4);boutique()}
   else if(a==="a"){const p=ARMES[v].prix;if(s.argent>=p){s.argent-=p;s.armes.push(+v);s.arme=+v;J.balles=arme().charg;J.rech=0}boutique()}
   else if(a==="e"){s.arme=+v;J.balles=arme().charg;J.rech=0;boutique()}
-  else if(a==="u"){const p=prixAm(s.am[s.arme][v]);if(s.argent>=p){s.argent-=p;s.am[s.arme][v]++}boutique()}
+  else if(a==="nv"){const i=s.arme,n=nivArme(i),p=prixNv(i);if(n<NIVEAU_ARME&&s.argent>=p){s.argent-=p;s.nv[i]=n+1;J.balles=arme().charg;J.rech=0;refaireArme(i);son("niveau",.3,{varie:0})}boutique()}
+  else if(a==="acc"){const i=s.arme,l=s.acc[i]||(s.acc[i]={});
+    if(l[v]!==undefined)l[v]=l[v]?0:1;else if(nivArme(i)>=ACCESSOIRES[v].niv&&s.argent>=prixAcc(i,v)){s.argent-=prixAcc(i,v);l[v]=1}
+    if(l[v]===1&&ACCESSOIRES[v].viseur)for(const k in l)if(k!==v&&ACCESSOIRES[k]?.viseur)l[k]=0;
+    J.balles=Math.min(J.balles,arme().charg);if(l[v]===1)J.balles=arme().charg;refaireArme(i);son("chargeurEntre",.6);boutique()}
   else if(a==="sac"){const p=300*(s.grandSac+1);if(s.argent>=p){s.argent-=p;s.grandSac++}boutique()}
   else if(a==="s"){const n=Math.min(+b.dataset.n||1,s.points,STAT_MAX[v]-s.stats[v]);if(n>0){s.points-=n;s.stats[v]+=n;if(v==="vie")J.vie=Math.min(vieMax(),J.vie+pvNiveau(s.niv)*.01*n)}personnage()}
   sauver();
@@ -5216,7 +5334,7 @@ function dessinerInvocation(dt){
   S.trainee.forEach((q,i)=>{const k=vol-i*.022;q.visible=vol>0&&vol<1&&k>0&&apres<0;if(!q.visible)return;
     q.position.lerpVectors(main,perchoir(0),doux_(k));q.position.y+=Math.sin(k*Math.PI)*1.3;q.material.opacity=(1-i/26)*.8;q.scale.setScalar(.5*(1-i/30))});
   /* l'orage monte */
-  une("montee",T_ORAGE,()=>son("invoMontee",.45));
+  une("montee",T_ORAGE,()=>sonEclat("Montee",I.eclat,.45));
   const orage=doux_((t-T_ORAGE)/(T_BRISE-T_ORAGE));
   if(I.seul){
     [2.75,3.3,3.75,4.05,4.3].forEach((q,i)=>une("f"+i,q,()=>{
@@ -5227,7 +5345,7 @@ function dessinerInvocation(dt){
   /* la couleur de la meilleure créature se dévoile en plein orage */
   une("couleur",3.85,()=>{teinterInvo(I.meilleur);if(I.meilleur>I.eclat||I.meilleur===2){flasherInvo(1);son("niveau",.3,{echo:.5,varie:0})}});
   une("brise",T_BRISE,()=>{
-    teinterInvo(I.meilleur);flasherInvo(1);I.secousse=I.meilleur===2?.22:.12;son("invoBrise",.8);son("tonnerre",.8);
+    teinterInvo(I.meilleur);flasherInvo(1);I.secousse=I.meilleur===2?.22:.12;sonEclat("Brise",I.meilleur,.8);son("tonnerre",.45+I.meilleur*.18);
     for(const q of[-1.5,0,1.5])frapper(V(q*3,16,-2),V(q*.3,0,0),.09,.5);
     if(I.seul)S.debris.forEach(o=>o.userData={o:perchoir(0).add(V(0,.35,0)),v:V(hasard(-1,1),hasard(-.3,1.2),hasard(-1,1)).normalize().multiplyScalar(hasard(3,8)),t:hasard(.05,.16)});
     else S.debris.forEach((o,i)=>o.userData={o:perchoir(i%n),v:V(hasard(-1,1),hasard(-.3,1),hasard(-1,1)).normalize().multiplyScalar(hasard(2,5)),t:hasard(.05,.1)});
@@ -5304,7 +5422,7 @@ function photoObjet(g,w,h){
   sc.add(new THREE.HemisphereLight(0xfff6e0,0x4a3a58,1));const l=new THREE.DirectionalLight(0xffffff,.8);l.position.set(3,5,4);sc.add(l,g);
   g.updateMatrixWorld(true);
   const boite=new THREE.Box3(),v=new THREE.Vector3();g.traverse(o=>{if(o.isMesh)boite.expandByObject(o)});
-  const c=boite.getCenter(v.clone()),dir=new THREE.Vector3(.62,.3,1).normalize(),cam_=new THREE.PerspectiveCamera(30,4/3,.05,100);
+  const c=boite.getCenter(v.clone()),dir=new THREE.Vector3(.62,.3,1).normalize(),cam_=new THREE.PerspectiveCamera(30,w/h,.05,100);
   let d=boite.getSize(v.clone()).length();
   for(let e=0;e<4;e++){cam_.position.copy(c).addScaledVector(dir,d);cam_.lookAt(c);cam_.updateMatrixWorld(true);
     let bord=0;for(let i=0;i<8;i++){v.set(i&1?boite.max.x:boite.min.x,i&2?boite.max.y:boite.min.y,i&4?boite.max.z:boite.min.z).project(cam_);bord=Math.max(bord,Math.abs(v.x),Math.abs(v.y))}
@@ -6597,7 +6715,7 @@ function comprendre(q,pnj,memoire){
     if(cite)return r(`${cite.nom} : ${cite.deg} de dégâts, chargeur de ${cite.charg}, ${cite.prix?argent(cite.prix):"offert au départ"}.`,"arme",boutiqueG);
     return r(`Tu tiens : ${ARMES[s.arme].nom}. `+(x?`La suivante à viser, c'est ${x.nom} (${x.deg} de dégâts) à ${argent(x.prix)}. ${s.argent>=x.prix?"Tu as de quoi !":`Il te manque ${argent(x.prix-s.argent)}.`}`:"Pour l'instant tu as ce qui se fait de mieux. Bats le chef de la zone, j'en aurai d'autres.")+" Pense aussi aux améliorations.","arme",boutiqueG);
   }
-  if(a(/ (amelior\w*|upgrade) /))return r(`Sur ton arme je peux monter les dégâts, la cadence, le rechargement, le chargeur et les critiques, cinq fois chacun. La prochaine coûte à partir de ${argent(prixAm(Math.min(...Object.values(s.am[s.arme]))))}.`,"amelio",pnj==="gaspard"?[["boutique:amelio","Voir les améliorations"]]:[]);
+  if(a(/ (amelior\w*|upgrade) /))return r(nivArme(s.arme)>=NIVEAU_ARME?"Ton arme est au niveau maximum. Passe voir les accessoires à l'atelier.":`Sur ton arme je peux monter son niveau, jusqu'à 10, et lui installer des accessoires à certains paliers. Le prochain niveau coûte ${argent(prixNv(s.arme))}.`,"amelio",pnj==="gaspard"?[["boutique:amelio","Voir les améliorations"]]:[]);
   if(a(/ (armure\w*|casque\w*|plastron\w*|torse|gant\w*|jambiere\w*|bras|jambes|vitrine|nouveau\w*|neuf|aujourd\w*|jour|demain|heures|24) /)||pnj==="mireille"&&a(/ (chere?|cher|acheter|prix|combien|vend\w*) /)){
     if(a(/ (ou|trouver|aller) /)&&pnj!=="mireille"&&!a(/ coffre/))return r("L'armurerie de Mireille porte l'enseigne « Armurerie ». "+ouEst(LIEUX.armurerie.porte.x,LIEUX.armurerie.porte.z),"lieu");
     const o=offres().map(x=>({...x,p:prixArmure(x.m),n:EMPLACEMENTS[x.k]+" "+FAMILLES[x.m].nom})).sort((u,v)=>u.p-v.p);
@@ -7442,22 +7560,34 @@ function hauteurArme(m){
   if(m.haut===undefined){m.haut=0;m.g.traverse(o=>{if(!o.isMesh||o===m.ajout)return;o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone();for(let p=o;p&&p!==m.g;p=p.parent){p.updateMatrix();b.applyMatrix4(p.matrix)}m.haut=Math.max(m.haut,b.max.y)})}
   return m.haut;
 }
+const svg=(t,d)=>`<svg viewBox="-100 -100 200 200" style="width:${t};height:${t}" fill="none" aria-hidden="true">${d}</svg>`;
+const RETICULES={
+  point:svg("22vmin",'<circle r="62" stroke="#0008" stroke-width="7"/><circle r="62" stroke="#fff6" stroke-width="3"/><circle r="6" fill="#ff2a20" stroke="#ff8a7a" stroke-width="3"/>'),
+  holo:svg("28vmin",'<path d="M-70-48V-70H-48M48-70H70V-48M70 48V70H48M-48 70H-70V48" stroke="#40f0ff" stroke-width="5"/><circle r="34" stroke="#40f0ff" stroke-width="4"/><circle r="3.5" fill="#40f0ff"/><path d="M0-34V-48M0 34V48M-34 0H-48M34 0H48" stroke="#40f0ff" stroke-width="4"/>'),
+  lunette3:svg("76vmin",'<path d="M-97 0H-28M28 0H97M0 28V97" stroke="#000" stroke-width="2.4"/><path d="M-16 14L0 0L16 14" stroke="#ff3a2a" stroke-width="2.2"/><path d="M-9 28H9M-7 42H7M-5 56H5" stroke="#000" stroke-width="1.4"/>'),
+  lunette6:svg("76vmin",'<path d="M-97 0H97M0-97V97" stroke="#000" stroke-width=".7"/><path d="M-97 0H-40M40 0H97M0 40V97" stroke="#000" stroke-width="3.4"/><path d="M-30-3V3M-20-2V2M-10-3V3M10-3V3M20-2V2M30-3V3M-3 10H3M-2 20H2M-3 30H3" stroke="#000" stroke-width=".9"/><circle r="1.6" fill="#ff2a20"/>'),
+  lune:svg("30vmin",'<circle r="66" stroke="#f2c14e" stroke-width="3" stroke-dasharray="52 16"/><path d="M13-24A27 27 0 1 0 13 24A22 22 0 1 1 13-24Z" fill="#f2c14ecc" stroke="#7a5410" stroke-width="1.5"/><circle r="3.5" fill="#fff"/><path d="M0-66V-86M0 66V86M-66 0H-86M66 0H86" stroke="#f2c14e" stroke-width="4"/>')
+};
+let reticuleMis="";
 function viser(dt){
   const veut=!auMenu&&!enPause&&(J.rech<=0||monture)&&(clicDroit||viseeTel||enfonce("viser"))?1:0;
   J.vise=(J.vise||0)+(veut-(J.vise||0))*Math.min(1,dt*14);
   if(auMenu||J.vise<.002)J.vise=0;
-  const v=J.vise,lunette=A_LUNETTE.includes(armeEnMain());
+  const v=J.vise,k=viseurDe(armeEnMain()),V=ACCESSOIRES[k],lunette=V?!!V.lunette:A_LUNETTE.includes(armeEnMain());
   J.lunette=lunette&&v>.8;
-  J.zoom=1+((lunette?3.2:1.4)-1)*(lunette&&!J.lunette?v*.3:v);
+  J.zoom=1+((V?V.zoom:lunette?3.2:1.4)-1)*(lunette&&!J.lunette?v*.3:v);
   const base=$("jeu").clientWidth<$("jeu").clientHeight?R.champ+12:R.champ,champ=base/J.zoom;
   if(Math.abs(cam.fov-champ)>.01){cam.fov=champ;cam.updateProjectionMatrix()}
   if(v&&modeleArme){
     arsenal.position.x*=1-v;
-    arsenal.position.y+=(-.62*hauteurArme(modeleArme)-.012-arsenal.position.y)*v;
+    arsenal.position.y+=((modeleArme.viseurY!==undefined?-.62*modeleArme.viseurY:-.62*hauteurArme(modeleArme)-.012)-arsenal.position.y)*v;
     arsenal.position.z+=(-.52+recul*.35-arsenal.position.z)*v;
     arsenal.rotation.y*=1-v;arsenal.rotation.x*=1-v*.6;
   }
   $("lunette").style.display=J.lunette?"block":"none";
+  /* le réticule du viseur installé remplace le petit cercle quand on vise (à pied comme en selle) */
+  const voir=k&&(lunette?J.lunette:v>.55)?k:"",r=$("reticule");
+  if(voir!==reticuleMis){reticuleMis=voir;r.hidden=!voir;r.innerHTML=voir?RETICULES[voir]:"";$("lunette").classList.toggle("nue",!!voir);$("viseur").style.visibility=voir?"hidden":""}
 }
 function dessiner(dt){
   surveillerSouris();

@@ -1,9 +1,13 @@
 {
-  "version": 84,
-  "taille": 21613044,
-  "sha256": "0e5e17857861ed969ea5ce5aadaa29573c1b17401e8194fdd50978b451191207",
+  "version": 85,
+  "taille": 21738069,
+  "sha256": "79f329e049a8db089bb914635210ce72362165efed517c8f25f0d2b3a0369cbf",
   "nouveautes": [
-    "La maison de Gaspard : une vraie boutique où entrer, avec sa charrette, ses étagères et sa cheminée"
+    "Armes à 10 niveaux avec chargeur, silencieux, poignée et laser",
+    "5 viseurs avec chacun son réticule",
+    "De vrais bruits de tir pour les 3 grosses armes",
+    "Les éclats ont chacun leur son, jamais deux fois le même",
+    "Personnages à la bonne largeur dans le profil"
   ],
   "lanceur": {
     "taille": 639455,
