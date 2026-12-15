@@ -10,14 +10,15 @@ if sys.platform.startswith("linux") and "MALLOC_ARENA_MAX" not in os.environ:
 ici = pathlib.Path(__file__).resolve().parent
 DEBUT = time.time()
 LIMITE = float(sys.argv[2]) * 3600 if len(sys.argv) > 2 else 1e12
-ORDRE = ["marcel", "zelie", "ysolde", "gaspard", "brunhild", "mireille"]
+ORDRE = os.environ["PNJ"].split(",") if os.environ.get("PNJ") else ["marcel", "zelie", "ysolde", "gaspard", "brunhild", "mireille"]
+FILS = int(os.environ.get("FILS", "2"))
 DISTRIBUTION = {"gaspard": ("gaspard", .65, .4), "marcel": ("marcel", .55, .4), "brunhild": ("brunhild", .65, .4),
                 "mireille": ("mireille", .6, .4), "zelie": ("zelie", .65, .4), "ysolde": ("ysolde", .55, .4)}
 lignes = json.loads(subprocess.check_output(["node", str(ici / "repliques.js")]))
 integrees = json.loads((ici / "voix.json").read_text())
 a_faire = [(p, t) for q in ORDRE for p, t in lignes if p == q and p + "|" + t not in integrees]
 
-torch.set_num_threads(2)
+torch.set_num_threads(FILS)
 _charger = torch.load
 torch.load = lambda *a, **k: _charger(*a, **{**k, "map_location": "cpu"})
 from chatterbox.mtl_tts import ChatterboxMultilingualTTS
@@ -52,7 +53,7 @@ def parler(dire, **options):
     return np.concatenate(sons[:-1])
 
 W = pathlib.Path(sys.argv[1])
-ecoute = sherpa_onnx.OfflineRecognizer.from_whisper(encoder=str(W / "small-encoder.int8.onnx"), decoder=str(W / "small-decoder.int8.onnx"), tokens=str(W / "small-tokens.txt"), language="fr", num_threads=2)
+ecoute = sherpa_onnx.OfflineRecognizer.from_whisper(encoder=str(W / "small-encoder.int8.onnx"), decoder=str(W / "small-decoder.int8.onnx"), tokens=str(W / "small-tokens.txt"), language="fr", num_threads=FILS)
 
 def simple(t):
     t = unicodedata.normalize("NFD", t.lower())

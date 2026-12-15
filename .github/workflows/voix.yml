@@ -1,0 +1,62 @@
+# Enregistre les voix des habitants sur les ordinateurs de GitHub : un ordinateur par personnage, en même temps.
+# Se lance tout seul quand on modifie source/voix/lancer.txt, ou avec le bouton « Run workflow ».
+name: Enregistrer les voix
+on:
+  push:
+    branches: [main]
+    paths: [source/voix/lancer.txt]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  enregistrer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        pnj: [marcel, zelie, ysolde, gaspard, brunhild, mireille]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Installer
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install chatterbox-tts sherpa-onnx soundfile
+          curl -sL -o w.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-small.tar.bz2
+          tar xjf w.tar.bz2
+      - name: Enregistrer
+        env:
+          PNJ: ${{ matrix.pnj }}
+          FILS: "4"
+        run: python3 source/voix/enregistrer_dialogues.py sherpa-onnx-whisper-small 5.2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voix-${{ matrix.pnj }}
+          path: source/voix/packs/${{ matrix.pnj }}.json
+          if-no-files-found: ignore
+  publier:
+    needs: enregistrer
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: arrivees
+      - name: Ranger et publier
+        run: |
+          mkdir -p source/voix/packs
+          for f in arrivees/*/*.json; do [ -f "$f" ] && cp "$f" source/voix/packs/; done
+          git config user.name "voix-bot"
+          git config user.email "voix-bot@users.noreply.github.com"
+          git add source/voix/packs
+          git diff --cached --quiet || git commit -m "Voix des habitants enregistrées par GitHub"
+          git pull --rebase origin main
+          git push origin HEAD:main
