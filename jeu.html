@@ -2054,6 +2054,26 @@ const gant=mat(0x2c2620,txTissu,.6),manche=mat(0x54402a,txTissu),couture=mat(0x6
 function boudin(parent,m,a,b,r){const v=new THREE.Vector3().subVectors(b,a),o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,v.length(),10),m);o.position.copy(a).addScaledVector(v,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.clone().normalize());parent.add(o);
   for(const p of[a,b]){const s=new THREE.Mesh(gBoule,m);s.scale.setScalar(r);s.position.copy(p);parent.add(s)}return o}
 /* cote = -1 : main droite (à l'écran), +1 : main gauche */
+/* un gros poing, vu de derrière : dos de la main, phalanges, pouce, puis un avant-bras épais qui descend vers le bas de l'écran.
+   Le bout des doigts regarde +z, l'extérieur de la main +x (la main gauche est la même, en miroir). */
+function fabriquerPoing(cote){
+  const h=new THREE.Group(),dos=new THREE.Mesh(gBoule,gant);dos.scale.set(.036,.05,.066);dos.position.set(.004,0,.0);h.add(dos);
+  for(let i=0;i<4;i++){
+    const y=.036-i*.024,r=.0135-(i===3?.0015:0);
+    boudin(h,gant,P(.006,y,.04),P(.006,y,.085),r);
+    const k=new THREE.Mesh(gBoule,gant);k.scale.setScalar(r*1.15);k.position.set(.006,y,.088);h.add(k);
+    boudin(h,gant,P(.006,y,.088),P(-.026,y,.07),r*.92);
+    boudin(h,couture,P(.0,y+.001,.062),P(.0,y+.001,.066),r*1.04);
+  }
+  boudin(h,gant,P(-.02,-.05,.025),P(-.034,-.02,.075),.0165);
+  boudin(h,gant,P(-.034,-.02,.075),P(-.034,.03,.082),.015);
+  boudin(h,gant,P(0,0,-.04),P(.002,-.004,-.11),.036);
+  boudin(h,couture,P(.002,-.004,-.11),P(.003,-.008,-.14),.045);
+  boudin(h,manche,P(.003,-.008,-.14),P(.01,-.06,-.5),.046);
+  compacter(h,"poing"+cote);h.traverse(o=>{o.castShadow=o.receiveShadow=false});
+  h.userData.cote=cote;h.scale.x=cote;
+  return h;
+}
 function fabriquerMain(cote,soutien){
   const h=new THREE.Group(),pm=new THREE.Mesh(gBoule,gant);pm.scale.set(.028,soutien?.035:.055,.055);pm.position.set(cote*.05,soutien?-.015:0,-.005);h.add(pm);
   for(let i=0;i<4;i++){
@@ -2254,8 +2274,8 @@ function animerRechargement(t,m,main){
 arsenal.add(canon,eclair,eclairLum);canon.rotation.y=Math.PI;
 /* mains nues et couteaux : même repère que l'arme (le devant est +z) */
 const corps=new THREE.Group();corps.rotation.y=Math.PI;corps.visible=false;arsenal.add(corps);
-const outilC=new THREE.Group(),porteC=new THREE.Group(),mainC=fabriquerMain(-1,false),poingD=fabriquerMain(-1,false),poingG=fabriquerMain(1,false);
-outilC.add(porteC,mainC);mainC.position.set(.03,-.04,-.01);corps.add(outilC,poingD,poingG);
+const outilC=new THREE.Group(),gesteC=new THREE.Group(),porteC=new THREE.Group(),mainC=fabriquerMain(-1,false),poingD=fabriquerPoing(1),poingG=fabriquerPoing(-1);
+outilC.add(porteC,mainC);mainC.position.set(.03,-.04,-.01);gesteC.add(outilC);corps.add(gesteC,poingD,poingG);
 const modelesCouteau=[];let couteauAffiche=-2;
 /* le contour d'une lame de légende : liste de points [position le long de la lame, hauteur] */
 function lamePoints(L,w,p){
@@ -2310,45 +2330,73 @@ function fabriquerCouteau(c){
   if(f.garde)cube(g,metal(0x8a8f98,.28,.85),f.garde===2?.11:.06,.034,.016,0,0,.068,0);
   return g;
 }
-let rouleC=0,derniereC=0,derMarche=0,mouvC=0;
+let derniereC=0,derMarche=0,mouvC=0;
+const lis=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+const fen=(ph,a,b)=>lis((ph-a)/(b-a));
+const bosse=(ph,a,b)=>Math.sin(Math.PI*Math.min(1,Math.max(0,(ph-a)/(b-a))));
+/* comment chaque lame frappe : taille (balayage), estoc (coup d'estoc), hache (coup de haut en bas) */
+const typeCoup=c=>c.spec?({corne:"estoc",croc:"estoc",dents:"hache",feuille:"hache"}[c.spec.profil]||"taille"):({"Dague":"estoc","Poignard":"estoc","Stylet":"estoc","Couteau papillon":"estoc","Kukri":"hache","Machette":"hache"}[c.forme.nom]||"taille");
+/* le petit spectacle de chaque couteau quand on ne frappe pas : toute la main bouge avec la lame */
+function geste(c,t,G){
+  const an=c.anim,vit=1+((COUTEAUX.indexOf(c)*37)%5)*.05,sens=COUTEAUX.indexOf(c)%2?-1:1;
+  const T={papillon:4.2,jongle:4.6,tourne:3.8,balance:3.2,flotte:7,frisson:3.4,dragon:5.6}[an]||4,ph=(t*vit/T)%1;
+  const D=2*Math.PI;
+  if(an==="papillon"){
+    G.py+=.05*bosse(ph,.12,.34)+.03*bosse(ph,.4,.58);G.pz+=.05*bosse(ph,.12,.34);
+    G.rx-=D*fen(ph,.12,.34)*sens;G.rz+=D*fen(ph,.4,.58)*sens;G.ry+=.25*Math.sin(t*2);
+  }else if(an==="jongle"){
+    G.py+=-.05*bosse(ph,.1,.2)+.12*bosse(ph,.2,.52)-.035*bosse(ph,.52,.6);G.pz+=.05*bosse(ph,.2,.52);
+    G.rx-=D*fen(ph,.2,.52)*sens;G.rz+=.2*bosse(ph,.2,.52)*sens;
+  }else if(an==="tourne"){
+    G.rz+=D*fen(ph,.08,.38)*sens-D*fen(ph,.5,.8)*sens;G.ry+=.35*bosse(ph,.08,.38)-.35*bosse(ph,.5,.8);G.py+=.03*bosse(ph,.08,.38)+.03*bosse(ph,.5,.8);G.pz+=.05*bosse(ph,.08,.8);
+  }else if(an==="balance"){
+    const a=ph*D;G.rz+=Math.sin(a)*.38;G.ry+=Math.sin(a+.8)*.22;G.px+=Math.sin(a)*.035;G.py+=Math.sin(a*2)*.01;
+  }else if(an==="flotte"){
+    G.ry+=.95*bosse(ph,.12,.88)*sens;G.py+=.04*bosse(ph,.1,.9);G.pz+=.07*bosse(ph,.12,.88);G.rz+=.18*Math.sin(ph*D*2);G.rx-=.25*bosse(ph,.12,.88);
+  }else if(an==="frisson"){
+    const e=bosse(ph,.5,.9);G.rx+=Math.sin(t*47)*.045*e-.35*bosse(ph,.45,.95);G.rz+=Math.sin(t*39+1)*.05*e;G.px+=Math.sin(t*61)*.008*e;G.pz+=.06*bosse(ph,.45,.95);G.py+=.04*bosse(ph,.45,.95);
+  }else if(an==="dragon"){
+    G.ry+=(.8-1.6*fen(ph,.08,.46))*bosse(ph,.06,.5)*sens+(-.8+1.6*fen(ph,.54,.92))*bosse(ph,.52,.94)*sens;
+    G.pz+=.09*bosse(ph,.06,.5)+.09*bosse(ph,.52,.94);G.rz+=.55*Math.sin(ph*D*2)*bosse(ph,.06,.94);G.py+=.04*bosse(ph,.06,.94);G.rx-=.3*bosse(ph,.06,.94);
+  }
+}
 function animerCorpsACorps(mm){
   corps.visible=true;
   const t=performance.now()/1000,dt=Math.min(.1,Math.max(0,t-derniereC));derniereC=t;
-  const a=attaqueCAC(),k=J.delai>0?Math.min(1,Math.max(0,a.cad-J.delai)/Math.max(.18,a.cad)):1,balance=Math.sin(k*Math.PI),vent=Math.sin(t*1.7)*.004,calme=1-balance;
+  const a=attaqueCAC(),k=J.delai>0?Math.min(1,Math.max(0,a.cad-J.delai)/Math.max(.18,a.cad)):1,b=Math.sin(k*Math.PI),vent=Math.sin(t*1.7)*.004,calme=1-b;
   const bouge=Math.abs((J.marche||0)-derMarche)>.001;derMarche=J.marche||0;mouvC+=((bouge?1:0)-mouvC)*Math.min(1,dt*6);const marche=Math.sin((J.marche||0)*1.0)*mouvC;
+  const alt=(J.poing||0)===1?1:-1;
   if(mm===2){
     const c=COUTEAUX[s.couteau];
     if(couteauAffiche!==s.couteau){couteauAffiche=s.couteau;porteC.clear();porteC.add(modelesCouteau[s.couteau]||(modelesCouteau[s.couteau]=fabriquerCouteau(c)))}
     outilC.visible=true;poingD.visible=poingG.visible=false;
-    outilC.position.set(-.05-.14*balance,vent-.04*balance,.08+.14*balance);
-    outilC.rotation.set(-.55+.9*balance,.2-.5*balance,.45-1.5*balance);
-    // chaque lame a sa petite animation quand on ne frappe pas : elle tourne, jongle, se balance, flotte…
-    const P=porteC.position,Rr=porteC.rotation;P.set(0,0,0);Rr.set(0,0,0);
-    const an=c.anim,mod=modelesCouteau[s.couteau];
-    rouleC+=dt*({tourne:2.6,dragon:1.1}[an]||0)*calme;
-    const fondu=Math.max(0,1-balance*1.6);
-    if(an==="tourne"||an==="dragon"){let r=rouleC%(Math.PI*2);if(r>Math.PI)r-=Math.PI*2;Rr.z=r*(1-balance)+(an==="dragon"?Math.sin(t*2.1)*.1:0)}
-    else if(an==="papillon"){const ph=(t/2.2)%1,e=ph<.4?ph/.4:0;Rr.x=(e*e*(3-2*e))*Math.PI*2*fondu;Rr.z=Math.sin(t*3)*.05}
-    else if(an==="jongle"){const ph=(t/1.9)%1;if(ph<.5){const e=ph/.5;P.y=Math.sin(e*Math.PI)*.07*fondu;Rr.x=-e*Math.PI*2*fondu;P.z=Math.sin(e*Math.PI)*.02}Rr.z=Math.sin(t*2)*.04}
-    else if(an==="balance"){Rr.z=Math.sin(t*1.9)*.22*fondu;Rr.x=Math.sin(t*1.3)*.07*fondu}
-    else if(an==="flotte"){P.y=Math.sin(t*1.6)*.018*fondu;Rr.z=Math.sin(t*.9)*.14*fondu;Rr.y=Math.sin(t*1.1)*.1*fondu}
-    else if(an==="frisson"){Rr.x=Math.sin(t*41)*.025*fondu;Rr.z=Math.sin(t*37+1)*.03*fondu;P.x=Math.sin(t*53)*.004*fondu}
+    // la pose de la main et le coup
+    const ty=typeCoup(c);let px=-.05,py=vent+marche*.01,pz=.08,rx=-.55,ry=.2,rz=.45;
+    if(b>0){
+      if(ty==="estoc"){px+=-.02*alt*b;pz+=.3*b;py+=-.02*b;rx+=.75*b;rz+=-.3*b;ry+=-.15*alt*b}
+      else if(ty==="hache"){const w=Math.min(1,k*3),f=Math.max(0,(k-.3)/.7);py+=.07*Math.sin(w*Math.PI/2)*(1-f)-.07*f;pz+=.14*f;rx+=-.5*(1-f)*w+1.5*f;rz+=-.2*f*alt;ry+=.2*alt*f}
+      else{px+=-.14*alt*b;py+=-.04*b;pz+=.14*b;rx+=.9*b;ry+=-.5*alt*b;rz+=-1.5*alt*b+(alt<0?.0:0)}
+    }
+    outilC.position.set(px,py,pz);outilC.rotation.set(rx,ry,rz);
+    const G={px:0,py:0,pz:0,rx:0,ry:0,rz:0};geste(c,t,G);const f=calme*calme;
+    gesteC.position.set(G.px*f,G.py*f,G.pz*f);gesteC.rotation.set(G.rx*f,G.ry*f,G.rz*f);
+    porteC.position.set(0,0,0);porteC.rotation.set(0,0,0);
+    const mod=modelesCouteau[s.couteau],an=c.anim;
     if(mod&&mod.userData.lameM){
       const e=an==="dragon"?.55+.3*Math.sin(t*9)*Math.sin(t*5.3)+.15*Math.sin(t*2):.5+.3*Math.sin(t*3.2);
-      mod.userData.lameM.emissiveIntensity=e+balance*.6;if(mod.userData.lueurM)mod.userData.lueurM.emissiveIntensity=1+.6*Math.sin(t*4)+balance
-    }else if(mod&&c.mat.lueur){mod.traverse(o=>{if(o.isMesh&&o.material.emissive&&o.material.emissive.getHex()===c.mat.lueur)o.material.emissiveIntensity=.5+.25*Math.sin(t*2.6)+balance*.5})}
+      mod.userData.lameM.emissiveIntensity=e+b*.6;if(mod.userData.lueurM)mod.userData.lueurM.emissiveIntensity=1+.6*Math.sin(t*4)+b
+    }else if(mod&&c.mat.lueur){mod.traverse(o=>{if(o.isMesh&&o.material.emissive&&o.material.emissive.getHex()===c.mat.lueur)o.material.emissiveIntensity=.5+.25*Math.sin(t*2.6)+b*.5})}
   }else{
-    // mains nues : deux poings levés, bien écartés, qui respirent et boxent chacun leur tour
+    // mains nues : deux gros poings en garde, écartés, qui respirent ; un crochet à chaque coup, l'autre poing recule
+    gesteC.position.set(0,0,0);gesteC.rotation.set(0,0,0);
     outilC.visible=false;poingD.visible=poingG.visible=true;
-    const droite=(J.poing||0)===1,fr=J.delai>0,u=balance;
-    const resp=Math.sin(t*2.1)*.008,resp2=Math.sin(t*2.1+1.2)*.008;
-    const bob=marche*.012;
-    // main droite (à l'écran) : x négatif dans ce repère ; main gauche : x positif
-    const jD=droite&&fr?u:0,jG=!droite&&fr?u:0,rD=!droite&&fr?u:0,rG=droite&&fr?u:0;
-    poingD.position.set(-.25+.13*jD+.02*rD,.12+resp+bob+.05*jD-.03*rD,.2+.38*jD-.08*rD);
-    poingD.rotation.set(-.15-.35*jD+.1*rD,1.2-.45*jD,0);
-    poingG.position.set(.25-.13*jG-.02*rG,.12+resp2-bob+.05*jG-.03*rG,.2+.38*jG-.08*rG);
-    poingG.rotation.set(-.15-.35*jG+.1*rG,-1.2+.45*jG,0);
+    const fr=J.delai>0,jD=alt>0&&fr?b:0,jG=alt<0&&fr?b:0,rD=alt<0&&fr?b:0,rG=alt>0&&fr?b:0;
+    const resp=Math.sin(t*2.1)*.008,resp2=Math.sin(t*2.1+1.2)*.008,bob=marche*.014,bal=marche*.02;
+    poingD.scale.setScalar(2);poingG.scale.set(-2,2,2);
+    poingD.position.set(-.25+.17*jD+.03*rD+bal,.02+resp+bob+.06*jD-.04*rD,.35+.34*jD-.1*rD);
+    poingD.rotation.set(-.6+.5*jD-.15*rD,.4-.5*jD,.2-.2*jD);
+    poingG.position.set(.25-.17*jG-.03*rG+bal,.02+resp2-bob+.06*jG-.04*rG,.35+.34*jG-.1*rG);
+    poingG.rotation.set(-.6+.5*jG-.15*rG,-.4+.5*jG,-.2+.2*jG);
   }
 }
 eclair.scale.setScalar(.35);eclairLum.position.set(0,0,-1.2);
@@ -4491,8 +4539,13 @@ const PAS={
   Herbe:[.3,()=>{const a=resonance(hasardS(3200,4600),.7),b=resonance(hasardS(900,1500),.8),c=resonance(5400,2),g=grains(4,.02,.12,.012);
     return t=>a(bruit())*monte(t,.02)*fin(t,.07)*2.2+b(bruit())*monte(t,.03)*fin(t,.11)*1.2+c(bruit())*g(t)*.9}],
   /* pavés et rochers : un pas sourd, et quelques cailloux qui roulent */
-  Pierre:[.26,()=>{const c=resonance(1700,2.5),r=resonance(4800,3),f=hasardS(150,210),g=grains(3,.03,.1,.012);
-    return t=>Math.sin(6.283*f*t)*fin(t,.03)*1.4+c(bruit())*fin(t,.01)*2.5+r(bruit())*g(t)*1.7}],
+  Pierre:[.34,()=>{
+    /* de vrais pavés : le talon claque sec, la semelle résonne dans la rue, puis la pointe retombe */
+    const c1=resonance(hasardS(2300,2900),6),c2=resonance(hasardS(3900,4800),7),c3=resonance(hasardS(1500,1900),4),r=resonance(hasardS(2400,3000),6),r2=resonance(hasardS(4000,4800),7),f=hasardS(210,290),td=hasardS(.06,.085),g=grains(2,.09,.2,.006),sc=resonance(6200,2);
+    return t=>{
+      let v=c1(bruit())*Math.exp(-t*380)*3.2+c2(bruit())*Math.exp(-t*650)*2.2+c3(bruit())*Math.exp(-t*160)*1.1+Math.sin(6.283*f*t)*Math.exp(-t*60)*1.1;
+      const u=t-td;if(u>0)v+=r(bruit())*Math.exp(-u*420)*1.9+r2(bruit())*Math.exp(-u*700)*1.2+Math.sin(6.283*f*1.25*u)*Math.exp(-u*80)*.45;
+      return v+sc(bruit())*g(t)*.5}}],
   /* chemin de terre : un appui mat et un peu de poussière */
   Terre:[.24,()=>{const p=passeBas(1800),r=resonance(3000,2),g=grains(2,.02,.08,.01);
     return t=>Math.sin(6.283*110*t)*fin(t,.04)*1.1+p(bruit())*monte(t,.01)*fin(t,.06)*1.8+r(bruit())*g(t)*.9}],
@@ -4523,7 +4576,7 @@ function typeSol(){
   if(z==="neige")return"Neige";if(z==="sable")return"Sable";if(z==="cendre")return"Cendre";if(z==="boue")return"Boue";if(z==="pierre")return TR("Pierre");
   return distChemin(J.x,J.z)<2.2?"Terre":"Herbe";
 }
-function jouerPas(court,fort=1,type=typeSol()){son("pas"+type+(Math.random()*4|0),VOL_PAS[type]*(court?1.45:1)*fort,{varie:.1})}
+function jouerPas(court,fort=1,type=typeSol()){son("pas"+type+(Math.random()*4|0),VOL_PAS[type]*(court?1.45:1)*fort,type=== TR("Pierre")?{varie:.08,echo:.28}:{varie:.1})}
 function son(nom,volume,o={}){
   if(!ac||ac.state!=="running"||muet||!R.general||!R.volume)return;
   const[d,f]=SONS[nom],s=ac.createBufferSource(),g=ac.createGain();
@@ -8455,7 +8508,7 @@ function boutonsLieu(){
   $("bCoffre").hidden=!coffre;if(coffre)$("bCoffre").textContent=(coffre.armure? TR("Ouvrir le coffre d'armure"): TR("Ouvrir le coffre"))+(MOBILE?"":" ("+e_+")");
   $("bRecolte").hidden=!recolte;if(recolte)$("bRecolte").textContent=NOMS_RECOLTE[recolte.genre]+(MOBILE?"":" ("+e_+")");
   $("bEntrer").hidden=!porte;if(porte)$("bEntrer").textContent= TR("Ouvrir la porte : ")+LIEUX[porte].titre+(MOBILE?"":" ("+e_+")");
-  $("bSortir").hidden=!dedans;$("bService").hidden=!comptoir;if(dedans){$("bService").textContent=LIEUX[dedans].action+(MOBILE?"":" ("+e_+")");$("bSortir").textContent= TR("Sortir")+(MOBILE?"":" ("+x_+")")}
+  $("bSortir").hidden=!dedans;$("bService").hidden=!comptoir;if(dedans){$("bService").textContent=LIEUX[dedans].action+(MOBILE?"":" ("+e_+")");$("bSortir").textContent= TR("Sortir")+(MOBILE?"":" ("+(comptoir?x_:e_)+")")}
   $("bParler").hidden=!comptoir;if(comptoir)$("bParler").textContent=texteParler(LIEUX[dedans].pnj);
 }
 const texteParler=pnj=>MOBILE? TR("Parler"): TR("Parler à ")+PNJ[pnj].nom+" (T)";
@@ -8465,7 +8518,7 @@ const voisin=()=>dedans?presComptoir()?LIEUX[dedans].pnj:null:presMarcel()?"marc
 /* la touche « marchand » : boutique, porte, ou service */
 function actionLieu(){
   if(passage)return true;
-  if(dedans){if(presComptoir())presenter(LIEUX[dedans].pnj,LIEUX[dedans].ouvrir);else dire( TR("Avance jusqu'au comptoir."),2);return true}
+  if(dedans){if(presComptoir())presenter(LIEUX[dedans].pnj,LIEUX[dedans].ouvrir);else franchirSortie();return true}
   const id=lieuProche();if(id){franchirEntree(id);return true}
   return ouvrirCoffre()||recolter();
 }

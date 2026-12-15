@@ -1,10 +1,10 @@
 {
-  "version": 110,
-  "titre": "🐉 Couteaux de légende et nouveau corps à corps · 🐉 Legendary knives and new melee · 🐉 Cuchillos legendarios y nuevo cuerpo a cuerpo",
+  "version": 111,
+  "titre": "🥊 Vrais poings, vraies animations de couteaux · 🥊 Real fists, real knife animations · 🥊 Puños de verdad, animaciones de cuchillo de verdad",
   "texte": [
-    "🇫🇷 **18 lames de légende** inspirées des bêtes les plus terrifiantes (crocs de dragon, griffes, aiguillons…) à la Forge de Brunhild · Chaque couteau a **sa propre animation** : il tourne, jongle, se balance ou flotte · **Mains nues refaites**, poings levés et bien écartés · Touches : **H** mains nues, **J** couteau, **K** couteau suivant (changeables dans les réglages) · Un couteau acheté est sorti tout de suite.",
-    "🇬🇧 **18 legendary blades** inspired by the most terrifying beasts (dragon fangs, claws, stingers…) at Brunhild's Forge · Every knife has **its own animation**: it spins, juggles, sways or floats · **Bare hands redone**, fists raised and spread apart · Keys: **H** bare hands, **J** knife, **K** next knife (rebindable in settings) · A knife you buy is drawn right away.",
-    "🇪🇸 **18 hojas legendarias** inspiradas en las bestias más aterradoras (colmillos de dragón, garras, aguijones…) en la Forja de Brunhild · Cada cuchillo tiene **su propia animación**: gira, hace malabares, se balancea o flota · **Manos desnudas rehechas**, puños en alto y bien separados · Teclas: **H** manos desnudas, **J** cuchillo, **K** siguiente cuchillo (se pueden cambiar en los ajustes) · Un cuchillo comprado se saca al instante."
+    "🇫🇷 **Mains nues refaites** : de gros poings en garde, comme dans un jeu de tir moderne · **Animations de couteaux refaites** : toute la main bouge avec la lame (retournement, lancer-rattrapé, rotation du poignet, balayage…) · **Coups différents** : balayage, estoc ou coup de haut en bas selon la lame · **E ouvre et ferme** : on sort des boutiques avec la même touche qu'on entre · **Vrais bruits de pavés** sur la place.",
+    "🇬🇧 **Bare hands redone**: big fists in guard, like a modern shooter · **Knife animations redone**: the whole hand moves with the blade (flips, toss-and-catch, wrist spins, sweeps…) · **Different strikes**: sweep, stab or overhead chop depending on the blade · **E opens and closes**: leave shops with the same key you enter with · **Real cobblestone footsteps** on the square.",
+    "🇪🇸 **Manos desnudas rehechas**: grandes puños en guardia, como en un shooter moderno · **Animaciones de cuchillo rehechas**: toda la mano se mueve con la hoja (giros, lanzar y atrapar, giro de muñeca, barridos…) · **Golpes distintos**: barrido, estocada o tajo desde arriba según la hoja · **E abre y cierra**: sales de las tiendas con la misma tecla con la que entras · **Pasos de adoquín de verdad** en la plaza."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",
