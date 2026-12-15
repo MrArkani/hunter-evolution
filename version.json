@@ -1,12 +1,9 @@
 {
-  "version": 81,
+  "version": 82,
   "taille": 21602672,
-  "sha256": "ce9344cdc790037c82a4bf0888e8dd8e9e0f63d1964f8f0d9771e03049b1e061",
+  "sha256": "420ba0821b7feddd810b59cb6763cd0b1fdb16b1b8d767e163ad82b60d45c058",
   "nouveautes": [
-    "10 chasseurs au choix (5 garçons, 5 filles) dans le profil",
-    "Choisis la couleur de ton nom ; couleurs animées pour les fondateurs",
-    "Les 3 langues s'affichent d'un coup, avec leur drapeau",
-    "Twitch et Discord s'ouvrent directement"
+    "Le lien du Discord de MrArkani remarche"
   ],
   "lanceur": {
     "taille": 639455,
