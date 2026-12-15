@@ -1,10 +1,10 @@
 {
-  "version": 119,
-  "titre": "🌱 L'herbe reste toujours · 🌱 Grass always stays · 🌱 La hierba siempre se queda",
+  "version": 120,
+  "titre": "🌿 Prairie visible de loin · 🌿 Grassland visible from afar · 🌿 Pradera visible desde lejos",
   "texte": [
-    "🇫🇷 **Correction** : l'herbe ne disparaît plus quand le jeu baisse tout seul la qualité.",
-    "🇬🇧 **Fix**: the grass no longer disappears when the game lowers the quality on its own.",
-    "🇪🇸 **Corrección**: la hierba ya no desaparece cuando el juego baja la calidad por sí solo."
+    "🇫🇷 **Nouveauté** : l'herbe se voit maintenant de loin et d'en haut, plus seulement quand on s'approche.",
+    "🇬🇧 **New**: the grass is now visible from afar and from above, not only when you get close.",
+    "🇪🇸 **Novedad**: la hierba ahora se ve de lejos y desde arriba, no solo al acercarse."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

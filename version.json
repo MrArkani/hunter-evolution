@@ -1,9 +1,9 @@
 {
-  "version": 119,
-  "taille": 22093610,
-  "sha256": "e4bfd68422b4b372701d86e6aa6703506449a61c69afd6dd8052950250b1688e",
+  "version": 120,
+  "taille": 22095766,
+  "sha256": "be7eeac2a5662234dba55ac996db0b9b947ca41eba7ffafc6ce4c5642dbe6bf2",
   "nouveautes": [
-    "l'herbe reste même en qualité basse"
+    "herbe lointaine et texture d'herbe sur le sol"
   ],
   "lanceur": {
     "taille": 639455,
