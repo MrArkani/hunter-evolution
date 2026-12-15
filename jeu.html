@@ -604,6 +604,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 @keyframes arrive{from{transform:translateX(-24px);opacity:0}}
 #jeu.nage #scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30%;pointer-events:none;background:linear-gradient(#2a90c000,#2a90c066 45%,#1a6a9acc)}
 .au-menu #ramasse,#jeu.dedans #ramasse,#jeu.presente #ramasse{display:none}
+#qnotif{position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:38%;padding:6px 12px;border-radius:10px;background:linear-gradient(90deg,#000c,#0007);border-left:3px solid #ffd24a;font-size:14px;pointer-events:none;opacity:0;transform:translateX(-12px);transition:opacity .2s,transform .2s}
+#qnotif.on{opacity:1;transform:none}#qnotif.ok{border-left-color:#8dff9a}#qnotif b{color:#ffd24a}
+.au-menu #qnotif,#jeu.dedans #qnotif,#jeu.presente #qnotif{display:none}
 /* ---------- l'habillage de l'écran de jeu ---------- */
 #etatJ.boite{width:268px;padding:9px 11px 10px;border-radius:16px;background:linear-gradient(160deg,#1c352eee,#0b1715ee);border:1px solid #d9b25a77;box-shadow:0 8px 24px #0008,inset 0 0 0 1px #0007}
 #etatJ .t{font:700 17px "Lune","Chakra Petch",sans-serif;letter-spacing:.04em;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -5152,7 +5155,7 @@ function cleVoix(qui,t){
   return(origines[t]||[]).map(fr=>qui+"|"+fr).find(k=>REPLIQUES[k])||cle;
 }
 /* Les répliques de discussion sont enregistrées à part, une réserve par personnage, téléchargée au premier échange puis gardée sur l'appareil */
-const PACKS_VOIX={"brunhild": "f65d5324a2", "gaspard": "47c4aa342e", "marcel": "4c570a26a4", "mireille": "8e9734a806", "ysolde": "5494ab79fa", "zelie": "fa97bcf152"},URL_PACKS="https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/source/voix/packs/",packsVoix={};
+const PACKS_VOIX={"brunhild": "f65d5324a2", "gaspard": "47c4aa342e", "marcel": "7d3baf50f6", "mireille": "8e9734a806", "ysolde": "5494ab79fa", "zelie": "fa97bcf152"},URL_PACKS="https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/source/voix/packs/",packsVoix={};
 function chargerPack(pnj){
   if(!PACKS_VOIX[pnj]||packsVoix[pnj]===true)return null;
   if(packsVoix[pnj])return packsVoix[pnj];
@@ -11650,7 +11653,7 @@ const quetes=(()=>{
     ou:["Où : {m}","Where: {m}","Dónde: {m}"],
     gain:["Récompense","Reward","Recompensa"],
     nouvelle:["Nouvelle quête : {m}","New quest: {m}","Nueva misión: {m}"],
-    complete:["Quête terminée : {m} — ouvre les quêtes (K)","Quest complete: {m} — open the quests (K)","Misión completada: {m} — abre las misiones (K)"],
+    complete:["Quête terminée : {m}","Quest complete: {m}","Misión completada: {m}"],
     payee:["Quête rendue : {m}","Quest turned in: {m}","Misión entregada: {m}"],
     eclat:["éclat","shard","fragmento"],
     kInfo:["Ici : tes quêtes en cours. Pour en accepter ou en abandonner, va voir Aldric, le chef des quêtes, au village.","Here: your active quests. To accept or abandon quests, visit Aldric, the quest master, in the village.","Aquí: tus misiones en curso. Para aceptar o abandonar misiones, visita a Aldric, el maestro de misiones, en el pueblo."],
@@ -11748,11 +11751,19 @@ const quetes=(()=>{
     el.hidden=!l.length;
     el.innerHTML=l.map(o=>`<div class="${prete(o)?"ok":""}">${prete(o)?"✔":"•"} ${objectif(o)} <b>${prog(o)}/${o.n}</b></div>`).join("");
   }
-  function note(o,k){
-    const e=E();
-    if(!active(o)||prog(o)>=o.n)return false;
-    return true;
+  /* une petite notification sur le côté : la progression à chaque étape, sans rien ouvrir */
+  let toast=null,toastT=0;
+  function notifier(html,fini){
+    if(!toast){toast=document.createElement("div");toast.id="qnotif";$("jeu").appendChild(toast)}
+    toast.innerHTML=html;toast.className=fini?"ok":"";void toast.offsetWidth;toast.classList.add("on");
+    clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove("on"),fini?3500:2200);
   }
+  function progres(o,id){
+    if(prog(o)>=o.n)notifier("✔ "+dit("complete",{m:nom(o)}),true);
+    else if(o.ev!=="nage"||prog(o)%10===0)notifier(`${objectif(o)} <b>${prog(o)}/${o.n}</b>`);
+  }
+  /* la fenêtre n'est remise à jour que si elle est vraiment ouverte (fermée, elle reste dans la page mais cachée) */
+  const panneauOuvert=()=>{const f=$("quetesFiche");return !!f&&f.getClientRects().length>0};
   /* ---- les évènements du jeu ---- */
   function evenement(ev,cle,n=1,m){
     const e=E();let touche=false;
@@ -11766,15 +11777,15 @@ const quetes=(()=>{
       else if((ev==="fleur"||ev==="champignon")&&o.ev==="plante")ok=true;
       if(!ok)continue;
       e.prog[id]=Math.min(o.n,(e.prog[id]||0)+n);touche=true;
-      if(prog(o)>=o.n)dire(dit("complete",{m:nom(o)}),4);
+      progres(o,id);
     }
-    if(touche){hud();if($("quetesFiche"))rafraichir()}
+    if(touche){hud();if(panneauOuvert())rafraichir()}
   }
   function unique(ev,cle){
     const e=E();
     for(const id of e.act){const o=par[id];if(!o||o.ev!==ev||prog(o)>=o.n)continue;
       const v=e.vus[id]||(e.vus[id]={});if(v[cle])continue;v[cle]=1;
-      if(prog(o)>=o.n)dire(dit("complete",{m:nom(o)}),4);hud()}
+      progres(o,id);hud()}
   }
   /* ---- les cibles (pour l'aide) ---- */
   function cibles(o,tout){
@@ -11881,7 +11892,7 @@ const quetes=(()=>{
       verif=.3;
       const L=LIEUX_Q();
       for(const id of e.act){const o=par[id];if(!o||prog(o)>=o.n)continue;
-        if(o.ev==="lieu"){const l=L[o.c];if(Math.hypot(J.x-l[0],J.z-l[1])<l[3]){e.prog[id]=1;dire(dit("complete",{m:nom(o)}),4);hud()}}
+        if(o.ev==="lieu"){const l=L[o.c];if(Math.hypot(J.x-l[0],J.z-l[1])<l[3]){e.prog[id]=1;progres(o,id);hud()}}
         else if(o.ev==="mesa"){MESAS.forEach((m,i)=>{if(Math.hypot(J.x-m.x,J.z-m.z)<m.r*.7&&(J.y||0)>=m.h*.8+1&&!(J.h>3))unique("mesa",i)})}
         else if(o.ev==="porte"){PORTES.flat().forEach((p,i)=>{if(Math.hypot(J.x-p.x,J.z-p.z)<7)unique("porte",i)})}}
     }

@@ -1,9 +1,9 @@
 {
-  "version": 129,
-  "taille": 22157663,
-  "sha256": "f697ab1b62bac28fe0219ddf7c493ac17d4ede8e7a50e08e50127a4360a6fe61",
+  "version": 130,
+  "taille": 22158725,
+  "sha256": "d75bd18eaf3935d8acc470743aee79648b80943995cf40b5b6aa1bc48f03c110",
   "nouveautes": [
-    "Mode aide : les cibles s'allument, plus de vision à travers les murs"
+    "Quêtes : petite notification de progression, la fenêtre ne se rouvre plus"
   ],
   "lanceur": {
     "taille": 639455,

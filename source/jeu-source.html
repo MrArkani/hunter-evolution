@@ -596,6 +596,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 @keyframes arrive{from{transform:translateX(-24px);opacity:0}}
 #jeu.nage #scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30%;pointer-events:none;background:linear-gradient(#2a90c000,#2a90c066 45%,#1a6a9acc)}
 .au-menu #ramasse,#jeu.dedans #ramasse,#jeu.presente #ramasse{display:none}
+#qnotif{position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:38%;padding:6px 12px;border-radius:10px;background:linear-gradient(90deg,#000c,#0007);border-left:3px solid #ffd24a;font-size:14px;pointer-events:none;opacity:0;transform:translateX(-12px);transition:opacity .2s,transform .2s}
+#qnotif.on{opacity:1;transform:none}#qnotif.ok{border-left-color:#8dff9a}#qnotif b{color:#ffd24a}
+.au-menu #qnotif,#jeu.dedans #qnotif,#jeu.presente #qnotif{display:none}
 /* ---------- l'habillage de l'écran de jeu ---------- */
 #etatJ.boite{width:268px;padding:9px 11px 10px;border-radius:16px;background:linear-gradient(160deg,#1c352eee,#0b1715ee);border:1px solid #d9b25a77;box-shadow:0 8px 24px #0008,inset 0 0 0 1px #0007}
 #etatJ .t{font:700 17px "Lune","Chakra Petch",sans-serif;letter-spacing:.04em;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

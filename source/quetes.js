@@ -36,7 +36,7 @@ const quetes=(()=>{
     ou:["Où : {m}","Where: {m}","Dónde: {m}"],
     gain:["Récompense","Reward","Recompensa"],
     nouvelle:["Nouvelle quête : {m}","New quest: {m}","Nueva misión: {m}"],
-    complete:["Quête terminée : {m} — ouvre les quêtes (K)","Quest complete: {m} — open the quests (K)","Misión completada: {m} — abre las misiones (K)"],
+    complete:["Quête terminée : {m}","Quest complete: {m}","Misión completada: {m}"],
     payee:["Quête rendue : {m}","Quest turned in: {m}","Misión entregada: {m}"],
     eclat:["éclat","shard","fragmento"],
     kInfo:["Ici : tes quêtes en cours. Pour en accepter ou en abandonner, va voir Aldric, le chef des quêtes, au village.","Here: your active quests. To accept or abandon quests, visit Aldric, the quest master, in the village.","Aquí: tus misiones en curso. Para aceptar o abandonar misiones, visita a Aldric, el maestro de misiones, en el pueblo."],
@@ -134,11 +134,19 @@ const quetes=(()=>{
     el.hidden=!l.length;
     el.innerHTML=l.map(o=>`<div class="${prete(o)?"ok":""}">${prete(o)?"✔":"•"} ${objectif(o)} <b>${prog(o)}/${o.n}</b></div>`).join("");
   }
-  function note(o,k){
-    const e=E();
-    if(!active(o)||prog(o)>=o.n)return false;
-    return true;
+  /* une petite notification sur le côté : la progression à chaque étape, sans rien ouvrir */
+  let toast=null,toastT=0;
+  function notifier(html,fini){
+    if(!toast){toast=document.createElement("div");toast.id="qnotif";$("jeu").appendChild(toast)}
+    toast.innerHTML=html;toast.className=fini?"ok":"";void toast.offsetWidth;toast.classList.add("on");
+    clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove("on"),fini?3500:2200);
   }
+  function progres(o,id){
+    if(prog(o)>=o.n)notifier("✔ "+dit("complete",{m:nom(o)}),true);
+    else if(o.ev!=="nage"||prog(o)%10===0)notifier(`${objectif(o)} <b>${prog(o)}/${o.n}</b>`);
+  }
+  /* la fenêtre n'est remise à jour que si elle est vraiment ouverte (fermée, elle reste dans la page mais cachée) */
+  const panneauOuvert=()=>{const f=$("quetesFiche");return !!f&&f.getClientRects().length>0};
   /* ---- les évènements du jeu ---- */
   function evenement(ev,cle,n=1,m){
     const e=E();let touche=false;
@@ -152,15 +160,15 @@ const quetes=(()=>{
       else if((ev==="fleur"||ev==="champignon")&&o.ev==="plante")ok=true;
       if(!ok)continue;
       e.prog[id]=Math.min(o.n,(e.prog[id]||0)+n);touche=true;
-      if(prog(o)>=o.n)dire(dit("complete",{m:nom(o)}),4);
+      progres(o,id);
     }
-    if(touche){hud();if($("quetesFiche"))rafraichir()}
+    if(touche){hud();if(panneauOuvert())rafraichir()}
   }
   function unique(ev,cle){
     const e=E();
     for(const id of e.act){const o=par[id];if(!o||o.ev!==ev||prog(o)>=o.n)continue;
       const v=e.vus[id]||(e.vus[id]={});if(v[cle])continue;v[cle]=1;
-      if(prog(o)>=o.n)dire(dit("complete",{m:nom(o)}),4);hud()}
+      progres(o,id);hud()}
   }
   /* ---- les cibles (pour l'aide) ---- */
   function cibles(o,tout){
@@ -267,7 +275,7 @@ const quetes=(()=>{
       verif=.3;
       const L=LIEUX_Q();
       for(const id of e.act){const o=par[id];if(!o||prog(o)>=o.n)continue;
-        if(o.ev==="lieu"){const l=L[o.c];if(Math.hypot(J.x-l[0],J.z-l[1])<l[3]){e.prog[id]=1;dire(dit("complete",{m:nom(o)}),4);hud()}}
+        if(o.ev==="lieu"){const l=L[o.c];if(Math.hypot(J.x-l[0],J.z-l[1])<l[3]){e.prog[id]=1;progres(o,id);hud()}}
         else if(o.ev==="mesa"){MESAS.forEach((m,i)=>{if(Math.hypot(J.x-m.x,J.z-m.z)<m.r*.7&&(J.y||0)>=m.h*.8+1&&!(J.h>3))unique("mesa",i)})}
         else if(o.ev==="porte"){PORTES.flat().forEach((p,i)=>{if(Math.hypot(J.x-p.x,J.z-p.z)<7)unique("porte",i)})}}
     }

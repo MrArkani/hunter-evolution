@@ -1,0 +1,8 @@
+{
+ "titre": "🔔 Petites notifications de quêtes · 🔔 Small quest notifications · 🔔 Pequeñas notificaciones de misiones",
+ "texte": [
+  "🇫🇷 **Correction** : la fenêtre des quêtes ne se rouvre plus toute seule quand tu avances dans une quête. À la place, une petite notification affiche la progression (par exemple « Casser 8 rochers 3/8 »).",
+  "🇬🇧 **Fix**: the quest window no longer reopens by itself when you make progress. Instead, a small notification shows your progress (for example \"Break 8 rocks 3/8\").",
+  "🇪🇸 **Corrección**: la ventana de misiones ya no se reabre sola cuando avanzas. En su lugar, una pequeña notificación muestra el progreso (por ejemplo «Romper 8 rocas 3/8»)."
+ ]
+}
