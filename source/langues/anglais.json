@@ -1886,7 +1886,17 @@
 "Ailes": "Wings",
 "Carquois": "Quiver",
 "Épée": "Sword",
-"Détails": "Details"
+"Détails": "Details",
+"🏆 Classement": "🏆 Leaderboard",
+"chassés": "hunted",
+"Recherche des chasseurs…": "Looking for hunters…",
+"Rang ": "Rank ",
+"Prochain rang : ": "Next rank: ",
+"au niveau ": "at level ",
+"Tu es au plus haut rang.": "You're at the top rank.",
+"Mode test : tu n'apparais pas au classement.": "Test mode: you're not listed.",
+"Classé par niveau, puis par nombre de monstres chassés.": "Ranked by level, then by monsters hunted.",
+"Le classement ne fonctionne pas sur cet appareil.": "The leaderboard doesn't work on this device."
 },
 "mots": [
 [

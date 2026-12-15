@@ -675,6 +675,10 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .salle .grille-cr button.actif{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset,0 0 14px color-mix(in srgb,var(--accent) 45%,transparent)}
 .grille-cr img{width:100%;aspect-ratio:1;object-fit:contain}.grille-cr small{font-size:10px;line-height:1.15;text-align:center}
 .salle .teintes button{width:34px;height:34px;padding:0;border-radius:50%;border:3px solid #0008}.salle .teintes button.actif{border-color:#fff;box-shadow:0 0 0 3px var(--accent)}.teintes{display:flex;flex-wrap:wrap;gap:8px}
+/* classement et rangs */
+.mon-rang{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:14px;border:2px solid var(--c);background:linear-gradient(100deg,color-mix(in srgb,var(--c) 26%,transparent),#0008)}.mon-rang i{font-style:normal;font-size:46px}.mon-rang div{display:flex;flex-direction:column}.mon-rang strong{font-size:21px;color:var(--c)}
+.les-rangs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}.les-rangs span{display:flex;flex-direction:column;align-items:center;padding:6px 2px;border-radius:10px;background:#0007;border:1px solid #ffffff22;opacity:.65}.les-rangs span.actif{opacity:1;border-color:var(--c);box-shadow:0 0 12px var(--c)}.les-rangs i{font-style:normal;font-size:22px}.les-rangs b{color:var(--c);font-size:12px}.les-rangs small{font-size:10px}
+.rangs-liste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}.rangs-liste li{display:grid;grid-template-columns:34px minmax(0,1fr) repeat(3,auto);align-items:center;gap:10px;padding:7px 10px;border-radius:10px;background:#0007;border-left:4px solid var(--c)}.rangs-liste li.moi{background:color-mix(in srgb,var(--c) 30%,#000a)}.rangs-liste b{text-align:center}.rangs-liste span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rangs-liste em{margin-left:6px;font-style:normal;font-size:11px;color:var(--or)}
 .code-tr{font:700 clamp(24px,7vw,38px) "Chakra Petch",monospace;letter-spacing:.08em;text-align:center;color:var(--or);margin:14px 0!important;user-select:all}
 .deux-tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.deux-tr>div{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:12px;background:#0006;border:1px solid #ffffff26;text-align:center}.deux-tr b{font-size:24px}.deux-tr p{margin:0;flex:1}
 </style>
@@ -972,7 +976,7 @@ const texteFamille=p=>p.m===undefined?"":` · famille : ${pc(PAR_BONUS[FAMILLES[
 
 const MOI=10;
 const lookNeutre=()=>({sexe:0,taille:2,carrure:1,peau:3,coiffe:0,cheveux:3,yeux:0,cyeux:0,sourcil:0,bouche:0,nez:0,barbe:0,tenue:0,bas:0,cbas:11,chaussure:0,gant:-1,chapeau:0,extra:0,dos:0});
-const neuf=()=>({gemmes:[0,0,0,0],camos:{},peau:{},perso:MOI,look:lookNeutre(),nom:"",inv:[],equip:{casque:null,torse:null,bras:null,jambes:null},niv:1,xp:0,argent:0,points:0,stats:Object.fromEntries(Object.keys(STATS).map(k=>[k,0])),armes:[0],arme:0,am:ARMES.map(()=>({deg:0,cad:0,rech:0,charg:0,crit:0})),nv:{},acc:{},sac:RESS.map(()=>0),grandSac:0,boss:false,chapitre:0,ici:0,invoc:{},allie:"",eclats:[0,0,0]});
+const neuf=()=>({tues:0,gemmes:[0,0,0,0],camos:{},peau:{},perso:MOI,look:lookNeutre(),nom:"",inv:[],equip:{casque:null,torse:null,bras:null,jambes:null},niv:1,xp:0,argent:0,points:0,stats:Object.fromEntries(Object.keys(STATS).map(k=>[k,0])),armes:[0],arme:0,am:ARMES.map(()=>({deg:0,cad:0,rech:0,charg:0,crit:0})),nv:{},acc:{},sac:RESS.map(()=>0),grandSac:0,boss:false,chapitre:0,ici:0,invoc:{},allie:"",eclats:[0,0,0]});
 let s=neuf();
 let derniereSauvegarde=null;
 function lirePartie(texte){
@@ -4121,7 +4125,7 @@ function gagnerXp(n){
 }
 function tuer(m){
   if(!monstres.includes(m))return;
-  chroniques.victoire(m);missionVictoire();
+  chroniques.victoire(m);missionVictoire();s.tues=(s.tues||0)+1;
   const n=m.boss?0:m.t.xp>=28?2:1;
   for(let i=0;i<n;i++)lacherButin(tirage(),m.x+hasard(-.6,.6),m.z+hasard(-.6,.6));
   const gain=Math.round((m.boss?m.t.xp*(1+s.ici*2):m.t.xp*(1+s.ici*1.2))*difficulte().xp);
@@ -5012,7 +5016,7 @@ function accueil(){
   const commence=s.niv>1||s.xp>0||s.argent>0||remplissage()>0;
   const xp=s.niv>=niveauMax()?100:s.xp/xpRequise()*100;
   ecranPrincipal(`<div class="logo"><h1><img src="${logoJeu}" alt="Hunter Evolution"></h1><div class="signature">Un jeu créé par <strong>MrArkani</strong></div><p>${zone().nom}</p></div>
-  <nav>${bouton("jouer",commence?"Continuer":"Jouer",false,"principal-btn")}${bouton("profil","Profil")}${bouton("collection","Invocations")}${bouton("zones","Carte du monde")}${bouton("soc:ouvrir",texteAmis())}<div class="liens">${s.nom&&!s.personnageValide&&baseNeutre()?bouton("cr:ouvrir:menu","Créer mon personnage"):""}${bouton("tr:menu","📱 Mon compte")}${boutonLangue()}${bouton("grimoire","Grimoire")}${bouton("code","Code cadeau")}${bouton("aide","Aide")}${bouton("reglages","Réglages")}</div></nav>
+  <nav>${bouton("jouer",commence?"Continuer":"Jouer",false,"principal-btn")}${bouton("profil","Profil")}${bouton("collection","Invocations")}${bouton("zones","Carte du monde")}${bouton("soc:ouvrir",texteAmis())}${bouton("cl:ouvrir","🏆 Classement")}<div class="liens">${s.nom&&!s.personnageValide&&baseNeutre()?bouton("cr:ouvrir:menu","Créer mon personnage"):""}${bouton("tr:menu","📱 Mon compte")}${boutonLangue()}${bouton("grimoire","Grimoire")}${bouton("code","Code cadeau")}${bouton("aide","Aide")}${bouton("reglages","Réglages")}</div></nav>
   <button type="button" class="rond-discord rond-twitch" data-a="twitch" aria-label="Chaîne Twitch de MrArkani" title="Twitch">${LOGO_TWITCH}</button>
   <button type="button" class="rond-discord" data-a="discord" aria-label="Discord de MrArkani" title="Discord">${LOGO_DISCORD}</button>
   <div class="difficulte" role="group" aria-label="Difficulté">${Object.entries(MODES).map(([k,m])=>`<button type="button" class="${difficulte()===m?"actif":""}" data-a="d:${k}" aria-pressed="${difficulte()===m}">${m.nom}</button>`).join("")}<small>${difficulte().detail}</small></div>
@@ -5155,6 +5159,7 @@ contenu.addEventListener("click",e=>{
   if(a==="ongletF"){ongletF=v;forge();return}
   if(a==="ot"){ongletT=v;boutiqueTroc();return}
   if(a==="tr"){transfert(v);return}
+  if(a==="cl"){if(v==="ouvrir")ecranClassement();else{fermerRelaisRang();if(auMenu)accueil();else fermer()}return}
   if(a==="oa"){boutiqueAtelier();return}
   if(a==="cw"){armeA=+v;camoA=-1;boutiqueAtelier();return}
   if(a==="cv"){camoA=+v;boutiqueAtelier();return}
@@ -6728,6 +6733,73 @@ async function outilsTransfert(code){
   const cle=await C.deriveKey({name:"PBKDF2",salt:octets("hunter-transfert"),iterations:250000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
   return{cle,sujet:RACINE+"transfert/"+[...h.subarray(0,16)].map(x=>x.toString(16).padStart(2,"0")).join("")};
 }
+/* ---------- Le classement et les 5 rangs ----------
+   Chaque chasseur dépose sur le relais du chat une fiche signée avec sa clé : personne ne peut écrire à la place d'un autre.
+   (Le niveau annoncé reste celui que dit son appareil : ce n'est pas une preuve contre la triche.) */
+const PALIERS=[{nom:"Bronze",ico:"🥉",niv:1,c:"#c98a52"},{nom:"Argent",ico:"🥈",niv:20,c:"#cfd8e4"},{nom:"Or",ico:"🥇",niv:40,c:"#ffd34d"},{nom:"Diamant",ico:"💎",niv:60,c:"#6fe0ff"},{nom:"Légende",ico:"👑",niv:85,c:"#ff6ad5"}];
+const palierDe=niv=>PALIERS.reduce((r,x)=>niv>=x.niv?x:r,PALIERS[0]);
+const SUJET_RANG=RACINE+"rang/",fichesRang=new Map();
+let ficheEnvoyee="",relaisRang=null;
+/* en mode test (tout débloqué), rien n'est envoyé au classement */
+async function maFiche(){
+  if(test||!s.nom||!window.crypto||!crypto.subtle)return null;
+  const id=await identite(),m=JSON.stringify({n:s.nom.slice(0,20),l:s.niv|0,t:s.tues|0,q:Date.now()});
+  const g=b64(await crypto.subtle.sign(H,id.sp,octets(m)));
+  return{code:id.code,texte:JSON.stringify({s:id.k.s,d:id.k.d,m,g}),etat:s.nom+"|"+s.niv+"|"+(s.tues|0)};
+}
+async function lireFiche(texte){
+  const f=JSON.parse(texte),C=crypto.subtle;
+  const cle=await C.importKey("raw",deb64(f.s),SIGN,false,["verify"]);
+  if(!await C.verify(H,cle,deb64(f.g),octets(f.m)))return null;
+  const d=JSON.parse(f.m),code=await codeDe(f.s,f.d),borne=(v,a,b)=>Math.max(a,Math.min(b,v|0));
+  return{code,n:String(d.n||"").slice(0,20),l:borne(d.l,1,100),t:borne(d.t,0,1e7),q:+d.q||0};
+}
+const envoyerFiche=(L,f)=>L.ws.send(paquet(0x31,[...chaine(SUJET_RANG+f.code),...octets(f.texte)]));
+/* de temps en temps, ma fiche est mise à jour si j'ai progressé */
+async function publierRang(){
+  if(relaisRang||document.hidden)return;
+  const f=await maFiche();if(!f||f.etat===ficheEnvoyee)return;
+  const r=relaisTransfert(SUJET_RANG+f.code,L=>{envoyerFiche(L,f);ficheEnvoyee=f.etat},()=>{});
+  setTimeout(()=>r.fermer(),8000);
+}
+setTimeout(()=>publierRang().catch(e=>console.warn("rang",e)),9000);
+setInterval(()=>publierRang().catch(e=>console.warn("rang",e)),90000);
+function fermerRelaisRang(){if(relaisRang){clearInterval(relaisRang.veille);relaisRang.fermer();relaisRang=null}}
+function dessinerClassement(mien){
+  const zone_=$("listeRang");if(!zone_)return;
+  const liste=[...fichesRang.values()].sort((a,b)=>b.l-a.l||b.t-a.t||a.q-b.q);
+  const ligne=(x,i)=>{const r=palierDe(x.l);return`<li class="${x.code===mien?"moi":""}" style="--c:${r.c}"><b>${i<3?["🥇","🥈","🥉"][i]:i+1}</b><span><strong>${propre(x.n||"?")}</strong>${SPECIAUX[x.code]?`<em>${"Fondateur"}</em>`:""}</span><small>${r.ico} ${r.nom}</small><small>${"Niveau "}${x.l}</small><small>${x.t} ${"chassés"}</small></li>`};
+  const place=liste.findIndex(x=>x.code===mien);
+  zone_.innerHTML=liste.length?`<ol class="rangs-liste">${liste.slice(0,50).map(ligne).join("")}${place>=50?ligne(liste[place],place):""}</ol>`:`<p class="aide">${"Recherche des chasseurs…"}</p>`;
+}
+async function ecranClassement(){
+  fermerRelaisRang();
+  const r=palierDe(s.niv),suivant=PALIERS[PALIERS.indexOf(r)+1];
+  ouvrir(`<header><h2>🏆 Classement</h2>${bouton("cl:fin","Fermer")}</header>
+    <div class="mon-rang" style="--c:${r.c}"><i>${r.ico}</i><div><strong>${"Rang "}${r.nom}</strong><small>${propre(s.nom||"Chasseur")} · ${"Niveau "}${s.niv}</small>
+      <small>${suivant?`${"Prochain rang : "}${suivant.nom} ${"au niveau "}${suivant.niv}`:"Tu es au plus haut rang."}</small></div></div>
+    <div class="les-rangs">${PALIERS.map(x=>`<span class="${x===r?"actif":""}" style="--c:${x.c}"><i>${x.ico}</i><b>${x.nom}</b><small>${"Niv. "}${x.niv}+</small></span>`).join("")}</div>
+    <p class="aide">${test?"Mode test : tu n'apparais pas au classement.":"Classé par niveau, puis par nombre de monstres chassés."}</p><div id="listeRang"></div>`);
+  contenu.className="classement";
+  if(!window.crypto||!crypto.subtle){$("listeRang").textContent="Le classement ne fonctionne pas sur cet appareil.";return}
+  const f=await maFiche(),mien=f?f.code:moi&&moi.code;
+  if(f)fichesRang.set(f.code,await lireFiche(f.texte));
+  if(!$("listeRang"))return;
+  fermerRelaisRang();
+  let prevu=0;
+  relaisRang=relaisTransfert(SUJET_RANG+"+",L=>{if(f){envoyerFiche(L,f);ficheEnvoyee=f.etat}},async texte=>{
+    if(!texte||texte.length>2000||fichesRang.size>2000)return;
+    try{const x=await lireFiche(texte);if(!x)return;const a=fichesRang.get(x.code);if(!a||x.q>=a.q)fichesRang.set(x.code,x);
+      if(!prevu)prevu=setTimeout(()=>{prevu=0;dessinerClassement(mien)},200)}catch(_){}
+  });
+  const debut=Date.now();
+  relaisRang.veille=setInterval(()=>{
+    if(!$("listeRang")||panneau.hidden){fermerRelaisRang();return}
+    if(Date.now()-debut>12000&&!relaisRang.pret())$("listeRang").textContent="Pas de connexion au relais. Vérifie internet.";
+  },1000);
+  dessinerClassement(mien);
+}
+
 const presser=async(donnees,sens)=>new Uint8Array(await new Response(new Blob([donnees]).stream().pipeThrough(sens)).arrayBuffer());
 async function emballerCompte(cle){
   sauver();sauverReglages();

@@ -1886,7 +1886,17 @@
 "Ailes": "Alas",
 "Carquois": "Carcaj",
 "Épée": "Espada",
-"Détails": "Detalles"
+"Détails": "Detalles",
+"🏆 Classement": "🏆 Clasificación",
+"chassés": "cazados",
+"Recherche des chasseurs…": "Buscando cazadores…",
+"Rang ": "Rango ",
+"Prochain rang : ": "Siguiente rango: ",
+"au niveau ": "en el nivel ",
+"Tu es au plus haut rang.": "Estás en el rango más alto.",
+"Mode test : tu n'apparais pas au classement.": "Modo de prueba: no apareces.",
+"Classé par niveau, puis par nombre de monstres chassés.": "Ordenado por nivel y luego por monstruos cazados.",
+"Le classement ne fonctionne pas sur cet appareil.": "La clasificación no funciona en este dispositivo."
 },
 "mots": [
 [
