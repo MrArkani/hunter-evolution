@@ -1,10 +1,9 @@
 {
-  "version": 104,
-  "taille": 22025767,
-  "sha256": "7ea8a1a4aafb35572e1ea8163e0a9ed6dc13e5ab1aa80c50782a46da7a01e955",
+  "version": 105,
+  "taille": 22026341,
+  "sha256": "797b787b6bf4f8a68e8923da693c0918e543257e37f7b5f815e3819feb9e2a2f",
   "nouveautes": [
-    "Les habitants te répondent à voix haute, dans les 3 langues",
-    "Nouveaux sujets de discussion et filtre de sécurité"
+    "Le loup derrière toutes les fenêtres du menu (classement, mon compte, profil, réglages)"
   ],
   "lanceur": {
     "taille": 639455,

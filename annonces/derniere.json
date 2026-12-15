@@ -1,11 +1,10 @@
 {
-  "version": 104,
-  "titre": "💬 Les habitants du village te répondent ! · Villagers now talk back! · ¡Los aldeanos te responden!",
+  "version": 105,
+  "titre": "🐺 Le loup veille sur tout le menu ! · The wolf watches over the whole menu! · ¡El lobo vigila todo el menú!",
   "texte": [
-    "🇫🇷 **Parle à Gaspard, Brunhild, Mireille, Marcel, Zélie et Ysolde** : ils te répondent à voix haute, sur la musique, les animaux, la météo, leur passé… ou le jeu. Les sujets interdits sont filtrés. Ysolde et Zélie répondent enfin !",
-    "🇬🇧 **Talk to Gaspard, Brunhild, Mireille, Marcel, Zélie and Ysolde**: they answer out loud about music, animals, the weather, their past… or the game. Forbidden topics are filtered. Ysolde and Zélie finally answer back!",
-    "🇪🇸 **Habla con Gaspard, Brunhild, Mireille, Marcel, Zélie e Ysolde**: te responden en voz alta sobre música, animales, el tiempo, su pasado… o el juego. Los temas prohibidos están filtrados. ¡Ysolde y Zélie por fin responden!",
-    "➡️ Appuie sur **T** près d'un habitant (sur téléphone : **Parler**) · Press **T** next to a villager (on phone: **Talk**) · Pulsa **T** junto a un aldeano (en móvil: **Hablar**)"
+    "🇫🇷 **Classement, Mon compte, Profil, Réglages…** : toutes les fenêtres du menu laissent maintenant voir le loup, sur PC comme sur téléphone.",
+    "🇬🇧 **Ranking, My account, Profile, Settings…**: every menu window now lets you see the wolf, on PC and on phone.",
+    "🇪🇸 **Clasificación, Mi cuenta, Perfil, Ajustes…**: todas las ventanas del menú dejan ver ahora al lobo, en PC y en móvil."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",
