@@ -1,10 +1,10 @@
 {
-  "version": 99,
-  "taille": 21928033,
-  "sha256": "98015029b4424100dcc9e1a8325a760369a3041ce0ff9d1796620566e5493056",
+  "version": 100,
+  "taille": 21951833,
+  "sha256": "d23d2260a7f43a4ba6607192b21cdeb5d38e5da34a4e548e128920a6a5926dca",
   "nouveautes": [
-    "Classement des chasseurs : bouton « Classement » au menu",
-    "5 rangs : Bronze, Argent, Or, Diamant, Légende"
+    "Menu principal : tous les boutons tiennent à l'écran sur téléphone",
+    "Anglais et espagnol : les phrases restées en français sont traduites"
   ],
   "lanceur": {
     "taille": 639455,

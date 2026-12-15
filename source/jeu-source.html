@@ -403,9 +403,11 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
   .tel .articles{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}.tel .article img{width:80%}.tel #contenu.dialogue{gap:5px}.tel .bulle{font-size:13px;padding:6px 10px}.tel .puces button{padding:5px 9px;font-size:12px}
   .tel #contenu.discord h2{margin:0}.tel .invitation svg{width:150px}
 }
-.accueil nav .liens{display:flex;gap:16px;margin-top:12px;border-top:1px solid #ffffff22;padding-top:6px}
+.accueil nav .liens{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:12px;border-top:1px solid #ffffff22;padding-top:6px}
 .accueil nav .liens button,.tel .accueil nav .liens button{width:auto;font-size:19px;color:#93a1b2;padding:4px 0 2px}
 .accueil nav .liens button:hover:not(:disabled),.accueil nav .liens button:focus-visible{color:#fff;padding-left:0;background:none;box-shadow:none}
+.tel .accueil nav .liens{width:260px;gap:0 14px;margin-top:6px}
+.tel .accueil nav .liens button{font-size:16px}
 #contenu.accueil>.rond-discord{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));width:54px;height:54px;margin:0;padding:12px;border:0;border-radius:50%;background:#5865f2;color:#fff;box-shadow:0 4px 14px #0008;display:grid;place-items:center;z-index:2}
 .rond-discord svg{width:100%;height:100%}#contenu.accueil>.rond-discord:hover{filter:brightness(1.15)}
 .tel #contenu.accueil>.rond-discord{width:46px;height:46px;padding:10px}
