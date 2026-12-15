@@ -1,9 +1,9 @@
 {
-  "version": 121,
-  "taille": 22096795,
-  "sha256": "3c7acdeab1c1e80e29a18fb48c0c0113fe3801efe6709e30c2e877212fd838f9",
+  "version": 122,
+  "taille": 22097453,
+  "sha256": "ca18c56ab1a6123181419cec04b35ccf202964be7cecdff0d48d167d5c741a95",
   "nouveautes": [
-    "Vol plus fluide : plus de cercle d'herbe, moins de saccades"
+    "Vol plus fluide : chargement du terrain étalé"
   ],
   "lanceur": {
     "taille": 639455,
