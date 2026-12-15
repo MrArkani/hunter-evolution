@@ -1,0 +1,33 @@
+{
+  "codes": {
+    "2059457f6f18ccbb587d72df270a76b6b545a0c14511a768986ecf86080e8c6b": {
+      "argent": 500,
+      "points": 2
+    },
+    "13500a06b6c0bee6e41deaaf059915fdf472ae0feb8e7141eb8124419925ceae": {
+      "eclats": [
+        3,
+        0,
+        0
+      ]
+    },
+    "e652aeb37c0d9fe5ae1501a1e304fbc0e58b1ed27326e3007827a2937a7b23fc": {
+      "argent": 1500
+    },
+    "b3fca2394dc16d1b885e91c5f2ae4b5f53fff23309648e53898107b1ebf8e6f5": {
+      "armure": 2
+    },
+    "fb972a01d29d2ba757135c306b65df6e7c926e9f43f151ddfde81849798a8f1a": {
+      "points": 5,
+      "eclats": [
+        1,
+        1,
+        0
+      ]
+    },
+    "411a4b61e71e180b6a5c27a53bff7a3fc67c592ce93a4ba98d863cd6406f99c3": {
+      "armure": 3,
+      "argent": 2000
+    }
+  }
+}

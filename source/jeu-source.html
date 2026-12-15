@@ -28,7 +28,6 @@ button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
 #viseur{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border:2px solid #fff;border-radius:50%;pointer-events:none;opacity:.8}
 #viseur.cible{border-color:var(--vie)}
 #message{position:absolute;top:24%;left:16px;right:16px;text-align:center;font-size:20px;font-weight:700;text-shadow:0 2px 6px #000;pointer-events:none}
-#fondu{position:absolute;inset:0;background:#0a0604;opacity:0;pointer-events:none}
 #degats{position:absolute;inset:0;box-shadow:inset 0 0 90px var(--vie);opacity:0;pointer-events:none}
 /* partenaire : bandeau qui défile en haut du menu */
 #bandeauNox{display:none;position:absolute;left:0;top:0;width:100%;height:36px;z-index:6;overflow:hidden;padding:0;border:0;border-bottom:1px solid #1f6bff;border-radius:0;background:#000d;box-shadow:0 0 18px #1456ff66;color:#fff;cursor:pointer;text-align:left}
@@ -55,6 +54,9 @@ p{margin:0;color:var(--doux)}
 .onglets .actif{border-color:var(--or);color:var(--or)}
 .ligne{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--carte);border-radius:6px;padding:7px 10px;font-variant-numeric:tabular-nums}
 .ligne>span{min-width:0}.ligne>span+span,.ligne>button{flex:none}.ligne small{display:block;color:var(--doux)}
+#contenu.codes{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;max-width:420px;margin:auto}
+#champCode{box-sizing:border-box;width:100%;font:700 22px Inter,sans-serif;text-transform:uppercase;text-align:center;color:#fff;background:#172b28;border:2px solid var(--trait);border-radius:8px;padding:10px}
+#retourCode{min-height:1.4em;color:var(--or);margin:0}
 #champNom{font:600 24px Inter,sans-serif;padding:12px 14px;border-radius:8px;border:2px solid var(--or);background:var(--carte);color:var(--texte);text-align:center}
 .mannequin{display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-template-areas:"casque casque" "torse bras" "jambes jambes"}
 .piece{background:var(--carte);border:2px solid var(--trait);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center}
@@ -445,7 +447,6 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 <div id="jeu">
 <div id="scene"></div>
 <div id="degats"></div>
-<div id="fondu" aria-hidden="true"></div>
 <div id="voileMal" aria-hidden="true"></div><div id="alerte" role="status"></div><div id="maux"></div>
 <div id="lunette"></div><div id="viseur"></div>
 <div id="etatJ" class="boite">
@@ -3495,7 +3496,7 @@ function accueil(){
   const commence=s.niv>1||s.xp>0||s.argent>0||remplissage()>0;
   const xp=s.niv>=niveauMax()?100:s.xp/xpRequise()*100;
   ecranPrincipal(`<div class="logo"><h1><img src="${logoJeu}" alt="Hunter Evolution"></h1><div class="signature">Un jeu créé par <strong>MrArkani</strong></div><p>${zone().nom}</p></div>
-  <nav>${bouton("jouer",commence?"Continuer":"Jouer",false,"principal-btn")}${bouton("profil","Profil")}${bouton("collection","Invocations")}${bouton("zones","Carte du monde")}${bouton("soc:ouvrir",texteAmis())}<div class="liens">${boutonLangue()}${bouton("grimoire","Grimoire")}${bouton("aide","Aide")}${bouton("reglages","Réglages")}</div></nav>
+  <nav>${bouton("jouer",commence?"Continuer":"Jouer",false,"principal-btn")}${bouton("profil","Profil")}${bouton("collection","Invocations")}${bouton("zones","Carte du monde")}${bouton("soc:ouvrir",texteAmis())}<div class="liens">${boutonLangue()}${bouton("grimoire","Grimoire")}${bouton("code","Code cadeau")}${bouton("aide","Aide")}${bouton("reglages","Réglages")}</div></nav>
   <button type="button" class="rond-discord rond-twitch" data-a="twitch" aria-label="Chaîne Twitch de MrArkani" title="Twitch">${LOGO_TWITCH}</button>
   <button type="button" class="rond-discord" data-a="discord" aria-label="Discord de MrArkani" title="Discord">${LOGO_DISCORD}</button>
   <div class="difficulte" role="group" aria-label="Difficulté">${Object.entries(MODES).map(([k,m])=>`<button type="button" class="${difficulte()===m?"actif":""}" data-a="d:${k}" aria-pressed="${difficulte()===m}">${m.nom}</button>`).join("")}<small>${difficulte().detail}</small></div>
@@ -3519,10 +3520,63 @@ function aide(){
   <nav>${bouton("principal","Retour",false,"principal-btn")}${bouton("intro","Revoir l'intro")}${s.arrive?bouton("arrivee","Revoir l'arrivée"):""}</nav>`);
 }
 function pause(){
-  ouvrir(`<h2>Pause</h2>${bouton("fermer","Reprendre",false,"go")}${bouton("profil","Profil et inventaire")}${bouton("journal:pause","Journal de chasse")}${bouton("carte","Carte")}${bouton("collection","Invocations")}${bouton("grimoire","Grimoire")}${bouton("soc:ouvrir",texteAmis())}${bouton("reglages","Réglages")}${bouton("principal","Menu principal")}`);
+  ouvrir(`<h2>Pause</h2>${bouton("fermer","Reprendre",false,"go")}${bouton("profil","Profil et inventaire")}${bouton("journal:pause","Journal de chasse")}${bouton("carte","Carte")}${bouton("collection","Invocations")}${bouton("grimoire","Grimoire")}${bouton("soc:ouvrir",texteAmis())}${bouton("code","Code cadeau")}${bouton("reglages","Réglages")}${bouton("principal","Menu principal")}`);
   contenu.className="pause";
 }
 let confirmeEffacer=false;
+/* ---------- Codes cadeaux ----------
+   codes.json, sur GitHub, liste les codes par leur empreinte (personne ne peut les lire dans le dépôt).
+   Chaque joueur ne peut utiliser un code qu'une fois. Pour en créer : python3 source/code.py */
+const CODES_URL="https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/codes.json";
+let codeEnCours=false;
+function ecranCode(){
+  ouvrir(`<h2>Code cadeau</h2><p>Tape ton code pour recevoir ton cadeau.</p>
+    <input id="champCode" type="text" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ton code" aria-label="Ton code">
+    ${bouton("code:valider","Valider",false,"go")}<p id="retourCode" role="status"></p>${bouton("codeRetour","Retour")}`);
+  contenu.className="codes";$("champCode").focus();
+}
+const retourCode=t=>{const r=$("retourCode");if(r)r.textContent=t};
+async function utiliserCode(saisie){
+  const c=cleNette(saisie);
+  if(!c||codeEnCours)return;
+  if(test){retourCode("Les codes ne marchent pas en mode test.");return}
+  codeEnCours=true;retourCode("Vérification…");
+  try{
+    const[octetsH,liste]=await Promise.all([crypto.subtle.digest("SHA-256",octets("hunter-code|"+c)),lireJSON(CODES_URL)]);
+    const e=[...new Uint8Array(octetsH)].map(x=>x.toString(16).padStart(2,"0")).join("");
+    if(!liste){retourCode("Impossible de vérifier le code. Vérifie ta connexion internet.");return}
+    const g=liste.codes&&liste.codes[e];
+    if(!g){retourCode("Ce code n'existe pas.");return}
+    if(g.fin&&Date.now()>Date.parse(g.fin+"T23:59:59")){retourCode("Ce code n'est plus valable.");return}
+    if((s.codes||[]).includes(e)){retourCode("Tu as déjà utilisé ce code.");return}
+    const recu=donnerCadeau(g);
+    s.codes=[...(s.codes||[]),e];sauver();son("niveau",.35,{echo:.5,varie:0});
+    if($("champCode"))$("champCode").value="";
+    retourCode("Cadeau reçu : "+recu.join(", ")+" !");
+  }catch(x){console.warn(x);retourCode("Impossible de vérifier le code. Vérifie ta connexion internet.")}
+  finally{codeEnCours=false}
+}
+function donnerCadeau(g){
+  const recu=[],entier=n=>Math.max(0,Math.min(1e6,n|0));
+  if(entier(g.argent)){s.argent+=entier(g.argent);recu.push(argent(entier(g.argent)))}
+  if(entier(g.points)){s.points+=entier(g.points);recu.push(entier(g.points)+" points de compétence")}
+  (g.eclats||[]).slice(0,3).forEach((n,i)=>{if(entier(n)){s.eclats[i]+=entier(n);recu.push(entier(n)+" × Éclat "+RANGS[i].nom)}});
+  if(Number.isInteger(g.armure)&&RARETES[g.armure]){
+    const possibles=FAMILLES.map((F,m)=>m).filter(m=>FAMILLES[m].r===g.armure),m=possibles[Math.random()*possibles.length|0];
+    for(const k in PIECES){
+      const p={k,r:g.armure,u:0,m};
+      if(!s.equip[k])s.equip[k]=p;
+      else{s.inv.push(p);if(s.inv.length>SAC_ARMURES){const i=s.inv.reduce((n,q,i)=>q.r<s.inv[n].r?i:n,0),v=s.inv.splice(i,1)[0];s.argent+=prixRevente(v)}}
+    }
+    recu.push("armure complète "+FAMILLES[m].nom);
+  }
+  J.vie=Math.min(J.vie,vieMax());return recu;
+}
+async function lireJSON(url){
+  const c=new AbortController(),m=setTimeout(()=>c.abort(),8000);
+  try{const r=await fetch(url+"?t="+Date.now(),{cache:"no-store",signal:c.signal});return r.ok?await r.json():null}
+  catch(e){return null}finally{clearTimeout(m)}
+}
 /* sans clavier, le mode test (F8 sur PC) s'ouvre en touchant cinq fois de suite « Un jeu créé par MrArkani » */
 let secrets=[];
 contenu.addEventListener("click",e=>{
@@ -3578,6 +3632,8 @@ contenu.addEventListener("click",e=>{
   else if(a==="retour"){quitterReglages();return}
   else if(a==="principal"){attente=null;accueil();return}
   else if(a==="aide"){aide();return}
+  else if(a==="code"){if(v==="valider")utiliserCode($("champCode").value);else ecranCode();return}
+  else if(a==="codeRetour"){if(auMenu)accueil();else pause();return}
   else if(a==="zones"){decors();return}
   else if(a==="z"){
     if(+v>s.chapitre||+v>=limite)return;
@@ -3639,6 +3695,7 @@ addEventListener("keydown",e=>{
   if(e.target&&e.target.id==="champSoc"){if(e.key==="Enter"){e.preventDefault();if(!e.repeat)envoiSaisie()}else if(e.key==="Escape"){e.preventDefault();fermerAmis()}return}
   if(enPause&&contenu.classList.contains("amis")){if(e.code==="Escape"){e.preventDefault();fermerAmis()}return}
   if(e.code==="Enter"&&!enPause){e.preventDefault();if(!e.repeat)ouvrirAmis();return}
+  if(e.target&&e.target.id==="champCode"){if(e.key==="Enter"){e.preventDefault();if(!e.repeat)utiliserCode(e.target.value)}else if(e.key==="Escape"){e.preventDefault();if(auMenu)accueil();else pause()}return}
   if(e.target&&e.target.id==="champDial"){if(e.key==="Enter"){e.preventDefault();if(!e.repeat)dire_(e.target.value)}else if(e.key==="Escape"){e.preventDefault();fermer()}return}
   if(enPause&&["dialogue","armurerie","forge","discord","rencontre"].includes(contenu.className)){if(e.code==="Escape"){e.preventDefault();if(presentation)suitePresentation(true);else if(auMenu)accueil();else fermer()}return}
   if(e.code==="KeyT"&&!enPause&&!auMenu&&!e.repeat&&!Object.values(R.touches).some(t=>t[0]==="KeyT")&&voisin()){e.preventDefault();parler(voisin());return}
@@ -5288,7 +5345,8 @@ function fabriquerSalle(id){
   /* la salle : sol, plafond, quatre murs (celui de l'entrée est percé d'une porte) */
   bloc(sol,W*2+.4,.2,L+.4,0,-.1,ZM);bloc(boisS,W*2+.4,.2,L+.4,0,H+.1,ZM);
   bloc(mur(5,2),W*2+.4,H,.2,0,H/2,Z0-.1);for(const s of[-1,1])bloc(mur(5,2),.2,H,L+.4,s*(W+.1),H/2,ZM);
-  for(const s of[-1,1])bloc(mur(2.2,2),W-.9,H,.2,s*(W+.9)/2,H/2,Z1+.1);{const m=mur(.62,.88);m.map.offset.set(.15,.12);bloc(m,1.8,H-2.9,.2,0,(H+2.9)/2,Z1+.1)}
+  const devant=new THREE.Group();sc.add(devant);
+  for(const s of[-1,1])devant.add(bloc(mur(2.2,2),W-.9,H,.2,s*(W+.9)/2,H/2,Z1+.1));{const m=mur(.62,.88);m.map.offset.set(.15,.12);devant.add(bloc(m,1.8,H-2.9,.2,0,(H+2.9)/2,Z1+.1))}
   /* poutres et piliers */
   for(let z=Z0+1.6;z<Z1;z+=2.6)boite(decor,bois,W*2,.3,.34,0,H-.16,z);boite(decor,bois,.34,.3,L,0,H-.4,ZM);
   for(const s of[-1,1])for(const z of[Z0+.18,-2.4,2,Z1-.18]){boite(decor,bois,.34,H,.34,s*(W-.17),H/2,z);boite(decor,bois,.14,1,.14,s*(W-.62),H-.55,z,s*.75)}
@@ -5297,7 +5355,7 @@ function fabriquerSalle(id){
   /* la porte par laquelle on entre : arc, vantail qui pivote, et le jour derrière */
   for(const s of[-1,1])boite(decor,pierre,.28,3,.3,s*1.02,1.5,Z1-.02);boite(decor,pierre,2.34,.32,.32,0,3.06,Z1-.02);M(decor,gBoite,F.or,0,3.07,Z1-.2,Math.PI/4,.2,.2,.08);
   const jour=new THREE.Mesh(new THREE.PlaneGeometry(1.8,2.9),new THREE.MeshBasicMaterial({toneMapped:false,side:THREE.DoubleSide,map:texture(128,(g,t)=>{const d=g.createLinearGradient(0,0,0,t);d.addColorStop(0,"#8cc4ff");d.addColorStop(.55,"#eef8ff");d.addColorStop(.6,"#c8a870");d.addColorStop(1,"#8a7048");g.fillStyle=d;g.fillRect(0,0,t,t)})}));
-  jour.position.set(0,1.45,Z1+.16);sc.add(jour);
+  jour.position.set(0,1.45,Z1+.16);sc.add(jour);const ciel_=jour.material;
   const porte=new THREE.Group();porte.position.set(-.88,0,Z1-.04);sc.add(porte);
   {const v=new THREE.Group();M(v,gBoite,bois,.88,1.44,0,0,1.74,2.86,.1);for(let i=1;i<6;i++)boite(v,boisS,.03,2.84,.12,i*.29,1.44,0);
    for(const y of[.45,1.45,2.45])boite(v,F.fer,1.74,.13,.14,.88,y,0);for(const c of[-1,1]){M(v,new THREE.TorusGeometry(.11,.022,8,20),F.or,1.45,1.3,c*.11);boule(v,F.or,.05,1.45,1.41,c*.09)}souder(v,porte)}
@@ -5322,7 +5380,7 @@ function fabriquerSalle(id){
   }
   const torche=(x,y,z,ry)=>{const g=groupe(decor,x,y,z,ry);boite(g,F.fer,.12,.3,.06,0,0,0);cyl(g,F.manche,.035,.4,0,.12,.14).rotation.x=.5;cyl(g,F.fer,.07,.1,0,.32,.25);
     flamme(x+Math.sin(ry)*.25,y+.42,z+Math.cos(ry)*.25,.34,.26)};
-  for(const s of[-1,1]){torche(s*2.1,2.3,Z1-.04,Math.PI);torche(s*(W-.04),2.4,-.2,-s*Math.PI/2)}
+  for(const s of[-1,1]){torche(s*2.1,2.3,Z1-.04,Math.PI);torche(s*(W-.04),2.4,feu?-4.6:-.2,-s*Math.PI/2)}
   const rote=Math.PI/2;
   if(feu){
     /* la grande fournaise et sa hotte */
@@ -5342,17 +5400,17 @@ function fabriquerSalle(id){
     boite(decor,bois,3.8,.14,.12,4.6,3.35,Z0+.08);boite(decor,bois,3.8,.14,.12,4.6,2.3,Z0+.08);
     for(let i=0;i<7;i++)F.epee(decor,3+i*.54,2.78,Z0+.2,0,0,i===3?1.35:1.1,[0xff4a30,0x40c8ff,0x8dff3a,0xffd040][i%4]);
     F.ecu(decor,3.5,4.25,Z0+.14,0,.8,blason("#24406a","#f0d890","croix"));F.ecu(decor,5.7,4.25,Z0+.14,0,.8,blason("#2a5a34","#f0d890","chevron"));fenetre(4.6,1.2,Z0+.02,0);
-    /* mur de gauche : haches et marteaux, boucliers en hauteur */
-    boite(decor,bois,.1,.16,4.6,-W+.07,2.75,-1.6);
-    for(let i=0;i<6;i++){const z=-3.6+i*.82;(i%3===1?F.marteau:F.hache)(decor,-W+.2,2.25,z,rote,0,1.1)}
-    for(let i=0;i<5;i++)rondache(decor,-W+.1,3.95,-3.8+i*1.55,rote,.45,blason(["#8a2a20","#24406a","#2a5a34","#4a2a5a","#7a5a18"][i],"#f0d890",["loup","quart","croix","chevron","loup"][i]));
-    F.trophee(decor,-W+.14,2.6,3.7,rote,blason("#24406a","#f0d890","loup"),1.15,false);
+    /* les piliers sont à z=-2.4 et z=2 : chaque râtelier tient entre deux piliers */
+    boite(decor,bois,.1,.16,3.6,-W+.07,2.75,-.22);
+    for(let i=0;i<4;i++){const z=-1.62+i*.93;(i%3===1?F.marteau:F.hache)(decor,-W+.2,2.25,z,rote,0,1.05)}
+    [-4.1,-1.55,-.2,1.15].forEach((z,i)=>rondache(decor,-W+.1,3.95,z,rote,.45,blason(["#8a2a20","#24406a","#2a5a34","#4a2a5a"][i],"#f0d890",["loup","quart","croix","chevron"][i])));
+    F.trophee(decor,-W+.14,2.6,3.8,rote,blason("#24406a","#f0d890","loup"),1.15,false);
     /* mur de droite : les armes de la boutique et les lances */
-    boite(decor,bois,.08,2.4,3.4,W-.06,2.3,-2.2);for(const y of[1.2,3.4])boite(decor,F.or,.12,.07,3.5,W-.08,y,-2.2);
-    for(let i=0;i<5;i++){const a=fabriquerArme(i).g;a.position.set(W-.24,[2.95,2.95,2.2,1.55,1.55][i],[-3,-1.4,-2.2,-3,-1.3][i]);a.rotation.y=Math.PI;a.scale.setScalar(1.15);decor.add(a)}
-    boite(decor,bois,.5,.14,2.2,W-.45,.9,1.6);boite(decor,bois,.5,.14,2.2,W-.45,.15,1.6);
-    for(let i=0;i<7;i++)F.lance(decor,W-.45,1.45,.68+i*.31,0,0,1.05);
-    F.trophee(decor,W-.14,3.9,1.6,-rote,blason("#8a2a20","#f0d890","croix"),1.05);
+    boite(decor,bois,.08,2.4,3.6,W-.06,2.3,-.2);for(const y of[1.2,3.4])boite(decor,F.or,.12,.07,3.7,W-.08,y,-.2);
+    for(let i=0;i<5;i++){const a=fabriquerArme(i).g;a.position.set(W-.24,[2.95,2.95,2.25,1.55,1.55][i],[-1.05,.75,-.15,-1.05,.75][i]);a.rotation.y=Math.PI;a.scale.setScalar(1.1);decor.add(a)}
+    boite(decor,bois,.5,.14,2.2,W-.45,.9,3.55);boite(decor,bois,.5,.14,2.2,W-.45,.15,3.55);
+    for(let i=0;i<7;i++)F.lance(decor,W-.45,1.45,2.62+i*.31,0,0,1.05);
+    F.trophee(decor,W-.14,3.95,3.55,-rote,blason("#8a2a20","#f0d890","croix"),1);
     for(const s of[-1,1])F.trophee(decor,s*3.9,2.9,Z1-.14,Math.PI,blason("#4a2a5a","#f0d890",s>0?"loup":"quart"),1.1,s>0);
     /* l'enclume, la lame chauffée au rouge et ses étincelles */
     const ex=-4.5,ez=.2,en=groupe(decor,ex,0,ez,.5);
@@ -5374,8 +5432,8 @@ function fabriquerSalle(id){
     F.trophee(decor,0,3.55,Z0+.14,0,blason("#24406a","#f0d890","loup"),1.35,false);
     for(const s of[-1,1])banniere(sc,s*1.85,3.3,Z0+.06,0,"#20345e",2.3);
     for(const s of[-1,1]){for(const y of[1.55,2.55,3.55]){boite(decor,bois,3.4,.09,.55,s*4.7,y,Z0+.3);boite(decor,F.or,3.4,.03,.57,s*4.7,y-.055,Z0+.3)}for(const e of[-1,1])boite(decor,bois,.1,2.6,.55,s*4.7+e*1.72,2.6,Z0+.3)}
-    for(const s of[-1,1]){fenetre(s*(W-.02),2.9,-3.6,-s*rote);fenetre(s*(W-.02),2.9,3.6,-s*rote);
-      F.trophee(decor,s*(W-.14),3.75,-1.35,-s*rote,blason("#8a2030","#f0d890",s>0?"croix":"chevron"),.95);F.trophee(decor,s*(W-.14),3.75,1.45,-s*rote,blason("#2a5a34","#f0d890","loup"),.95,false);
+    for(const s of[-1,1]){fenetre(s*(W-.02),2.9,-3.72,-s*rote);fenetre(s*(W-.02),2.9,3.72,-s*rote);
+      F.trophee(decor,s*(W-.14),3.75,-1.35,-s*rote,blason("#8a2030","#f0d890",s>0?"croix":"chevron"),.95);F.trophee(decor,s*(W-.14),3.75,.95,-s*rote,blason("#2a5a34","#f0d890","loup"),.95,false);
       F.trophee(decor,s*3.9,2.9,Z1-.14,Math.PI,blason("#24406a","#f0d890",s>0?"loup":"quart"),1.15,s<0);banniere(sc,s*5.7,3,Z1-.06,Math.PI,"#7a1c30",2.2)}
     /* le tapis rouge qui mène au comptoir */
     boite(decor,F.or,2.3,.02,7.7,0,.018,1.95);boite(decor,mat(0x8a1c28),2.05,.026,7.55,0,.02,1.95);for(let i=0;i<6;i++)M(decor,gBoite,F.or,0,.036,-1.1+i*1.25,0,.42,.008,.42).rotation.y=Math.PI/4;
@@ -5399,11 +5457,14 @@ function fabriquerSalle(id){
   const perso=feu?habitant("brunhild","repos",{d:"marteau"}):habitant("mireille","hanches");
   perso.position.set(0,.22,-3.35);perso.scale.setScalar(1.16);sc.add(perso);boite(decor2,boisS,2.2,.22,1.1,0,.11,-3.35);
   souder(decor2,sc);
+  /* tout ce qui dépasse du sol à hauteur de jambes arrête le joueur */
+  const obstacles=[],boiteDe=new THREE.Box3();
+  for(const o of decor.children){boiteDe.setFromObject(o);const{min:a,max:b}=boiteDe;if(b.y>.16&&a.y<1.5&&b.x-a.x<W*1.9)obstacles.push([a.x,b.x,a.z,b.z])}
   const etageres=new THREE.Group();sc.add(etageres);
-  const S={sc,cam:new THREE.PerspectiveCamera(62,1,.1,40),perso,anim,mannequins,etageres,porte,jour:0};salles[id]=S;return S;
+  const S={sc,cam:new THREE.PerspectiveCamera(62,1,.1,40),perso,anim,mannequins,etageres,porte,devant,jour:jour,ciel:ciel_,decor,obstacles,habille:0};salles[id]=S;return S;
 }
 function habillerMannequins(S){
-  if(S.jour===jourDe())return;S.jour=jourDe();
+  if(S.habille===jourDe())return;S.habille=jourDe();
   const liste=offres(),boutique=S.mannequins.length>1;
   S.etageres.clear();
   const range=new THREE.Group();
@@ -5454,7 +5515,7 @@ function facade(id){
   /* la grande porte : arc de pierre, lumière derrière, vantail ferré qui pivote */
   for(const s of[-1,1])boite(d,rocher,.3,2.9,.34,s*1.03,1.45,D+.08);boite(d,rocher,2.36,.3,.36,0,2.76,D+.08);
   boite(d,rocher,2.4,.14,.8,0,.07,D+.35);
-  const fond=new THREE.Mesh(new THREE.PlaneGeometry(1.76,2.6),seuil);fond.position.set(0,1.31,D+.055);g.add(fond);
+  const fond=new THREE.Mesh(new THREE.PlaneGeometry(1.76,2.6),seuil);fond.position.set(0,1.31,D+.055);g.add(fond);L.seuil=fond;
   const vantail=new THREE.Group();vantail.position.set(-.88,0,D+.13);g.add(vantail);L.vantail=vantail;
   {const v=new THREE.Group(),planches=feu?mat(0x7a4c2c,txBois):mat(0x2c4478,txBois);boite(v,planches,1.76,2.6,.09,.88,1.31,0);
    for(let i=1;i<6;i++)boite(v,boisS,.025,2.58,.11,i*.293,1.31,0);
@@ -5472,7 +5533,7 @@ function facade(id){
   /* les armes et les blasons de la façade */
   F.rondache(d,0,H+1.15,D+.1,0,.62,blason(teinte,"#f0d890","loup"));
   for(const s of[-1,1]){F.epee(d,s*.12,H+1.15,D+.04,0,s*.8,1.5);F.trophee(d,s*2.75,3.2,D+.14,0,blason(feu?"#24406a":"#8a2030","#f0d890",feu?(s>0?"croix":"chevron"):"loup"),.78,feu);}
-  for(const s of[-1,1])for(const z of[-1.5,1.2]){F.rondache(d,s*(W+.08),2.5,z,s*Math.PI/2,.5,blason(teinte,"#f0d890",z>0?"loup":"quart"))}
+  for(const s of[-1,1])for(const z of feu&&s<0?[-1.5]:[-1.5,1.2]){F.rondache(d,s*(W+.08),2.5,z,s*Math.PI/2,.5,blason(teinte,"#f0d890",z>0?"loup":"quart"))}
   const flamme=(x,y,z,t,h)=>{for(let i=0;i<3;i++){const s=halo(i%2?0xff8020:0xffd060,t,true);g.add(s);feuxVillage.push(T=>{const p=(T*1.7+i/3+x*.7)%1;s.position.set(x+Math.sin(T*9+i*2)*t*.08,y+p*h,z);s.scale.setScalar(t*(1-p*.75))})}};
   const torche=x=>{boite(d,F.fer,.12,.3,.06,x,2.05,D+.06);cyl(d,F.manche,.035,.4,x,2.17,D+.2).rotation.x=.5;cyl(d,F.fer,.07,.1,x,2.36,D+.31);flamme(x,2.46,D+.31,.36,.28)};
   const drapeau=(x,y,z,h)=>{const[X,Z]=monde(x,z);banniere(scene,X,y,Z,ry,teinte,h)};
@@ -5491,7 +5552,7 @@ function facade(id){
     for(let i=0;i<4;i++)F.epee(d,2.35+i*.42,.98,D+.86,0,Math.PI,1.05,[0xff4a30,0x40c8ff,0x8dff3a,0xffd040][i]);
     F.lance(d,4.2,1.2,D+.6,0,0,1);F.hache(d,1.85,.7,D+.85,0,-.15,1);
     F.tonneau(d,W+.6,1.9);F.tonneau(d,W+.65,.9,.8);F.caisse(d,W+.6,0,-.4,.85,.3);F.caisse(d,W+.6,.85,-.4,.55,.8);
-    for(const[x,z,r]of[[-2.9,D+1.15,.55],[-3.9,D+.7,.45],[3,D+.75,.9],[-W-.55,.6,.9],[W+.6,1.4,.8]]){const[X,Z]=monde(x,z);bloquer(X,Z,r)}
+    for(const[x,z,r]of[[-2.9,D+1.15,.55],[-3.9,D+.7,.45],[3,D+.75,.9],[-W-.55,.6,.9],[W+.6,1.4,.8],[W+.6,-.4,.62],[1.85,D+.85,.35],[4.2,D+.6,.3]]){const[X,Z]=monde(x,z);bloquer(X,Z,r)}
   }else{
     for(const s of[-1,1]){drapeau(s*1.68,2.3,D+.16,1.45);
       const x=s*3.8;boite(d,F.or,.05,.05,.4,x,2.9,D+.2);boite(d,lumiere,.24,.32,.24,x,2.68,D+.4);M(d,gCone,F.or,x,2.94,D+.4,0,.22,.2,.22);
@@ -5502,6 +5563,7 @@ function facade(id){
       pose("torse",liste[3+i].m,1.3,.74);pose("casque",liste[i].m,1.9,.54);pose("jambes",liste[9+i].m,.69,.6);pose("bras",liste[6+i].m,1.24,.68);
       const[X,Z]=monde(mx,mz);bloquer(X,Z,.55);
       /* buissons taillés aux coins */
+      {const[a,b]=monde(s*4.3,D+.45);bloquer(a,b,.45)}
       cyl(d,mat(0xa8543c),.3,.5,s*4.3,.25,D+.45);boule(d,mat(0x2f7a3a),.42,s*4.3,.82,D+.45);boule(d,mat(0x3f8f48),.3,s*4.3,1.32,D+.45);
     }
     /* la cheminée */
@@ -5510,6 +5572,7 @@ function facade(id){
   souder(d,scene,true);
   /* on ne traverse pas les murs */
   for(const x of[-2.9,-.97,.97,2.9])for(const z of[-D+1.15,0,D-1.15]){const[X,Z]=monde(x,z);bloquer(X,Z,1.3)}
+  for(const x of[-3.65,3.65])for(const z of[-D+.45,D-.45]){const[X,Z]=monde(x,z);bloquer(X,Z,.6)}
 }
 for(const id in LIEUX)facade(id);
 const lieuProche=()=>{for(const id in LIEUX){const P=LIEUX[id].porte;if(Math.hypot(J.x-P.x,J.z-P.z)<2.8)return id}return null};
@@ -5524,55 +5587,76 @@ function sortir(){
   const L=LIEUX[dedans];salles[dedans].porte.rotation.y=0;dedans=null;$("jeu").classList.remove("dedans");
   J.x=dehorsAvant.x;J.z=dehorsAvant.z;J.yaw=L.ry;J.pitch=-.05;J.y=sol(J.x,J.z);boutonsLieu();
 }
-/* ---------- Le passage de la porte : elle s'ouvre, on avance, fondu, on est de l'autre côté ---------- */
+/* ---------- Le passage de la porte : elle s'ouvre, on voit de l'autre côté, on entre en marchant ---------- */
 const porteDouce=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)},porteMel=(a,b,k)=>a+(b-a)*k;
 const porteCap=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
+/* le même point vu depuis la maison (x vers sa droite, z devant sa porte) et depuis le village */
+const chezSoi=(L,x,z)=>{const c=Math.cos(L.ry),s=Math.sin(L.ry),dx=x-L.x,dz=z-L.z;return{x:c*dx-s*dz,z:s*dx+c*dz}};
+const auVillage=(L,x,z)=>{const c=Math.cos(L.ry),s=Math.sin(L.ry);return{x:L.x+c*x+s*z,z:L.z-s*x+c*z}};
+/* l'encadrement de la porte montre pour de vrai l'autre côté : on le dessine à part, puis on le colle dans l'ouverture */
+let portail=null;
+function preparerPortail(){
+  const t=rendu.getDrawingBufferSize(new THREE.Vector2());
+  if(!portail){
+    const cible=new THREE.WebGLRenderTarget(t.x,t.y);cible.texture.encoding=THREE.sRGBEncoding;
+    portail={cible,mat:new THREE.ShaderMaterial({uniforms:{carte:{value:cible.texture},taille:{value:new THREE.Vector2()}},side:THREE.DoubleSide,
+      vertexShader:"void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+      fragmentShader:"uniform sampler2D carte;uniform vec2 taille;void main(){gl_FragColor=texture2D(carte,gl_FragCoord.xy/taille);}"})};
+  }
+  portail.cible.setSize(t.x,t.y);portail.mat.uniforms.taille.value.copy(t);
+}
+const salleDe=id=>{const S=salles[id]||fabriquerSalle(id);habillerMannequins(S);return S};
 function franchirEntree(id){
   if(dedans||passage)return;
-  lacher();passage={entree:true,id,t:0,x:J.x,z:J.z,yaw:J.yaw,pitch:J.pitch,passe:false,grince:false};boutonsLieu();
+  lacher();preparerPortail();salleDe(id);const l=chezSoi(LIEUX[id],J.x,J.z);J.amp=0;
+  passage={entree:true,id,t:0,x:l.x,z:l.z,yaw:J.yaw-LIEUX[id].ry,pitch:J.pitch,grince:false};boutonsLieu();
 }
 function franchirSortie(){
   if(!dedans||passage)return;
-  lacher();passage={entree:false,id:dedans,t:0,x:pieds.x,z:pieds.z,yaw:J.yaw,pitch:J.pitch,passe:false,grince:false};boutonsLieu();
+  lacher();preparerPortail();J.amp=0;
+  passage={entree:false,id:dedans,t:0,x:pieds.x,z:pieds.z,yaw:J.yaw,pitch:J.pitch,grince:false};boutonsLieu();
+}
+function remettrePortes(id){
+  const L=LIEUX[id],S=salles[id];
+  L.vantail.rotation.y=0;L.vantail.visible=true;L.seuil.material=seuil;
+  S.porte.rotation.y=0;S.porte.visible=true;S.devant.visible=true;S.jour.visible=true;S.jour.material=S.ciel;
 }
 function annulerPassage(){
   if(!passage)return;
-  LIEUX[passage.id].vantail.rotation.y=0;passage=null;$("fondu").style.opacity=0;lieuAffiche=null;
+  remettrePortes(passage.id);passage=null;lieuAffiche=null;
 }
+/* la porte s'ouvre et on entre en marchant : on est déjà chez soi avant d'avoir franchi le seuil */
 function majPassage(dt){
-  const P=passage,L=LIEUX[P.id],sx=Math.sin(L.ry),cz=Math.cos(L.ry),face=d=>({x:L.x+sx*(L.p/2+d),z:L.z+cz*(L.p/2+d)});
-  P.t+=dt;const t=P.t;let noir=0;
+  const P=passage,L=LIEUX[P.id],S=salles[P.id],plan=L.p/2+.055,fond=SALLE.avant;
+  P.t+=dt;const t=P.t,k=porteDouce(t/.5),ouvre=porteDouce((t-.4)/.75),m=porteDouce((t-1.05)/1.35),fini=t>=2.45;
+  if(P.t>.4&&!P.grince){P.grince=true;son("porte",.6)}
   if(P.entree){
-    if(!P.passe){
-      /* dehors : on se place devant la porte, elle s'ouvre, on avance */
-      const a=face(3.2),b=face(.4),k=porteDouce(t/.45),m=porteDouce((t-.85)/.75);
-      J.x=porteMel(porteMel(P.x,a.x,k),b.x,m);J.z=porteMel(porteMel(P.z,a.z,k),b.z,m);J.yaw=porteCap(P.yaw,L.ry+Math.PI,k);J.pitch=porteMel(P.pitch,-.14,k);J.y=sol(J.x,J.z);J.marche+=m>0&&m<1?dt*9:0;
-      L.vantail.rotation.y=-1.95*porteDouce((t-.4)/.65);
-      if(t>.4&&!P.grince){P.grince=true;son("porte",.6)}
-      noir=porteDouce((t-1.25)/.35);
-      if(t>=1.62){P.passe=true;P.t=0;L.vantail.rotation.y=0;noir=1;const x=P.x,z=P.z;J.x=x;J.z=z;entrer(P.id)}
+    /* z compté depuis la maison : devant la porte, puis de plus en plus à l'intérieur */
+    const x=porteMel(porteMel(P.x,0,k),0,m),z=porteMel(porteMel(P.z,plan+2.4,k),plan-1.9,m),cap=porteCap(P.yaw,Math.PI,k),pitch=porteMel(porteMel(P.pitch,-.08,k),-.04,m),dans=fond+z-plan;
+    S.porte.visible=false;S.jour.visible=false;S.devant.visible=dans<fond-.4;
+    if(!dedans&&z>plan+.45){
+      const v=auVillage(L,x,z);J.x=v.x;J.z=v.z;J.y=sol(v.x,v.z);J.yaw=L.ry+cap;J.pitch=pitch;J.marche+=m>0?dt*9:0;
+      L.vantail.rotation.y=-1.95*ouvre;
+      rendu.setRenderTarget(portail.cible);dessinerSalle(S,x,dans,cap,pitch);rendu.setRenderTarget(null);
+      L.seuil.material=portail.mat;dessiner(0);L.seuil.material=seuil;
     }else{
-      pieds={x:0,z:porteMel(5.2,3.9,porteDouce(t/.6))};J.yaw=Math.PI;J.pitch=-.04;noir=1-porteDouce(t/.4);
-      if(t>=.6)passage=null;
+      if(!dedans){const v=auVillage(L,0,plan+1.2);J.x=v.x;J.z=v.z;entrer(P.id)}
+      S.porte.visible=false;pieds={x,z:dans};J.yaw=cap;J.pitch=pitch;dessinerSalle(S,x,dans,cap,pitch);
     }
   }else{
-    const porte=salles[P.id].porte;
-    if(!P.passe){
-      /* dedans : on se porteCap vers la porte, elle s'ouvre sur le jour, on sort */
-      const k=porteDouce(t/.4),m=porteDouce((t-.8)/.7);
-      pieds={x:porteMel(P.x,0,k),z:porteMel(porteMel(P.z,4.1,k),5.75,m)};J.yaw=porteCap(P.yaw,0,k);J.pitch=porteMel(P.pitch,-.08,k);
-      porte.rotation.y=1.9*porteDouce((t-.35)/.65);
-      if(t>.35&&!P.grince){P.grince=true;son("porte",.6)}
-      noir=porteDouce((t-1.2)/.3);
-      if(t>=1.52){P.passe=true;P.t=0;sortir();noir=1;porte.rotation.y=0}
+    const x=porteMel(porteMel(P.x,0,k),0,m),z=porteMel(porteMel(P.z,3.9,k),fond+2.2,m),cap=porteCap(P.yaw,0,k),pitch=porteMel(P.pitch,-.06,k),dehors=plan+z-fond,v=auVillage(L,x,dehors);
+    L.vantail.visible=false;
+    if(dedans&&z<fond-.45){
+      pieds={x,z};S.porte.rotation.y=1.9*ouvre;
+      J.x=v.x;J.z=v.z;J.y=sol(v.x,v.z);J.yaw=L.ry+cap;J.pitch=pitch;
+      rendu.setRenderTarget(portail.cible);dessiner(0);rendu.setRenderTarget(null);
+      J.yaw=cap;S.jour.material=portail.mat;dessinerSalle(S,x,z,cap,pitch);S.jour.material=S.ciel;
     }else{
-      const a=face(.45),b=face(1.9),m=porteDouce(t/.6);
-      J.x=porteMel(a.x,b.x,m);J.z=porteMel(a.z,b.z,m);J.yaw=L.ry;J.pitch=-.05;J.y=sol(J.x,J.z);J.marche+=m<1?dt*9:0;
-      noir=1-porteDouce(t/.35);L.vantail.rotation.y=-1.95*(1-porteDouce((t-.2)/.5));
-      if(t>=.75){passage=null;L.vantail.rotation.y=0;son("chargeurEntre",.35)}
+      if(dedans){sortir();L.vantail.visible=false}
+      J.x=v.x;J.z=v.z;J.y=sol(v.x,v.z);J.yaw=L.ry+cap;J.pitch=pitch;J.marche+=m<1?dt*9:0;dessiner(0);
     }
   }
-  $("fondu").style.opacity=noir;if(!passage){lieuAffiche=null;boutonsLieu()}
+  if(fini){passage=null;remettrePortes(P.id);lieuAffiche=null;boutonsLieu();if(!P.entree)son("chargeurEntre",.35)}
 }
 function majDedans(dt){
   const liee=c=>Object.values(R.touches).some(t=>t[0]===c),fl=c=>touches[c]&&!liee(c)?1:0;
@@ -5581,21 +5665,31 @@ function majDedans(dt){
   let cote=(enfonce("droite")?1:0)-(enfonce("gauche")?1:0)+stickX;
   const l=Math.hypot(av,cote);if(l>1){av/=l;cote/=l}
   const sy=Math.sin(J.yaw),cy=Math.cos(J.yaw),v=3.4*dt;
-  let x=pieds.x+(sy*av-cy*cote)*v,z=pieds.z+(cy*av+sy*cote)*v;
+  const x=pieds.x+(sy*av-cy*cote)*v,z=pieds.z+(cy*av+sy*cote)*v;
   /* on sort aussi en retournant simplement à la porte, derrière soi en entrant */
   if(z>5.45&&Math.abs(x)<1.2){franchirSortie();return}
-  pieds.x=Math.max(-5,Math.min(5,x));pieds.z=Math.max(-1.55,Math.min(5.3,z));
+  marcherDedans(x,z);
   tMsg-=dt;if(tMsg<=0&&$("message").textContent)$("message").textContent="";
 }
-function dessinerDedans(dt){
-  if(!dedans)return; /* on vient de sortir en marchant */
-  const S=salles[dedans],t=performance.now()/1000,a=taille_ecran();
-  if(S.cam.aspect!==a){S.cam.aspect=a;S.cam.updateProjectionMatrix()}
-  S.cam.position.set(pieds.x,1.65,pieds.z);const ct=Math.cos(J.pitch);
-  S.cam.lookAt(pieds.x+Math.sin(J.yaw)*ct,1.65+Math.sin(J.pitch),pieds.z+Math.cos(J.yaw)*ct);
+/* on ne traverse ni les meubles ni les murs : on glisse le long */
+function libreDedans(x,z,r=.28){return Math.abs(x)<=SALLE.w-.3&&z>=-1.55&&z<=5.6&&!salles[dedans].obstacles.some(b=>x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r)}
+function marcherDedans(x,z){
+  const coince=!libreDedans(pieds.x,pieds.z);
+  if(coince||libreDedans(x,pieds.z))pieds.x=x;
+  if(coince||libreDedans(pieds.x,z))pieds.z=z;
+}
+function dessinerSalle(S,x,z,yaw,pitch){
+  const t=performance.now()/1000;
+  if(S.cam.aspect!==cam.aspect||S.cam.fov!==cam.fov){S.cam.aspect=cam.aspect;S.cam.fov=cam.fov;S.cam.updateProjectionMatrix()}
+  S.cam.position.set(x,1.65,z);const ct=Math.cos(pitch);
+  S.cam.lookAt(x+Math.sin(yaw)*ct,1.65+Math.sin(pitch),z+Math.cos(yaw)*ct);
   dessinerHabitant(S.perso,S.cam);
   S.anim.forEach(f=>f(t));
   rendu.render(S.sc,S.cam);
+}
+function dessinerDedans(dt){
+  if(!dedans)return; /* on vient de sortir en marchant */
+  dessinerSalle(salles[dedans],pieds.x,pieds.z,J.yaw,J.pitch);
 }
 const taille_ecran=()=>$("jeu").clientWidth/Math.max(1,$("jeu").clientHeight);
 /* les boutons en bas de l'écran : entrer, sortir, parler */
@@ -6708,8 +6802,7 @@ function boucle(t){
   if(passage){
     if(auMenu||J.vie<=0)annulerPassage();
     else{
-      if(!enPause)majPassage(dt);
-      if(dedans)dessinerDedans(dt);else dessiner(0);
+      majPassage(enPause?0:dt);
       requestAnimationFrame(boucle);return;
     }
   }

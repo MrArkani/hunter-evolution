@@ -1276,7 +1276,19 @@
 "Partenaire": "Partner",
 "Rejoindre le Discord": "Join the Discord",
 "Partenaire Noxira : rejoindre son Discord": "Partner Noxira: join their Discord",
-"Ouverture de Discord…": "Opening Discord…"
+"Ouverture de Discord…": "Opening Discord…",
+"Code cadeau": "Gift code",
+"Tape ton code pour recevoir ton cadeau.": "Type your code to get your gift.",
+"Ton code": "Your code",
+"Les codes ne marchent pas en mode test.": "Codes don't work in test mode.",
+"Impossible de vérifier le code. Vérifie ta connexion internet.": "Can't check the code. Check your internet connection.",
+"Ce code n'existe pas.": "This code doesn't exist.",
+"Ce code n'est plus valable.": "This code has expired.",
+"Tu as déjà utilisé ce code.": "You've already used this code.",
+"Cadeau reçu : ": "Gift received: ",
+" points de compétence": " skill points",
+" × Éclat ": " × Shard: ",
+"armure complète ": "full armour set "
 },
 "mots": [
 [
