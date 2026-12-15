@@ -1,9 +1,9 @@
 {
-  "version": 142,
-  "taille": 22182022,
-  "sha256": "5f2e3b1b0b1ba3b07bab04f6582d8691cbd83d6b49ad20880c14e5085db988d3",
+  "version": 143,
+  "taille": 22188540,
+  "sha256": "bfd41cbea4de8917bc7ce7dd47444f84db7a7666a1f552ab55e86a842d8158f1",
   "nouveautes": [
-    "Décors collés aux murs, collisions des maisonnettes"
+    "météo, ciel, moulin retiré, souris"
   ],
   "lanceur": {
     "taille": 639455,

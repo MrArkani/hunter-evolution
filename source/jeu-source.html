@@ -1169,17 +1169,30 @@ const soleil=new THREE.DirectionalLight(lin(0xfff0d0),.95);soleil.castShadow=tru
 soleil.shadow.mapSize.setScalar(MOBILE?1024:2048);soleil.shadow.bias=-.0004;soleil.shadow.normalBias=.03;
 Object.assign(soleil.shadow.camera,{left:-28,right:28,top:28,bottom:-28,near:1,far:120});
 scene.add(soleil,soleil.target);
+const dirCiel=new THREE.Vector3(.5,.72,.36).normalize(),dirLune=new THREE.Vector3(-.5,-.72,-.36).normalize();
 const ciel=new THREE.Mesh(new THREE.SphereGeometry(200,24,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
-  uniforms:{soleil:{value:dirSoleil},nuit:{value:0},haut:{value:new THREE.Vector3(.25,.55,.92)},bas:{value:new THREE.Vector3(.75,.88,.97)},nuage:{value:new THREE.Vector3(1,1,1)},temps:{value:0}},
+  uniforms:{soleil:{value:dirCiel},lune:{value:dirLune},nuit:{value:0},nuitT:{value:0},crep:{value:0},couv:{value:0},sombre:{value:0},eclair:{value:0},haut:{value:new THREE.Vector3(.25,.55,.92)},bas:{value:new THREE.Vector3(.75,.88,.97)},nuage:{value:new THREE.Vector3(1,1,1)},temps:{value:0}},
   vertexShader:"varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-  fragmentShader:`uniform vec3 soleil;uniform float nuit;uniform vec3 haut;uniform vec3 bas;uniform vec3 nuage;uniform float temps;varying vec3 d;
+  fragmentShader:`uniform vec3 soleil;uniform vec3 lune;uniform float nuit;uniform float nuitT;uniform float crep;uniform float couv;uniform float sombre;uniform float eclair;uniform vec3 haut;uniform vec3 bas;uniform vec3 nuage;uniform float temps;varying vec3 d;
     float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
     float bruit(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
-    void main(){vec3 n=normalize(d);float h=max(n.y,0.);vec3 c=mix(bas,haut,pow(h,.6));float s=max(dot(n,soleil),0.);
-    c+=vec3(1.,.9,.6)*(pow(s,8.)*.18)+vec3(1.,.95,.75)*smoothstep(.9985,.999,s);
+    void main(){vec3 n=normalize(d);float h=max(n.y,0.);
+    vec3 gris=vec3(.62,.66,.71)*(1.-.5*sombre);
+    vec3 hc=mix(haut,gris*.85,couv*.8),bc=mix(bas,gris,couv*.75);
+    vec3 c=mix(bc,hc,pow(h,.6));float s=max(dot(n,soleil),0.);
+    c+=(vec3(1.,.9,.6)*(pow(s,8.)*.18)+vec3(1.,.95,.75)*smoothstep(.9985,.999,s))*(1.-couv*.92);
+    float hz=pow(1.-abs(n.y),5.),vers=max(dot(normalize(n.xz+vec2(1e-4)),normalize(soleil.xz+vec2(1e-4))),0.);
+    c=mix(c,vec3(1.,.5,.26),crep*hz*(.3+.7*pow(vers,3.))*(1.-couv*.55));
     vec2 q=n.xz/(n.y+.18)*1.7+vec2(temps*.006,0.);float m=bruit(q)*.6+bruit(q*2.3)*.3+bruit(q*5.)*.1;
-    c=mix(c,nuage,smoothstep(.56,.68,m)*smoothstep(.02,.2,n.y)*.95);
-    c=mix(c,mix(vec3(.10,.15,.22),vec3(.015,.025,.06),pow(h,.5))+vec3(.75,.82,1.)*pow(s,900.),nuit);gl_FragColor=vec4(c,1.);}`}));
+    float seuil=.62-.3*couv;float masque=smoothstep(seuil-.06,seuil+.06,m)*smoothstep(.02,.2,n.y);
+    c=mix(c,nuage*(1.-.45*sombre)*mix(vec3(1.),vec3(.78,.8,.85),couv),masque*.95);
+    vec3 cn=mix(vec3(.10,.15,.22),vec3(.015,.025,.06),pow(h,.5));
+    vec2 sp=vec2(atan(n.z,n.x)*34.,n.y*70.);float e=h2(floor(sp));float etoile=step(.993,e)*smoothstep(.04,.3,n.y)*(.55+.45*sin(temps*2.5+e*60.))*(1.-couv);
+    float ml=max(dot(n,lune),0.);cn+=vec3(.75,.82,1.)*(smoothstep(.9991,.9995,ml)*.95+pow(ml,70.)*.22*(1.-couv*.7))*(1.-couv*.8)+vec3(etoile);
+    cn=mix(cn,vec3(.05,.065,.1),masque*.9*(.4+.6*couv));
+    c=mix(c,cn,max(nuit,nuitT));
+    c+=vec3(.75,.82,1.)*eclair*(.35+.65*masque);
+    gl_FragColor=vec4(c,1.);}`}));
 scene.add(ciel);
 function taille(){const w=$("jeu").clientWidth,h=$("jeu").clientHeight;rendu.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?R.champ+12:R.champ;cam.updateProjectionMatrix()}
 new ResizeObserver(taille).observe($("jeu"));taille();
@@ -1724,15 +1737,6 @@ maison(-9,-25,6.6,5,3.6,0xffe0a0,0xd05a30);maison(10,-26,5,4.4,3,0xe8e0ff,0x4a7a
    piece(scene,gBoite,bois,.18,1.1,.18,x,.55,z);const b=a+3.14159/96,l=piece(scene,gBoite,bois,.08,.12,1.9,Math.cos(b)*29,.75,Math.sin(b)*29);l.rotation.y=-b}
  for(const[x,z]of[[3,12],[-3,-12],[11,-4],[-12,6],[3,27],[-3,-30],[27,3],[-22,-18]]){piece(scene,gCyl,bois,.08,2.6,.08,x,1.3,z);piece(scene,gBoite,lumiere,.24,.32,.24,x,2.7,z);piece(scene,gCone,bois,.28,.22,.28,x,3,z);bloquer(x,z,.2)}
 }
-/* le moulin, qu'on voit de loin */
-const ailes=new THREE.Group();
-{const x=-19,z=-21,g=new THREE.Group();
- const tour=new THREE.Mesh(new THREE.CylinderGeometry(1.5,2.3,6.5,10),uni(0xfff0d8));tour.position.y=3.25;tour.castShadow=tour.receiveShadow=true;g.add(tour);
- const chapeau=new THREE.Mesh(new THREE.ConeGeometry(2,2,10),uni(0xe0503c));chapeau.position.y=7.5;chapeau.castShadow=true;g.add(chapeau);
- piece(g,gBoite,mat(0x8a5a36),1,1.8,.2,0,.9,2.2);piece(g,gBoite,lumiere,.6,.6,.2,0,3.8,1.8);
- ailes.position.set(0,6.2,2.05);g.add(ailes);piece(ailes,gBoule,mat(0x8a5a36),.3,.3,.3,0,0,0);
- for(let i=0;i<4;i++){const a=new THREE.Group();a.rotation.z=i*Math.PI/2;ailes.add(a);piece(a,gBoite,mat(0x8a5a36),.14,4.2,.1,0,2.1,0);piece(a,gBoite,mat(0xfff8e8),.8,3,.05,.45,2.5,0)}
- g.position.set(x,0,z);g.rotation.y=Math.atan2(-x,-z);scene.add(g);bloquer(x,z,2.4)}
 /* ---------- Les ponts ---------- */
 {const bois=mat(0xb07a48);
  for(const p of PONTS){
@@ -1941,7 +1945,7 @@ const neige=(()=>{const n=900,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3
   const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(p,3));
   const m=new THREE.Points(g,new THREE.PointsMaterial({map:txPoint,size:.12,transparent:true,depthWrite:false}));m.frustumCulled=false;scene.add(m);return m})();
 function tomberNeige(dt){
-  ventU.value+=dt;ciel.material.uniforms.temps.value+=dt;ambianceRegion();ailes.rotation.z+=dt*.7;
+  ventU.value+=dt;ciel.material.uniforms.temps.value+=dt;ambianceRegion();
   matEau.map.offset.x+=dt*.03;matEau.map.offset.y+=dt*.018;
   if(!neige.visible)return;
   const p=neige.geometry.attributes.position,v=(AMB.meteo||[0,1])[1];
@@ -1978,6 +1982,73 @@ function teinterRegions(){
 /* l'ambiance suit le chasseur : ciel, brume, lumière, neige ou braises selon la région où il se trouve */
 const AMB={meteo:null},cAmb=new THREE.Color(),cAmb2=new THREE.Color();
 function mixerRegions(w,f){const o=[0,0,0];for(let r=0;r<3;r++){const v=f(r);o[0]+=v[0]*w[r];o[1]+=v[1]*w[r];o[2]+=v[2]*w[r]}return o}
+/* ---------- La météo : le jour et la nuit, le beau temps, la pluie et les orages ---------- */
+const CYCLE_JOUR=1500; /* un jour complet dure 25 minutes */
+const METEO={heure:.3,type:"clair",reste:150,couv:.04,pluie:0,orage:0,flash:0,pulse:0,proch:9,nuit:false};
+const TEMPS_TYPES={clair:{couv:.04,pluie:0,orage:0},nuageux:{couv:.62,pluie:0,orage:0},pluie:{couv:.92,pluie:.8,orage:0},orage:{couv:1,pluie:1,orage:1}};
+const MSG_TEMPS={nuageux:"Des nuages s'amoncellent…",pluie:"Il se met à pleuvoir.",orage:"L'orage gronde au loin !",clair:"Le ciel se dégage."};
+const pluie=(()=>{const n=MOBILE?420:800,p=new Float32Array(n*6);
+  for(let i=0;i<n;i++){const x=hasard(-14,14),y=hasard(0,13),z=hasard(-14,14);p.set([x,y,z,x+.05,y-.6,z+.02],i*6)}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(p,3));
+  const m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xb4c8dc,transparent:true,opacity:0,depthWrite:false,fog:false}));m.frustumCulled=false;m.visible=false;scene.add(m);return m})();
+let pluieLocale=0,pluieAudio=null;
+function tirerTemps(){
+  const t=METEO.type,r=Math.random();
+  const n=t==="clair"?"nuageux":t==="nuageux"?(r<.5?"clair":r<.8?"pluie":"orage"):t==="pluie"?(r<.5?"nuageux":r<.78?"orage":"clair"):(r<.7?"pluie":"nuageux");
+  METEO.type=n;METEO.reste=n==="clair"?hasard(110,240):n==="nuageux"?hasard(60,130):n==="pluie"?hasard(80,170):hasard(50,110);
+  if(!dedans&&!auMenu)dire(MSG_TEMPS[n],3.2);
+}
+function eclairer(){
+  METEO.flash=1;METEO.pulse=.16;
+  setTimeout(()=>son("orage",hasard(.55,.95)),hasard(400,3000));
+}
+function avancerMeteo(dt){
+  if(!dt||auMenu)return;
+  METEO.heure=(METEO.heure+dt/CYCLE_JOUR)%1;
+  METEO.reste-=dt;if(METEO.reste<=0)tirerTemps();
+  const T=TEMPS_TYPES[METEO.type],k=Math.min(1,dt/7);
+  METEO.couv+=(T.couv-METEO.couv)*k;METEO.pluie+=(T.pluie-METEO.pluie)*k;METEO.orage+=(T.orage-METEO.orage)*k;
+  METEO.flash=Math.max(0,METEO.flash-dt*3);
+  if(METEO.pulse>0){METEO.pulse-=dt;if(METEO.pulse<=0)METEO.flash=.8}
+  if(METEO.orage>.6){METEO.proch-=dt;if(METEO.proch<=0){METEO.proch=hasard(5,15);eclairer()}}
+  /* le bruit de la pluie (plus doux quand on est à l'abri) */
+  if(ac&&gEffets){
+    if(!pluieAudio&&pluieLocale>.05&&ac.state==="running"){
+      const len=ac.sampleRate*2,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+      const src=ac.createBufferSource();src.buffer=b;src.loop=true;const hp=ac.createBiquadFilter();hp.type="highpass";hp.frequency.value=900;const lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=7000;
+      const g=ac.createGain();g.gain.value=0;src.connect(hp).connect(lp).connect(g).connect(gEffets);src.start();pluieAudio={g};
+    }
+    if(pluieAudio){const ok=ac.state==="running"&&!muet&&R.general&&R.volume;pluieAudio.g.gain.value+=((ok?pluieLocale*.16*(dedans?.3:1):0)-pluieAudio.g.gain.value)*Math.min(1,dt*4)}
+  }
+}
+const ORANGE_CREP=lin(0xff9a5a),LUNE_C=lin(0x8fb0ff),HEMI_NUIT=lin(0x5668a8),SOL_NUIT=lin(0x18203a),BRUME_ORAGE=lin(0x7b8289),BRUME_NUIT=lin(0x0c1224);
+const V_SOL=new THREE.Vector3();
+function appliquerMeteo(w){
+  const u=ciel.material.uniforms,jeu=!modeNuit&&!auMenu;
+  if(!jeu){u.nuitT.value=0;u.crep.value=0;u.couv.value=0;u.sombre.value=0;u.eclair.value=0;pluieLocale=0;return}
+  const a=2*Math.PI*(METEO.heure-.25),sinA=Math.sin(a);
+  const couv=METEO.couv*(1-.55*w[2]),pl=METEO.pluie*Math.max(0,Math.min(1,(w[0]-.3)/.4)),sombre=METEO.orage*.8+METEO.pluie*.35,nuit=1-doux(-.22,.1,sinA),crep=doux(-.25,0,sinA)*(1-doux(0,.3,sinA));
+  pluieLocale=pl;
+  V_SOL.set(.25+Math.cos(a)*.85,sinA,.38).normalize();dirCiel.copy(V_SOL);dirLune.set(-V_SOL.x,-V_SOL.y,-V_SOL.z);
+  dirSoleil.copy(sinA>-.03?dirCiel:dirLune);
+  const jourK=doux(-.02,.3,sinA),luneK=doux(0,.3,-sinA);
+  soleil.intensity=Math.max(.95*jourK*(1-.62*couv)*(1-.2*pl),.36*luneK*(1-.5*couv));
+  soleil.color.lerp(ORANGE_CREP,crep*.6).lerp(LUNE_C,nuit);
+  hemi.intensity=(.7*(1-.18*couv)*(1-.2*sombre))*(1-nuit)+.3*nuit+METEO.flash*1.4;
+  hemi.color.lerp(HEMI_NUIT,nuit*.8);hemi.groundColor.lerp(SOL_NUIT,nuit*.7);
+  scene.fog.color.lerp(BRUME_ORAGE,couv*.5*(1-nuit)).lerp(BRUME_NUIT,nuit*.92);
+  scene.fog.density=QUALITES[niveauQ].brume*(1+.9*pl+.35*couv+.25*nuit);
+  u.nuitT.value=nuit;u.crep.value=crep;u.couv.value=couv;u.sombre.value=sombre;u.eclair.value=METEO.flash*.9;
+  /* l'annonce du jour qui se lève et de la nuit qui tombe */
+  const estNuit=nuit>.6;if(estNuit!==METEO.nuit){METEO.nuit=estNuit;if(!dedans)dire(estNuit?"La nuit tombe…":"Le jour se lève.",3.2)}
+}
+/* la pluie suit la caméra */
+function placerMeteo(dt){
+  const v=pluieLocale;pluie.visible=v>.03&&!dedans;if(!pluie.visible)return;
+  pluie.material.opacity=.42*Math.min(1,v*1.3);
+  const p=pluie.geometry.attributes.position;if(dt>0){for(let i=0;i<p.count;i+=2){let y=p.getY(i)-dt*(16+v*8);if(y<0){y+=13}p.setY(i,y);p.setY(i+1,y-.6)}p.needsUpdate=true}
+  pluie.position.set(cam.position.x,cam.position.y-1.65,cam.position.z);
+}
 function ambianceRegion(){
   const w=regionPoids(J.x,J.z),u=ciel.material.uniforms,pal=r=>PALETTES[REGIONS[r]],zn=r=>ZONES[REGIONS[r]];
   u.haut.value.set(...mixerRegions(w,r=>rvb(pal(r)[13])));u.bas.value.set(...mixerRegions(w,r=>rvb(pal(r)[14])));u.nuage.value.set(...mixerRegions(w,r=>rvb(pal(r)[15])));
@@ -1993,6 +2064,7 @@ function ambianceRegion(){
   /* météo : neige au nord, braises au sud */
   const m=w[1]>.25?ZONES[2].meteo:w[2]>.25?ZONES[4].meteo:null;AMB.meteo=m;neige.visible=!!m;if(m){neige.material.color.set(m[0]);neige.material.size=m[2]}
   herbe.visible=w[0]>.6;herbeLoin.visible=w[0]>.2;for(const f of[fleurs,fleursC,fleursT])f.visible=w[0]>.6;
+  appliquerMeteo(w);
 }
 function appliquerZone(){
   chroniques.placer();
@@ -5326,7 +5398,7 @@ let enPause=true,onglet="vendre";
 const panneau=$("panneau"),contenu=$("contenu");
 function ouvrir(html){
   quitterInvocation();enPause=true;dansReglages=false;contenu.className="";quitterPresentation();panneau.classList.remove("flou","principal","choix-zone","fond-loup");if(auMenu)panneau.classList.add("fond-loup");contenu.innerHTML=html;panneau.hidden=false;lacher();
-  rendreSouris();
+  rendreSouris();const tard=()=>{if(enPause&&!panneau.hidden)rendreSouris()};setTimeout(tard,120);setTimeout(tard,450);
 }
 /* une fenêtre est ouverte : la souris doit être libre tout de suite, même si la capture n'était pas encore accordée (elle arrivait après et cachait le curseur) */
 function rendreSouris(){try{if(document.exitPointerLock)document.exitPointerLock()}catch(_){}}
@@ -5339,6 +5411,8 @@ function capturer(){
 }
 /* mouvement brut de la souris : évite les à-coups de la vue sous Windows ; sinon, capture ordinaire */
 function verrouiller(el){
+  /* une fenêtre ou une bulle est ouverte : le curseur doit rester libre pour cliquer */
+  if(enPause&&!panneau.hidden)return;
   const simple=()=>{try{const p=el.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(_){}};
   /* avec deux écrans, le mouvement brut peut laisser filer le curseur : on prend la capture ordinaire, qui le retient au centre */
   if(screen.isExtended){simple();return}
@@ -5346,7 +5420,7 @@ function verrouiller(el){
 }
 let dernierMouv=0,dernierEchap=-1e9,clicDroit=false;
 let ignorerSouris=0;
-function fermer(){quitterPresentation();taire();ignorerSouris=performance.now()+200;capturer();auMenu=false;$("jeu").classList.remove("au-menu");attente=null;dansReglages=false;enPause=false;panneau.hidden=true;J.balles=Math.min(J.balles,arme().charg)}
+function fermer(sansCapture){quitterPresentation();taire();ignorerSouris=performance.now()+200;if(!sansCapture)capturer();auMenu=false;$("jeu").classList.remove("au-menu");attente=null;dansReglages=false;enPause=false;panneau.hidden=true;J.balles=Math.min(J.balles,arme().charg)}
 const ligne=(titre,detail,bouton)=>`<div class="ligne"><span>${titre}<small>${detail}</small></span>${bouton}</div>`;
 const bouton=(a,texte,off,cls="")=>`<button type="button" class="${cls}" data-a="${a}" ${off?"disabled":""}>${texte}</button>`;
 const prixBase=i=>Math.max(100*(i+1),ARMES[i].prix*.1);
@@ -6161,6 +6235,7 @@ for(const t of["click","auxclick"])addEventListener(t,e=>{if(clicPris){clicPris=
 addEventListener("contextmenu",e=>{if(!e.target.closest("input:not([type=range]):not([type=checkbox]),textarea"))e.preventDefault()});
 for(const t of["pointerup","pointercancel"])addEventListener(t,e=>{if(e.pointerType==="mouse")feu=false;if(glisse&&e.pointerId===glisse.id)glisse=null});
 document.addEventListener("pointerlockchange",()=>{if(document.pointerLockElement&&enPause&&!panneau.hidden){rendreSouris();return}if(document.pointerLockElement){verrou=true;ignorerSouris=performance.now()+300}else{if(verrou&&!enPause&&performance.now()-dernierEchap>800)reglages();verrou=false}});
+setInterval(()=>{if(enPause&&!panneau.hidden&&document.pointerLockElement)rendreSouris()},200);
 const stick=$("stick"),btnFeu=$("feu");let idStick=null;
 function bougerStick(e){const r=stick.getBoundingClientRect();let x=(e.clientX-r.left-55)/45,y=(e.clientY-r.top-55)/45;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}stickX=x;stickY=y;stick.firstElementChild.style.transform=`translate(${x*35}px,${y*35}px)`}
 stick.addEventListener("pointerdown",e=>{e.stopPropagation();idStick=e.pointerId;stick.setPointerCapture(idStick);bougerStick(e)});
@@ -9579,7 +9654,7 @@ function quitterPresentation(){
 function suitePresentation(passer){
   const P=presentation;if(!P)return;
   if(!passer&&++P.n<PRESENTATIONS[P.pnj].length){bulle();return}
-  (s.vus||(s.vus={}))[P.pnj]=1;sauver();fermer();P.suite();
+  (s.vus||(s.vus={}))[P.pnj]=1;sauver();fermer(true);P.suite();
 }
 function parler(pnj){presenter(pnj,()=>discuter(pnj))}
 function discuter(pnj){interlocuteur=pnj;memoire="";if(!fils[pnj])fils[pnj]=[{q:"",r:PNJ[pnj].accueil,actions:[]}];vueDialogue();parlerVoix(fils[pnj][fils[pnj].length-1].r,pnj);if(!MOBILE)$("champDial").focus()}
@@ -10485,6 +10560,8 @@ function ambiance(n){
 let dernierHud=0,libreDepuis=0;
 /* prévient quand le jeu ne tient pas la souris : le curseur pourrait partir sur un autre écran */
 function surveillerSouris(){
+  /* filet de sécurité : si une capture tardive a repris la souris alors qu'une bulle ou un menu est ouvert, on la rend aussitôt */
+  if(enPause&&!panneau.hidden&&document.pointerLockElement)rendreSouris();
   const libre=!enPause&&!auMenu&&!MOBILE&&!document.pointerLockElement;
   if(!libre){libreDepuis=0;return}
   const t=performance.now();if(!libreDepuis)libreDepuis=t;
@@ -10598,7 +10675,7 @@ function dessiner(dt){
   const a=arme();vis.classList.toggle("cible",!!cibleVisee(a.portee));
   /* au menu principal (et derrière le lanceur), c'est l'écran titre : le loup du logo en 3D */
   if(fondLoup()){TITRE.dessiner(rendu);if(ouverture)ouverture.suivre()}
-  else{majVitres();rendu.render(scene,cam)}
+  else{majVitres();placerMeteo(dt);rendu.render(scene,cam)}
   const majInfos=dt===0||performance.now()-dernierHud>100;
   if(majInfos){dernierHud=performance.now();
   majMission();
@@ -10629,6 +10706,7 @@ let avant=performance.now(),dernierDessin=0;
 const fondLoup=()=>auMenu&&(FOND_LANCEUR||contenu.className!=="zones"&&contenu.className!=="invocation")||enPause&&contenu.className==="codes";
 function boucle(t){
   const ecart=t-avant,dt=Math.min(.05,Math.max(0,ecart/1000));avant=t;
+  if(!enPause)avancerMeteo(dt);
   if(enPause&&!panneau.hidden&&document.pointerLockElement)rendreSouris();
   if(monture&&(auMenu||dedans||passage||invocation||J.vie<=0))annulerMonture();
   if(!monture)boutonMonture();
