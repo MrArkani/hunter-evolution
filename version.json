@@ -1,14 +1,9 @@
 {
-  "version": 96,
-  "taille": 21917759,
-  "sha256": "d120e158b6e071d67c83475d21ba5f96ff5fead127f5cf3c45effdf7d07eda12",
+  "version": 97,
+  "taille": 21918448,
+  "sha256": "5d7b2018198f335fc4a1ceb94cbb46ba16d9ec1a794189868a47b322c2ddefe6",
   "nouveautes": [
-    "Crée ton personnage à partir d’une base neutre.",
-    "50 choix par catégorie de style, couleurs des tenues, des chaussures et des gants séparées.",
-    "36 nouvelles coiffures personnalisables, soit 50 choix au total.",
-    "Essaie ton personnage avant de valider ou annule pour retrouver ton chasseur.",
-    "Les capes et les ailes se présentent de dos.",
-    "Tourne ton personnage sans recharger les vignettes."
+    "Nouveau compte : personnalise ton chasseur dès la validation de ton nom, avant l’arrivée au village."
   ],
   "lanceur": {
     "taille": 639455,

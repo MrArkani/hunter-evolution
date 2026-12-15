@@ -3748,7 +3748,18 @@ function dessinerDos(corps,d){
 /* l'écran du créateur */
 let crSection="";
 let crRubrique="corps",crAngle=.5,crFile=0;
-let crEssai=null;
+let crEssai=null,crSuite="";
+function creationInitiale(){
+  // Inclure les comptes neutres de la V96 qui n'ont pas encore joué.
+  if(s.personnageValide||s.arrive||s.mission||s.niv!==1||s.xp||s.argent||remplissage()||monChasseur()!==MOI)return false;
+  return Object.entries(lookNeutre()).every(([champ,val])=>s.look[champ]===val);
+}
+function suiteNom(destination){
+  if(destination!=="profil"&&creationInitiale())return actionCreateur("ouvrir",destination);
+  if(destination==="jouer")partir();
+  else if(destination==="menu")accueil();
+  else personnage();
+}
 const vignettesLook=new Map();
 function liberer(o){o.traverse(x=>{if(x.geometry&&x.geometry!==gBoite)x.geometry.dispose();if(x.material&&x.material.map&&x.material!==APLAT)x.material.map.dispose()})}
 function photoLook(look,cadre,w,h){
@@ -3818,7 +3829,7 @@ function createur(){
     extra:()=>choix("extra",ATELIER.extra,"tete"),
     dos:()=>choix("dos",ATELIER.dos,"dos")
   }[crRubrique]();
-  const tete=`<div class="qui"><h2>${ TR("Mon personnage")}</h2><p>${ TR("Tout se change à volonté, gratuitement.")}</p></div>${bouton("cr:annuler", TR("Annuler"))}${bouton("cr:fini", TR("✔ Terminé"),false,"go")}`;
+  const tete=`<div class="qui"><h2>${ TR("Mon personnage")}</h2><p>${ TR("Tout se change à volonté, gratuitement.")}</p></div>${bouton("cr:annuler",crSuite? TR("Retour"): TR("Annuler"))}${bouton("cr:fini", TR("✔ Terminé"),false,"go")}`;
   const ancienNav=contenu.querySelector(".salle-milieu nav");
   const ancienX=ancienNav?.scrollLeft||0,ancienY=ancienNav?.scrollTop||0;
   const rail=onglets_("cr:rubrique",RUBRIQUES,crRubrique);
@@ -3833,7 +3844,7 @@ function createur(){
   remplirVignettes();
 }
 function actionCreateur(quoi,k,val){
-  if(quoi==="ouvrir"){crEssai={...lookNeutre(),...(monChasseur()===MOI?s.look:null)};crRubrique="corps";crSection="";crAngle=.5}
+  if(quoi==="ouvrir"){crSuite=k==="jouer"||k==="menu"?k:"";crEssai={...lookNeutre(),...(monChasseur()===MOI?s.look:null)};crRubrique="corps";crSection="";crAngle=.5}
   else if(!crEssai)return;
   else if(quoi==="rubrique"){
     if(k==="dos"||crRubrique==="dos")crAngle=k==="dos"?Math.PI+.5:.5;
@@ -3856,11 +3867,14 @@ function actionCreateur(quoi,k,val){
   if(quoi!=="fini"&&quoi!=="annuler")return createur();
   ++crFile;
   if(quoi==="fini"){
-    s.look=crEssai;s.perso=MOI;sauver();
+    s.look=crEssai;s.perso=MOI;s.personnageValide=true;sauver();
     if(monture){scene.remove(monture.cav);monture.cav=cavalier();scene.add(monture.cav);monture.arme=monture.cav.userData.arme}
     portraitHud=-1;
   }
-  crEssai=null;ongletP="perso";personnage();
+  crEssai=null;
+  const suite=crSuite;crSuite="";
+  if(suite)return quoi==="fini"&&suite==="jouer"?partir():accueil();
+  ongletP="perso";personnage();
 }
 const photosPerso={};
 function photoPerso(n){
@@ -5146,10 +5160,10 @@ contenu.addEventListener("click",e=>{
   if(a==="intro"){ouvrirIntro();return}
   if(a==="arrivee"){ouvrirArrivee(true);return}
   if(a==="twitch"){ouvrirLien(TWITCH);return}
-  if(a==="jouer"){initAudio();if(!s.nom){demanderNom("jouer");return}partir()}
+  if(a==="jouer"){initAudio();if(!s.nom){demanderNom("jouer");return}suiteNom("jouer");return}
   else if(a==="nom"){
     s.nom=$("champNom").value.trim().slice(0,16)|| TR("Chasseur");$("champNom").blur();sauver();
-    if(v==="jouer")partir();else if(v==="menu")accueil();else personnage();return}
+    suiteNom(v);return}
   else if(a==="renommer"){demanderNom("profil");return}
   else if(a==="grimoire"){initAudio();livre.retour=auMenu?"menu":"pause";grimoire();return}
   else if(a==="g"){tournerPage(+v);return}
