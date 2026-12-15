@@ -1,9 +1,9 @@
 {
-  "version": 114,
-  "taille": 22070630,
-  "sha256": "61d5658264288ea73ec0927fddc2e42102b90b5fc79115b01d7c677c2b2c7ab5",
+  "version": 115,
+  "taille": 22086342,
+  "sha256": "d084906f2b02b40491cdde1d0595caeb27742aa4ed3b3b6bdc04d81ad278dccb",
   "nouveautes": [
-    "Correction des réglages en anglais et espagnol"
+    "une seule grande carte : herbe réaliste, arbres, rochers, portes, territoires glace et feu"
   ],
   "lanceur": {
     "taille": 639455,
