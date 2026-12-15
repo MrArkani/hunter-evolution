@@ -1,0 +1,299 @@
+/* Les quêtes : des objectifs à accepter, suivis à l'écran. Le mode aide éclaire les cibles (arbres, rochers, plantes,
+   coffres, monstres, lieux) dans le monde et sur les cartes. L'état est dans s.quetes (sauvegardé avec la partie). */
+const quetes=(()=>{
+  const I=Math.max(0,["fr","en","es"].indexOf(LANGUE)),t3=a=>a[I];
+  const MAX_ACTIVES=4;
+  /* les phrases d'objectif, dans les trois langues */
+  const PH={
+    bois:["Couper {n} arbres","Chop down {n} trees","Talar {n} árboles"],
+    pierre:["Casser {n} rochers","Break {n} rocks","Romper {n} rocas"],
+    fleur:["Cueillir {n} fleurs","Pick {n} flowers","Recoger {n} flores"],
+    champignon:["Cueillir {n} champignons","Pick {n} mushrooms","Recoger {n} setas"],
+    plante:["Cueillir {n} plantes","Pick {n} plants","Recoger {n} plantas"],
+    coffre:["Ouvrir {n} coffres","Open {n} chests","Abrir {n} cofres"],
+    collecte:["Ramasser {n} butins au sol","Pick up {n} loot drops","Recoger {n} botines del suelo"],
+    tue:["Vaincre {n} × {m}","Defeat {n} × {m}","Vencer {n} × {m}"],
+    tueAny:["Vaincre {n} monstres","Defeat {n} monsters","Vencer {n} monstruos"],
+    tueR:["Vaincre {n} monstres : {m}","Defeat {n} monsters: {m}","Vencer {n} monstruos: {m}"],
+    boss:["Vaincre {n} chef(s)","Defeat {n} boss(es)","Vencer {n} jefe(s)"],
+    lieu:["Rejoindre : {m}","Reach: {m}","Llegar a: {m}"],
+    mesa:["Grimper sur {n} plateaux différents","Climb {n} different plateaus","Subir a {n} mesetas distintas"],
+    porte:["Trouver {n} grottes ou donjons différents","Find {n} different caves or dungeons","Encontrar {n} cuevas o mazmorras distintas"],
+    nage:["Nager {n} secondes","Swim for {n} seconds","Nadar {n} segundos"],
+    invoc:["Faire {n} invocations","Perform {n} summons","Hacer {n} invocaciones"],
+    armures:["Obtenir {n} pièces d'armure","Get {n} armor pieces","Conseguir {n} piezas de armadura"]
+  };
+  const UI={
+    titre:["Quêtes","Quests","Misiones"],
+    aideOn:["Mode aide : activé","Help mode: on","Modo ayuda: activado"],
+    aideOff:["Mode aide : désactivé","Help mode: off","Modo ayuda: desactivado"],
+    aideInfo:["Les cibles des quêtes en cours s'illuminent dans le monde et sur la carte.","The targets of your active quests light up in the world and on the map.","Los objetivos de tus misiones activas se iluminan en el mundo y en el mapa."],
+    accepter:["Accepter","Accept","Aceptar"],abandonner:["Abandonner","Abandon","Abandonar"],reclamer:["Réclamer","Claim","Reclamar"],
+    fait:["Terminée","Completed","Completada"],niveau:["Niveau {n} requis","Level {n} required","Nivel {n} requerido"],
+    pleines:["4 quêtes en cours au maximum : termine ou abandonne l'une d'elles.","Up to 4 active quests: finish or abandon one first.","Máximo 4 misiones activas: termina o abandona una."],
+    retour:["Retour","Back","Volver"],
+    en_cours:["En cours","In progress","En curso"],dispo:["Disponibles","Available","Disponibles"],finies:["Terminées","Completed","Completadas"],
+    ou:["Où : {m}","Where: {m}","Dónde: {m}"],
+    gain:["Récompense","Reward","Recompensa"],
+    nouvelle:["Nouvelle quête : {m}","New quest: {m}","Nueva misión: {m}"],
+    complete:["Quête terminée : {m} — ouvre les quêtes (K)","Quest complete: {m} — open the quests (K)","Misión completada: {m} — abre las misiones (K)"],
+    payee:["Quête rendue : {m}","Quest turned in: {m}","Misión entregada: {m}"],
+    eclat:["éclat","shard","fragmento"]
+  };
+  const f=(a,o={})=>t3(a).replace(/\{(\w+)\}/g,(_,k)=>o[k]);
+  /* la liste des quêtes : id, évènement, cible, nombre, niveau mini, valeur de la récompense, titre */
+  const Q=[],par={};
+  const q=(id,ev,c,n,niv,v,titre)=>{const o={id,ev,c,n,niv,v,t:titre};Q.push(o);par[id]=o};
+  q("bois10","bois",null,10,1,1,["Bûcheron débutant","Novice lumberjack","Leñador novato"]);
+  q("bois30","bois",null,30,5,3,["Grand bûcheron","Master lumberjack","Gran leñador"]);
+  q("bois80","bois",null,80,15,6,["Fléau des forêts","Scourge of the forests","Azote de los bosques"]);
+  q("pierre8","pierre",null,8,1,1,["Casseur de cailloux","Rock breaker","Rompe-rocas"]);
+  q("pierre25","pierre",null,25,8,3,["Carrier","Quarryman","Cantero"]);
+  q("pierre60","pierre",null,60,18,5,["Maître carrier","Master quarryman","Maestro cantero"]);
+  q("fleur8","fleur",null,8,1,1,["Bouquet du chasseur","Hunter's bouquet","Ramo del cazador"]);
+  q("fleur25","fleur",null,25,6,3,["Herboriste","Herbalist","Herborista"]);
+  q("champ8","champignon",null,8,1,1,["Cueilleur de champignons","Mushroom picker","Recolector de setas"]);
+  q("champ25","champignon",null,25,6,3,["Cueillette d'automne","Autumn harvest","Cosecha de otoño"]);
+  q("plante50","plante",null,50,12,4,["Jardin sauvage","Wild garden","Jardín salvaje"]);
+  q("coffre3","coffre",null,3,1,2,["Chasseur de trésors","Treasure hunter","Cazador de tesoros"]);
+  q("coffre10","coffre",null,10,8,4,["Pilleur de coffres","Chest looter","Saqueador de cofres"]);
+  q("coffre25","coffre",null,25,15,6,["Maître des trésors","Treasure master","Maestro de tesoros"]);
+  q("butin30","collecte",null,30,1,1,["Ramasseur","Gatherer","Recolector"]);
+  q("butin150","collecte",null,150,10,4,["Sac sans fond","Bottomless bag","Bolsa sin fondo"]);
+  q("sanglier5","tue","sanglier",5,1,1,["Sangliers en colère","Angry boars","Jabalíes furiosos"]);
+  q("sanglier50","tue","sanglier",50,12,6,["Fléau des sangliers","Boar scourge","Azote de los jabalíes"]);
+  q("loup5","tue","loup",5,1,1,["Meute de loups","Wolf pack","Manada de lobos"]);
+  q("loup25","tue","loup",25,8,3,["Chasseur de loups","Wolf hunter","Cazador de lobos"]);
+  q("araignee6","tue","araignee",6,2,1,["Toiles à nettoyer","Webs to clear","Telarañas por limpiar"]);
+  q("araignee30","tue","araignee",30,10,4,["Fléau des araignées","Spider bane","Azote de arañas"]);
+  q("grizzly4","tue","grizzly",4,4,2,["Chasse à l'ours","Bear hunt","Caza del oso"]);
+  q("grizzly15","tue","grizzly",15,12,4,["Terreur des grizzlys","Grizzly terror","Terror de los grizzlis"]);
+  q("foret30","tueR",0,30,1,3,["Maître de la forêt","Forest master","Maestro del bosque"]);
+  q("loupneige8","tue","loupneige",8,10,3,["Loups des neiges","Snow wolves","Lobos de las nieves"]);
+  q("yeti5","tue","yeti",5,10,3,["Chasse au yéti","Yeti hunt","Caza del yeti"]);
+  q("ours8","tue","ours",8,12,4,["Ours polaires","Polar bears","Osos polares"]);
+  q("glace20","tueR",1,20,10,5,["Conquête des glaces","Conquering the ice","Conquista del hielo"]);
+  q("chien8","tue","chienbraise",8,20,4,["Chiens de braise","Ember hounds","Perros de brasa"]);
+  q("salam6","tue","salamandre",6,20,4,["Chasse aux salamandres","Salamander hunt","Caza de salamandras"]);
+  q("golem4","tue","golemlave",4,22,5,["Briseur de golems","Golem breaker","Rompegolems"]);
+  q("feu20","tueR",2,20,20,6,["Conquête du feu","Conquering the fire","Conquista del fuego"]);
+  q("tue20","tueAny",null,20,1,2,["Premier tableau de chasse","First hunting tally","Primer registro de caza"]);
+  q("tue100","tueAny",null,100,8,4,["Chasseur confirmé","Seasoned hunter","Cazador experimentado"]);
+  q("tue300","tueAny",null,300,18,6,["Légende de la chasse","Hunting legend","Leyenda de la caza"]);
+  q("boss1","boss",null,1,3,3,["Tête couronnée","Crowned head","Cabeza coronada"]);
+  q("boss3","boss",null,3,15,6,["Briseur de trônes","Throne breaker","Rompe-tronos"]);
+  q("lieuEst","lieu","est",1,1,2,["Voyage vers l'Est","Journey East","Viaje al Este"]);
+  q("lieuOuest","lieu","ouest",1,1,2,["Cap à l'Ouest","Heading West","Rumbo al Oeste"]);
+  q("lieuNord","lieu","nord",1,10,3,["Expédition au Nord","Expedition North","Expedición al Norte"]);
+  q("lieuSud","lieu","sud",1,20,3,["Expédition au Sud","Expedition South","Expedición al Sur"]);
+  q("lieuLac","lieu","lac",1,1,1,["Au bord de l'eau","By the water","A orillas del agua"]);
+  q("lieuRuines","lieu","ruines",1,1,1,["Vieilles pierres","Old stones","Piedras viejas"]);
+  q("lieuGrotte","lieu","grotte",1,1,1,["Le trou du chasseur","The hunter's hollow","La cueva del cazador"]);
+  q("lieuArene","lieu","arene",1,3,2,["L'arène du chef","The chief's arena","La arena del jefe"]);
+  q("lieuPic","lieu","pic",1,1,1,["Sur le Pic du Guet","On Lookout Peak","En el Pico del Vigía"]);
+  q("mesa3","mesa",null,3,1,3,["Roi des plateaux","King of the plateaus","Rey de las mesetas"]);
+  q("mesa8","mesa",null,8,10,5,["Alpiniste","Mountaineer","Alpinista"]);
+  q("porte5","porte",null,5,5,3,["Chercheur de grottes","Cave seeker","Buscador de cuevas"]);
+  q("porte15","porte",null,15,20,6,["Explorateur des profondeurs","Depths explorer","Explorador de profundidades"]);
+  q("nage60","nage",null,60,1,1,["Premier bain","First swim","Primer baño"]);
+  q("nage300","nage",null,300,8,3,["Nageur olympique","Olympic swimmer","Nadador olímpico"]);
+  q("invoc3","invoc",null,3,5,2,["Premiers liens","First bonds","Primeros lazos"]);
+  q("invoc15","invoc",null,15,15,5,["Grande meute","Big pack","Gran manada"]);
+  q("armure3","armures",null,3,3,2,["Garde-robe","Wardrobe","Armario"]);
+  q("armure10","armures",null,10,12,5,["Panoplie","Panoply","Panoplia"]);
+
+  const E=()=>{if(!s.quetes)s.quetes={act:[],fait:[],prog:{},vus:{},aide:true};const e=s.quetes;e.vus=e.vus||{};e.prog=e.prog||{};return e};
+  const recompense=o=>({or:Math.round(45*VENTE[Math.min(9,Math.floor((o.niv-1)/10))]*o.v),xp:Math.round((40+30*o.niv)*.5*o.v),eclat:o.v>=4});
+  const regionType=t=>{for(let r=0;r<REGIONS.length;r++)if(ZONES[REGIONS[r]].monstres.includes(t))return r;return -1};
+  /* les lieux à rejoindre */
+  const LIEUX_Q=()=>({est:[CAMPS[0].x,CAMPS[0].z,CAMPS[0].n,16],sud:[CAMPS[1].x,CAMPS[1].z,CAMPS[1].n,16],ouest:[CAMPS[2].x,CAMPS[2].z,CAMPS[2].n,16],nord:[CAMPS[3].x,CAMPS[3].z,CAMPS[3].n,16],
+    lac:[LAC.x,LAC.z,"Lac",LAC.r+4],ruines:[RUINES.x,RUINES.z,"Ruines",14],grotte:[GROTTE.x,GROTTE.z,"Grotte",12],arene:[ARENE.x,ARENE.z,"Arène du chef",14],pic:[PICS[0].x,PICS[0].z,"Pic du Guet",12]});
+  const nom=o=>t3(o.t);
+  const objectif=o=>{
+    let m="";
+    if(o.ev==="tue")m=TYPES[o.c].nom;else if(o.ev==="tueR")m=NOMS_REGION[o.c];else if(o.ev==="lieu")m=LIEUX_Q()[o.c][2];
+    return f(PH[o.ev],{n:o.n,m});
+  };
+  const dit=(a,o)=>f(UI[a],o);
+  const prog=o=>{const e=E();return o.ev==="mesa"||o.ev==="porte"?Object.keys(e.vus[o.id]||{}).length:Math.min(o.n,Math.floor(e.prog[o.id]||0))};
+  const active=o=>E().act.includes(o.id),faite=o=>E().fait.includes(o.id),prete=o=>active(o)&&prog(o)>=o.n;
+
+  /* ---- le suivi à l'écran ---- */
+  function hud(){
+    const el=$("quete");if(!el)return;
+    const l=E().act.map(id=>par[id]).filter(Boolean);
+    el.hidden=!l.length;
+    el.innerHTML=l.map(o=>`<div class="${prete(o)?"ok":""}">${prete(o)?"✔":"•"} ${objectif(o)} <b>${prog(o)}/${o.n}</b></div>`).join("");
+  }
+  function note(o,k){
+    const e=E();
+    if(!active(o)||prog(o)>=o.n)return false;
+    return true;
+  }
+  /* ---- les évènements du jeu ---- */
+  function evenement(ev,cle,n=1,m){
+    const e=E();let touche=false;
+    for(const id of e.act){
+      const o=par[id];if(!o||prog(o)>=o.n)continue;
+      let ok=false;
+      if(o.ev===ev)ok=o.ev==="tue"?o.c===cle:o.ev==="tueR"?(m&&m.reg===o.c):true;
+      else if(ev==="tue"&&o.ev==="tueR")ok=!!m&&m.reg===o.c;
+      else if(ev==="tue"&&o.ev==="tueAny")ok=true;
+      else if(ev==="tue"&&o.ev==="boss")ok=!!m&&!!m.boss&&!m.special;
+      else if((ev==="fleur"||ev==="champignon")&&o.ev==="plante")ok=true;
+      if(!ok)continue;
+      e.prog[id]=Math.min(o.n,(e.prog[id]||0)+n);touche=true;
+      if(prog(o)>=o.n)dire(dit("complete",{m:nom(o)}),4);
+    }
+    if(touche){hud();if($("quetesFiche"))ouvrirPanneau(true)}
+  }
+  function unique(ev,cle){
+    const e=E();
+    for(const id of e.act){const o=par[id];if(!o||o.ev!==ev||prog(o)>=o.n)continue;
+      const v=e.vus[id]||(e.vus[id]={});if(v[cle])continue;v[cle]=1;
+      if(prog(o)>=o.n)dire(dit("complete",{m:nom(o)}),4);hud()}
+  }
+  /* ---- les cibles (pour l'aide) ---- */
+  function cibles(o,tout){
+    const out=[],R=tout?1e9:130;
+    const pousse=(liste,col,h,filtre)=>{for(const c of liste){
+      if(filtre&&!filtre(c))continue;
+      if(!tout&&(Math.abs(c.x-J.x)>R||Math.abs(c.z-J.z)>R))continue;
+      out.push({x:c.x,z:c.z,y:c.y!==undefined?c.y:sol(c.x,c.z),col,h})}};
+    const libre=c=>!(c.attente>0);
+    switch(o.ev){
+      case"bois":pousse(arbres,0xffe36a,16,libre);break;
+      case"pierre":pousse(pierres,0xbfe6ff,12,libre);break;
+      case"fleur":pousse(plantes,0xff9ad0,9,c=>libre(c)&&c.ressource===9);break;
+      case"champignon":pousse(plantes,0xff8a6a,9,c=>libre(c)&&c.ressource===10);break;
+      case"plante":pousse(plantes,0xc6ff8a,9,libre);break;
+      case"coffre":pousse(coffres,0xffd24a,18,c=>c.ouvert<=0);pousse(coffresArmure,0xc58bff,18,c=>c.attente<=0);break;
+      case"tue":pousse(monstres,0xff5a4a,20,m=>m.type===o.c);break;
+      case"tueR":pousse(monstres,0xff5a4a,20,m=>m.reg===o.c);break;
+      case"tueAny":pousse(monstres,0xff5a4a,14);break;
+      case"boss":pousse(monstres,0xff5a4a,30,m=>m.boss);break;
+      case"lieu":{const l=LIEUX_Q()[o.c];out.push({x:l[0],z:l[1],y:sol(l[0],l[1]),col:0x6cf0ff,h:70,grand:1,nom:l[2]});break}
+      case"mesa":{const v=E().vus[o.id]||{};MESAS.forEach((m,i)=>{if(!v[i])out.push({x:m.x,z:m.z,y:sol(m.x,m.z),col:0x6cf0ff,h:60,grand:1,nom:""})});break}
+      case"porte":{const v=E().vus[o.id]||{};PORTES.flat().forEach((p,i)=>{if(!v[i])out.push({x:p.x,z:p.z,y:p.y,col:0x6cf0ff,h:40,grand:1,nom:""})});break}
+    }
+    return out;
+  }
+  /* quête en cours -> toutes ses cibles proches ; sert aux faisceaux et à la minicarte */
+  let proches=[],tempsAide=0,anim=0;
+  function recalculer(){
+    const e=E();proches=[];
+    if(e.aide)for(const id of e.act){const o=par[id];if(o&&prog(o)<o.n)proches.push(...cibles(o,false))}
+    proches.sort((a,b)=>Math.hypot(a.x-J.x,a.z-J.z)-Math.hypot(b.x-J.x,b.z-J.z));
+    if(proches.length>MAX_FX)proches.length=MAX_FX;
+    placer();
+  }
+  /* les faisceaux de lumière */
+  const MAX_FX=160;
+  const geoFx=new THREE.CylinderGeometry(.11,.11,1,6,1,true);geoFx.translate(0,.5,0);
+  const matFx=new THREE.MeshBasicMaterial({transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide,fog:false,toneMapped:false,depthTest:false});
+  const fx=new THREE.InstancedMesh(geoFx,matFx,MAX_FX);fx.frustumCulled=false;fx.count=0;fx.renderOrder=5;scene.add(fx);
+  const geoAn=new THREE.RingGeometry(.6,.85,24);geoAn.rotateX(-Math.PI/2);
+  const matAn=new THREE.MeshBasicMaterial({transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide,fog:false,toneMapped:false,depthTest:false});
+  const an=new THREE.InstancedMesh(geoAn,matAn,MAX_FX);an.frustumCulled=false;an.count=0;an.renderOrder=5;scene.add(an);
+  const o_=new THREE.Object3D(),col_=new THREE.Color();
+  function placer(){
+    const n=proches.length;fx.count=an.count=n;
+    for(let i=0;i<n;i++){
+      const c=proches[i],w=c.grand?6:2.4;
+      o_.position.set(c.x,c.y,c.z);o_.rotation.set(0,0,0);o_.scale.set(w,c.h,w);o_.updateMatrix();fx.setMatrixAt(i,o_.matrix);
+      o_.position.y=c.y+.1;o_.scale.set(c.grand?8:2.4,1,c.grand?8:2.4);o_.updateMatrix();an.setMatrixAt(i,o_.matrix);
+      col_.setHex(c.col);fx.setColorAt(i,col_);an.setColorAt(i,col_);
+    }
+    fx.instanceMatrix.needsUpdate=an.instanceMatrix.needsUpdate=true;
+    if(fx.instanceColor)fx.instanceColor.needsUpdate=true;if(an.instanceColor)an.instanceColor.needsUpdate=true;
+    fx.visible=an.visible=n>0;
+  }
+  /* ---- à chaque image ---- */
+  let verif=0,nageT=0;
+  function maj(dt){
+    if(auMenu||chroniques.dedans){fx.visible=an.visible=false;return}
+    const e=E();
+    anim+=dt;matFx.opacity=.55+.2*Math.sin(anim*4);matAn.opacity=.6+.25*Math.sin(anim*4+1);
+    if(!e.act.length)return;
+    /* la nage compte les secondes dans l'eau profonde */
+    if(J.nage){nageT+=dt;if(nageT>=1){const k=Math.floor(nageT);nageT-=k;evenement("nage",null,k)}}
+    verif-=dt;tempsAide-=dt;
+    if(verif<=0){
+      verif=.3;
+      const L=LIEUX_Q();
+      for(const id of e.act){const o=par[id];if(!o||prog(o)>=o.n)continue;
+        if(o.ev==="lieu"){const l=L[o.c];if(Math.hypot(J.x-l[0],J.z-l[1])<l[3]){e.prog[id]=1;dire(dit("complete",{m:nom(o)}),4);hud()}}
+        else if(o.ev==="mesa"){MESAS.forEach((m,i)=>{if(Math.hypot(J.x-m.x,J.z-m.z)<m.r*.7&&(J.y||0)>=m.h*.8+1&&!(J.h>3))unique("mesa",i)})}
+        else if(o.ev==="porte"){PORTES.flat().forEach((p,i)=>{if(Math.hypot(J.x-p.x,J.z-p.z)<7)unique("porte",i)})}}
+    }
+    if(tempsAide<=0&&e.aide){tempsAide=.35;recalculer()}
+    else if(!e.aide&&fx.visible){proches=[];placer()}
+  }
+  /* ---- les cartes ---- */
+  function surCarte(g,X,Y,dedans,k){
+    const e=E();if(!e.aide)return;
+    g.save();
+    for(const id of e.act){const o=par[id];if(!o||prog(o)>=o.n)continue;
+      const l=cibles(o,true);
+      for(const c of l){
+        if(!dedans(c.x,c.z))continue;
+        const x=X(c.x),y=Y(c.z),col="#"+c.col.toString(16).padStart(6,"0");
+        if(o.ev==="tue"||o.ev==="tueR"||o.ev==="tueAny"||o.ev==="boss"){g.fillStyle=col+"33";g.beginPath();g.arc(x,y,45*k,0,6.283);g.fill()}
+        g.strokeStyle=col;g.fillStyle=col;g.lineWidth=3;g.beginPath();g.arc(x,y,c.grand?14:8,0,6.283);g.stroke();
+        g.beginPath();g.arc(x,y,3,0,6.283);g.fill();
+      }}
+    g.restore();
+  }
+  /* les monstres demandés par une quête sortent plus souvent dans leur région */
+  function favori(reg){
+    const e=E();let r=null;
+    for(const id of e.act){const o=par[id];if(o&&o.ev==="tue"&&prog(o)<o.n&&regionType(o.c)===reg)r=o.c}
+    return r;
+  }
+  /* ---- la fenêtre des quêtes ---- */
+  const barre=(v,m)=>`<progress value="${v}" max="${m}"></progress>`;
+  function fiche(o){
+    const a=active(o),fini=faite(o),pret=prete(o),lock=s.niv<o.niv&&!a&&!fini,rec=recompense(o);
+    const v=prog(o);
+    let ou="";
+    if(o.ev==="tue"){const r=regionType(o.c);if(r>=0)ou=dit("ou",{m:NOMS_REGION[r]})}
+    else if(o.ev==="tueR")ou=dit("ou",{m:NOMS_REGION[o.c]});
+    const gain=`${argent(rec.or)} · ${rec.xp} XP${rec.eclat?" · 1 "+t3(UI.eclat):""}`;
+    let btn="";
+    if(fini)btn=`<button type="button" disabled>${t3(UI.fait)}</button>`;
+    else if(pret)btn=bouton("quete:rendre:"+o.id,t3(UI.reclamer),false,"go");
+    else if(a)btn=bouton("quete:quitter:"+o.id,t3(UI.abandonner));
+    else btn=bouton("quete:prendre:"+o.id,lock?dit("niveau",{n:o.niv}):t3(UI.accepter),lock);
+    return `<article${fini||lock?' style="opacity:.55"':""}><div><strong>${nom(o)}${a?" · "+v+" / "+o.n:""}</strong><small>${objectif(o)}${ou?"<br>"+ou:""}<br>${t3(UI.gain)} : ${gain}</small>${a?barre(v,o.n):""}</div>${btn}</article>`;
+  }
+  let pageQ=0;
+  function ouvrirPanneau(garder){
+    const e=E(),pos=garder&&contenu.querySelector(".feuillets")?contenu.querySelector(".feuillets").scrollTop:0;
+    const enCours=Q.filter(active),dispo=Q.filter(o=>!active(o)&&!faite(o)).sort((a,b)=>(s.niv<a.niv)-(s.niv<b.niv)||a.niv-b.niv),finies=Q.filter(faite);
+    let h=`<p>${t3(UI.aideInfo)}</p>${bouton("quete:aide",t3(e.aide?UI.aideOn:UI.aideOff),false,e.aide?"go":"")}`;
+    if(enCours.length)h+=`<h3>${t3(UI.en_cours)} (${enCours.length}/${MAX_ACTIVES})</h3>`+enCours.map(fiche).join("");
+    h+=`<h3>${t3(UI.dispo)}</h3>`+dispo.map(fiche).join("");
+    if(finies.length)h+=`<h3>${t3(UI.finies)} (${finies.length}/${Q.length})</h3>`+finies.map(fiche).join("");
+    ouvrir(`<header><h2>${t3(UI.titre)}</h2>${bouton("fermer",t3(UI.retour))}</header><div class="feuillets" id="quetesFiche">${h}</div>`);
+    contenu.className="journal";
+    const fe=contenu.querySelector(".feuillets");if(fe)fe.scrollTop=pos;
+  }
+  function clic(v){
+    const e=E(),[act,id]=v.split(":");
+    if(v==="ouvrir"){ouvrirPanneau(false);return}
+    if(v==="aide"){e.aide=!e.aide;if(!e.aide){proches=[];placer()}else{tempsAide=0}sauver();ouvrirPanneau(true);return}
+    const o=par[id];if(!o)return;
+    if(act==="prendre"&&!active(o)&&!faite(o)&&s.niv>=o.niv){
+      if(e.act.length>=MAX_ACTIVES){dire(t3(UI.pleines),3);return}
+      e.act.push(o.id);e.prog[o.id]=0;e.vus[o.id]={};tempsAide=0;dire(dit("nouvelle",{m:nom(o)}),3);
+    }else if(act==="quitter"&&active(o)){e.act=e.act.filter(x=>x!==o.id);delete e.prog[o.id];delete e.vus[o.id];tempsAide=0}
+    else if(act==="rendre"&&prete(o)){
+      const r=recompense(o);e.act=e.act.filter(x=>x!==o.id);e.fait.push(o.id);
+      s.argent+=r.or;gagnerXp(r.xp);if(r.eclat)s.eclats[Math.floor(Math.random()*3)]++;
+      son("vente",.35);dire(dit("payee",{m:nom(o)}),3.5);
+    }
+    sauver();hud();ouvrirPanneau(true);
+  }
+  setTimeout(hud,0);
+  return{clic,evenement,hud,maj,surCarte,favori,ouvrir:()=>ouvrirPanneau(false),get cibles(){return proches}};
+})();

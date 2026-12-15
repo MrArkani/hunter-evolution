@@ -49,6 +49,7 @@ const chroniques=(()=>{
   function compter(k,n=1){
     const c=carnet(),avant=c.compte[k];
     c.compte[k]+=n;
+    quetes.evenement(k==="invocations"?"invoc":k,null,n);
     if(clefs.includes(k))for(const q of missions()){
       if(q.actif&&clefs[q.i]===k&&q.fait<q.cible){
         q.fait=Math.min(q.cible,q.fait+n);

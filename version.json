@@ -1,9 +1,9 @@
 {
-  "version": 124,
-  "taille": 22101983,
-  "sha256": "b67b90deb8c9af04e8cd13d5c61d8a3852feb85f353ab5ba7fdbd6f8c1261501",
+  "version": 125,
+  "taille": 22125892,
+  "sha256": "5ca5caeed91f41394218934acf520e228fb981392f29797283e43b4b07516523",
   "nouveautes": [
-    "Pentes raides : glissades, plateaux à falaise avec rampe, plus d'arbres sur les pentes"
+    "Quêtes : plus de 50 quêtes avec mode aide"
   ],
   "lanceur": {
     "taille": 639455,

@@ -16,3 +16,6 @@ Bêta : `acces.json` sur `main` (`ouvert`, `invites`, `bloques` par ID, `zones` 
 Codes cadeaux : `python3 source/code.py CODE argent=500 …` (mode d’emploi en tête du fichier), puis commit et push. Ne jamais écrire un code en clair dans le dépôt.
 
 Annonces Discord : envoyées toutes seules par GitHub à chaque nouvelle version (`.github/workflows/annonce.yml`, secret `DISCORD_WEBHOOK`). Pour une belle annonce, ajouter `annonces/vNN.json` et `annonces/images/vNN.jpg` dans le même push (voir `annonces/annoncer.py`), sans dévoiler la suite du jeu.
+
+Monde (v115+) : une seule grande carte (forêt au centre/est/ouest, glace au nord niveau 10, feu au sud niveau 20), régions via `regionPoids`. Pentes : `PENTE_MAX`/`PENTE_GLISSE` (on glisse), plateaux à falaise `MESAS` avec une rampe douce. Les arbres et rochers n'apparaissent pas sur les pentes.
+Quêtes : `source/quetes.js` (liste `Q`, mode aide = faisceaux + minicarte + grande carte). Pour ajouter une quête : une ligne `q(id, évènement, cible, nombre, niveau, valeur, [fr,en,es])`. Les évènements viennent de `tuer`, `recolter`, `ouvrirCoffre` et `chroniques.compter`.

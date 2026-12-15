@@ -275,7 +275,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .tel #etatJ .barre{height:5px;margin:2px 0 3px}.tel #hZone{font-size:10px!important}
 .tel #droite{top:6px;gap:4px}
 .tel #carte{width:88px;height:88px;pointer-events:auto}
-.tel #bCarte,.tel #bReglages,.tel #bPerso{display:none}
+.tel #bCarte,.tel #bReglages,.tel #bPerso,.tel #bQuetes{display:none}
 .tel #bPause{width:52px;height:34px;padding:0;font-size:12px}
 .tel #actions{bottom:calc(env(safe-area-inset-bottom,0px) + 4px);padding-inline:200px;gap:6px}
 .tel #munitions{min-width:0;padding:5px 10px;font-size:12px}
@@ -405,7 +405,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .casse{color:#ff6a5a}
 #jeu.tel.dedans #actions{padding-inline:180px 16px}
 #actions button[hidden]{display:none}
-#jeu.dedans #viseur,#jeu.dedans #lunette,#jeu.dedans #droite>canvas,#jeu.dedans #bCarte,#jeu.dedans #feu,#jeu.dedans #bSaut,#jeu.dedans #bViser,#jeu.dedans #bRech,#jeu.dedans #bRanger,#jeu.dedans #munitions,#jeu.dedans #maux,#jeu.dedans #alerte,#jeu.dedans #voileMal,#jeu.dedans #degats,#jeu.dedans #bPerso{display:none}
+#jeu.dedans #viseur,#jeu.dedans #lunette,#jeu.dedans #droite>canvas,#jeu.dedans #bCarte,#jeu.dedans #bQuetes,#jeu.dedans #feu,#jeu.dedans #bSaut,#jeu.dedans #bViser,#jeu.dedans #bRech,#jeu.dedans #bRanger,#jeu.dedans #munitions,#jeu.dedans #maux,#jeu.dedans #alerte,#jeu.dedans #voileMal,#jeu.dedans #degats,#jeu.dedans #bPerso{display:none}
 @media(max-height:500px){
   .tel .articles{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}.tel .article img{width:80%}.tel #contenu.dialogue{gap:5px}.tel .bulle{font-size:13px;padding:6px 10px}.tel .puces button{padding:5px 9px;font-size:12px}
   .tel #contenu.discord h2{margin:0}.tel .invitation svg{width:150px}
@@ -612,7 +612,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .pilule{display:flex;align-items:center;gap:6px;flex:1;justify-content:center;padding:4px 8px;border-radius:10px;background:#050b0aaa;border:1px solid #ffffff1c;font-size:13px}.pilule.or b{color:var(--or)}
 .pilule.sac u{width:13px;height:14px;border-radius:4px 4px 5px 5px;background:linear-gradient(#c9935a,#7a4a22);box-shadow:inset 0 5px 0 #8a5a30;text-decoration:none}
 .pilule.sac em{width:34px;height:5px;border-radius:3px;background:#ffffff22;overflow:hidden}.pilule.sac em i{display:block;height:100%;width:0;background:#9fd672}.pilule.sac.plein{border-color:var(--vie)}.pilule.sac.plein em i{background:var(--vie)}
-#etatJ #hZone{color:var(--doux);font-size:11px;text-align:center;margin-top:6px}#etatJ #mission{color:#c8b6ff;font-size:12px;font-weight:700}#etatJ #suivi51{color:#ffda8b;font-size:12px}
+#etatJ #hZone{color:var(--doux);font-size:11px;text-align:center;margin-top:6px}#etatJ #mission{color:#c8b6ff;font-size:12px;font-weight:700}#etatJ #suivi51{color:#ffda8b;font-size:12px}#etatJ #quete{margin-top:6px;font-size:12px;line-height:1.35;color:#fff}#etatJ #quete div{text-shadow:0 1px 3px #000}#etatJ #quete b{color:#ffd874}#etatJ #quete .ok{color:#9dff9d}
 /* les boutons de l'écran : du verre sombre, un liseré doré, une icône */
 #droite button,#actions button{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:13px;border:1px solid #d9b25a77;background:linear-gradient(#243f37ee,#0d1c19ee);box-shadow:0 4px 0 #0007,inset 0 1px 0 #ffffff1f;font-weight:600;padding:8px 13px}
 #droite button:hover:not(:disabled),#actions button:hover:not(:disabled){border-color:#ffd874;transform:translateY(-1px)}#droite button:active,#actions button:active{transform:translateY(2px);box-shadow:0 1px 0 #0007}
@@ -628,6 +628,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 /* la mini-carte et son bouton */
 .boussole{position:relative}.boussole #carte{width:142px;height:142px;border:3px solid #d9b25a;box-shadow:0 0 0 3px #0b1715,0 8px 22px #0009}
 #droite #bBoussole{position:absolute;left:-6px;bottom:-2px;width:34px;height:34px;min-width:0;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;font-size:15px;pointer-events:auto}#droite #bBoussole::before{display:none}
+#bQuetes{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%203h10a3%203%200%200%201%203%203v15H9a3%203%200%200%201-3-3zM6%203a3%203%200%200%200-3%203v2h3M10%209h6M10%2013h6%22/%3E%3C/svg%3E")}
 #bCarte{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%206l6-3%206%203%206-3v15l-6%203-6-3-6%203zM9%203v15M15%206v15%22/%3E%3C/svg%3E")}
 #bChat{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%204h16v12H9l-5%204z%22/%3E%3Cpath%20d%3D%22M8%209h8M8%2012h5%22/%3E%3C/svg%3E")}
 #bPause{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%205v14M16%205v14%22/%3E%3C/svg%3E")}
@@ -708,9 +709,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
     </div>
   </div>
   <div class="e-bas"><span class="pilule or"><b id="hArgent">0 &#xE000;</b></span><span class="pilule sac"><u></u><b id="hSac"></b><em><i id="bSac"></i></em></span></div>
-  <div id="hZone"></div><div id="mission" hidden></div><div id="suivi51"></div>
+  <div id="hZone"></div><div id="mission" hidden></div><div id="quete" hidden></div><div id="suivi51"></div>
 </div>
-<div id="droite"><div id="ips" class="boite" hidden></div><div class="boussole"><canvas id="carte" width="260" height="260" aria-label="Minicarte"></canvas><button id="bBoussole" type="button" aria-label="Carte fixe ou qui tourne">🧭</button></div><button id="bCarte" type="button">Carte</button><div class="paire"><button id="bChat" type="button">Chat</button><button id="bPause" type="button">Pause</button></div><button id="bQualite" type="button" hidden>Qualité</button><button id="bReglages" type="button">Réglages</button></div>
+<div id="droite"><div id="ips" class="boite" hidden></div><div class="boussole"><canvas id="carte" width="260" height="260" aria-label="Minicarte"></canvas><button id="bBoussole" type="button" aria-label="Carte fixe ou qui tourne">🧭</button></div><button id="bCarte" type="button">Carte</button><button id="bQuetes" type="button">Quêtes (K)</button><div class="paire"><button id="bChat" type="button">Chat</button><button id="bPause" type="button">Pause</button></div><button id="bQualite" type="button" hidden>Qualité</button><button id="bReglages" type="button">Réglages</button></div>
 <div id="message"></div><div id="ramasse" aria-live="polite"></div>
 <div id="tactile"><div id="stick"><i></i></div><button id="feu" class="rond" type="button">Tirer</button><button id="bSaut" class="rond" type="button">Sauter</button><button id="bViser" class="rond" type="button">Viser</button><button id="bRech" class="rond" type="button">Rech.</button><button id="bRanger" class="rond" type="button">Arme</button><button id="bBas" class="rond" type="button">Bas</button></div>
 <div id="tourne"><b>📱↻</b>Tourne ton téléphone en largeur pour jouer.</div>
@@ -2072,6 +2073,7 @@ function ouvrirCarte(vue){
   if(!monde){g.fillStyle="#2f6b3a99";for(const t of arbres)if(dedans(t.x,t.z)){g.beginPath();g.arc(X(t.x),Y(t.z),3,0,6.283);g.fill()}g.fillStyle="#c8ccd2aa";for(const t of pierres)if(dedans(t.x,t.z)){g.beginPath();g.arc(X(t.x),Y(t.z),2.5,0,6.283);g.fill()}}
   for(const c of coffres){if(!dedans(c.x,c.z))continue;g.fillStyle=c.ouvert>0?"#777":"#ffd040";g.fillRect(X(c.x)-6,Y(c.z)-5,12,10);g.strokeRect(X(c.x)-6,Y(c.z)-5,12,10)}
   for(const c of coffresArmure)if(c.attente<=0&&dedans(c.x,c.z)){g.fillStyle="#c58bff";g.beginPath();g.moveTo(X(c.x),Y(c.z)-11);g.lineTo(X(c.x)+9,Y(c.z));g.lineTo(X(c.x),Y(c.z)+11);g.lineTo(X(c.x)-9,Y(c.z));g.closePath();g.stroke();g.fill()}
+  quetes.surCarte(g,X,Y,dedans,k);
   if(alpha){g.fillStyle="#c58bff";g.beginPath();g.arc(X(alpha.x),Y(alpha.z),11,0,6.283);g.fill();g.stroke()}
   g.save();g.translate(X(J.x),Y(J.z));g.rotate(Math.PI-J.yaw);g.fillStyle="#6cc6e8";g.beginPath();g.moveTo(0,-17);g.lineTo(11,13);g.lineTo(0,7);g.lineTo(-11,13);g.closePath();g.stroke();g.fill();g.restore();
 }
@@ -2136,10 +2138,11 @@ function ouvrirCoffre(){
   if(t.armure){
     const cles=Object.keys(PIECES),k=cles[Math.random()*cles.length|0],r=tirerRarete(),suite=recevoirPiece(k,r);
     c.attente=150;c.g.visible=false;
+    quetes.evenement("coffre");
     gerbe(c.x,c.g.position.y+1,c.z,RARETES[r].hex,18+r*5,4,.5);son("niveau",.45,{echo:.5,varie:0});
     dire("Coffre d'armure : "+PIECES[k].nom+" "+RARETES[r].nom+" !"+suite,4);
   }else{
-    c.ouvert=240;const or=Math.round(80*VENTE[s.ici]);s.argent+=or;
+    quetes.evenement("coffre");c.ouvert=240;const or=Math.round(80*VENTE[s.ici]);s.argent+=or;
     for(let i=0;i<4;i++)lacherButin(i<2?tirage():2+(Math.random()<.35?1:0)+(Math.random()<.15?1:0),c.x+hasard(-1.6,1.6),c.z+hasard(-1.6,1.6),c.y+.9);
     gerbe(c.x,c.y+1,c.z,0xffd060,22,3.5,.4);son("vente",.45);dire("Coffre trouvé : +"+argent(or),2.5);
   }
@@ -4511,7 +4514,7 @@ function peupler(){
   for(let essai=0;n<nombreBetes()&&essai<80;essai++){
     const a=hasard(0,6.283),d=hasard(34+(1-douceur())*30,95),x=J.x+Math.cos(a)*d,z=J.z+Math.sin(a)*d;
     if(Math.hypot(x,z)<BASE+12||Math.hypot(x,z)>RAYON-6||relief(x,z)<EAU||Math.hypot(x-GROTTE.x,z-GROTTE.z)<11)continue;
-    const[a1,a2,a3,a4]=ZONES[REGIONS[regionDe(x,z)]].monstres,r=Math.random(),m=ajouter(a4&&Math.random()<.12?a4:r<.45?a1:r<.75?a2:a3,x,z);m.y=sol(x,z);m.g.position.y=m.y;n++;
+    const[a1,a2,a3,a4]=ZONES[REGIONS[regionDe(x,z)]].monstres,r=Math.random(),fav=Math.random()<.5?quetes.favori(regionDe(x,z)):null,m=ajouter(fav||(a4&&Math.random()<.12?a4:r<.45?a1:r<.75?a2:a3),x,z);m.y=sol(x,z);m.g.position.y=m.y;n++;
   }
   if(chefAttendu()&&!alpha){alpha=ajouter(zone().chef,ARENE.x,ARENE.z);alpha.y=sol(ARENE.x,ARENE.z);alpha.g.position.y=alpha.y;dire(TYPES[zone().chef].nom+" est apparu dans son arène, au nord !",4)}
 }
@@ -4589,7 +4592,7 @@ function recolter(){
   const t=recolteProche();if(!t||coupRecolte>0)return !!t;
   const{c,genre}=t;coupRecolte=genre==="plante"?.35:.5;cibleHache=t;
   if(genre==="plante"){
-    son("cueillir",.35,{varie:.15});gerbe(c.x,c.y+.4,c.z,0xbfff9a,8,1.6,.18);c.attente=reposRecolte;c.g.visible=false;
+    quetes.evenement(c.ressource===10?"champignon":"fleur");son("cueillir",.35,{varie:.15});gerbe(c.x,c.y+.4,c.z,0xbfff9a,8,1.6,.18);c.attente=reposRecolte;c.g.visible=false;
     donnerRecolte(c.ressource,1,c);return true;
   }
   c.coups--;
@@ -4598,6 +4601,7 @@ function recolter(){
   if(c.coups>0){dire((arbre?"Arbre":"Rocher")+" · "+"●".repeat(4-c.coups)+"○".repeat(c.coups),1);return true}
   /* le dernier coup : l'arbre tombe, le rocher éclate */
   c.coups=4;c.attente=reposRecolte;montrerRecolte(c,false);
+  quetes.evenement(arbre?"bois":"pierre");
   if(arbre){abattreArbre(c);donnerRecolte(7,2+(Math.random()*3|0),c)}
   else{
     gerbe(c.x,c.y+.8,c.z,0x9aa2ac,34,4,.4);donnerRecolte(8,1+(Math.random()*3|0)+(c.t>1.1?1:0),c);
@@ -4697,7 +4701,7 @@ function gagnerXp(n){
 }
 function tuer(m){
   if(!monstres.includes(m))return;
-  chroniques.victoire(m);missionVictoire();s.tues=(s.tues||0)+1;
+  chroniques.victoire(m);quetes.evenement("tue",m.type,1,m);missionVictoire();s.tues=(s.tues||0)+1;
   const n=m.boss?0:m.t.xp>=28?2:1;
   for(let i=0;i<n;i++)lacherButin(tirage(),m.x+hasard(-.6,.6),m.z+hasard(-.6,.6));
   const gain=Math.round((m.boss?m.t.xp*(1+s.ici*2):m.t.xp*(1+s.ici*1.2))*difficulte().xp);
@@ -5761,7 +5765,7 @@ function aide(){
   <nav>${bouton("principal","Retour",false,"principal-btn")}${bouton("intro","Revoir l'intro")}${s.arrive?bouton("arrivee","Revoir l'arrivée"):""}</nav>`);
 }
 function pause(){
-  ouvrir(`<h2>Pause</h2>${bouton("fermer","Reprendre",false,"go")}${bouton("profil","Profil et inventaire")}${bouton("journal:pause","Journal de chasse")}${bouton("carte","Carte")}${bouton("collection","Invocations")}${bouton("grimoire","Grimoire")}${bouton("soc:ouvrir",texteAmis())}${bouton("code","Code cadeau")}${bouton("reglages","Réglages")}${bouton("principal","Menu principal")}`);
+  ouvrir(`<h2>Pause</h2>${bouton("fermer","Reprendre",false,"go")}${bouton("profil","Profil et inventaire")}${bouton("journal:pause","Journal de chasse")}${bouton("quete:ouvrir","Quêtes")}${bouton("carte","Carte")}${bouton("collection","Invocations")}${bouton("grimoire","Grimoire")}${bouton("soc:ouvrir",texteAmis())}${bouton("code","Code cadeau")}${bouton("reglages","Réglages")}${bouton("principal","Menu principal")}`);
   contenu.className="pause";
 }
 let confirmeEffacer=false;
@@ -5872,6 +5876,7 @@ contenu.addEventListener("click",e=>{
   const[a,v]=(b.dataset.a||"").split(":");
   if(a!=="effacer")confirmeEffacer=false;
   if(a==="journal"){chroniques.clic(v);return}
+  if(a==="quete"){quetes.clic(v);return}
   if(a==="soc"){social(v,b.dataset.a.split(":")[2],b);return}
   if(a==="dl"){initAudio();if(v==="parler")parler(b.dataset.a.split(":")[2]||"gaspard");else dialogue(v,b.dataset.a.split(":")[2]);sauver();return}
   if(a==="ar"){acheterArmure(v,b.dataset.a.split(":")[2]);sauver();return}
@@ -6037,6 +6042,7 @@ addEventListener("keydown",e=>{
   if(est(e,"monter")&&!enPause){if(!e.repeat)basculerMonture();return}
   if(est(e,"perso")){if(enPause)fermer();else personnage();return}
   if(est(e,"carte")){if(!e.repeat){if(enPause)fermer();else ouvrirCarte()}return}
+  if(e.code==="KeyK"){if(!e.repeat){if(enPause)fermer();else quetes.ouvrir()}return}
   if(est(e,"marchand")&&!e.repeat){if(enPause)fermer();else if(actionLieu()){}else if(presMarcel())parler("marcel");else dire("Retourne voir Gaspard au village");return}
   if(enPause)return;
   /* si la souris s'est libérée (fréquent avec deux écrans), la première touche la reprend */
@@ -6132,7 +6138,7 @@ if(matchMedia("(pointer:coarse)").matches)$("jeu").classList.add("tel");
 $("bQualite").onclick=e=>{e.target.blur();choixQ=String(choixQ==="auto"?0:(+choixQ+1)%3);try{localStorage.setItem(CLE_Q,choixQ)}catch(_){}qualite(+choixQ)};
 $("bReglages").onclick=e=>{e.target.blur();reglages()};
 $("bPause").onclick=e=>{e.target.blur();pause()};
-$("bCarte").addEventListener("click",ouvrirCarte);
+$("bCarte").addEventListener("click",ouvrirCarte);$("bQuetes").addEventListener("click",()=>quetes.ouvrir());
 const majBoussole=()=>{$("bBoussole").textContent=R.carteFixe?"🔒":"🧭";$("bBoussole").title=R.carteFixe?"Carte fixe : le nord reste en haut":"La carte tourne avec toi"};
 $("bBoussole").onclick=e=>{e.target.blur();R.carteFixe=!R.carteFixe;sauverReglages();majBoussole();minicarte();dire(R.carteFixe?"Carte fixe : le nord reste en haut":"La carte tourne avec toi",2)};majBoussole();
 $("bPerso").onclick=e=>{e.target.blur();personnage()};
@@ -9937,7 +9943,7 @@ function maj(dt){
   if(dansEau&&EAUX[s.ici][2]){J.vie-=vieMax()*.05*dt;degatsFlash=Math.max(degatsFlash,.3)}
   if(!chroniques.dedans&&!(J.h>3)){ouvrirCoffres(dt);ouvrirCoffresArmure(dt)}
   majPortes();
-  majRecolte(dt);
+  majRecolte(dt);quetes.maj(dt);
   const avantPas=Math.floor(J.marche/Math.PI);J.marche+=l*dt*10;
   if(Math.floor(J.marche/Math.PI)!==avantPas&&!(J.h>.3))jouerPas(court);
   J.delai-=dt;J.flash-=dt;J.invu-=dt;
@@ -10045,6 +10051,7 @@ function minicarte(){
   if(!chroniques.dedans)for(const c of coffresArmure)if(c.attente<=0)rond(c.x,c.z,7,"#c58bff");
   for(const b of butins)rond(b.m.position.x,b.m.position.z,3,"#ffffff");
   if(chroniques.porte.visible)rond(chroniques.porte.position.x,chroniques.porte.position.z,7,"#76ffce");
+  for(const c of quetes.cibles)if(Math.abs(c.x-J.x)<60&&Math.abs(c.z-J.z)<60)rond(c.x,c.z,c.grand?10:6,"#"+c.col.toString(16).padStart(6,"0"));
   for(const m of monstres)rond(m.x,m.z,m.boss?11:4,m.special?"#ffcd6c":m.boss?"#c58bff":"#e8604c");
   mini.setTransform(1,0,0,1,130,130);if(R.carteFixe)mini.rotate(Math.PI-J.yaw);mini.fillStyle="#6cc6e8";mini.strokeStyle="#000";mini.beginPath();mini.moveTo(0,-11);mini.lineTo(8,8);mini.lineTo(-8,8);mini.closePath();mini.fill();mini.stroke();
   /* le nord, sur le bord */
@@ -10265,6 +10272,7 @@ function boucle(t){
 <script src="anime.js"></script>
 <script src="scenes.js"></script>
 <script src="chroniques.js"></script>
+<script src="quetes.js"></script>
 <script src="titre.js"></script>
 <script>
 "use strict";

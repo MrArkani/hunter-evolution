@@ -2193,7 +2193,11 @@
 "Terres de feu":"Lands of fire",
 "Autour de moi":"Around me",
 "Donjon":"Dungeon",
-"Pente trop raide : tu glisses. Cherche un passage plus doux.": "Steep slope: you slide down. Look for a gentler way up."
+"Pente trop raide : tu glisses. Cherche un passage plus doux.": "Steep slope: you slide down. Look for a gentler way up.",
+"Quêtes": "Quests",
+"Quêtes (K)": "Quests (K)",
+"<h2>Carte · {0}</h2><canvas id=\"grandeCarte\" width=\"800\" height=\"800\" style=\"width:min(64vh,100%);aspect-ratio:1;align-self:center\"></canvas>\n    <div class=\"cartes-choix\">{1}{2}{3}{4}{5}</div>": "<h2>Map · {0}</h2><canvas id=\"grandeCarte\" width=\"800\" height=\"800\" style=\"width:min(64vh,100%);aspect-ratio:1;align-self:center\"></canvas>\n    <div class=\"cartes-choix\">{1}{2}{3}{4}{5}</div>",
+"`<h2>Carte · {0}</h2><canvas id=\"grandeCarte\" width=\"800\" height=\"800\" style=\"width:min(64vh,100%);aspect-ratio:1;align-self:center\"></canvas>\n    <div class=\"cartes-choix\">{1}{2}{3}{4}{5}</div>": "<h2>Map · {0}</h2><canvas id=\"grandeCarte\" width=\"800\" height=\"800\" style=\"width:min(64vh,100%);aspect-ratio:1;align-self:center\"></canvas>\n    <div class=\"cartes-choix\">{1}{2}{3}{4}{5}</div>"
 },
 "mots": [
 [

@@ -1,10 +1,10 @@
 {
-  "version": 124,
-  "titre": "⛰️ Collines, falaises et glissades · ⛰️ Hills, cliffs and slides · ⛰️ Colinas, acantilados y deslizamientos",
+  "version": 125,
+  "titre": "📜 Quêtes et mode aide · 📜 Quests and help mode · 📜 Misiones y modo ayuda",
   "texte": [
-    "🇫🇷 **Nouveauté** : on ne peut plus grimper les pentes raides, on glisse ! Des plateaux à falaise apparaissent dans les régions, avec un chemin en pente douce pour monter. Plus d'arbres ni de rochers sur les pentes.",
-    "🇬🇧 **New**: steep slopes can no longer be climbed, you slide down! Cliff plateaus now appear in each region, with a gentle path leading up. No more trees or rocks on slopes.",
-    "🇪🇸 **Novedad**: ya no se pueden trepar las pendientes empinadas, ¡te deslizas! Aparecen mesetas con acantilados en cada región, con un camino suave para subir. Sin árboles ni rocas en las pendientes."
+    "🇫🇷 **Nouveauté** : plus de 50 quêtes (récolte, chasse, exploration, coffres, plateaux…) ! Ouvre-les avec la touche K ou le bouton Quêtes. Le mode aide fait briller les arbres, rochers, plantes, coffres, monstres et lieux à trouver, dans le monde et sur la carte.",
+    "🇬🇧 **New**: over 50 quests (gathering, hunting, exploring, chests, plateaus…)! Open them with the K key or the Quests button. Help mode lights up the trees, rocks, plants, chests, monsters and places you need to find, in the world and on the map.",
+    "🇪🇸 **Novedad**: ¡más de 50 misiones (recolección, caza, exploración, cofres, mesetas…)! Ábrelas con la tecla K o el botón Misiones. El modo ayuda ilumina los árboles, rocas, plantas, cofres, monstruos y lugares que debes encontrar, en el mundo y en el mapa."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",
