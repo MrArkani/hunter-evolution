@@ -838,7 +838,31 @@ const MATIERES_COUTEAU=[
   {nom:"d'obsidienne",lame:0x2a2438,manche:0x4a1c2c,zone:6,dps:2300,prix:220000,lueur:0x8a40ff},
   {nom:"de lune",lame:0xffe9a8,manche:0x1c3a52,zone:8,dps:5000,prix:700000,lueur:0xffd060}
 ];
-const COUTEAUX=MATIERES_COUTEAU.flatMap((m,t)=>FORMES_COUTEAU.map(f=>({nom:f.nom+" "+m.nom,forme:f,mat:m,tier:t,deg:Math.max(1,Math.round(m.dps*f.cad*f.fd)),cad:f.cad,portee:+(1.9+f.lg*2.2).toFixed(2),prix:Math.round(m.prix*f.fp/10)*10,zone:m.zone})));
+const ANIM_FORME={"Couteau de chasse":"jongle","Dague":"jongle","Poignard":"tourne","Couteau de survie":"balance","Couteau papillon":"papillon","Kukri":"tourne","Machette":"balance","Cimeterre court":"tourne","Stylet":"frisson","Lame en croissant":"flotte"};
+const COUTEAUX=MATIERES_COUTEAU.flatMap((m,t)=>FORMES_COUTEAU.map(f=>({nom:f.nom+" "+m.nom,forme:f,mat:m,tier:t,anim:ANIM_FORME[f.nom],pulse:!!m.lueur,deg:Math.max(1,Math.round(m.dps*f.cad*f.fd)),cad:f.cad,portee:+(1.9+f.lg*2.2).toFixed(2),prix:Math.round(m.prix*f.fp/10)*10,zone:m.zone})));
+/* ---- les lames de légende : inspirées des bêtes les plus terrifiantes. Elles s'ajoutent APRÈS les 50 premiers (ne jamais changer l'ordre).
+   profil : croc, griffe, feuille, corne, ondule, dents · orn : gemme, ailes, cornes, dos, double · anim : tourne, papillon, jongle, balance, flotte, frisson, dragon */
+const LEGENDES=[
+  {nom:"Croc de Wyrm",lame:0xefe6cf,manche:0x3a1a10,lueur:0xff5a1a,profil:"croc",lg:.34,la:.07,cb:.7,garde:1,orn:["gemme","dos"],anim:"dragon",cad:.42,deg:1400,prix:90000,zone:3},
+  {nom:"Griffe de Wyverne",lame:0x3a8a4a,manche:0x1c2a18,lueur:0x40ff60,profil:"griffe",lg:.3,la:.06,cb:1.3,garde:0,orn:["dos"],anim:"jongle",cad:.34,deg:1800,prix:130000,zone:3},
+  {nom:"Dent du Loup-garou",lame:0xd8d0c0,manche:0x2a1010,lueur:0xff2020,profil:"dents",lg:.32,la:.065,cb:.35,garde:1,orn:["gemme"],anim:"frisson",cad:.4,deg:2500,prix:190000,zone:4},
+  {nom:"Aiguillon de Scorpion",lame:0x2a1a3a,manche:0x120a1c,lueur:0xb040ff,profil:"croc",lg:.3,la:.05,cb:1.1,garde:1,orn:["gemme"],anim:"balance",cad:.32,deg:3200,prix:260000,zone:4},
+  {nom:"Faux de Mante",lame:0x88c040,manche:0x2a3a16,lueur:0xc0ff40,profil:"dents",lg:.4,la:.06,cb:.9,garde:0,orn:["dos"],anim:"flotte",cad:.46,deg:4200,prix:350000,zone:5},
+  {nom:"Serre de Griffon",lame:0xe8b040,manche:0x4a2a10,lueur:0xffc040,profil:"griffe",lg:.34,la:.07,cb:.95,garde:1,orn:["ailes"],anim:"tourne",cad:.4,deg:5200,prix:470000,zone:5},
+  {nom:"Croc de Vipère",lame:0x40e0a0,manche:0x0e2a20,lueur:0x20ff90,profil:"croc",lg:.28,la:.05,cb:.8,garde:0,orn:["gemme"],anim:"frisson",cad:.3,deg:6500,prix:600000,zone:5},
+  {nom:"Griffe du Dragon de givre",lame:0xbfe8ff,manche:0x1c2c4a,lueur:0x60d0ff,profil:"griffe",lg:.36,la:.075,cb:1,garde:1,orn:["dos","gemme"],anim:"dragon",cad:.44,deg:8000,prix:780000,zone:6},
+  {nom:"Corne de Licorne",lame:0xffffff,manche:0x6a3a7a,lueur:0xff90ff,profil:"corne",lg:.45,la:.05,cb:.15,garde:0,orn:["gemme"],anim:"tourne",cad:.45,deg:10000,prix:980000,zone:6},
+  {nom:"Épine d'Hydre",lame:0x1a5a4a,manche:0x0c2a22,lueur:0x30ffd0,profil:"ondule",lg:.38,la:.06,cb:.2,garde:1,orn:["double"],anim:"papillon",cad:.4,deg:12500,prix:1250000,zone:6},
+  {nom:"Lame de Phénix",lame:0xff7a20,manche:0x5a1408,lueur:0xffd030,profil:"ondule",lg:.4,la:.07,cb:.35,garde:1,orn:["ailes","gemme"],anim:"dragon",cad:.4,deg:15000,prix:1600000,zone:7},
+  {nom:"Croc de Kraken",lame:0x1a3a7a,manche:0x0c1a38,lueur:0x30a0ff,profil:"croc",lg:.36,la:.075,cb:1.2,garde:0,orn:["dos"],anim:"balance",cad:.46,deg:18000,prix:2000000,zone:7},
+  {nom:"Crocs de Cerbère",lame:0x2a2a2a,manche:0x1a0a0a,lueur:0xff4010,profil:"croc",lg:.34,la:.06,cb:.5,garde:2,orn:["double","cornes"],anim:"jongle",cad:.38,deg:22000,prix:2500000,zone:8},
+  {nom:"Faucille de Vampire",lame:0x701030,manche:0x1a0610,lueur:0xff2050,profil:"griffe",lg:.38,la:.08,cb:1.5,garde:0,orn:["ailes"],anim:"flotte",cad:.42,deg:26000,prix:3100000,zone:8},
+  {nom:"Lame du Dragon d'or",lame:0xffd860,manche:0x5a3a08,lueur:0xffb000,profil:"feuille",lg:.42,la:.08,cb:.3,garde:2,orn:["ailes","cornes","gemme"],anim:"dragon",cad:.42,deg:32000,prix:3900000,zone:8},
+  {nom:"Mâchoire de Léviathan",lame:0x3a5a8a,manche:0x0c1a2c,lueur:0x40c0ff,profil:"dents",lg:.46,la:.09,cb:.6,garde:1,orn:["dos","gemme"],anim:"balance",cad:.5,deg:40000,prix:5000000,zone:9},
+  {nom:"Souffle du Dragon ancien",lame:0x1a0a0a,manche:0x3a0a06,lueur:0xff3000,profil:"ondule",lg:.46,la:.085,cb:.5,garde:2,orn:["ailes","cornes","gemme","dos"],anim:"dragon",cad:.44,deg:50000,prix:6500000,zone:9},
+  {nom:"Dernier Croc du Néant",lame:0x0a0a14,manche:0x14041c,lueur:0xa020ff,profil:"croc",lg:.5,la:.09,cb:.8,garde:2,orn:["cornes","gemme","double"],anim:"tourne",cad:.4,deg:65000,prix:8000000,zone:10}
+].map(x=>({nom:x.nom,spec:x,mat:{lame:x.lame,manche:x.manche,lueur:x.lueur},forme:x,tier:9,anim:x.anim,pulse:true,deg:x.deg,cad:x.cad,portee:+(1.9+x.lg*2.2).toFixed(2),prix:x.prix,zone:x.zone,legende:true}));
+COUTEAUX.push(...LEGENDES);
 const MAINS_NUES={nom:"Mains nues",deg:8,cad:.5,portee:2.2};
 /* ce que le chasseur tient : 0 son arme, 1 ses mains, 2 son couteau */
 const modeMain=()=>s.main===2&&!COUTEAUX[s.couteau]?1:s.main||0;
@@ -952,8 +976,8 @@ for(const[id,o]of Object.entries({
 const PV_ZONE=[1,12,26,48,80,130,210,330,520,800],PV_CHEF=[1,7,14,25,42,68,110,170,270,480],VENTE=[1,2.5,5,9,15,24,38,60,95,150];
 const CLE="hunter-evolution-v1";
 /* Réglages : chaque touche est [emplacement physique, nom affiché] ; les noms par défaut sont ceux d'un clavier AZERTY */
-const ACTIONS={avant:"Avancer",arriere:"Reculer",gauche:"Aller à gauche",droite:"Aller à droite",courir:"Courir",sauter:"Sauter",monter:"Monter / descendre de sa créature",descendre:"Perdre de l'altitude (en vol)",tirer:"Tirer",viser:"Viser",recharger:"Recharger",ranger:"Ranger l'arme, sortir le couteau",marchand:"Ouvrir la porte, marchand",sortir:"Sortir de la maison",perso:"Profil et inventaire",carte:"Carte",menu:"Ouvrir les réglages"};
-const defauts=()=>({touches:{avant:["KeyW","Z"],arriere:["KeyS","S"],gauche:["KeyA","Q"],droite:["KeyD","D"],courir:["ShiftLeft","Maj"],sauter:["Space","Espace"],monter:["KeyG","G"],descendre:["KeyB","B"],tirer:["KeyF","F"],viser:["KeyV","V"],recharger:["KeyR","R"],ranger:["KeyH","H"],marchand:["KeyE","E"],sortir:["KeyX","X"],perso:["KeyI","I"],carte:["KeyC","C"],menu:["Semicolon","M"]},mode:"normal",sens:1,inverser:false,volume:.8,musique:.6,general:.8,voix:true,champ:65,ips:false});
+const ACTIONS={avant:"Avancer",arriere:"Reculer",gauche:"Aller à gauche",droite:"Aller à droite",courir:"Courir",sauter:"Sauter",monter:"Monter / descendre de sa créature",descendre:"Perdre de l'altitude (en vol)",tirer:"Tirer",viser:"Viser",recharger:"Recharger",ranger:"Ranger l'arme (mains nues)",couteau:"Sortir ou ranger le couteau",couteauSuiv:"Couteau suivant",marchand:"Ouvrir la porte, marchand",sortir:"Sortir de la maison",perso:"Profil et inventaire",carte:"Carte",menu:"Ouvrir les réglages"};
+const defauts=()=>({touches:{avant:["KeyW","Z"],arriere:["KeyS","S"],gauche:["KeyA","Q"],droite:["KeyD","D"],courir:["ShiftLeft","Maj"],sauter:["Space","Espace"],monter:["KeyG","G"],descendre:["KeyB","B"],tirer:["KeyF","F"],viser:["KeyV","V"],recharger:["KeyR","R"],ranger:["KeyH","H"],couteau:["KeyJ","J"],couteauSuiv:["KeyK","K"],marchand:["KeyE","E"],sortir:["KeyX","X"],perso:["KeyI","I"],carte:["KeyC","C"],menu:["Semicolon","M"]},mode:"normal",sens:1,inverser:false,volume:.8,musique:.6,general:.8,voix:true,champ:65,ips:false});
 const CLE_R="hunter-reglages";
 let R=defauts();
 try{const d=JSON.parse(localStorage.getItem(CLE_R));if(d&&d.touches){R={...R,...d,touches:{...R.touches,...d.touches}};
@@ -2219,7 +2243,48 @@ const corps=new THREE.Group();corps.rotation.y=Math.PI;corps.visible=false;arsen
 const outilC=new THREE.Group(),porteC=new THREE.Group(),mainC=fabriquerMain(-1,false),poingD=fabriquerMain(-1,false),poingG=fabriquerMain(1,false);
 outilC.add(porteC,mainC);mainC.position.set(.03,-.04,-.01);corps.add(outilC,poingD,poingG);
 const modelesCouteau=[];let couteauAffiche=-2;
+/* le contour d'une lame de légende : liste de points [position le long de la lame, hauteur] */
+function lamePoints(L,w,p){
+  const N=26,h=[],b=[];
+  for(let i=0;i<=N;i++){
+    const u=i/N;let k;
+    switch(p.profil){
+      case"croc":k=Math.pow(1-u,.85);break;
+      case"griffe":k=Math.pow(1-u,1.15)*(1+.25*(1-u));break;
+      case"feuille":k=Math.sin(Math.PI*Math.pow(u,.65))*.95+.12*(1-u);break;
+      case"corne":k=Math.pow(1-u,.9)*.75;break;
+      case"ondule":k=(1-u*.85)*(1+.2*Math.sin(u*Math.PI*7));break;
+      default:k=1-u*.72}
+    const dent=p.profil==="dents"&&i%2?1.45:1,cy=p.cb*L*.3*u*u;
+    h.push([u*L,cy+w/2*k*dent]);b.push([u*L,cy-w/2*k*(p.profil==="dents"?.85:1)]);
+  }
+  return{h,b};
+}
+function fabriquerLegende(c){
+  const f=c.spec,g=new THREE.Group(),L=f.lg*1.5,w=f.la*1.5,{h,b}=lamePoints(L,w,f);
+  const lameM=metal(f.lame,.25,.9).clone();lameM.emissive.setHex(f.lueur);lameM.emissiveIntensity=.45;g.userData.lameM=lameM;
+  const gl=new THREE.MeshStandardMaterial({color:f.lueur,emissive:f.lueur,emissiveIntensity:1.2,roughness:.4});g.userData.lueurM=gl;
+  const lame=(dx,ec,rz)=>{
+    const sh=new THREE.Shape();sh.moveTo(h[0][0],h[0][1]);for(const q of h)sh.lineTo(q[0],q[1]*ec);for(let i=b.length-1;i>=0;i--)sh.lineTo(b[i][0],b[i][1]*ec);
+    const geo=new THREE.ExtrudeGeometry(sh,{depth:.013,bevelEnabled:false});geo.rotateY(-Math.PI/2);geo.translate(.0065+dx,0,.07);
+    const m=new THREE.Mesh(geo,lameM);m.rotation.z=rz;g.add(m);
+  };
+  const dbl=f.orn.includes("double");
+  if(dbl){lame(.018,.9,.05);lame(-.018,.9,-.05)}else lame(0,1,0);
+  // la veine lumineuse au milieu de la lame
+  if(!dbl)cube(g,gl,.016,.0045,L*.72,0,(h[8][1]+b[8][1])/2,.07+L*.38,0);
+  cube(g,mat(f.manche),.036,.044,.13,0,0,0,0);cube(g,metal(0x6a6f78,.3,.8),.04,.048,.016,0,0,-.075,0);
+  if(f.garde)cube(g,metal(0x8a8f98,.28,.85),f.garde===2?.11:.06,.034,.016,0,0,.068,0);
+  const dore=metal(f.lueur,.3,.8);
+  if(f.orn.includes("gemme")){const o=cube(g,gl,.03,.03,.03,0,.0,.06,0);o.rotation.set(.8,.8,0)}
+  if(f.orn.includes("ailes"))for(const s_ of[-1,1])for(let j=0;j<3;j++){const o=cube(g,dore,.012,.012+j*.004,.07-j*.015,s_*(.04+j*.035),.03+j*.012,.058-j*.003,0);o.rotation.z=s_*(-.5-j*.2)}
+  if(f.orn.includes("cornes"))for(const s_ of[-1,1]){const o=cube(g,dore,.014,.014,.1,s_*.03,.03,-.115,0);o.rotation.set(-.5,s_*.35,0);const q=cube(g,gl,.01,.01,.04,s_*.058,.05,-.16,0);q.rotation.set(-.7,s_*.4,0)}
+  if(f.orn.includes("dos"))for(let i=2;i<h.length-3;i+=3){const u=h[i][0],hh=h[i][1];const o=cube(g,dore,.012,.02+.012*(1-i/h.length),.014,0,hh+.006,.07+u,0);o.rotation.x=.5}
+  g.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=false});
+  return g;
+}
 function fabriquerCouteau(c){
+  if(c.spec)return fabriquerLegende(c);
   const f=c.forme,m=c.mat,g=new THREE.Group(),L=f.lg*1.5,w=f.la*1.5,cb=f.cb;
   const lameM=metal(m.lame,.22,.92).clone();if(m.lueur){lameM.emissive.setHex(m.lueur);lameM.emissiveIntensity=.5}
   const sh=new THREE.Shape();
@@ -2231,19 +2296,45 @@ function fabriquerCouteau(c){
   if(f.garde)cube(g,metal(0x8a8f98,.28,.85),f.garde===2?.11:.06,.034,.016,0,0,.068,0);
   return g;
 }
+let rouleC=0,derniereC=0,derMarche=0,mouvC=0;
 function animerCorpsACorps(mm){
   corps.visible=true;
-  const t=performance.now()/1000,a=attaqueCAC(),k=J.delai>0?Math.min(1,Math.max(0,a.cad-J.delai)/Math.max(.18,a.cad)):1,balance=Math.sin(k*Math.PI),vent=Math.sin(t*1.7)*.004;
+  const t=performance.now()/1000,dt=Math.min(.1,Math.max(0,t-derniereC));derniereC=t;
+  const a=attaqueCAC(),k=J.delai>0?Math.min(1,Math.max(0,a.cad-J.delai)/Math.max(.18,a.cad)):1,balance=Math.sin(k*Math.PI),vent=Math.sin(t*1.7)*.004,calme=1-balance;
+  const bouge=Math.abs((J.marche||0)-derMarche)>.001;derMarche=J.marche||0;mouvC+=((bouge?1:0)-mouvC)*Math.min(1,dt*6);const marche=Math.sin((J.marche||0)*1.0)*mouvC;
   if(mm===2){
-    if(couteauAffiche!==s.couteau){couteauAffiche=s.couteau;porteC.clear();porteC.add(modelesCouteau[s.couteau]||(modelesCouteau[s.couteau]=fabriquerCouteau(COUTEAUX[s.couteau])))}
+    const c=COUTEAUX[s.couteau];
+    if(couteauAffiche!==s.couteau){couteauAffiche=s.couteau;porteC.clear();porteC.add(modelesCouteau[s.couteau]||(modelesCouteau[s.couteau]=fabriquerCouteau(c)))}
     outilC.visible=true;poingD.visible=poingG.visible=false;
     outilC.position.set(-.05-.14*balance,vent-.04*balance,.08+.14*balance);
     outilC.rotation.set(-.55+.9*balance,.2-.5*balance,.45-1.5*balance);
+    // chaque lame a sa petite animation quand on ne frappe pas : elle tourne, jongle, se balance, flotte…
+    const P=porteC.position,Rr=porteC.rotation;P.set(0,0,0);Rr.set(0,0,0);
+    const an=c.anim,mod=modelesCouteau[s.couteau];
+    rouleC+=dt*({tourne:2.6,dragon:1.1}[an]||0)*calme;
+    const fondu=Math.max(0,1-balance*1.6);
+    if(an==="tourne"||an==="dragon"){let r=rouleC%(Math.PI*2);if(r>Math.PI)r-=Math.PI*2;Rr.z=r*(1-balance)+(an==="dragon"?Math.sin(t*2.1)*.1:0)}
+    else if(an==="papillon"){const ph=(t/2.2)%1,e=ph<.4?ph/.4:0;Rr.x=(e*e*(3-2*e))*Math.PI*2*fondu;Rr.z=Math.sin(t*3)*.05}
+    else if(an==="jongle"){const ph=(t/1.9)%1;if(ph<.5){const e=ph/.5;P.y=Math.sin(e*Math.PI)*.07*fondu;Rr.x=-e*Math.PI*2*fondu;P.z=Math.sin(e*Math.PI)*.02}Rr.z=Math.sin(t*2)*.04}
+    else if(an==="balance"){Rr.z=Math.sin(t*1.9)*.22*fondu;Rr.x=Math.sin(t*1.3)*.07*fondu}
+    else if(an==="flotte"){P.y=Math.sin(t*1.6)*.018*fondu;Rr.z=Math.sin(t*.9)*.14*fondu;Rr.y=Math.sin(t*1.1)*.1*fondu}
+    else if(an==="frisson"){Rr.x=Math.sin(t*41)*.025*fondu;Rr.z=Math.sin(t*37+1)*.03*fondu;P.x=Math.sin(t*53)*.004*fondu}
+    if(mod&&mod.userData.lameM){
+      const e=an==="dragon"?.55+.3*Math.sin(t*9)*Math.sin(t*5.3)+.15*Math.sin(t*2):.5+.3*Math.sin(t*3.2);
+      mod.userData.lameM.emissiveIntensity=e+balance*.6;if(mod.userData.lueurM)mod.userData.lueurM.emissiveIntensity=1+.6*Math.sin(t*4)+balance
+    }else if(mod&&c.mat.lueur){mod.traverse(o=>{if(o.isMesh&&o.material.emissive&&o.material.emissive.getHex()===c.mat.lueur)o.material.emissiveIntensity=.5+.25*Math.sin(t*2.6)+balance*.5})}
   }else{
+    // mains nues : deux poings levés, bien écartés, qui respirent et boxent chacun leur tour
     outilC.visible=false;poingD.visible=poingG.visible=true;
-    const droite=(J.poing||0)===1,av=balance*.22;
-    poingD.position.set(-.05+(droite&&J.delai>0?.1*balance:0),.05+vent-(droite&&J.delai>0?.05*balance:0),.15+(droite&&J.delai>0?av:0));poingD.rotation.set(-.5+(droite&&J.delai>0?.3*balance:0),0,.3);
-    poingG.position.set(.2-(!droite&&J.delai>0?.1*balance:0),.08-vent-(!droite&&J.delai>0?.05*balance:0),.12+(!droite&&J.delai>0?av:0));poingG.rotation.set(-.5+(!droite&&J.delai>0?.3*balance:0),0,-.3);
+    const droite=(J.poing||0)===1,fr=J.delai>0,u=balance;
+    const resp=Math.sin(t*2.1)*.008,resp2=Math.sin(t*2.1+1.2)*.008;
+    const bob=marche*.012;
+    // main droite (à l'écran) : x négatif dans ce repère ; main gauche : x positif
+    const jD=droite&&fr?u:0,jG=!droite&&fr?u:0,rD=!droite&&fr?u:0,rG=droite&&fr?u:0;
+    poingD.position.set(-.25+.13*jD+.02*rD,.12+resp+bob+.05*jD-.03*rD,.2+.38*jD-.08*rD);
+    poingD.rotation.set(-.15-.35*jD+.1*rD,1.2-.45*jD,0);
+    poingG.position.set(.25-.13*jG-.02*rG,.12+resp2-bob+.05*jG-.03*rG,.2+.38*jG-.08*rG);
+    poingG.rotation.set(-.15-.35*jG+.1*rG,-1.2+.45*jG,0);
   }
 }
 eclair.scale.setScalar(.35);eclairLum.position.set(0,0,-1.2);
@@ -4719,13 +4810,23 @@ function frapperCAC(){
     if(touche.pv<=0)tuer(touche);
   }
 }
-/* la touche H : arme → couteau → mains nues → arme */
-function changerMain(){
+/* H : arme ↔ mains nues · J : sort ou range le couteau · K : couteau suivant · bouton « Arme » du téléphone : arme → couteau → mains */
+function changerMain(mode){
   if(enPause||dedans||passage||J.vie<=0)return;
-  const m=modeMain(),suivant=m===0?(COUTEAUX[s.couteau]?2:1):m===2?1:0;
+  const m=modeMain(),aCouteau=!!COUTEAUX[s.couteau];
+  let suivant;
+  if(mode==="couteau")suivant=m===2?0:aCouteau?2:m===0?1:0;
+  else if(mode==="cycle")suivant=m===0?(aCouteau?2:1):m===2?1:0;
+  else suivant=m===0?1:0;
   s.main=suivant;J.rech=0;J.delai=Math.max(J.delai,.3);viseeTel=false;$("bViser").classList.remove("actif");
   dire(suivant===0?TR`Arme en main : ${arme().nom}`:suivant===2?TR`Couteau en main : ${TR(COUTEAUX[s.couteau].nom)}`:TR("Mains nues"),1.6);
   son("chargeurSort",.4);sauver();
+}
+function couteauSuivant(){
+  if(enPause||dedans||passage||J.vie<=0||!s.couteaux.length)return;
+  const i=s.couteaux.indexOf(s.couteau),n=s.couteaux[(i+1)%s.couteaux.length];
+  s.couteau=n;s.main=2;J.rech=0;J.delai=Math.max(J.delai,.3);viseeTel=false;
+  dire(TR`Couteau en main : ${TR(COUTEAUX[n].nom)}`,1.6);son("chargeurSort",.4);sauver();
 }
 function tirer(){
   if(J.rech>0||J.delai>0||atteint("etourdi")||atteint("terrasse")||atteint("enraye")||(atteint("desarme")&&s.arme===0))return;
@@ -5004,7 +5105,7 @@ function ajusterTel(ips){
 }
 let attente=null,dansReglages=false,origine="jeu",ongletR=MOBILE?"souris":"commandes";
 const ONGLETS=MOBILE?{souris:"Tactile",image:"Image",son:"Son"}:{commandes:"Commandes",souris:"Souris",image:"Image",son:"Son"};
-const GROUPES={"Déplacement":["avant","arriere","gauche","droite","courir","sauter","monter","descendre"],"Combat":["tirer","viser","recharger","ranger"],"Menus":["marchand","sortir","perso","carte","menu"]};
+const GROUPES={"Déplacement":["avant","arriere","gauche","droite","courir","sauter","monter","descendre"],"Combat":["tirer","viser","recharger","ranger","couteau","couteauSuiv"],"Menus":["marchand","sortir","perso","carte","menu"]};
 function reglages(){
   if(!dansReglages)origine=auMenu?"accueil":enPause?"pause":"jeu";
   const option=(nom,detail,controle)=>`<div class="option"><span>${nom}<small>${detail}</small></span>${controle}</div>`;
@@ -5521,6 +5622,8 @@ addEventListener("keydown",e=>{
   if(dedans)return;
   if(est(e,"recharger"))recharger();
   if(est(e,"ranger")&&!e.repeat)changerMain();
+  if(est(e,"couteau")&&!e.repeat)changerMain("couteau");
+  if(est(e,"couteauSuiv")&&!e.repeat)couteauSuivant();
   if(est(e,"sauter")&&!e.repeat)sauter();
 });
 addEventListener("keyup",e=>touches[e.code]=false);
@@ -5575,7 +5678,7 @@ for(const t of["pointerup","pointercancel"])stick.addEventListener(t,e=>{if(e.po
 btnFeu.addEventListener("pointerdown",e=>{e.stopPropagation();feu=true;btnFeu.setPointerCapture(e.pointerId);glisse={id:e.pointerId,x:e.clientX,y:e.clientY}});
 const appui=(id,f)=>$(id).addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();f()});
 appui("bSaut",()=>{if(enVol())volHaut=true;else sauter()});appui("bBas",()=>{volBas=true});appui("bMonter",basculerMonture);
-for(const e of["pointerup","pointercancel"])addEventListener(e,()=>{volHaut=volBas=false});appui("bRech",recharger);appui("bRanger",changerMain);appui("bViser",()=>{viseeTel=!viseeTel;$("bViser").classList.toggle("actif",viseeTel)});
+for(const e of["pointerup","pointercancel"])addEventListener(e,()=>{volHaut=volBas=false});appui("bRech",recharger);appui("bRanger",()=>changerMain("cycle"));appui("bViser",()=>{viseeTel=!viseeTel;$("bViser").classList.toggle("actif",viseeTel)});
 if(MOBILE){
   /* iPhone : le son ne démarre qu'après avoir touché l'écran ; pas de zoom avec deux doigts */
   /* le bouton silencieux de l'iPhone coupe le son des pages web : on demande à jouer comme une vidéo ou un jeu */
@@ -7528,7 +7631,24 @@ let ongletF="reparer",pieceF="";
 const dessinDe=p=>p.m!==undefined?p.m:Math.max(0,FAMILLES.findIndex(F=>F.r===p.r));
 let couteauF=-1;
 /* un petit dessin de la lame, d'après sa forme et sa matière */
+function vignetteLegende(c,w,h){
+  const f=c.spec,col=n=>"#"+n.toString(16).padStart(6,"0"),L=118,lw=f.la/.036*12,y0=h/2,x0=26,{h:hh,b:bb}=lamePoints(L,lw,f);
+  const pt=(q,s_=1)=>`${(x0+q[0]).toFixed(1)} ${(y0-q[1]*s_+ (0)).toFixed(1)}`;
+  const d="M"+hh.map(q=>pt(q)).join("L")+"L"+bb.slice().reverse().map(q=>pt(q)).join("L")+"Z";
+  const orn=f.orn,or=col(f.lueur),dore=col(f.lueur);
+  let ex="";
+  if(orn.includes("ailes"))ex+=[-1,1].map(s_=>`<path d="M${x0-2} ${y0}L${x0+14} ${y0+s_*(26)}L${x0+3} ${y0+s_*10}L${x0+22} ${y0+s_*(20)}L${x0+6} ${y0+s_*5}Z" fill="${dore}" stroke="#0008" stroke-width="1"/>`).join("");
+  if(orn.includes("cornes"))ex+=[-1,1].map(s_=>`<path d="M${x0-8} ${y0}Q${x0-24} ${y0+s_*8} ${x0-32} ${y0+s_*22}" stroke="${dore}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`).join("");
+  if(orn.includes("dos"))for(let i=2;i<hh.length-3;i+=3)ex+=`<path d="M${(x0+hh[i][0]-3).toFixed(1)} ${(y0-hh[i][1]).toFixed(1)}l3 -${6+(hh.length-i)/5}l3 ${6+(hh.length-i)/5}z" fill="${dore}"/>`;
+  if(orn.includes("gemme"))ex+=`<circle cx="${x0+2}" cy="${y0}" r="4.5" fill="${or}" stroke="#fff9" stroke-width="1"/>`;
+  return`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" style="display:block;width:100%;height:auto;filter:drop-shadow(0 0 5px ${or})">
+    <rect x="${x0-22}" y="${y0-6}" width="24" height="12" rx="4" fill="${col(f.manche)}" stroke="#0008" stroke-width="1.5"/>${ex}
+    <path d="${d}" fill="${col(f.lame)}" stroke="${or}" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M${x0+8} ${y0-1}L${x0+L*.7} ${y0-1}" stroke="${or}" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+  </svg>`;
+}
 function vignetteCouteau(c,w=168,h=70){
+  if(c.spec)return vignetteLegende(c,w,h);
   const f=c.forme,m=c.mat,col=n=>"#"+n.toString(16).padStart(6,"0"),L=118,lw=f.la/.036*20,cb=f.cb,y0=h/2,x0=26;
   const lame=`M${x0} ${y0-lw/2}L${x0+L*.7} ${y0-lw/2+lw*cb*.15}Q${x0+L*.95} ${y0-lw/2+lw*cb*.35} ${x0+L} ${y0+lw*.25+lw*cb*.3}Q${x0+L*.6} ${y0+lw/2+lw*cb*.25} ${x0} ${y0+lw/2}Z`;
   return`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" style="display:block;width:100%;height:auto">
@@ -7542,21 +7662,21 @@ function forgeCouteaux(){
   const liste=couteauxEnVente(),sel=liste.includes(couteauF)?couteauF:liste.includes(s.couteau)?s.couteau:liste[0],c=COUTEAUX[sel],a=s.couteaux.includes(sel),porte=s.couteau===sel;
   couteauF=sel;
   const rail=railArtisan("ongletF",[["reparer","🛠️","Réparer"],["ameliorer","⚒️","Améliorer"],["couteaux","🔪","Couteaux"]],"couteaux","brunhild","Parler à Brunhild");
-  const touche=(R.touches.ranger||["","H"])[1];
+  const touche=(R.touches.couteau||["","J"])[1];
   const h=`<div id="rangee">${liste.map(i=>{const x=COUTEAUX[i];return`<button type="button" data-a="cou:${i}" class="arme${i===sel?" actif":""}${s.couteaux.includes(i)?" mienne":""}">${vignetteCouteau(x)}<strong>${TR(x.nom)}</strong><small>${s.couteau===i?TR("Équipé"):s.couteaux.includes(i)?TR("Possédé"):argent(x.prix)}</small></button>`}).join("")}</div>
     <div class="vitrine" style="--r:#${(c.mat.lueur||c.mat.lame).toString(16).padStart(6,"0")}"><div class="scene grande">${vignetteCouteau(c,300,110)}<span class="socle"></span></div>
-    <div class="fiche-arme"><h3>${TR(c.nom)}</h3><small>${TR("Au corps à corps, devant toi. Touche")} ${touche} ${TR("pour le sortir ou ranger ton arme.")}</small>
+    <div class="fiche-arme"><h3>${TR(c.nom)}</h3><small>${TR("Au corps à corps, devant toi. Touche")} ${touche} ${TR("pour le sortir ou ranger ton arme.")} ${TR("Couteau suivant")} : ${(R.touches.couteauSuiv||["","K"])[1]}.</small>
       <div class="stat"><span>${TR("Dégâts")}</span><b>${nombre(c.deg)}</b></div>
       <div class="stat"><span>${TR("Rapidité")}</span><b>${(1/c.cad).toFixed(1).replace(".",",")} ${TR("coups/s")}</b></div>
       <div class="stat"><span>${TR("Allonge")}</span><b>${c.portee.toFixed(1).replace(".",",")} m</b></div>
       ${porte?bouton("","Équipé",true):a?bouton("couE:"+sel,"Équiper",false,"go"):bouton("couA:"+sel,"Acheter · "+argent(c.prix),s.argent<c.prix,"go")}</div></div>
-    <small class="relais">${TR("Brunhild forge dix lames, dans des métaux de plus en plus rares. Les plus précieux se débloquent en avançant dans l'aventure.")}</small>`;
+    <small class="relais">${TR("Brunhild forge des lames dans des métaux de plus en plus rares, et des armes de légende inspirées des bêtes les plus terrifiantes. Les plus précieuses se débloquent en avançant dans l'aventure.")}</small>`;
   salle({o:"f-couteaux",cls:"enclume"},teteArtisan("brunhild","Forge de Brunhild","Une bonne lame, ça ne se rate jamais."),rail,h);
 }
 function acheterCouteau(i){
   const c=COUTEAUX[i];if(!c||s.couteaux.includes(i)||s.argent<c.prix||!couteauxEnVente().includes(i))return;
-  s.argent-=c.prix;s.couteaux.push(i);s.couteau=i;couteauF=i;son("chargeurEntre",.6);son("niveau",.25,{echo:.4,varie:0});sauver();forge();
-  dire(TR`Couteau acheté ! Touche ${(R.touches.ranger||["","H"])[1]} pour le sortir.`,3);
+  s.argent-=c.prix;s.couteaux.push(i);s.couteau=i;couteauF=i;s.main=2;son("chargeurEntre",.6);son("niveau",.25,{echo:.4,varie:0});sauver();forge();
+  dire(TR`Couteau acheté ! Touche ${(R.touches.couteau||["","J"])[1]} pour le sortir.`,3);
 }
 function equiperCouteau(i){if(!s.couteaux.includes(i))return;s.couteau=i;couteauF=i;if(s.main===2)J.delai=Math.max(J.delai,.2);son("chargeurSort",.4);sauver();forge()}
 function forge(){

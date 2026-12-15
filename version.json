@@ -1,9 +1,9 @@
 {
-  "version": 109,
-  "taille": 22049227,
-  "sha256": "5e30ba410df8c4739a2b165f70195b883f6dcb9842691737e652e04065dc4ae3",
+  "version": 110,
+  "taille": 22063694,
+  "sha256": "c8b5343cb745f736f1a8104fedbc45c9b1afb8b3a6002ad631d39d744d1aead0",
   "nouveautes": [
-    "Couteaux et mains nues (touche H), 50 couteaux à la Forge, nouveaux bruits de pas, puits et feu de camp retirés, début plus calme"
+    "18 couteaux de légende, animations des couteaux, mains nues refaites, touches H/J/K"
   ],
   "lanceur": {
     "taille": 639455,

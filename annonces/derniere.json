@@ -1,10 +1,10 @@
 {
-  "version": 109,
-  "titre": "🔪 Couteaux, mains nues et un village plus calme · 🔪 Knives, bare hands and a calmer village · 🔪 Cuchillos, manos desnudas y un pueblo más tranquilo",
+  "version": 110,
+  "titre": "🐉 Couteaux de légende et nouveau corps à corps · 🐉 Legendary knives and new melee · 🐉 Cuchillos legendarios y nuevo cuerpo a cuerpo",
   "texte": [
-    "🇫🇷 **Range ton arme avec H** : sors un **couteau** ou combats à **mains nues** · **50 couteaux** à la Forge de Brunhild (onglet Couteaux) · **Nouveaux bruits de pas** (herbe, pierre, eau, sable…) · Le **puits et le feu de camp** ont quitté la place · Moins de bêtes et d'attaques d'un coup au début de l'aventure.",
-    "🇬🇧 **Stow your weapon with H**: draw a **knife** or fight **bare-handed** · **50 knives** at Brunhild's Forge (Knives tab) · **New footstep sounds** (grass, stone, water, sand…) · The **well and the campfire** are gone from the square · Fewer beasts and fewer simultaneous attacks early in the adventure.",
-    "🇪🇸 **Guarda tu arma con H**: saca un **cuchillo** o lucha **con las manos desnudas** · **50 cuchillos** en la Forja de Brunhild (pestaña Cuchillos) · **Nuevos sonidos de pasos** (hierba, piedra, agua, arena…) · El **pozo y la hoguera** ya no están en la plaza · Menos bestias y menos ataques a la vez al empezar la aventura."
+    "🇫🇷 **18 lames de légende** inspirées des bêtes les plus terrifiantes (crocs de dragon, griffes, aiguillons…) à la Forge de Brunhild · Chaque couteau a **sa propre animation** : il tourne, jongle, se balance ou flotte · **Mains nues refaites**, poings levés et bien écartés · Touches : **H** mains nues, **J** couteau, **K** couteau suivant (changeables dans les réglages) · Un couteau acheté est sorti tout de suite.",
+    "🇬🇧 **18 legendary blades** inspired by the most terrifying beasts (dragon fangs, claws, stingers…) at Brunhild's Forge · Every knife has **its own animation**: it spins, juggles, sways or floats · **Bare hands redone**, fists raised and spread apart · Keys: **H** bare hands, **J** knife, **K** next knife (rebindable in settings) · A knife you buy is drawn right away.",
+    "🇪🇸 **18 hojas legendarias** inspiradas en las bestias más aterradoras (colmillos de dragón, garras, aguijones…) en la Forja de Brunhild · Cada cuchillo tiene **su propia animación**: gira, hace malabares, se balancea o flota · **Manos desnudas rehechas**, puños en alto y bien separados · Teclas: **H** manos desnudas, **J** cuchillo, **K** siguiente cuchillo (se pueden cambiar en los ajustes) · Un cuchillo comprado se saca al instante."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",
