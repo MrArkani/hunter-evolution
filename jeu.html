@@ -4505,17 +4505,38 @@ function cleVoix(qui,t){
   if(!origines){origines={};for(const fr in DICO)(origines[DICO[fr]]||=[]).push(fr)}
   return(origines[t]||[]).map(fr=>qui+"|"+fr).find(k=>REPLIQUES[k])||cle;
 }
+/* Les répliques de discussion sont enregistrées à part, une réserve par personnage, téléchargée au premier échange puis gardée sur l'appareil */
+const PACKS_VOIX={},URL_PACKS="https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/source/voix/packs/",packsVoix={};
+function chargerPack(pnj){
+  if(!PACKS_VOIX[pnj]||packsVoix[pnj]===true)return null;
+  if(packsVoix[pnj])return packsVoix[pnj];
+  const url=URL_PACKS+pnj+".json",cle=url+"?r="+PACKS_VOIX[pnj];
+  return packsVoix[pnj]=(async()=>{
+    try{
+      const c=window.caches?await caches.open("hunter-voix"):null;
+      let rep=c?await c.match(cle):null;
+      if(!rep){rep=await fetch(url,{cache:"no-store"});if(!rep.ok)throw 0;if(c)try{await c.put(cle,rep.clone())}catch(e){}}
+      Object.assign(REPLIQUES,await rep.json());packsVoix[pnj]=true;
+    }catch(e){delete packsVoix[pnj]}
+  })();
+}
 function parlerVoix(texte,pnj){
   taire();
   const t=String(texte).replace(/^(?:Gaspard|Brunhild|Mireille|Marcel) ?: « (.*) »$/,"$1"),voix=voixActive={pnj,t0:performance.now(),duree:Math.min(9,.3+t.length*.062),vol:null};
   if(!ac||!R.voix||muet||!R.general)return;
-  let cle=cleVoix(pnj,t);
-  if(!REPLIQUES[cle]){
-    if(voixAppareil(t,pnj,voix))return;
-    const l=Object.keys(REPLIQUES).filter(k=>k.startsWith(pnj+"|~"));cle=l[Math.random()*l.length|0]}
-  if(!cle)return;
   const jeton=voixJeton;
-  jouerClip(cle,Math.min(1.5,R.general*1.25)).then(s=>{if(!s)return;if(jeton!==voixJeton){s.stop();return}voixSource=s;voix.t0=performance.now();mesurer(cle).then(v=>voix.vol=v)});
+  const joue=()=>{
+    if(jeton!==voixJeton)return;
+    let cle=cleVoix(pnj,t);
+    if(!REPLIQUES[cle]){
+      if(voixAppareil(t,pnj,voix))return;
+      const l=Object.keys(REPLIQUES).filter(k=>k.startsWith(pnj+"|~"));cle=l[Math.random()*l.length|0]}
+    if(!cle)return;
+    jouerClip(cle,Math.min(1.5,R.general*1.25)).then(s=>{if(!s)return;if(jeton!==voixJeton){s.stop();return}voixSource=s;voix.t0=performance.now();mesurer(cle).then(v=>voix.vol=v)});
+  };
+  /* la réserve du personnage n'est pas encore là : on l'attend un instant (la voix de l'appareil prend le relais si elle tarde) */
+  const attente=chargerPack(pnj);
+  if(attente&&!REPLIQUES[cleVoix(pnj,t)])Promise.race([attente,new Promise(r=>setTimeout(r,2500))]).then(joue);else joue();
 }
 addEventListener("pagehide",taire);
 

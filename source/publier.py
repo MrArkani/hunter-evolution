@@ -67,6 +67,10 @@ for f in sorted((src / "sons").glob("*.mp3")):
 remplacer("url(NOXIRA_IMG)", "url(data:image/jpeg;base64," + base64.b64encode((src / "partenaires" / "noxira.jpg").read_bytes()).decode() + ")")
 remplacer("const ENREGISTREMENTS={}", "const ENREGISTREMENTS=" + json.dumps(cris, separators=(",", ":")))
 # les voix enregistrées et les bruitages
+# réserves de voix par personnage : l'empreinte sert de numéro de version pour le cache de l'appareil
+import hashlib
+packs = {f.stem: hashlib.sha1(f.read_bytes()).hexdigest()[:10] for f in sorted((src / "voix" / "packs").glob("*.json"))}
+remplacer("const PACKS_VOIX={}", "const PACKS_VOIX=" + json.dumps(packs))
 remplacer("const REPLIQUES={},", "const REPLIQUES=" + (src / "voix" / "voix.json").read_text(encoding="utf-8") + ",")
 # les dragons en 3D aussi
 dragons = {n: {e: base64.b64encode((src / "dragons" / f"{n}.{x}").read_bytes()).decode() for e, x in (("bin", "bin"), ("img", "jpg"))} | {"rig": json.loads((src / "dragons" / f"{n}.ailes.json").read_text())} for n in ("rouge", "wyvern")}

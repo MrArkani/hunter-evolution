@@ -1,10 +1,10 @@
 {
-  "version": 103,
-  "taille": 22024535,
-  "sha256": "aafd7a6479390cbb3b57e7f6032770be39048d2fd1db4c7ea7e16404df723bd0",
+  "version": 104,
+  "taille": 22025767,
+  "sha256": "7ea8a1a4aafb35572e1ea8163e0a9ed6dc13e5ab1aa80c50782a46da7a01e955",
   "nouveautes": [
-    "Les personnages parlent de plus de choses : musique, animaux, école, voyage, magie…",
-    "Filtre de sécurité : sexe, drogue, haine et infos personnelles sont refusés, avec un message d'aide en cas de détresse"
+    "Les habitants te répondent à voix haute, dans les 3 langues",
+    "Nouveaux sujets de discussion et filtre de sécurité"
   ],
   "lanceur": {
     "taille": 639455,
