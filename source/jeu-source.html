@@ -1241,7 +1241,7 @@ const doux=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2
 const grille_=(i,j)=>{const n=Math.sin(i*127.1+j*311.7)*43758.5453;return n-Math.floor(n)};
 function vagues(x,z){const i=Math.floor(x),j=Math.floor(z),u=doux(0,1,x-i),v=doux(0,1,z-j),a=grille_(i,j),b=grille_(i+1,j),c=grille_(i,j+1),d=grille_(i+1,j+1);
   return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
-const VILLAGE={x:0,z:0},LAC={x:-85,z:-35,r:27},RUINES={x:-74,z:-102},GROTTE={x:92,z:-66},ARENE={x:0,z:-112},PICS=[{x:100,z:20,r:42,h:17},{x:-72,z:118,r:40,h:14},{x:62,z:124,r:34,h:11}];
+const VILLAGE={x:0,z:0},LAC={x:-85,z:-35,r:27},RUINES={x:-74,z:-102},GROTTE={x:92,z:-66},ARENE={x:0,z:-112},PICS=[{x:100,z:20,r:42,h:17},{x:-72,z:118,r:40,h:14},{x:62,z:124,r:34,h:11}],MESAS=[];
 const CAMPS=[{n:"Camp de l'Est",x:540,z:-40},{n:"Camp du Sud",x:-80,z:560},{n:"Camp de l'Ouest",x:-540,z:-60},{n:"Camp du Nord",x:100,z:-560}];
 const PLATS=[[VILLAGE,34],[RUINES,19],[GROTTE,15],[ARENE,19],...CAMPS.map(c=>[c,11])];
 const riviere=x=>62+13*Math.sin(x/37)+5*Math.sin(x/14),EAU=-.55;
@@ -1258,6 +1258,14 @@ function relief(x,z){
   }
   /* les montagnes qui ferment le monde */
   const bord=Math.min(loin,RAYON+20);if(bord>RAYON-20)y+=((bord-RAYON+20)/22)**2*9;
+  /* les plateaux : une falaise tout autour, et une seule rampe douce pour monter */
+  for(const m of MESAS){
+    const dx=x-m.x,dz=z-m.z;if(dx*dx+dz*dz>m.R2)continue;
+    const d=Math.hypot(dx,dz);let v=m.h*doux(m.r+5,m.r-1,d);
+    const u=dx*m.cx+dz*m.cz-m.r,t=Math.abs(-dx*m.cz+dz*m.cx);
+    if(u>-3){const q=Math.max(0,u)/m.L,rp=m.h*(q<.9?1-q:.1*(1-doux(.9,1,q)))*doux(m.w+5,m.w-.5,t);if(rp>v)v=rp}
+    y+=v;
+  }
   for(const[c,r]of PLATS){const d=Math.hypot(x-c.x,z-c.z);if(d<r+16)y*=doux(r,r+16,d)}
   /* à l'entrée des ponts, la berge est à la hauteur des planches */
   for(const p of PONTS){const k=(1-doux(3,11,Math.abs(x-p.x)))*(1-doux(13,24,Math.abs(z-p.z)));if(k>0)y=y*(1-k)+.22*k}
@@ -1432,6 +1440,23 @@ const PORTES=(()=>{const tout=[];
     tout.push(l)}
   return tout})();
 const PORTES_TOUTES=PORTES.flat();
+/* des plateaux à falaise dans chaque région, avec un seul chemin en pente douce pour y monter */
+(()=>{
+  let g=424242;const r=()=>{g=g+0x6D2B79F5|0;let t=Math.imul(g^g>>>15,1|g);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  for(const[reg,nb]of[[0,3],[1,6],[2,6]]){
+    for(let k=0;k<nb;k++)for(let essai=0;essai<500;essai++){
+      const a=r()*6.283,d=290+r()*(RAYON-420),x=Math.cos(a)*d,z=Math.sin(a)*d,rr=14+r()*8,h=9+r()*5,th=r()*6.283,L=h/.25,y0=relief(x,z);
+      if(regionDe(x,z)!==reg||y0<.6||y0>5)continue;
+      const cx=Math.cos(th),cz=Math.sin(th),Rt=rr+L+6;
+      /* tout le plateau et sa rampe doivent être sur de la terre ferme, plate et libre */
+      let bon=true;
+      for(let i=0;i<16&&bon;i++){const q=i*.3927,e=rr+3;const px=x+Math.cos(q)*e,pz=z+Math.sin(q)*e;if(relief(px,pz)<.3||regionDe(px,pz)!==reg)bon=false}
+      for(let i=1;i<=8&&bon;i++){const px=x+cx*(rr+L*i/8),pz=z+cz*(rr+L*i/8);if(relief(px,pz)<.3||regionDe(px,pz)!==reg||Math.hypot(px,pz)>RAYON-60)bon=false}
+      if(!bon)continue;
+      if(Math.hypot(x-LAC.x,z-LAC.z)<LAC.r+Rt||PICS.some(q=>Math.hypot(q.x-x,q.z-z)<q.r+Rt)||[VILLAGE,RUINES,GROTTE,ARENE].some(c=>Math.hypot(x-c.x,z-c.z)<Rt+40)||CAMPS.some(c=>Math.hypot(x-c.x,z-c.z)<Rt+30)||PORTES_TOUTES.some(q=>Math.hypot(q.x-x,q.z-z)<Rt+8)||MESAS.some(m=>Math.hypot(m.x-x,m.z-z)<Rt+m.Rt+10))continue;
+      MESAS.push({x,z,r:rr,h,cx,cz,L,w:4.5,Rt,R2:(Rt+8)**2});break}
+  }
+})();
 function emplacement(rMin,rMax,marge,hMax=12){
   for(let k=0;k<60;k++){
     const a=fixe(0,6.283),d=Math.sqrt(fixe(rMin*rMin,rMax*rMax)),x=Math.cos(a)*d,z=Math.sin(a)*d,y=relief(x,z);
@@ -1827,6 +1852,7 @@ function* chargerTuile_(i,j){
     if(r<COEUR+2||r>RAYON+24)return null;
     if(PORTES_TOUTES.some(q=>Math.hypot(q.x-x,q.z-z)<9))return null;
     const y=relief(x,z);
+    if(Math.hypot(relief(x+1.4,z)-relief(x-1.4,z),relief(x,z+1.4)-relief(x,z-1.4))>.5)return null;
     if(y<-.1||y>(r>RAYON-4?40:hMax)||distChemin(x,z)<marge||CAMPS.some(c=>Math.hypot(x-c.x,z-c.z)<13)||surPont(x,z))return null;
     return{x,z,y,r};
   };
@@ -9565,9 +9591,22 @@ function detour(m,c){
   }
   return c;
 }
+const MSG_PENTE="Pente trop raide : tu glisses. Cherche un passage plus doux.";
 const NIVEAU_REGION=[0,10,20],MSG_REGION=["","🔒 Niveau 10 requis pour entrer dans les terres glacées","🔒 Niveau 20 requis pour entrer dans les terres de feu"];
 let dernierRefus=0;
+/* les pentes : trop raide pour grimper (on est freiné), encore plus raide : on glisse vers le bas */
+const PENTE_MAX=.55,PENTE_GLISSE=.8;
+function pente(x,z){const e=.7;return[(sol(x+e,z)-sol(x-e,z))/(2*e),(sol(x,z+e)-sol(x,z-e))/(2*e)]}
+/* retire du pas la part qui monte une pente trop raide : on peut longer la colline, pas la grimper */
+function brider(o,dx,dz){
+  const run=Math.hypot(dx,dz);if(run<1e-6)return[dx,dz];
+  if(sol(o.x+dx,o.z+dz)-sol(o.x,o.z)<run*PENTE_MAX)return[dx,dz];
+  const[gx,gz]=pente(o.x,o.z),G=Math.hypot(gx,gz);if(G<PENTE_MAX)return[dx,dz];
+  const ux=gx/G,uz=gz/G,u=dx*ux+dz*uz;
+  return u>0?[dx-u*ux,dz-u*uz]:[dx,dz];
+}
 function deplacer(o,dx,dz,r){
+  if(!(o===J&&(enVol()||J.h>.3))&&!(o.t&&o.t.vole)&&!chroniques.dedans)[dx,dz]=brider(o,dx,dz);
   const x0=o.x,z0=o.z;o.x+=dx;o.z+=dz;chroniques.limiter(o);
   if(o===J&&!test){const R=regionDe(o.x,o.z);if(R&&s.niv<NIVEAU_REGION[R]&&regionDe(x0,z0)!==R){o.x=x0;o.z=z0;if(performance.now()-dernierRefus>2500){dernierRefus=performance.now();dire(MSG_REGION[R],3)}return}}
   for(const b of voisins(o.x,o.z)){const ex=o.x-b.x,ez=o.z-b.z,d=Math.hypot(ex,ez),min=b.r+r;if(d<min&&d>0){o.x=b.x+ex/d*min;o.z=b.z+ez/d*min}}
@@ -9877,6 +9916,16 @@ function maj(dt){
   if(monture&&J.h>6){ /* bien au-dessus des toits et des arbres, rien ne l'arrête */
     J.x+=(sy*av-cy*cote)*v;J.z+=(cy*av+sy*cote)*v;const d=Math.hypot(J.x,J.z);if(d>RAYON){J.x*=RAYON/d;J.z*=RAYON/d}
   }else deplacer(J,(sy*av-cy*cote)*v,(cy*av+sy*cote)*v,monture?.9:.5);
+  /* trop raide : on glisse jusqu'en bas */
+  if(!enVol()&&!(J.h>.3)&&!dedans&&!chroniques.dedans&&!surPont(J.x,J.z)){
+    const[gx,gz]=pente(J.x,J.z),G=Math.hypot(gx,gz);
+    if(G>PENTE_GLISSE){
+      const f=Math.min(1,.4+(G-PENTE_GLISSE)/.6),vg=(2.5+6.5*f)*dt;deplacer(J,-gx/G*vg,-gz/G*vg,.5);
+      J.glisse=(J.glisse||0)-dt;
+      if(J.glisse<=0){J.glisse=.12;gerbe(J.x,sol(J.x,J.z)+.15,J.z,0xcdbb92,3,1.4,.12)}
+      if(performance.now()-dernierRefus>4000){dernierRefus=performance.now();dire(MSG_PENTE,2.5)}
+    }
+  }
   /* dans l'eau profonde, le chasseur flotte et nage : la tête reste dehors, l'arme est rangée */
   const nage=!monture&&!chroniques.dedans&&!(J.h>.3)&&!surPont(J.x,J.z)&&profond(J.x,J.z);
   if(nage!==!!J.nage){J.nage=nage;$("jeu").classList.toggle("nage",nage);if(!chroniques.dedans)son("plouf",nage?.6:.3,{varie:.1});if(nage)J.vise=0}
