@@ -1,11 +1,11 @@
 {
-  "version": 88,
-  "taille": 21769684,
-  "sha256": "c3b271b8b89b419492af9855922ec9115c208e7e1e7b9d2aaebf43e8711fb414",
+  "version": 89,
+  "taille": 21797965,
+  "sha256": "b7642a74cbfff801c30ed0e4141349a4faf594b381cfe9c3da63b3b53d1b7bed",
   "nouveautes": [
-    "Nouvel écran de jeu : portrait de ton chasseur, vie, expérience, argent et sac",
-    "Nouveaux boutons et mini-carte, fixe ou qui tourne",
-    "10 sacs, de 20 à 100 places, avec l'inventaire du sac"
+    "La récolte : abats les arbres et casse les rochers à la hache, cueille fleurs et champignons",
+    "Le Troc d'Ysolde, une nouvelle boutique qui reprend tout, en lunes ou en pierres précieuses",
+    "Ton profil reste affiché chez les marchands"
   ],
   "lanceur": {
     "taille": 639455,
