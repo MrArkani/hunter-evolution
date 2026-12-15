@@ -1,9 +1,9 @@
 {
-  "version": 105,
-  "taille": 22026341,
-  "sha256": "797b787b6bf4f8a68e8923da693c0918e543257e37f7b5f815e3819feb9e2a2f",
+  "version": 106,
+  "taille": 22026528,
+  "sha256": "f5fb4a4a74ec3a590ed44d481ef15a42a81d0bda3b10fe310279b1099e5c3e92",
   "nouveautes": [
-    "Le loup derrière toutes les fenêtres du menu (classement, mon compte, profil, réglages)"
+    "Le vrai loup rouge reste derrière toutes les fenêtres du menu (classement, mon compte, profil, réglages, amis…)"
   ],
   "lanceur": {
     "taille": 639455,

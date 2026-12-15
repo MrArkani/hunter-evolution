@@ -9474,7 +9474,8 @@ function dessiner(dt){
 }
 let avant=performance.now(),dernierDessin=0;
 /* le loup animé sert de fond au menu principal, au lanceur et à la fenêtre des codes */
-const fondLoup=()=>auMenu&&(contenu.className==="accueil"||FOND_LANCEUR)||enPause&&contenu.className==="codes";
+/* au menu, le vrai loup du jeu reste derrière toutes les fenêtres (sauf la carte du monde et la vue 3D d'une invocation, qui ont leur propre décor) */
+const fondLoup=()=>auMenu&&(FOND_LANCEUR||contenu.className!=="zones"&&contenu.className!=="invocation")||enPause&&contenu.className==="codes";
 function boucle(t){
   const ecart=t-avant,dt=Math.min(.05,Math.max(0,ecart/1000));avant=t;
   if(monture&&(auMenu||dedans||passage||invocation||J.vie<=0))annulerMonture();

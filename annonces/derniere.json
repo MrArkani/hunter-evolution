@@ -1,10 +1,10 @@
 {
-  "version": 105,
-  "titre": "🐺 Le loup veille sur tout le menu ! · The wolf watches over the whole menu! · ¡El lobo vigila todo el menú!",
+  "version": 106,
+  "titre": "🐺 Le loup rouge veille sur tout le menu ! · The red wolf watches over the whole menu! · ¡El lobo rojo vigila todo el menú!",
   "texte": [
-    "🇫🇷 **Classement, Mon compte, Profil, Réglages…** : toutes les fenêtres du menu laissent maintenant voir le loup, sur PC comme sur téléphone.",
-    "🇬🇧 **Ranking, My account, Profile, Settings…**: every menu window now lets you see the wolf, on PC and on phone.",
-    "🇪🇸 **Clasificación, Mi cuenta, Perfil, Ajustes…**: todas las ventanas del menú dejan ver ahora al lobo, en PC y en móvil."
+    "🇫🇷 **Classement, Mon compte, Profil, Réglages, Amis…** : le loup du jeu reste maintenant derrière toutes les fenêtres du menu, sur PC comme sur téléphone.",
+    "🇬🇧 **Ranking, My account, Profile, Settings, Friends…**: the game's wolf now stays behind every menu window, on PC and on phone.",
+    "🇪🇸 **Clasificación, Mi cuenta, Perfil, Ajustes, Amigos…**: el lobo del juego se queda ahora detrás de todas las ventanas del menú, en PC y en móvil."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",
