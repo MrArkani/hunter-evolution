@@ -1712,7 +1712,9 @@ function maison(x,z,l,p,h,mur,toit){
   }
   piece(g,gBoite,mat(0xc86a50),.56,1.5,.56,l*.27,h+H*.62,-p*.2);piece(g,gBoite,mat(0x6a6e76),.7,.18,.7,l*.27,h+H*.62+.8,-p*.2);
   const ry=Math.atan2(-x,-z);g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
-  for(let k=-1;k<=1;k++)bloquer(x+Math.cos(ry)*k*l*.34,z-Math.sin(ry)*k*l*.34,p*.56);
+  /* collisions : un anneau de petits cercles juste contre les murs, pour qu'on touche vraiment la maison */
+  {const hl=l/2+.12-.35,hp=p/2+.12-.35,pas=.6,pt=(lx,lz)=>bloquer(x+Math.cos(ry)*lx+Math.sin(ry)*lz,z-Math.sin(ry)*lx+Math.cos(ry)*lz,.35);
+   for(let u=-hl;u<=hl+.01;u+=pas){pt(u,-hp);pt(u,hp)}for(let u=-hp+pas;u<hp-.01;u+=pas){pt(-hl,u);pt(hl,u)}}
 }
 maison(-9,-25,6.6,5,3.6,0xffe0a0,0xd05a30);maison(10,-26,5,4.4,3,0xe8e0ff,0x4a7ac0);
 {const bois=mat(0x8a5a36),pierre=mat(0xb0b6be);
@@ -8559,6 +8561,15 @@ function fabriquerSalle(id){
     if(!feu){const h=halo(0x8ab8ff,1.5,true);h.position.set(x,.3,z);h.material.opacity=.35;sc.add(h)}
     return g});
   souder(decor,sc);
+  /* tout ce qui est accroché ou posé contre un mur le touche vraiment : un ensemble d'objets collés entre eux qui flotte près d'un mur est recollé dessus */
+  {const bs=decor.children.map(o=>{const b=new THREE.Box3().setFromObject(o);return{o,a:b.min.toArray(),b:b.max.toArray(),ok:!b.isEmpty()}}).filter(q=>q.ok&&q.b[0]-q.a[0]<13&&q.b[1]-q.a[1]<4.8),n=bs.length,par=bs.map((_,i)=>i),rac=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i]}return i};
+   for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const A=bs[i],B=bs[j];let ok=true;for(let k=0;k<3;k++)if(Math.min(A.b[k],B.b[k])-Math.max(A.a[k],B.a[k])<-.05){ok=false;break}if(ok)par[rac(i)]=rac(j)}
+   const compo={};bs.forEach((q,i)=>(compo[rac(i)]=compo[rac(i)]||[]).push(q));
+   for(const k in compo){const L=compo[k],mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(const q of L)for(let e=0;e<3;e++){mn[e]=Math.min(mn[e],q.a[e]);mx[e]=Math.max(mx[e],q.b[e])}
+     if(mx[1]>4.85||mx[0]-mn[0]>12)continue;
+     const gm=[[mn[0]+W,0,-1],[W-mx[0],0,1],[mn[2]-Z0,2,-1],[Z1-mx[2],2,1]],g=gm.reduce((u,v)=>v[0]<u[0]?v:u);
+     const haut=mn[1]>.5,meuble=mn[1]<.06&&mx[1]-mn[1]>.6&&Math.max(mx[0]-mn[0],mx[2]-mn[2])>.5;
+     if(g[0]>.04&&g[0]<.4&&(haut||meuble)){const d=g[0]*g[2];for(const q of L)q.o.position[g[1]?"z":"x"]+=d}}}
   const decor2=new THREE.Group();
   const perso=qu?habitant("aldric","hanches"):art?habitant("zelie","hanches"):troc?habitant("ysolde","hanches"):negoce?habitant("gaspard","hanches"):feu?habitant("brunhild","repos",{d:"marteau"}):habitant("mireille","hanches");
   /* le marchand est à la même hauteur que le chasseur : ni estrade ni agrandissement */

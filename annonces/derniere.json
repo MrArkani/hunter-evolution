@@ -1,10 +1,10 @@
 {
-  "version": 141,
-  "titre": "🪟 Fenêtres vues de dehors · 🪟 Windows seen from outside · 🪟 Ventanas vistas desde fuera",
+  "version": 142,
+  "titre": "🧱 Décors bien collés · 🧱 Props flush with walls · 🧱 Decorados bien pegados",
   "texte": [
-    "🇫🇷 Vues de l'extérieur, les fenêtres des maisons gardent maintenant le même cadrage, que tu sois près ou loin : plus de zoom bizarre, avec toujours du relief quand tu tournes autour.",
-    "🇬🇧 Seen from outside, house windows now keep the same framing whether you are near or far: no more odd zoom, and you still get depth as you walk around.",
-    "🇪🇸 Vistas desde fuera, las ventanas de las casas mantienen ahora el mismo encuadre, estés cerca o lejos: se acabó el zoom raro, con relieve al rodear la casa."
+    "🇫🇷 Grande vérification de la carte : dans les boutiques, tout ce qui est accroché ou posé contre un mur le touche maintenant vraiment, et les petites maisons du village ont des collisions collées à leurs murs.",
+    "🇬🇧 Big map check: in the shops, everything hung or placed against a wall now truly touches it, and the village cottages have collisions that hug their walls.",
+    "🇪🇸 Gran revisión del mapa: en las tiendas, todo lo colgado o apoyado en una pared la toca de verdad, y las casitas del pueblo tienen colisiones pegadas a sus muros."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",
