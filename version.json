@@ -1,9 +1,9 @@
 {
-  "version": 113,
-  "taille": 22070678,
-  "sha256": "e23bf01b878d494542983def76f0c3ec794dd80acead746b63996f1b2fc1dd86",
+  "version": 114,
+  "taille": 22070630,
+  "sha256": "61d5658264288ea73ec0927fddc2e42102b90b5fc79115b01d7c677c2b2c7ab5",
   "nouveautes": [
-    "Onglet Couteaux dans le profil"
+    "Correction des réglages en anglais et espagnol"
   ],
   "lanceur": {
     "taille": 639455,

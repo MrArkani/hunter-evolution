@@ -5143,7 +5143,7 @@ function personnage(){
     h=`<div class="arsenal">`+s.armes.slice().sort((x,y)=>x-y).map(i=>{const v=valeursArme(i);return`<div class="possedee${s.arme===i?" actif":""}">${vignette(i)}<strong>${ARMES[i].nom}</strong>
       <small>${nombre(v.deg)} dégâts · chargeur ${v.charg}</small><div class="niveaux"><span>${"Niveau "}${nivArme(i)}/${NIVEAU_ARME}</span>${pips(nivArme(i),NIVEAU_ARME)}<span>${Object.entries(ACCESSOIRES).filter(([k])=>accMonte(i,k)).map(([,a])=>a.icone+" "+a.nom).join(" · ")}</span></div>${s.arme===i?bouton("","✔ Équipée",true):bouton("pe:"+i,"Équiper",false,"go")}</div>`}).join("")+`</div>`;
   }else if(ongletP==="couteaux"){
-    const touches=`${(R.touches.ranger||["","H"])[1]} : ${TR("mains nues")} · ${(R.touches.couteau||["","J"])[1]} : ${TR("couteau")} · ${(R.touches.couteauSuiv||["","K"])[1]} : ${TR("couteau suivant")}`;
+    const touches=`${(R.touches.ranger||["","H"])[1]} : ${TR("Mains nues").toLowerCase()} · ${(R.touches.couteau||["","J"])[1]} : ${TR("Couteau").toLowerCase()} · ${(R.touches.couteauSuiv||["","K"])[1]} : ${TR("couteau suivant")}`;
     const m=modeMain();
     h=`<p class="aide">${TR("Choisis ce que tu tiens en main.")} ${MOBILE?"":touches}</p>
       <div class="arsenal"><div class="possedee${m===1?" actif":""}"><i style="font-size:42px;display:block;text-align:center">✊</i><strong>${TR("Mains nues")}</strong><small>${MAINS_NUES.deg} ${TR("dégâts")} · ${(1/MAINS_NUES.cad).toFixed(1).replace(".",",")} ${TR("coups/s")}</small>${m===1?bouton("","✔ "+TR("En main"),true):bouton("cmain:1",TR("Mettre les mains nues"),false,"go")}</div>`+

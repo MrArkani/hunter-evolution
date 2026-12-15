@@ -1,10 +1,10 @@
 {
-  "version": 113,
-  "titre": "🔪 Un onglet Couteaux dans ton profil · 🔪 A Knives tab in your profile · 🔪 Una pestaña de Cuchillos en tu perfil",
+  "version": 114,
+  "titre": "🛠️ Correction des réglages en anglais · 🛠️ Settings fix in English · 🛠️ Corrección de los ajustes en inglés",
   "texte": [
-    "🇫🇷 **Nouvel onglet « Couteaux »** dans ton profil, sous « Armes » : tous tes couteaux sont rangés là, et tu choisis en un clic ce que tu tiens en main (mains nues, un couteau ou ton arme à feu).",
-    "🇬🇧 **New “Knives” tab** in your profile, under “Weapons”: all your knives are kept there, and you choose in one click what you hold (bare hands, a knife or your firearm).",
-    "🇪🇸 **Nueva pestaña «Cuchillos»** en tu perfil, debajo de «Armas»: todos tus cuchillos están ahí y eliges con un clic lo que llevas en la mano (manos desnudas, un cuchillo o tu arma de fuego)."
+    "🇫🇷 **Correction** : la page des réglages s'ouvre de nouveau en anglais et en espagnol (les touches des couteaux avaient cassé la liste).",
+    "🇬🇧 **Fix**: the settings page opens again in English and Spanish (the knife keys had broken the list).",
+    "🇪🇸 **Corrección**: la página de ajustes vuelve a abrirse en inglés y español (las teclas de los cuchillos habían roto la lista)."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",
