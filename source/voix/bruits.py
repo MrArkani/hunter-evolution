@@ -40,3 +40,14 @@ tour = 38 + 3 * np.sin(2 * np.pi * .23 * t)
 phase = 2 * np.pi * np.cumsum(tour) / R
 x = np.sin(phase) + .5 * np.sin(2 * phase + .7) + .3 * np.sin(3 * phase) + norme(grave(bruit(d), 160), .7) * (.6 + .4 * np.sin(phase))
 ecrire("moteur", norme(np.tanh(x), .5) * np.minimum(1, t) * np.minimum(1, (d - t)))
+# Choc bref sur la vitre : carrosserie, craquement puis résonances du verre.
+d = 1.18
+t = temps(d)
+phase = 2*np.pi*np.cumsum(55 + 105*np.exp(-t*24))/R
+x = (np.sin(phase) + norme(grave(bruit(d), 350), 1.1))*np.exp(-t*8)
+x += bruit(d)*.32*np.exp(-t*57)
+for i in range(18):
+    u = np.maximum(0, t - .014 - .59*alea.random()**2)
+    hz = alea.uniform(1150, 6600)
+    x += .071*np.sin(2*np.pi*hz*u)*np.exp(-u*alea.uniform(12, 45))
+ecrire("vitre", norme(np.tanh(x*1.25), .84)*np.minimum(1,t*900)*np.minimum(1,(d-t)*12))

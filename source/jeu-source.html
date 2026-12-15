@@ -5199,7 +5199,19 @@ function decoder(cle){
 }
 function jouerClip(cle,volume){
   if(!gVoix){gVoix=ac.createGain();gVoix.connect(ac.destination)}
-  return decoder(cle).then(t=>{if(!t)return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=t;g.gain.value=volume;s.connect(g).connect(gVoix);s.start();return s});
+  return decoder(cle).then(t=>{
+    if(!t)return null;
+    const s=ac.createBufferSource(),g=ac.createGain(),debut=ac.currentTime;
+    s.buffer=t;
+    if(cle.startsWith("passeur|")&&t.duration>.04){
+      // Éviter les clics sur les coupes, sans décaler la voix ou les sous-titres.
+      g.gain.setValueAtTime(0,debut);
+      g.gain.linearRampToValueAtTime(volume,debut+.006);
+      g.gain.setValueAtTime(volume,debut+t.duration-.018);
+      g.gain.linearRampToValueAtTime(0,debut+t.duration);
+    }else g.gain.value=volume;
+    s.connect(g).connect(gVoix);s.start(debut);return s;
+  });
 }
 /* qui parle, depuis quand : la bouche du dessin suit le son (ou le texte, si les voix sont coupées) */
 let voixActive=null;

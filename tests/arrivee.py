@@ -36,6 +36,28 @@ with sync_playwright() as pw:
         assert result[:4]==[True,{'fr':'Voir Aldric à la maison des quêtes','en':'See Aldric at the quest house','es':'Visita a Aldric en la casa de misiones'}[lang],150,None]
         voices = page.evaluate("""async () => {
           const keys=new Set();
+          const canvas=document.createElement("canvas");
+          canvas.width=840;canvas.height=384;
+          const g=canvas.getContext("2d"), sons=[];
+          for(const P of ARRIVEE){
+            Anime.oublier();
+            const d=[],vus=new Set();
+            let fin=P.avant;
+            for(const ligne of P.repliques){d.push(fin);fin+=dureeReplique(...ligne)}
+            for(let t=0;t<fin;t+=.125){
+              const k=d.findLastIndex(x=>x<=t);
+              const S={P,d,k,t,tl:k<0?0:t-d[k],voix:0,
+                camera(x,y,z){g.setTransform(.6*z,0,0,.6*z,420-x*.6*z,192-y*.6*z)},
+                ecran(){g.setTransform(.6,0,0,.6,420,192)},
+                une(n){if(vus.has(n))return false;vus.add(n);return true},
+                bruit(n){sons.push(n)}};
+              Anime.debut(g,t,.04,{l:700,h:320});
+              g.save();SCENES[P.decor](S);g.restore();
+            }
+          }
+          if(sons.filter(n=>n==="vitre").length!==1||sons.filter(n=>n==="impact").length!==2)
+            throw Error("Synchronisation des chocs "+sons);
+          if(!await decoder("bruit|vitre"))throw Error("Vitre muette");
           for(const [who,text] of ARRIVEE.flatMap(plan=>plan.repliques)){
             if(who!=="passeur")continue;
             const key=cleVoix(who,text), audio=await decoder(key);

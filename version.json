@@ -1,11 +1,11 @@
 {
-  "version": 150,
-  "taille": 22830221,
-  "sha256": "3549031baaac8f7e5b5128303db6ec9858529f62e0d407af064bab696bab5a66",
+  "version": 151,
+  "taille": 22837622,
+  "sha256": "722e4d214f61d2314bb958fa9b0dce46f418c0e7b5bb8b9210f94b9cfc44e229",
   "nouveautes": [
-    "Le Passeur garde sa voix grave pendant toute la visite et disparaît dans l’orbe",
-    "Première mission : voir Aldric à la maison des quêtes après les trois monstres",
-    "Cadrage des maisons amélioré dans le tutoriel"
+    "Introduction : voix du Passeur corrigée avant Gaspard",
+    "Regards dans les bois, bond du monstre et impact sur le pare-brise",
+    "Huit tableaux animés accompagnent le récit du village et de la météorite"
   ],
   "lanceur": {
     "taille": 639455,
