@@ -3749,10 +3749,13 @@ function dessinerDos(corps,d){
 let crSection="";
 let crRubrique="corps",crAngle=.5,crFile=0;
 let crEssai=null,crSuite="";
+function baseNeutre(){
+  return monChasseur()===MOI&&Object.entries(lookNeutre()).every(([champ,val])=>s.look[champ]===val);
+}
 function creationInitiale(){
   // Inclure les comptes neutres de la V96 qui n'ont pas encore joué.
-  if(s.personnageValide||s.arrive||s.mission||s.niv!==1||s.xp||s.argent||remplissage()||monChasseur()!==MOI)return false;
-  return Object.entries(lookNeutre()).every(([champ,val])=>s.look[champ]===val);
+  if(s.personnageValide||s.arrive||s.mission||s.niv!==1||s.xp||s.argent||remplissage())return false;
+  return baseNeutre();
 }
 function suiteNom(destination){
   if(destination!=="profil"&&creationInitiale())return actionCreateur("ouvrir",destination);
@@ -4997,7 +5000,7 @@ function accueil(){
   const commence=s.niv>1||s.xp>0||s.argent>0||remplissage()>0;
   const xp=s.niv>=niveauMax()?100:s.xp/xpRequise()*100;
   ecranPrincipal(`<div class="logo"><h1><img src="${logoJeu}" alt="Hunter Evolution"></h1><div class="signature">Un jeu créé par <strong>MrArkani</strong></div><p>${zone().nom}</p></div>
-  <nav>${bouton("jouer",commence? TR("Continuer"): TR("Jouer"),false,"principal-btn")}${bouton("profil", TR("Profil"))}${bouton("collection", TR("Invocations"))}${bouton("zones", TR("Carte du monde"))}${bouton("soc:ouvrir",texteAmis())}<div class="liens">${bouton("tr:menu", TR("📱 Mon compte"))}${boutonLangue()}${bouton("grimoire", TR("Grimoire"))}${bouton("code", TR("Code cadeau"))}${bouton("aide", TR("Aide"))}${bouton("reglages", TR("Réglages"))}${MOBILE?"":bouton("quitter", TR("Quitter"))}</div></nav>
+  <nav>${bouton("jouer",commence? TR("Continuer"): TR("Jouer"),false,"principal-btn")}${bouton("profil", TR("Profil"))}${bouton("collection", TR("Invocations"))}${bouton("zones", TR("Carte du monde"))}${bouton("soc:ouvrir",texteAmis())}<div class="liens">${s.nom&&!s.personnageValide&&baseNeutre()?bouton("cr:ouvrir:menu", TR("Créer mon personnage")):""}${bouton("tr:menu", TR("📱 Mon compte"))}${boutonLangue()}${bouton("grimoire", TR("Grimoire"))}${bouton("code", TR("Code cadeau"))}${bouton("aide", TR("Aide"))}${bouton("reglages", TR("Réglages"))}${MOBILE?"":bouton("quitter", TR("Quitter"))}</div></nav>
   <button type="button" class="rond-discord rond-twitch" data-a="twitch" aria-label="Chaîne Twitch de MrArkani" title="Twitch">${LOGO_TWITCH}</button>
   <button type="button" class="rond-discord" data-a="discord" aria-label="Discord de MrArkani" title="Discord">${LOGO_DISCORD}</button>
   <div class="difficulte" role="group" aria-label="Difficulté">${Object.entries(MODES).map(([k,m])=>`<button type="button" class="${difficulte()===m?"actif":""}" data-a="d:${k}" aria-pressed="${difficulte()===m}">${m.nom}</button>`).join("")}<small>${difficulte().detail}</small></div>

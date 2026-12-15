@@ -1,9 +1,10 @@
 {
   "version": 97,
-  "taille": 21918448,
-  "sha256": "5d7b2018198f335fc4a1ceb94cbb46ba16d9ec1a794189868a47b322c2ddefe6",
+  "taille": 21918596,
+  "sha256": "448cd7f12f66668fb0e5b61b9b605d453be660ce7cb20354cc0bf3b16d6270d9",
   "nouveautes": [
-    "Nouveau compte : personnalise ton chasseur dès la validation de ton nom, avant l’arrivée au village."
+    "Crée ton personnage dès la validation de ton nom.",
+    "Déjà en jeu avec la base neutre ? Retrouve le créateur dans le menu principal."
   ],
   "lanceur": {
     "taille": 639455,
