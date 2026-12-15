@@ -1,10 +1,10 @@
 {
-  "version": 116,
-  "titre": "🎙️ Les habitants parlent · 🎙️ The villagers speak · 🎙️ Los aldeanos hablan",
+  "version": 117,
+  "titre": "🗺️ Carte détaillée et animaux volants · 🗺️ Detailed map and flying animals · 🗺️ Mapa detallado y animales voladores",
   "texte": [
-    "🇫🇷 **Voix** : Gaspard, Brunhild, Ysolde, Zélie, Mireille et Marcel ont maintenant leur propre voix.",
-    "🇬🇧 **Voices**: Gaspard, Brunhild, Ysolde, Zélie, Mireille and Marcel now have their own voices.",
-    "🇪🇸 **Voces**: Gaspard, Brunhild, Ysolde, Zélie, Mireille y Marcel tienen ahora su propia voz."
+    "🇫🇷 **Nouveautés** : carte « Autour de moi » avec les noms des lieux, des camps, des grottes et des donjons (fermés pour l'instant) ; herbe qui ne recharge plus et pousse jusqu'en haut des collines ; oiseaux et hiboux qui volent dans chaque région.",
+    "🇬🇧 **What's new**: an \"Around me\" map with the names of places, camps, caves and dungeons (still closed); grass that no longer reloads and grows up to the hilltops; birds and owls flying in every region.",
+    "🇪🇸 **Novedades**: mapa «A mi alrededor» con los nombres de lugares, campamentos, cuevas y mazmorras (aún cerradas); la hierba ya no se recarga y crece hasta lo alto de las colinas; pájaros y búhos vuelan por cada región."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

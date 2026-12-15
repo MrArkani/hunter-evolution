@@ -1,9 +1,9 @@
 {
-  "version": 116,
-  "taille": 22086488,
-  "sha256": "07fba22ea4c1cefe05a63cf8394e093420e8ffab0dfa92211aef8056c8ef97c1",
+  "version": 117,
+  "taille": 22093041,
+  "sha256": "ce1778ad900ee9c44a3e917640db890c241be583eb7be0cee8417232bf49a359",
   "nouveautes": [
-    "voix des habitants"
+    "carte détaillée avec noms, herbe continue, animaux volants"
   ],
   "lanceur": {
     "taille": 639455,
