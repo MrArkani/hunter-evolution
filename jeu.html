@@ -1540,7 +1540,7 @@ for(let i=0;i<NB_BRINS;i++)brins.push(i<11000?[fixe(0,HERBE),fixe(0,HERBE),fixe(
 const ventU={value:0};
 let herbe,herbeLoin,fleurs,fleursC,fleursT;
 /* herbe lointaine : de grosses touffes jusqu'à 150 m, pour que la prairie se voie de loin et du ciel */
-const NB_LOIN=6000,HERBE2=300,brinsL=[];
+const NB_LOIN=9000,HERBE2=300,brinsL=[];
 for(let i=0;i<NB_LOIN;i++)brinsL.push([Math.random()*HERBE2,Math.random()*HERBE2,Math.random()*6.283,Math.random()]);
 {const pts=[],cols=[],n=[],cb=new THREE.Color(),clair=new THREE.Color();
  /* neuf brins par touffe, chacun en trois étages qui s'amincissent et se courbent */
@@ -1578,15 +1578,19 @@ for(let i=0;i<NB_LOIN;i++)brinsL.push([Math.random()*HERBE2,Math.random()*HERBE2
  for(const f of[fleurs,fleursC,fleursT]){f.frustumCulled=false;scene.add(f)}
  const c=new THREE.Color(),palette=[0xffffff,0xfff3a0,0xff5a78,0xb48cff,0xff8a3a,0xe84a4a,0x7aa8ff,0xffd0e8];
  for(let i=0;i<NB_FLEURS;i++)fleurs.setColorAt(i,c.set(palette[(i*7+(i>>3))%palette.length]).convertSRGBToLinear())}
-let herbeX=1e9,herbeZ=1e9,herbeI=NB_BRINS;
+let herbeX=1e9,herbeZ=1e9,herbeI=NB_BRINS,bpx=null,bpz=null,lpx=null,lpz=null,lroul=0;
 /* le semis se fait par petits paquets d'une image à l'autre : pas d'à-coup quand on avance */
 function semerHerbe(x,z){
   /* l'herbe se met à jour en continu autour du chasseur (par tranches), sans jamais repartir de zéro */
   if(Math.hypot(x-herbeX,z-herbeZ)>70){herbeX=x;herbeZ=z;herbeI=0;herbe.userData.pret=false}
   if(herbeI>=NB_BRINS)herbeI=0;
-  const o=new THREE.Object3D(),x0=x,z0=z,fin=Math.min(NB_BRINS,herbeI+(!herbe.userData.pret?NB_BRINS:2600));
+  const o=new THREE.Object3D(),x0=x,z0=z,force=!herbe.userData.pret,fin=Math.min(NB_BRINS,herbeI+(force?NB_BRINS:2600));
+  if(!bpx){bpx=new Float32Array(NB_BRINS).fill(1e9);bpz=new Float32Array(NB_BRINS).fill(1e9)}
+  let chg=force;
   for(let i=herbeI;i<fin;i++){
-    const[u,v,t,a]=brins[i],px=u+HERBE*Math.round((x0-u)/HERBE),pz=v+HERBE*Math.round((z0-v)/HERBE),y=relief(px,pz);
+    const[u,v,t,a]=brins[i],px=u+HERBE*Math.round((x0-u)/HERBE),pz=v+HERBE*Math.round((z0-v)/HERBE);
+    if(!force&&bpx[i]===px&&bpz[i]===pz)continue;
+    bpx[i]=px;bpz[i]=pz;chg=true;const y=relief(px,pz);
     const vide=y<-.15||y>45||Math.hypot(px,pz)<14||regionPoids(px,pz)[0]<.7||distChemin(px,pz)<1.6;
     o.position.set(px,y,pz);o.scale.set(vide?0:t,vide?0:t*(.8+.4*grille_(Math.round(px*3),Math.round(pz*3))),vide?0:t);o.rotation.y=a;o.updateMatrix();herbe.setMatrixAt(i,o.matrix);
     /* les fleurs poussent par bouquets, là où la prairie est riche */
@@ -1597,17 +1601,27 @@ function semerHerbe(x,z){
       fleurs.setMatrixAt(i,o.matrix);fleursC.setMatrixAt(i,o.matrix);fleursT.setMatrixAt(i,o.matrix);o.rotation.z=0}
   }
   herbeI=fin;if(fin>=NB_BRINS){herbeX=x;herbeZ=z}herbe.userData.pret=true;
-  herbe.instanceMatrix.needsUpdate=true;for(const f of[fleurs,fleursC,fleursT])f.instanceMatrix.needsUpdate=true;
+  if(chg){herbe.instanceMatrix.needsUpdate=true;for(const f of[fleurs,fleursC,fleursT])f.instanceMatrix.needsUpdate=true}
 }
 
 let herbeLI=0;
 function semerLoin(x,z){
-  const o=new THREE.Object3D(),n=!herbeLoin.userData.pret?NB_LOIN:1500,fin=Math.min(NB_LOIN,herbeLI+n);
+  /* en vol : la prairie lointaine se resserre autour de nous et comble le trou central, pour qu'il n'y ait pas de cercle */
+  const h=J.h||0,W=h>3?170:HERBE2,ex=h>=10?0:h>3?24*(1-(h-3)/7):24;
+  if(herbeLoin.userData.W!==W){herbeLoin.userData.W=W;herbeLoin.userData.pret=false;herbeLI=0}
+  if(!lpx){lpx=new Float32Array(NB_LOIN).fill(1e9);lpz=new Float32Array(NB_LOIN).fill(1e9)}
+  const o=new THREE.Object3D(),force=!herbeLoin.userData.pret,n=force?NB_LOIN:2500,fin=Math.min(NB_LOIN,herbeLI+n);
+  let chg=force;
+  /* contrôle en roulement : les tuiles de sol chargées après coup ou la zone d'exclusion qui change */
+  const r0=lroul;lroul=(lroul+500)%NB_LOIN;
   for(let i=herbeLI;i<fin;i++){
-    const[u,v,a,r]=brinsL[i],px=u+HERBE2*Math.round((x-u)/HERBE2),pz=v+HERBE2*Math.round((z-v)/HERBE2),y=relief(px,pz),d=Math.hypot(px-x,pz-z);
-    const ti=Math.floor(px/TUILE),tj=Math.floor(pz/TUILE),vide=y<-.15||y>60||d<24||!((ti>=-4&&ti<4&&tj>=-4&&tj<4)||tuiles.has(ti+","+tj))||Math.hypot(px,pz)<20||regionPoids(px,pz)[0]<.7||distChemin(px,pz)<2.2;
+    const f=W/HERBE2,u=brinsL[i][0]*f,v=brinsL[i][1]*f,a=brinsL[i][2],r=brinsL[i][3],px=u+W*Math.round((x-u)/W),pz=v+W*Math.round((z-v)/W),d=Math.hypot(px-x,pz-z);
+    const rol=i>=r0&&i<r0+500;
+    if(!force&&!rol&&lpx[i]===px&&lpz[i]===pz&&(ex===0||d>ex+3))continue;
+    lpx[i]=px;lpz[i]=pz;chg=true;const y=relief(px,pz);
+    const ti=Math.floor(px/TUILE),tj=Math.floor(pz/TUILE),vide=y<-.15||y>60||d<ex||!((ti>=-4&&ti<4&&tj>=-4&&tj<4)||tuiles.has(ti+","+tj))||Math.hypot(px,pz)<20||regionPoids(px,pz)[0]<.7||distChemin(px,pz)<2.2;
     o.position.set(px,y,pz);const k=vide?0:2.6+r*1.2;o.scale.set(k,vide?0:k*.85,k);o.rotation.y=a;o.updateMatrix();herbeLoin.setMatrixAt(i,o.matrix)}
-  herbeLI=fin>=NB_LOIN?0:fin;herbeLoin.userData.pret=true;herbeLoin.instanceMatrix.needsUpdate=true;
+  herbeLI=fin>=NB_LOIN?0:fin;herbeLoin.userData.pret=true;if(chg)herbeLoin.instanceMatrix.needsUpdate=true;
 }
 
 /* ---------- Les plantes à cueillir ---------- */
@@ -1865,7 +1879,7 @@ function majMonde(x,z){
     const d=loin(i,j);if(d<portee+35&&!tuiles.has(i+","+j))manque.push([d,i,j])}
   /* les plus proches d'abord, une par image ; celles qu'on a sous les pieds tout de suite */
   manque.sort((a,b)=>a[0]-b[0]);
-  for(let k=0;k<manque.length&&(k<1||manque[k][0]<60);k++)chargerTuile(manque[k][1],manque[k][2]);
+  for(let k=0;k<manque.length&&(k<1||manque[k][0]<((J.h||0)>3?25:45));k++)chargerTuile(manque[k][1],manque[k][2]);
   for(const[k,T]of tuiles){const d=loin(T.i,T.j);if(d>portee+90)dechargerTuile(k);else for(const o of T.objets)o.visible=d<80}
   const e=mareeEau.position;e.x=Math.round(x/8)*8;e.z=Math.round(z/8)*8;
 }
@@ -5443,7 +5457,7 @@ function qualite(n){
   echelle=1;resolution();lueur.visible=eclairLum.visible=n>0;
   soleil.castShadow=q.ombre>0;
   if(q.ombre){soleil.shadow.mapSize.setScalar(q.ombre);if(soleil.shadow.map){soleil.shadow.map.dispose();soleil.shadow.map=null}}
-  herbe.count=q.herbe;herbeLoin.count=[2000,4000,6000][n];const part=Math.min(1,q.herbe/NB_BRINS);for(const f of[fleurs,fleursC,fleursT])f.count=Math.round(NB_FLEURS*part);scene.fog.density=q.brume;cam.far=q.loin;cam.updateProjectionMatrix();ciel.scale.setScalar(q.loin<200?(q.loin-5)/200:1);
+  herbe.count=q.herbe;herbeLoin.count=[3000,6000,9000][n];const part=Math.min(1,q.herbe/NB_BRINS);for(const f of[fleurs,fleursC,fleursT])f.count=Math.round(NB_FLEURS*part);scene.fog.density=q.brume;cam.far=q.loin;cam.updateProjectionMatrix();ciel.scale.setScalar(q.loin<200?(q.loin-5)/200:1);
   $("bQualite").textContent= TR("Qualité : ")+q.nom+(choixQ==="auto"?" (auto)":"");
 }
 /* mesure les images par seconde ; en automatique, réduit d'abord la netteté puis la qualité */

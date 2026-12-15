@@ -1,10 +1,10 @@
 {
-  "version": 120,
-  "titre": "🌿 Prairie visible de loin · 🌿 Grassland visible from afar · 🌿 Pradera visible desde lejos",
+  "version": 121,
+  "titre": "🦅 Vol plus fluide · 🦅 Smoother flight · 🦅 Vuelo más fluido",
   "texte": [
-    "🇫🇷 **Nouveauté** : l'herbe se voit maintenant de loin et d'en haut, plus seulement quand on s'approche.",
-    "🇬🇧 **New**: the grass is now visible from afar and from above, not only when you get close.",
-    "🇪🇸 **Novedad**: la hierba ahora se ve de lejos y desde arriba, no solo al acercarse."
+    "🇫🇷 **Correction** : en volant, l'herbe ne forme plus de cercle autour de toi, et la monture saccade beaucoup moins.",
+    "🇬🇧 **Fix**: while flying, the grass no longer forms a circle around you, and your mount stutters much less.",
+    "🇪🇸 **Corrección**: al volar, la hierba ya no forma un círculo a tu alrededor y la montura va mucho más fluida."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",
