@@ -1,10 +1,10 @@
 {
-  "version": 128,
-  "titre": "🔧 Quêtes d'Aldric corrigées · 🔧 Aldric's quests fixed · 🔧 Misiones de Aldric corregidas",
+  "version": 129,
+  "titre": "✨ Mode aide amélioré · ✨ Better help mode · ✨ Modo ayuda mejorado",
   "texte": [
-    "🇫🇷 **Correction** : les boutons Accepter, Abandonner et Réclamer des quêtes fonctionnent maintenant bien chez Aldric.",
-    "🇬🇧 **Fix**: the Accept, Abandon and Claim buttons now work properly at Aldric's.",
-    "🇪🇸 **Corrección**: los botones Aceptar, Abandonar y Reclamar de las misiones funcionan ya en casa de Aldric."
+    "🇫🇷 **Amélioré** : le mode aide des quêtes allume maintenant directement l'arbre, le rocher, la plante, le coffre ou le monstre quand tu t'approches, au lieu d'un faisceau. Plus rien ne se voit à travers les murs.",
+    "🇬🇧 **Improved**: the quest help mode now lights up the tree, rock, plant, chest or monster itself when you get close, instead of a beam. Nothing shows through walls anymore.",
+    "🇪🇸 **Mejorado**: el modo ayuda de las misiones ahora ilumina directamente el árbol, la roca, la planta, el cofre o el monstruo cuando te acercas, en lugar de un haz. Ya no se ve nada a través de las paredes."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

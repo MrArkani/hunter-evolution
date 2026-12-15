@@ -1,9 +1,9 @@
 {
-  "version": 128,
-  "taille": 22154350,
-  "sha256": "259e91c68dbdbe6442a37680299c2b664ca9b0270a791f30b41672d4afe9aa2b",
+  "version": 129,
+  "taille": 22157663,
+  "sha256": "f697ab1b62bac28fe0219ddf7c493ac17d4ede8e7a50e08e50127a4360a6fe61",
   "nouveautes": [
-    "Correction : accepter une quête chez Aldric"
+    "Mode aide : les cibles s'allument, plus de vision à travers les murs"
   ],
   "lanceur": {
     "taille": 639455,

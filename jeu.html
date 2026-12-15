@@ -5152,7 +5152,7 @@ function cleVoix(qui,t){
   return(origines[t]||[]).map(fr=>qui+"|"+fr).find(k=>REPLIQUES[k])||cle;
 }
 /* Les répliques de discussion sont enregistrées à part, une réserve par personnage, téléchargée au premier échange puis gardée sur l'appareil */
-const PACKS_VOIX={"brunhild": "f65d5324a2", "gaspard": "47c4aa342e", "marcel": "1df81f3d0e", "mireille": "8e9734a806", "ysolde": "5494ab79fa", "zelie": "fa97bcf152"},URL_PACKS="https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/source/voix/packs/",packsVoix={};
+const PACKS_VOIX={"brunhild": "f65d5324a2", "gaspard": "47c4aa342e", "marcel": "4c570a26a4", "mireille": "8e9734a806", "ysolde": "5494ab79fa", "zelie": "fa97bcf152"},URL_PACKS="https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/source/voix/packs/",packsVoix={};
 function chargerPack(pnj){
   if(!PACKS_VOIX[pnj]||packsVoix[pnj]===true)return null;
   if(packsVoix[pnj])return packsVoix[pnj];
@@ -11779,22 +11779,22 @@ const quetes=(()=>{
   /* ---- les cibles (pour l'aide) ---- */
   function cibles(o,tout){
     const out=[],R=tout?1e9:130;
-    const pousse=(liste,col,h,filtre)=>{for(const c of liste){
+    const pousse=(liste,col,h,filtre,kind)=>{for(const c of liste){
       if(filtre&&!filtre(c))continue;
       if(!tout&&(Math.abs(c.x-J.x)>R||Math.abs(c.z-J.z)>R))continue;
-      out.push({x:c.x,z:c.z,y:c.y!==undefined?c.y:sol(c.x,c.z),col,h})}};
+      out.push({x:c.x,z:c.z,y:c.y!==undefined?c.y:sol(c.x,c.z),col,h,src:c,kind})}};
     const libre=c=>!(c.attente>0);
     switch(o.ev){
-      case"bois":pousse(arbres,0xffe36a,16,libre);break;
-      case"pierre":pousse(pierres,0xbfe6ff,12,libre);break;
-      case"fleur":pousse(plantes,0xff9ad0,9,c=>libre(c)&&c.ressource===9);break;
-      case"champignon":pousse(plantes,0xff8a6a,9,c=>libre(c)&&c.ressource===10);break;
-      case"plante":pousse(plantes,0xc6ff8a,9,libre);break;
-      case"coffre":pousse(coffres,0xffd24a,18,c=>c.ouvert<=0);pousse(coffresArmure,0xc58bff,18,c=>c.attente<=0);break;
-      case"tue":pousse(monstres,0xff5a4a,20,m=>m.type===o.c);break;
-      case"tueR":pousse(monstres,0xff5a4a,20,m=>m.reg===o.c);break;
-      case"tueAny":pousse(monstres,0xff5a4a,14);break;
-      case"boss":pousse(monstres,0xff5a4a,30,m=>m.boss);break;
+      case"bois":pousse(arbres,0xffe36a,16,libre,"arbre");break;
+      case"pierre":pousse(pierres,0xbfe6ff,12,libre,"roche");break;
+      case"fleur":pousse(plantes,0xff9ad0,9,c=>libre(c)&&c.ressource===9,"plante");break;
+      case"champignon":pousse(plantes,0xff8a6a,9,c=>libre(c)&&c.ressource===10,"plante");break;
+      case"plante":pousse(plantes,0xc6ff8a,9,libre,"plante");break;
+      case"coffre":pousse(coffres,0xffd24a,18,c=>c.ouvert<=0,"coffre");pousse(coffresArmure,0xc58bff,18,c=>c.attente<=0,"coffre");break;
+      case"tue":pousse(monstres,0xff5a4a,20,m=>m.type===o.c,"monstre");break;
+      case"tueR":pousse(monstres,0xff5a4a,20,m=>m.reg===o.c,"monstre");break;
+      case"tueAny":pousse(monstres,0xff5a4a,14,null,"monstre");break;
+      case"boss":pousse(monstres,0xff5a4a,30,m=>m.boss,"monstre");break;
       case"lieu":{const l=LIEUX_Q()[o.c];out.push({x:l[0],z:l[1],y:sol(l[0],l[1]),col:0x6cf0ff,h:70,grand:1,nom:l[2]});break}
       case"mesa":{const v=E().vus[o.id]||{};MESAS.forEach((m,i)=>{if(!v[i])out.push({x:m.x,z:m.z,y:sol(m.x,m.z),col:0x6cf0ff,h:60,grand:1,nom:""})});break}
       case"porte":{const v=E().vus[o.id]||{};PORTES.flat().forEach((p,i)=>{if(!v[i])out.push({x:p.x,z:p.z,y:p.y,col:0x6cf0ff,h:40,grand:1,nom:""})});break}
@@ -11810,34 +11810,70 @@ const quetes=(()=>{
     if(proches.length>MAX_FX)proches.length=MAX_FX;
     placer();
   }
-  /* les faisceaux de lumière */
-  const MAX_FX=160;
+  /* L'aide allume les cibles quand on s'en approche : une coque lumineuse épouse l'arbre ou le rocher, un halo entoure les plantes,
+     coffres et monstres, et un faisceau marque les lieux. Rien ne se voit à travers les murs ou le relief. */
+  const MAX_FX=160,PROCHE=45,MAX_COQUES=26,MAX_HALOS=70;
   const geoFx=new THREE.CylinderGeometry(.11,.11,1,6,1,true);geoFx.translate(0,.5,0);
-  const matFx=new THREE.MeshBasicMaterial({transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide,fog:false,toneMapped:false,depthTest:false});
+  const matFx=new THREE.MeshBasicMaterial({transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide,fog:false,toneMapped:false});
   const fx=new THREE.InstancedMesh(geoFx,matFx,MAX_FX);fx.frustumCulled=false;fx.count=0;fx.renderOrder=5;scene.add(fx);
   const geoAn=new THREE.RingGeometry(.6,.85,24);geoAn.rotateX(-Math.PI/2);
-  const matAn=new THREE.MeshBasicMaterial({transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide,fog:false,toneMapped:false,depthTest:false});
+  const matAn=new THREE.MeshBasicMaterial({transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide,fog:false,toneMapped:false});
   const an=new THREE.InstancedMesh(geoAn,matAn,MAX_FX);an.frustumCulled=false;an.count=0;an.renderOrder=5;scene.add(an);
+  /* les halos (plantes, coffres, monstres) */
+  const matHalo=new THREE.MeshBasicMaterial({transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false});
+  const halos=new THREE.InstancedMesh(new THREE.SphereGeometry(1,14,10),matHalo,MAX_HALOS);halos.frustumCulled=false;halos.count=0;halos.renderOrder=4;scene.add(halos);
+  /* les coques : une copie lumineuse, un peu plus grosse, de chaque morceau de l'arbre ou du rocher */
+  const coques=new Map(),matsCol=new Map(),grossi=new THREE.Matrix4().makeScale(1.07,1.035,1.07);
+  const matCoque=col=>{let m=matsCol.get(col);if(!m){m=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});matsCol.set(col,m)}return m};
+  const visibleInst=k=>{for(let o=k.im;o;o=o.parent)if(!o.visible)return false;return true};
   const o_=new THREE.Object3D(),col_=new THREE.Color();
+  let blocs=[];
   function placer(){
-    const n=proches.length;fx.count=an.count=n;
+    /* 1. faisceaux : seulement les lieux */
+    const grands=proches.filter(c=>c.grand),n=grands.length;fx.count=an.count=n;
     for(let i=0;i<n;i++){
-      const c=proches[i],w=c.grand?6:2.4;
-      o_.position.set(c.x,c.y,c.z);o_.rotation.set(0,0,0);o_.scale.set(w,c.h,w);o_.updateMatrix();fx.setMatrixAt(i,o_.matrix);
-      o_.position.y=c.y+.1;o_.scale.set(c.grand?8:2.4,1,c.grand?8:2.4);o_.updateMatrix();an.setMatrixAt(i,o_.matrix);
+      const c=grands[i];
+      o_.position.set(c.x,c.y,c.z);o_.rotation.set(0,0,0);o_.scale.set(6,c.h,6);o_.updateMatrix();fx.setMatrixAt(i,o_.matrix);
+      o_.position.y=c.y+.1;o_.scale.set(8,1,8);o_.updateMatrix();an.setMatrixAt(i,o_.matrix);
       col_.setHex(c.col);fx.setColorAt(i,col_);an.setColorAt(i,col_);
     }
     fx.instanceMatrix.needsUpdate=an.instanceMatrix.needsUpdate=true;
     if(fx.instanceColor)fx.instanceColor.needsUpdate=true;if(an.instanceColor)an.instanceColor.needsUpdate=true;
     fx.visible=an.visible=n>0;
+    /* 2. coques sur les arbres et rochers proches, halos sur le reste, points pour les lointains */
+    const voulus=new Set();blocs=[];let nc=0,nh=0;
+    for(const c of proches){
+      if(c.grand)continue;
+      const d=Math.hypot(c.x-J.x,c.z-J.z),inst=c.src&&c.src.p&&c.src.p.inst,vus=inst&&d<PROCHE?inst.filter(visibleInst):null;
+      if(vus&&vus.length&&nc<MAX_COQUES){
+        nc++;for(const k of vus){voulus.add(k);if(!coques.has(k)){const m=new THREE.Mesh(k.geo,matCoque(c.col));m.matrixAutoUpdate=false;m.matrix.copy(k.m).multiply(grossi);m.matrixWorldNeedsUpdate=true;m.renderOrder=4;scene.add(m);coques.set(k,m)}}
+      }else if(!inst&&d<PROCHE&&nh<MAX_HALOS){blocs.push(c);nh++}
+    }
+    for(const[k,m]of coques)if(!voulus.has(k)){scene.remove(m);coques.delete(k)}
+    placerHalos();
   }
+  /* les halos suivent leur cible (les monstres bougent) : remis en place à chaque image */
+  function placerHalos(){
+    const n=blocs.length;halos.count=n;
+    for(let i=0;i<n;i++){
+      const c=blocs[i],s=c.src,x=s.x!==undefined?s.x:c.x,z=s.z!==undefined?s.z:c.z,y=(c.kind==="monstre"&&s.y!==undefined?s.y:c.y);
+      const r=c.kind==="monstre"?Math.max(1,c.h*.09):c.kind==="coffre"?1.5:.8;
+      o_.position.set(x,y+(c.kind==="monstre"?r*.9:c.kind==="coffre"?.8:.4),z);o_.rotation.set(0,0,0);o_.scale.set(r,r,r);o_.updateMatrix();halos.setMatrixAt(i,o_.matrix);
+      col_.setHex(c.col);halos.setColorAt(i,col_);
+    }
+    halos.instanceMatrix.needsUpdate=true;if(halos.instanceColor)halos.instanceColor.needsUpdate=true;halos.visible=n>0;
+  }
+  function cacher(){fx.visible=an.visible=halos.visible=false;for(const m of coques.values())m.visible=false}
   /* ---- à chaque image ---- */
   let verif=0,nageT=0;
   function maj(dt){
-    if(auMenu||chroniques.dedans){fx.visible=an.visible=false;return}
+    if(auMenu||chroniques.dedans||dedans||passage){cacher();return}
     const e=E();
+    for(const m of coques.values())m.visible=true;
     anim+=dt;matFx.opacity=.55+.2*Math.sin(anim*4);matAn.opacity=.6+.25*Math.sin(anim*4+1);
-    if(!e.act.length)return;
+    const pulse=.5+.5*Math.sin(anim*3.2);for(const m of matsCol.values())m.opacity=.35+.3*pulse;matHalo.opacity=.2+.22*pulse;
+    if(blocs.length)placerHalos();
+    if(!e.act.length){if(coques.size||halos.visible||fx.visible){proches=[];placer()}return}
     /* la nage compte les secondes dans l'eau profonde */
     if(J.nage){nageT+=dt;if(nageT>=1){const k=Math.floor(nageT);nageT-=k;evenement("nage",null,k)}}
     verif-=dt;tempsAide-=dt;
@@ -11850,7 +11886,7 @@ const quetes=(()=>{
         else if(o.ev==="porte"){PORTES.flat().forEach((p,i)=>{if(Math.hypot(J.x-p.x,J.z-p.z)<7)unique("porte",i)})}}
     }
     if(tempsAide<=0&&e.aide){tempsAide=.35;recalculer()}
-    else if(!e.aide&&fx.visible){proches=[];placer()}
+    else if(!e.aide&&(fx.visible||halos.visible||coques.size)){proches=[];placer()}
   }
   /* ---- les cartes ---- */
   function surCarte(g,X,Y,dedans,k){
