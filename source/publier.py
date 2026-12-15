@@ -96,3 +96,4 @@ infos = {"version": ancienne + 1, "taille": len(page), "sha256": hashlib.sha256(
          "lanceur": {"taille": len(lanceur), "sha256": hashlib.sha256(lanceur).hexdigest()}}
 fichier_version.write_text(json.dumps(infos, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print("version", infos["version"], "-", len(page), "octets")
+subprocess.run([sys.executable, str(racine / "annonces" / "derniere.py")], check=False)
