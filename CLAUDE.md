@@ -14,3 +14,5 @@ Page d’installation à partager : `mobile/installer/` (branche `gh-pages`, htt
 Bêta : `acces.json` sur `main` (`ouvert`, `invites`, `bloques` par ID, `zones` = nombre de zones visibles par les testeurs, 1 par défaut). Ne pas dévoiler la suite du jeu (notamment sur la page d’installation). Le mode « tout débloqué » (F8) est réservé à la clé éditeur.
 
 Codes cadeaux : `python3 source/code.py CODE argent=500 …` (mode d’emploi en tête du fichier), puis commit et push. Ne jamais écrire un code en clair dans le dépôt.
+
+Annonces Discord : envoyées toutes seules par GitHub à chaque nouvelle version (`.github/workflows/annonce.yml`, secret `DISCORD_WEBHOOK`). Pour une belle annonce, ajouter `annonces/vNN.json` et `annonces/images/vNN.jpg` dans le même push (voir `annonces/annoncer.py`), sans dévoiler la suite du jeu.

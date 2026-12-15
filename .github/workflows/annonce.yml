@@ -1,0 +1,23 @@
+# Annonce chaque nouvelle version sur Discord. Le bouton « Run workflow » renvoie l'annonce de la version actuelle.
+name: Annonce Discord
+on:
+  push:
+    branches: [main]
+    paths: [version.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  annonce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            annonces
+            version.json
+          sparse-checkout-cone-mode: false
+      - run: python3 annonces/annoncer.py
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          AVANT: ${{ github.event.before }}
