@@ -1,11 +1,10 @@
 {
-  "version": 77,
-  "taille": 21501895,
-  "sha256": "d7b74b2117cbd7c46646e1bc1e632db9ba56772ac3845277738943fa4513884c",
+  "version": 78,
+  "taille": 21502804,
+  "sha256": "1c9cf7360cbd085aafbc680e8f6f327a416287a4d6ca82c76ae5491d18941e96",
   "nouveautes": [
-    "La porte s'ouvre et on voit vraiment l'intérieur : on entre en marchant, sans écran noir",
-    "Maisons : on ne traverse plus les meubles, et plus rien ne rentre dans les poutres",
-    "Codes cadeaux : une fenêtre avec un coffre, dans le menu principal et la pause"
+    "Codes cadeaux : le loup animé en fond de la fenêtre",
+    "Forge : le marteau, l'épée et les lances sont bien posés, plus rien ne flotte à côté"
   ],
   "lanceur": {
     "taille": 639803,

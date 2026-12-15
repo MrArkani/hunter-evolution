@@ -63,6 +63,10 @@ p{margin:0;color:var(--doux)}
 .ligne{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--carte);border-radius:6px;padding:7px 10px;font-variant-numeric:tabular-nums}
 .ligne>span{min-width:0}.ligne>span+span,.ligne>button{flex:none}.ligne small{display:block;color:var(--doux)}
 #contenu.codes{width:min(440px,100%)}
+/* derrière la fenêtre des codes, le loup : elle se range à gauche pour le laisser voir */
+#panneau.fond-loup{background:radial-gradient(ellipse at 70% 45%,transparent 35%,#02050acc 100%),linear-gradient(90deg,#03070dd0 0,#03070d80 35%,transparent 62%)}
+@media (min-aspect-ratio:13/10){#panneau.fond-loup #contenu.codes{margin-left:6vw;margin-right:0;flex-shrink:0}}
+#jeu:has(#panneau.fond-loup:not([hidden])) :is(#voileMal,#alerte,#maux,#lunette,#etatJ,#droite,#actions,#viseur,#tactile,#message){display:none}
 .coffret{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:22px 26px 24px;border-radius:18px;border:2px solid var(--or);
   background:radial-gradient(120% 70% at 50% 0,#3a5a3f 0,#17302a 48%,#0d1a18 100%);box-shadow:0 0 0 5px #0d1a18,0 0 0 7px #8a6420,0 24px 60px #000c,0 0 60px #f2c14e33;animation:surgir .35s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes surgir{from{opacity:0;transform:scale(.86) translateY(20px)}}
@@ -275,7 +279,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .tel #message{top:18%;font-size:15px;left:190px;right:110px}
 .tel #alerte{top:30%;font-size:17px}
 .tel #maux{bottom:46px;left:150px;right:185px;gap:4px}.tel #maux span{font-size:11px;padding:3px 7px}
-.tel #panneau:not(.principal):not(.flou){background:rgba(6,14,12,.94)}
+.tel #panneau:not(.principal):not(.flou):not(.fond-loup){background:rgba(6,14,12,.94)}
 /* image tournée : un « overflow-x caché » bloque le défilement au doigt */
 .tel #panneau.principal{overflow-x:auto}
 .tel #panneau{padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px))}
@@ -3183,7 +3187,7 @@ function tirer(){
 let enPause=true,onglet="vendre";
 const panneau=$("panneau"),contenu=$("contenu");
 function ouvrir(html){
-  quitterInvocation();enPause=true;dansReglages=false;contenu.className="";quitterPresentation();panneau.classList.remove("flou","principal","choix-zone");contenu.innerHTML=html;panneau.hidden=false;lacher();
+  quitterInvocation();enPause=true;dansReglages=false;contenu.className="";quitterPresentation();panneau.classList.remove("flou","principal","choix-zone","fond-loup");contenu.innerHTML=html;panneau.hidden=false;lacher();
   if(document.pointerLockElement)document.exitPointerLock();
 }
 /* la souris est capturée dès qu'on lance ou reprend la partie ; si le navigateur refuse, elle dirige quand même la vue */
@@ -3589,7 +3593,7 @@ function ecranCode(){
     ${bouton("code:valider", TR("Valider"),false,"go")}
     <p id="retourCode" role="status"></p><ul id="cadeaux"></ul>
   </div>`);
-  contenu.className="codes";$("champCode").focus();
+  contenu.className="codes";panneau.classList.add("fond-loup");$("champCode").focus();
 }
 /* genre : « erreur » secoue la fenêtre, « gagne » ouvre le coffre */
 function retourCode(texte,genre="",recu=[]){
@@ -5473,21 +5477,22 @@ function fabriquerSalle(id){
     boite(decor,bois,.08,2.4,3.6,W-.06,2.3,-.2);for(const y of[1.2,3.4])boite(decor,F.or,.12,.07,3.7,W-.08,y,-.2);
     for(let i=0;i<5;i++){const a=fabriquerArme(i).g;a.position.set(W-.24,[2.95,2.95,2.25,1.55,1.55][i],[-1.05,.75,-.15,-1.05,.75][i]);a.rotation.y=Math.PI;a.scale.setScalar(1.1);decor.add(a)}
     boite(decor,bois,.5,.14,2.2,W-.45,.9,3.55);boite(decor,bois,.5,.14,2.2,W-.45,.15,3.55);
-    for(let i=0;i<7;i++)F.lance(decor,W-.45,1.45,2.62+i*.31,0,0,1.05);
+    for(let i=0;i<7;i++)F.lance(decor,W-.45,1.375,2.62+i*.31,0,0,1.05);
     F.trophee(decor,W-.14,3.95,3.55,-rote,blason("#8a2a20","#f0d890","croix"),1);
     for(const s of[-1,1])F.trophee(decor,s*3.9,2.9,Z1-.14,Math.PI,blason("#4a2a5a","#f0d890",s>0?"loup":"quart"),1.1,s>0);
     /* l'enclume, la lame chauffée au rouge et ses étincelles */
     const ex=-4.5,ez=.2,en=groupe(decor,ex,0,ez,.5);
     cyl(en,boisS,.42,.6,0,.3,0);boite(en,F.fer,.6,.14,.4,0,.68,0);boite(en,F.fer,.34,.2,.28,0,.83,0);boite(en,F.fer,1.05,.2,.46,0,1,0);M(en,gCone,F.fer,.76,1,0,-rote,.14,.48,.14);
     boite(en,lueurMat(0xff7a20),.8,.05,.11,-.05,1.13,.02);boite(en,F.fer,.22,.07,.09,-.55,1.13,.02);
-    F.marteau(decor,ex+.75,.5,ez+.5,0,.35,.9);
+    /* le marteau : la tête posée par terre, le manche appuyé contre le billot */
+    F.marteau(en,0,.579,.447,0,0,.9).rotation.x=Math.PI-.157;
     for(let i=0;i<14;i++){const s=halo(0xffc040,.09,true);sc.add(s);const a=i*2.4;anim.push(T=>{const p=(T*.9+i*.173)%1,v=p<.45?p/.45:1;s.visible=p<.45;s.position.set(ex+Math.cos(a)*v*.6,1.16+Math.sin(v*3.14)*(.25+(i%4)*.12),ez+Math.sin(a)*v*.6);s.scale.setScalar(.1*(1-v*.6))})}
     /* cuve de trempe, charbon, lingots, tonneaux et caisses */
     const cu=F.tonneau(decor,-5.7,1.7,1.05);M(cu,new THREE.CircleGeometry(.33,20).rotateX(-rote),phong(0x2a5a74,null,{shininess:80,specular:0x88aacc}),0,1.005,0);
     for(let i=0;i<60;i++){const r=hasard(0,.8),a=hasard(0,6.28);M(decor,gCristal,mat(i%3?0x1c1a1c:0x302c2e),-6.1+Math.cos(a)*r*.7,.08+(.8-r)*.55*Math.random(),-4.1+Math.sin(a)*r,hasard(0,3),hasard(.09,.17))}
     for(const[bx,by,bz,m]of[[-1.9,1.16,-2.4,F.or],[-1.6,1.16,-2.55,F.or],[-1.75,1.27,-2.47,F.or],[1.8,1.16,-2.45,F.acier],[2.1,1.16,-2.5,F.acier]])boite(decor,m,.28,.1,.14,bx,by,bz);
     F.tonneau(decor,6.2,Z0+.8);F.tonneau(decor,5.35,Z0+.65,.85);F.caisse(decor,6.1,0,-5,.8,.3);F.caisse(decor,6.1,.8,-5,.55,.8);
-    F.tonneau(decor,-6.12,5.08);F.caisse(decor,6.2,0,4.9,.9,.2);F.caisse(decor,6.25,.9,4.9,.6,-.3);F.epee(decor,5.6,.72,4.9,0,.22,1.1);
+    F.tonneau(decor,-6.12,5.08);F.caisse(decor,6.2,0,4.9,.9,.2);F.caisse(decor,6.25,.9,4.9,.6,-.3);F.epee(decor,5.65,.72,4.9,0,-.22,1.1);
     /* un tapis de cuir devant le comptoir et des chaînes au plafond */
     boite(decor,mat(0x6a3a22),3.4,.025,1.9,0,.02,-.7);boite(decor,mat(0x8a5030),3,.03,1.5,0,.022,-.7);
     for(const[x,z]of[[-2.6,-3.6],[2.7,-3.4],[-3.4,2.6]])for(let i=0;i<9;i++)M(decor,new THREE.TorusGeometry(.07,.016,6,12).rotateY(i%2?rote:0),F.fer,x,H-.4-i*.11,z);
@@ -5611,11 +5616,11 @@ function facade(id){
     for(let i=0;i<7;i++){const s=halo(0x8a8480,1,false);s.material.opacity=.45;g.add(s);feuxVillage.push(T=>{const p=(T*.16+i/7)%1;s.position.set(cx+Math.sin(T+i)*.2+p*1.3,H+HT+1.8+p*4,cz);s.scale.setScalar(.7+p*2);s.material.opacity=.5*(1-p)})}
     /* dehors : l'enclume, le baquet, le râtelier et les tonneaux */
     const en=groupe(d,-2.9,0,D+1.15,.3);cyl(en,boisS,.36,.55,0,.28,0);boite(en,F.fer,.5,.12,.34,0,.62,0);boite(en,F.fer,.3,.18,.24,0,.76,0);boite(en,F.fer,.9,.18,.4,0,.93,0);M(en,gCone,F.fer,.65,.93,0,-Math.PI/2,.12,.42,.12);
-    F.marteau(d,-2.35,.5,D+1.35,0,.35,.85);
+    F.marteau(en,0,.547,.391,0,0,.85).rotation.x=Math.PI-.157;
     F.tonneau(d,-3.9,D+.7,.95);
     for(const y of[.35,1.25])boite(d,F.manche,1.9,.1,.12,3,y,D+.75);for(const x of[2.05,3.95])boite(d,F.manche,.12,1.5,.12,x,.75,D+.75);
     for(let i=0;i<4;i++)F.epee(d,2.35+i*.42,.98,D+.86,0,Math.PI,1.05,[0xff4a30,0x40c8ff,0x8dff3a,0xffd040][i]);
-    F.lance(d,4.2,1.2,D+.6,0,0,1);F.hache(d,1.85,.7,D+.85,0,-.15,1);
+    F.lance(d,4.056,1.14,D+.73,0,.15,1);F.hache(d,1.85,.65,D+.85,0,-.15,1);
     F.tonneau(d,W+.6,1.9);F.tonneau(d,W+.65,.9,.8);F.caisse(d,W+.6,0,-.4,.85,.3);F.caisse(d,W+.6,.85,-.4,.55,.8);
     for(const[x,z,r]of[[-2.9,D+1.15,.55],[-3.9,D+.7,.45],[3,D+.75,.9],[-W-.55,.6,.9],[W+.6,1.4,.8],[W+.6,-.4,.62],[1.85,D+.85,.35],[4.2,D+.6,.3]]){const[X,Z]=monde(x,z);bloquer(X,Z,r)}
   }else{
@@ -6838,7 +6843,7 @@ function dessiner(dt){
   const vis=$("viseur");
   const a=arme();vis.classList.toggle("cible",!!cibleVisee(a.portee));
   /* au menu principal (et derrière le lanceur), c'est l'écran titre : le loup du logo en 3D */
-  if(auMenu&&(contenu.className==="accueil"||FOND_LANCEUR)){TITRE.dessiner(rendu);if(ouverture)ouverture.suivre()}
+  if(fondLoup()){TITRE.dessiner(rendu);if(ouverture)ouverture.suivre()}
   else rendu.render(scene,cam);
   const majInfos=dt===0||performance.now()-dernierHud>100;
   if(majInfos){dernierHud=performance.now();
@@ -6859,6 +6864,8 @@ function dessiner(dt){
   tMsg-=dt;if(tMsg<=0&&$("message").textContent)$("message").textContent="";
 }
 let avant=performance.now(),dernierDessin=0;
+/* le loup animé sert de fond au menu principal, au lanceur et à la fenêtre des codes */
+const fondLoup=()=>auMenu&&(contenu.className==="accueil"||FOND_LANCEUR)||enPause&&contenu.className==="codes";
 function boucle(t){
   const ecart=t-avant,dt=Math.min(.05,Math.max(0,ecart/1000));avant=t;
   if(invocation){dessinerInvocation(dt);requestAnimationFrame(boucle);return}
@@ -6873,10 +6880,11 @@ function boucle(t){
   }
   if(dedans){
     if(auMenu||J.vie<=0)sortir();
+    else if(fondLoup()){TITRE.dessiner(rendu);requestAnimationFrame(boucle);return}
     else{if(!enPause)majDedans(dt);boutonsLieu();if(!enPause||presentation||t-dernierDessin>(voixActive?40:250)){dessinerDedans(dt);dernierDessin=t}requestAnimationFrame(boucle);return}
   }
   if(!enPause){maj(dt);surveiller(ecart)}
-  const titre=auMenu&&(contenu.className==="accueil"||FOND_LANCEUR);
+  const titre=fondLoup();
   const anime=titre||auMenu&&contenu.className==="zones"&&!matchMedia("(prefers-reduced-motion:reduce)").matches;
   if(anime)angleMenu+=dt*.08;
   if(!enPause||anime||presentation||t-dernierDessin>(voixActive&&parleDepuis(voixActive.pnj)>=0?40:250)){dessiner(enPause?0:dt);dernierDessin=t}
