@@ -29,41 +29,13 @@ lignes = []  # (personnage, texte affiché)
 def dit(qui, *textes):
     lignes.extend((qui, t) for t in textes)
 
-# les présentations et les répliques écrites dans le jeu
-bloc = morceau("const PRESENTATIONS={", "\n};")
-for qui in ("gaspard", "brunhild", "mireille", "marcel"):
-    dit(qui, *chaines(re.search(qui + r":\[(.*)\]", bloc).group(1)))
-    fiche = re.search(r"\n  " + qui + r":\{(.*?)bouton:", morceau("const PNJ={", "\n};"), re.S).group(1)
-    for champ in ("accueil", "soi"):
-        dit(qui, *chaines(re.search(champ + r':("(?:[^"\\]|\\.)*")', fiche).group(1)))
-    dit(qui, re.search(r'salut:"[^«]*« (.*?) »"', fiche).group(1))
-dit("gaspard", "Salut, chasseur ! Montre-moi ton butin.")
-# réponses toutes faites de la discussion : n'importe quel personnage peut les dire
-communes = chaines(morceau('return r(["Avant', '][Math.random()')) + chaines(morceau('return r(["Pourquoi', '][Math.random()'))
-communes += ["Oh, doucement. On parle poliment ici, et après on s'entend bien.", "Avec plaisir. Bonne chasse !", "Fais attention à toi, chasseur.",
-             "Tant que les monstres restent dehors, ça va. Et toi, pas trop de griffures ?", "Très bien. Dis-moi ce qui t'intéresse."]
-for qui in ("gaspard", "brunhild", "mireille", "marcel"):
-    dit(qui, *communes)
-# petites réactions, quand la réponse dépend de la partie (prix, noms, chiffres)
-for qui, r in {"gaspard": ["Alors, voyons ça.", "Ah, bonne question !", "Attends, je regarde."],
-               "brunhild": ["Hmm. Fais voir.", "Alors, écoute bien.", "Ça, je peux te le dire."],
-               "mireille": ["Oh, avec plaisir.", "Laisse-moi regarder.", "Alors, voyons."],
-               "marcel": ["Hmm. Laisse-moi réfléchir.", "Écoute-moi bien, petit.", "Ah, ça..."]}.items():
-    lignes.extend((qui, "~" + t) for t in r)
-chron = (ici.parent / "chroniques.js").read_text(encoding="utf-8")
-dit("gaspard", json.loads(re.search(r'parlerVoix\(("(?:[^"\\]|\\.)*"),"gaspard"\)', chron).group(1)))
-# salutations variées et histoires des habitants
-saluts, recits = morceau("const SALUTS={", "\n};"), morceau("const CONTES={", "\n};")
-for qui in ("gaspard", "brunhild", "mireille", "marcel"):
-    dit(qui, *chaines(re.search(r"\n  " + qui + r":\[(.*)\]", saluts).group(1)))
-    partie = re.search(r"\n  " + qui + r":\[\n(.*?)\n  \]", recits, re.S).group(1)
-    for d in re.findall(r"dit:\[(.*)\]\}", partie):
-        dit(qui, *chaines(d))
-# l'histoire du début
-for liste in ("const HISTOIRE=[", "const ARRIVEE=["):
-    for qui, texte in re.findall(r'\["(narrateur|gaspard|marcel|brunhild|mireille|passeur)","((?:[^"\\]|\\.)*)"', morceau(liste, "\n];")):
-        dit(qui, texte)
-
+# Cette branche génère uniquement les répliques manquantes du Passeur.
+avant=json.loads((ici/"voix.json").read_text())
+manque=[t for t in re.findall(r'\["passeur","([^"]+)"\]',morceau("const ARRIVEE=[","\n];")) if "passeur|"+t not in avant]
+assert len(manque)==18,len(manque)
+lot=int(os.environ["LOT"])
+dit("passeur",*manque[lot::6])
+print(lignes,flush=True)
 torch.set_num_threads(2)
 _charger = torch.load
 torch.load = lambda *a, **k: _charger(*a, **{**k, "map_location": "cpu"})
@@ -145,7 +117,7 @@ def enregistrer(qui, texte, tmp):
     print(round(meilleur[0], 2), qui, texte, flush=True)
     return [round(meilleur[2], 2), base64.b64encode(meilleur[1]).decode()]
 
-sortie = ici / "voix.json"
+sortie = ici / f"lot{lot}.json"
 anciennes = json.loads(sortie.read_text()) if sortie.exists() and "--tout" not in sys.argv else {}
 voix = {}
 with tempfile.TemporaryDirectory() as tmp:
@@ -156,11 +128,3 @@ with tempfile.TemporaryDirectory() as tmp:
         # au cas où la mémoire monterait quand même : on repart à zéro, ce qui est déjà enregistré est gardé
         if cle not in anciennes and "--tout" not in sys.argv and int(open("/proc/self/statm").read().split()[1]) * os.sysconf("SC_PAGE_SIZE") > 4.8e9:
             os.execv(sys.executable, [sys.executable, *sys.argv])
-# les bruitages de l'histoire
-for nom in sorted((ici / "bruits").glob("*.mp3")):
-    d = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(nom)]))
-    voix["bruit|" + nom.stem] = [round(d, 2), base64.b64encode(nom.read_bytes()).decode()]
-sortie.write_text(json.dumps(voix, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-for s in sorted(scores)[:25]:
-    print(*s)
-print(len(voix), "enregistrements,", sortie.stat().st_size, "octets")
