@@ -1,9 +1,9 @@
 {
-  "version": 117,
-  "taille": 22093041,
-  "sha256": "ce1778ad900ee9c44a3e917640db890c241be583eb7be0cee8417232bf49a359",
+  "version": 118,
+  "taille": 22093607,
+  "sha256": "9b8b10622554bc55dbc0cdeaa589184b9fdf8f3fa6d5662af9bbb9b126786990",
   "nouveautes": [
-    "carte détaillée avec noms, herbe continue, animaux volants"
+    "arbres et rochers espacés, visée plus précise"
   ],
   "lanceur": {
     "taille": 639455,
