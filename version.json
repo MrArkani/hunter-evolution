@@ -1,9 +1,9 @@
 {
-  "version": 136,
-  "taille": 22178464,
-  "sha256": "364f1e92c07b72d6bdc7afb12b405a1279ee7030465108849ec32c6c1c150a8f",
+  "version": 137,
+  "taille": 22179248,
+  "sha256": "7519b7d2b4b68d5b3ac6c49864466211820f85216d96d89f0c82e3716f8fb4f1",
   "nouveautes": [
-    "Fenêtres à ouvrir, fenêtres avant à l'intérieur"
+    "Fenêtres au cadrage constant"
   ],
   "lanceur": {
     "taille": 639455,

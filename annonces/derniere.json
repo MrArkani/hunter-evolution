@@ -1,10 +1,10 @@
 {
-  "version": 136,
-  "titre": "🪟 Fenêtres à ouvrir · 🪟 Windows you can open · 🪟 Ventanas que se abren",
+  "version": 137,
+  "titre": "🪟 Fenêtres plus naturelles · 🪟 More natural windows · 🪟 Ventanas más naturales",
   "texte": [
-    "🇫🇷 Chaque boutique a maintenant ses fenêtres à côté de la porte, aussi vues de l'intérieur. Toutes les fenêtres s'ouvrent et se ferment à la main (touche E près d'une fenêtre), avec un bruit. Vue de l'extérieur, la maison est plus naturelle, sans zoom étrange.",
-    "🇬🇧 Every shop now has windows beside the door, visible from inside too. All windows open and close by hand (E key near a window), with a sound. Seen from outside, the house looks more natural, with no odd zoom.",
-    "🇪🇸 Cada tienda tiene ahora ventanas junto a la puerta, también vistas desde dentro. Todas las ventanas se abren y cierran a mano (tecla E cerca de una ventana), con sonido. Vista desde fuera, la casa se ve más natural, sin zoom raro."
+    "🇫🇷 Les fenêtres gardent maintenant toujours un cadrage naturel : plus de zoom ni de dézoom bizarre, que tu sois loin, près, dehors ou dedans. La vue bouge légèrement quand tu te déplaces.",
+    "🇬🇧 Windows now always keep a natural framing: no more odd zoom in or out, whether you are far, close, outside or inside. The view shifts slightly as you move.",
+    "🇪🇸 Las ventanas mantienen ahora siempre un encuadre natural: se acabó el zoom raro, estés lejos, cerca, fuera o dentro. La vista se desplaza ligeramente al moverte."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",
