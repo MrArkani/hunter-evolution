@@ -587,6 +587,63 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 @keyframes arrive{from{transform:translateX(-24px);opacity:0}}
 #jeu.nage #scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30%;pointer-events:none;background:linear-gradient(#2a90c000,#2a90c066 45%,#1a6a9acc)}
 .au-menu #ramasse,#jeu.dedans #ramasse,#jeu.presente #ramasse{display:none}
+/* ---------- l'habillage de l'écran de jeu ---------- */
+#etatJ.boite{width:268px;padding:9px 11px 10px;border-radius:16px;background:linear-gradient(160deg,#1c352eee,#0b1715ee);border:1px solid #d9b25a77;box-shadow:0 8px 24px #0008,inset 0 0 0 1px #0007}
+#etatJ .t{font:700 17px "Lune","Chakra Petch",sans-serif;letter-spacing:.04em;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-corps{display:flex;gap:9px;align-items:center}
+.e-portrait{position:relative;flex:none;width:58px;height:58px}.e-portrait span{position:absolute;inset:0;border-radius:50%;overflow:hidden;border:2px solid #f2c14e;background:radial-gradient(circle at 50% 30%,#3f8f7a,#0c1a17 75%);box-shadow:0 0 12px #f2c14e44}
+.e-portrait img{position:absolute;width:172%;left:-36%;top:-27%;max-width:none}.e-portrait img:not([src]){display:none}
+.e-portrait b{position:absolute;right:-5px;bottom:-4px;min-width:23px;height:23px;padding:0 4px;border-radius:12px;display:grid;place-items:center;font-size:12px;background:linear-gradient(#ffd874,#b8861f);color:#241805;border:2px solid #10201d}
+.e-jauges{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.jaugeH{position:relative;height:17px;border-radius:9px;background:#050b0acc;overflow:hidden;border:1px solid #ffffff1f}
+.jaugeH i{position:absolute;inset:0 auto 0 0;width:0;border-radius:9px;transition:width .2s}.jaugeH i::after{content:"";position:absolute;left:4px;right:4px;top:2px;height:4px;border-radius:3px;background:#ffffff40}
+.jaugeH span{position:relative;display:block;text-align:center;font-size:11px;line-height:15px;text-shadow:0 1px 2px #000,0 0 3px #000}
+.jaugeH.vie i{background:linear-gradient(#ff7a62,#b92e24)}.jaugeH.exp i{background:linear-gradient(#7fd8ff,#1f7fb0)}.jaugeH.souffle{height:6px;margin:0 6px}.jaugeH.souffle i{background:linear-gradient(#c4ee8a,#6fa83c)}
+.e-bas{display:flex;gap:7px;margin-top:8px}
+.pilule{display:flex;align-items:center;gap:6px;flex:1;justify-content:center;padding:4px 8px;border-radius:10px;background:#050b0aaa;border:1px solid #ffffff1c;font-size:13px}.pilule.or b{color:var(--or)}
+.pilule.sac u{width:13px;height:14px;border-radius:4px 4px 5px 5px;background:linear-gradient(#c9935a,#7a4a22);box-shadow:inset 0 5px 0 #8a5a30;text-decoration:none}
+.pilule.sac em{width:34px;height:5px;border-radius:3px;background:#ffffff22;overflow:hidden}.pilule.sac em i{display:block;height:100%;width:0;background:#9fd672}.pilule.sac.plein{border-color:var(--vie)}.pilule.sac.plein em i{background:var(--vie)}
+#etatJ #hZone{color:var(--doux);font-size:11px;text-align:center;margin-top:6px}#etatJ #mission{color:#c8b6ff;font-size:12px;font-weight:700}#etatJ #suivi51{color:#ffda8b;font-size:12px}
+/* les boutons de l'écran : du verre sombre, un liseré doré, une icône */
+#droite button,#actions button{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:13px;border:1px solid #d9b25a77;background:linear-gradient(#243f37ee,#0d1c19ee);box-shadow:0 4px 0 #0007,inset 0 1px 0 #ffffff1f;font-weight:600;padding:8px 13px}
+#droite button:hover:not(:disabled),#actions button:hover:not(:disabled){border-color:#ffd874;transform:translateY(-1px)}#droite button:active,#actions button:active{transform:translateY(2px);box-shadow:0 1px 0 #0007}
+#actions button.go{background:linear-gradient(#ffd874,#d29a2a);border-color:#ffe6a8;color:#241805}
+#droite button::before,#actions button::before{content:"";flex:none;width:17px;height:17px;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+#droite #bQualite::before{display:none}#droite>button{min-width:150px;justify-content:flex-start}
+#bChat.neuf{animation:appel 1.4s ease-in-out infinite}@keyframes appel{50%{box-shadow:0 0 16px var(--or),0 4px 0 #0007}}
+#actions{align-items:flex-end}#actions button[hidden],#droite button[hidden]{display:none}
+#actions button{min-height:46px}
+#munitions.boite{display:flex;align-items:center;gap:12px;min-width:220px;min-height:54px;padding:6px 16px;border-radius:15px;text-align:left;background:linear-gradient(160deg,#1c352eee,#0b1715ee);border:1px solid #d9b25a77;box-shadow:0 4px 0 #0007}
+#munitions img{width:96px;height:40px;object-fit:contain}#munitions span{display:flex;flex-direction:column;line-height:1.1}#munitions small{font-size:11px;color:var(--doux)}
+#munitions b{font:700 24px "Lune","Chakra Petch",sans-serif;font-variant-numeric:tabular-nums}#munitions b i{font-style:normal;font-size:14px;color:var(--doux)}#munitions b.bas{color:var(--vie)}#munitions b.rech{font-size:15px;color:var(--or)}
+/* la mini-carte et son bouton */
+.boussole{position:relative}.boussole #carte{width:142px;height:142px;border:3px solid #d9b25a;box-shadow:0 0 0 3px #0b1715,0 8px 22px #0009}
+#droite #bBoussole{position:absolute;left:-6px;bottom:-2px;width:34px;height:34px;min-width:0;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;font-size:15px;pointer-events:auto}#droite #bBoussole::before{display:none}
+#bCarte{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%206l6-3%206%203%206-3v15l-6%203-6-3-6%203zM9%203v15M15%206v15%22/%3E%3C/svg%3E")}
+#bChat{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%204h16v12H9l-5%204z%22/%3E%3Cpath%20d%3D%22M8%209h8M8%2012h5%22/%3E%3C/svg%3E")}
+#bPause{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%205v14M16%205v14%22/%3E%3C/svg%3E")}
+#bReglages{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223.2%22/%3E%3Cpath%20d%3D%22M12%202v3M12%2019v3M2%2012h3M19%2012h3M4.9%204.9l2.2%202.2M16.9%2016.9l2.2%202.2M19.1%204.9l-2.2%202.2M7.1%2016.9l-2.2%202.2%22/%3E%3C/svg%3E")}
+#bPerso{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%228%22%20r%3D%224%22/%3E%3Cpath%20d%3D%22M4%2021c0-5%204-7%208-7s8%202%208%207%22/%3E%3C/svg%3E")}
+#bMonter{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%2021v-5l3-5-3-1%202-5%203%201V3l3%203c5%201%207%205%207%209v6M9%209h.01%22/%3E%3C/svg%3E")}
+#bEntrer{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%2021V4h12v17M3%2021h18M14%2012h.01%22/%3E%3C/svg%3E")}
+#bSortir{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14%204h5v16h-5M4%2012h11M11%208l4%204-4%204%22/%3E%3C/svg%3E")}
+#bService{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%209l1-5h14l1%205M5%209v11h14V9M4%209h16M10%2020v-6h4v6%22/%3E%3C/svg%3E")}
+#bParler{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%204h16v12H9l-5%204z%22/%3E%3C/svg%3E")}
+#bCoffre{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2010a5%205%200%200%201%205-5h8a5%205%200%200%201%205%205v9H3zM3%2011h18M11%2011v3h2v-3%22/%3E%3C/svg%3E")}
+/* sur téléphone, tout est plus petit */
+.tel #etatJ.boite{width:188px;padding:5px 7px 6px}.tel #etatJ .t{font-size:13px;margin-bottom:3px}.tel .e-portrait{width:40px;height:40px}.tel .e-portrait b{min-width:18px;height:18px;font-size:10px}.tel .e-corps{gap:7px}
+.tel .jaugeH{height:13px}.tel .jaugeH span{font-size:9px;line-height:11px}.tel .jaugeH.souffle{height:4px}.tel .e-jauges{gap:3px}.tel .e-bas{margin-top:5px;gap:5px}.tel .pilule{padding:2px 5px;font-size:11px}.tel .pilule.sac em{display:none}.tel #etatJ #hZone{margin-top:3px}
+.tel .boussole #carte{width:90px;height:90px}.tel #droite #bBoussole{width:26px;height:26px;font-size:12px}
+.tel #droite .paire button{padding:0 8px}.tel #droite .paire button::before{width:14px;height:14px}.tel #bChat,.tel #bPause{font-size:0;width:42px!important;gap:0}.tel #bChat.neuf{font-size:11px;gap:3px}
+.tel #actions button{min-height:38px;padding:6px 10px;font-size:12px}.tel #munitions.boite{min-width:0;min-height:40px;padding:3px 10px;gap:7px}.tel #munitions img{width:54px;height:24px}.tel #munitions b{font-size:17px}.tel #munitions small{font-size:9px}
+/* les sacs et leur inventaire */
+.sacs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.un-sac{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px;text-align:center;border-radius:14px;border:1px solid color-mix(in srgb,var(--c) 60%,transparent);background:radial-gradient(circle at 50% 24%,color-mix(in srgb,var(--c) 38%,transparent),transparent 62%),#0007}
+.un-sac strong{font-size:13px;min-height:2.4em;display:grid;place-items:center}.un-sac b{color:var(--or)}.un-sac button{align-self:stretch;margin-top:auto;padding:8px}.un-sac small{margin-top:auto;padding:8px;color:var(--doux)}.un-sac.mien{border:2px solid var(--accent);box-shadow:0 0 18px color-mix(in srgb,var(--accent) 45%,transparent)}.un-sac.verrou svg{filter:grayscale(.4) brightness(.92)}
+.dessin-sac{flex:none}.dessin-sac.rare{filter:drop-shadow(0 0 9px var(--c))}
+.sac-tete{display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:14px;border:1px solid var(--bord);background:#0007}.sac-tete>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.sac-tete h3{margin:0!important;color:var(--accent)}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(28px,1fr));gap:4px}.cases u{aspect-ratio:1;border-radius:7px;border:1px solid #ffffff18;background:#0006;display:grid;place-items:center;text-decoration:none}
+.cases u.p{border-color:var(--r);background:color-mix(in srgb,var(--r) 22%,#0008)}.cases i{width:44%;height:44%;transform:rotate(45deg);border-radius:3px;background:linear-gradient(135deg,#fff,var(--r) 55%);box-shadow:0 0 8px var(--r)}
 </style>
 <div id="demarrage"><img src="../mobile/logo-v52.jpg" alt="Chargement de Hunter Evolution"></div>
 <div id="jeu">
@@ -595,14 +652,19 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 <div id="voileMal" aria-hidden="true"></div><div id="alerte" role="status"></div><div id="maux"></div>
 <div id="lunette"></div><div id="reticule" hidden></div><div id="viseur"></div>
 <div id="etatJ" class="boite">
-  <div class="t"><span id="hNom">Chasseur</span> · niveau <span id="hNiv">1</span></div>
-  <div id="mission" hidden style="color:#c8b6ff;font-size:12px;font-weight:700"></div><div id="suivi51" style="color:#ffda8b;font-size:12px"></div><div id="hZone" style="color:var(--doux);font-size:12px"></div>
-  <div>Vie <span id="hVie"></span></div><div class="barre"><i id="bVie" style="background:var(--vie)"></i></div>
-  <div>Expérience <span id="hXp"></span></div><div class="barre"><i id="bXp" style="background:var(--xp)"></i></div>
-  <div class="barre" style="height:4px"><i id="bEnd" style="background:#9fd672"></i></div>
-  <div><b style="color:var(--or)" id="hArgent">0 &#xE000;</b> · Sac <span id="hSac"></span></div>
+  <div class="t"><span id="hNom">Chasseur</span></div>
+  <div class="e-corps">
+    <div class="e-portrait"><span><img id="hPortrait" alt=""></span><b id="hNiv">1</b></div>
+    <div class="e-jauges">
+      <div class="jaugeH vie"><i id="bVie"></i><span>❤ <b id="hVie"></b></span></div>
+      <div class="jaugeH exp"><i id="bXp"></i><span>★ <b id="hXp"></b></span></div>
+      <div class="jaugeH souffle"><i id="bEnd"></i></div>
+    </div>
+  </div>
+  <div class="e-bas"><span class="pilule or"><b id="hArgent">0 &#xE000;</b></span><span class="pilule sac"><u></u><b id="hSac"></b><em><i id="bSac"></i></em></span></div>
+  <div id="hZone"></div><div id="mission" hidden></div><div id="suivi51"></div>
 </div>
-<div id="droite"><div id="ips" class="boite" hidden></div><canvas id="carte" width="260" height="260" aria-label="Minicarte"></canvas><button id="bCarte" type="button">Carte</button><div class="paire"><button id="bChat" type="button">Chat</button><button id="bPause" type="button">Pause</button></div><button id="bQualite" type="button" hidden>Qualité</button><button id="bReglages" type="button">Réglages</button></div>
+<div id="droite"><div id="ips" class="boite" hidden></div><div class="boussole"><canvas id="carte" width="260" height="260" aria-label="Minicarte"></canvas><button id="bBoussole" type="button" aria-label="Carte fixe ou qui tourne">🧭</button></div><button id="bCarte" type="button">Carte</button><div class="paire"><button id="bChat" type="button">Chat</button><button id="bPause" type="button">Pause</button></div><button id="bQualite" type="button" hidden>Qualité</button><button id="bReglages" type="button">Réglages</button></div>
 <div id="message"></div><div id="ramasse" aria-live="polite"></div>
 <div id="tactile"><div id="stick"><i></i></div><button id="feu" class="rond" type="button">Tirer</button><button id="bSaut" class="rond" type="button">Sauter</button><button id="bViser" class="rond" type="button">Viser</button><button id="bRech" class="rond" type="button">Rech.</button><button id="bBas" class="rond" type="button">Bas</button></div>
 <div id="tourne"><b>📱↻</b>Tourne ton téléphone en largeur pour jouer.</div>
@@ -931,7 +993,33 @@ const protection=()=>Math.min(.85,equipees().reduce((t,[,p])=>t+protectionDe(p),
 const vieMax=()=>Math.round(pvNiveau(s.niv)*(1+s.stats.vie*.01)*(1+bonusArmure("pv"))*(1+(s.chroniques?.rang||0)*.03));
 const nombre=n=>Math.ceil(n).toLocaleString("fr-FR");
 const endMax=()=>100+s.stats.endur*10;
-const capacite=()=>20+s.grandSac*10+s.stats.sac*3;
+/* dix sacs, de la besace au sac sans fond ; les anciens agrandissements (grandSac) restent acquis */
+const SACS=[["Besace de toile",20,0,"#b59a6a","#7d6540"],["Sacoche de cuir",25,300,"#a8723f","#6e4522"],["Sac du trappeur",30,800,"#6f8a4a","#46592c"],["Sac du pisteur",35,1800,"#3f8a7a","#22574c"],["Sac renforcé",40,4000,"#5a6f9a","#35456a"],
+  ["Havresac du veilleur",50,9000,"#7a55a8","#4c3070"],["Sac en peau de loup",60,20000,"#8a8f98","#4a4f58"],["Sac des abysses",70,50000,"#2a7ab8","#0f3f70"],["Sac d'écailles de dragon",85,120000,"#c0442a","#70200f"],["Sac sans fond lunaire",100,300000,"#f2c14e","#8a5a10"]].map(([nom,places,prix,c1,c2])=>({nom,places,prix,c1,c2}));
+const sacActuel=()=>Math.max(s.sacNiv||0,SACS.findIndex(x=>x.places>=20+(s.grandSac||0)*10));
+const capacite=()=>SACS[sacActuel()].places+s.stats.sac*3;
+function dessinSac(i,taille=74){
+  const S=SACS[i],f=(d,c,x="")=>`<path d="${d}" fill="${c}" stroke="#1a1008" stroke-width="2.5" stroke-linejoin="round" ${x}/>`;
+  return`<svg class="dessin-sac${i>=7?" rare":""}" style="--c:${S.c1}" width="${taille}" height="${taille}" viewBox="0 0 100 100" aria-hidden="true">
+    <path d="M34 26C34 4 66 4 66 26" fill="none" stroke="${S.c2}" stroke-width="7" stroke-linecap="round"/>
+    ${i>=5?f("M20 14h60a7 7 0 0 1 0 15H20a7 7 0 0 1 0-15Z",i>=8?"#e8d29a":"#c9b48a")+`<path d="M32 14v15M68 14v15" stroke="#5a3a1a" stroke-width="4"/>`:""}
+    ${i>=3?f("M14 50h12v34H16a6 6 0 0 1-6-6V56a6 6 0 0 1 4-6Z",S.c2)+f("M86 50H74v34h10a6 6 0 0 0 6-6V56a6 6 0 0 0-4-6Z",S.c2):""}
+    ${f("M24 30q26-9 52 0l5 52q-1 10-11 11H30q-10-1-11-11Z",S.c1)}
+    ${f("M23 30q27-10 54 0l1 20q-28 15-56 0Z",S.c2)}
+    ${f("M32 66h36v18q-18 8-36 0Z",S.c2)}
+    <rect x="43" y="49" width="14" height="14" rx="3" fill="${i>=4?"#f2c14e":"#cdbb96"}" stroke="#1a1008" stroke-width="2.5"/>
+    ${i>=6?`<path d="M28 40l4 6M72 40l-4 6M30 74l5 4M70 74l-5 4" stroke="#fff9" stroke-width="2.5" stroke-linecap="round"/>`:""}
+    ${i===9?`<path d="M54 71a9 9 0 1 0 0 13a7 7 0 1 1 0-13Z" fill="#fff6c8"/>`:i>=7?`<path d="M50 69l8 8-8 9-8-9Z" fill="${i===7?"#8ff0ff":"#ffd45e"}" stroke="#1a1008" stroke-width="2"/>`:""}
+  </svg>`;
+}
+/* l'inventaire du sac : une case par place, remplie par le butin, le plus précieux d'abord */
+function inventaireSac(){
+  const i=sacActuel(),cases=[];for(let r=RESS.length-1;r>=0;r--)for(let n=0;n<s.sac[r];n++)cases.push(r);
+  const places=Math.max(capacite(),cases.length);
+  return`<div class="sac-tete">${dessinSac(i,82)}<div><h3>${SACS[i].nom}</h3><small>${remplissage()}/${capacite()} ${"places"} · ${"sac"} ${i+1}/${SACS.length}</small><div class="xp"><div><i style="width:${Math.min(100,remplissage()/capacite()*100)}%"></i></div></div></div></div>
+    <div class="cases">${Array.from({length:places},(_,n)=>{const r=cases[n];return r===undefined?"<u></u>":`<u class="p" style="--r:#${RESS[r][4].toString(16).padStart(6,"0")}" title="${RESS[r][0]}"><i></i></u>`}).join("")}</div>
+    <p class="raretes">${RESS.map((r,n)=>s.sac[n]?`<span style="color:#${r[4].toString(16).padStart(6,"0")}">${r[0]} × ${s.sac[n]}</span>`:"").filter(Boolean).join(" · ")||"Ton sac est vide. Va chasser dans la forêt."}</p>`;
+}
 const remplissage=()=>s.sac.reduce((a,b)=>a+b,0);
 const xpRequise=()=>40+s.niv*30;
 /* un monstre peut arracher l'arme : on se bat alors avec le premier pistolet, le temps de la reprendre */
@@ -3621,13 +3709,13 @@ function exposer(i){
   }catch(e){console.warn("presentoir",e);ou.innerHTML=vignette(i)}
 }
 const boutonArme=i=>s.arme===i?bouton("","Équipée",true):s.armes.includes(i)?bouton("e:"+i,"Équiper",false,"go"):bouton("a:"+i,"Acheter · "+argent(ARMES[i].prix),s.argent<ARMES[i].prix,"go");
-const MOTS_GASPARD={armes:"Regarde-moi ces beautés. Choisis bien !",amelio:"Confie-moi ton arme, je vais la muscler.",invoc:"Des éclats tout frais. Qui sait ce qui en sortira ?",vendre:"Montre-moi ton butin, je paie comptant."};
+const MOTS_GASPARD={armes:"Regarde-moi ces beautés. Choisis bien !",amelio:"Confie-moi ton arme, je vais la muscler.",invoc:"Des éclats tout frais. Qui sait ce qui en sortira ?",vendre:"Montre-moi ton butin, je paie comptant.",sacs:"Un bon sac, c'est un chasseur qui rentre riche."};
 function boutique(){
   if(!MOTS_GASPARD[onglet])onglet="vendre";
   const total=s.sac.reduce((a,n,i)=>a+n*prixRess(i),0),enSac=remplissage();
   const tete=`${medaillon("gaspard",()=>habitant("gaspard","hanches"))}<div class="qui"><h2>Chez Gaspard</h2><p>« ${MOTS_GASPARD[onglet]} »</p></div>
     <div class="bourse"><small>Lunes</small><b>${argent(s.argent)}</b></div>${bouton("fermer","✕",false,"croix")}`;
-  const rail=onglets_("o",[["armes","🔫","Armes"],["amelio","🔧","Atelier"],["invoc","💎","Éclats"],["vendre","💰","Vendre",enSac||""]],onglet)+
+  const rail=onglets_("o",[["armes","🔫","Armes"],["amelio","🔧","Atelier"],["invoc","💎","Éclats"],["vendre","💰","Vendre",enSac||""],["sacs","🎒","Sacs"]],onglet)+
     `<hr><button type="button" data-a="journal:boutique"><i>📜</i><span>Contrats de Gaspard</span></button><button type="button" data-a="dl:parler"><i>💬</i><span>Parler à Gaspard</span></button><button type="button" data-a="fermer"><i>🏹</i><span>Retourner chasser</span></button>`;
   let h="";
   if(onglet==="armes"){
@@ -3638,7 +3726,7 @@ function boutique(){
       <div id="rangee">`+armesEnVente().map(i=>`<button type="button" data-a="vit:${i}" class="arme${i===vueArme?" actif":""}${s.armes.includes(i)?" mienne":""}">${vignette(i)}<strong>${ARMES[i].nom}</strong><small>${s.arme===i?"✔ Équipée":s.armes.includes(i)?"Dans ton coffre":argent(ARMES[i].prix)}</small></button>`).join("")+
       (ARMES.some(a=>(a.zone||1)===s.chapitre+2)&&s.chapitre+1<limite?`<button type="button" class="arme secret" disabled><i>?</i><strong>Nouvelle arme</strong><small>Bats le chef de la zone</small></button>`:"")+`</div>`;
   }else if(onglet==="amelio"){
-    const p=300*(s.grandSac+1),n=s.arme,niv=nivArme(n),v=valeursArme(n);
+    const n=s.arme,niv=nivArme(n),v=valeursArme(n);
     const carte=([k,a])=>{const possede=s.acc[n]?.[k]!==undefined,mis=accMonte(n,k),prix=prixAcc(n,k);
       return`<div class="amelio acc${mis?" mis":""}${niv<a.niv?" verrou":""}"><i>${a.icone}</i><div><strong>${a.nom}</strong><small>${a.texte}</small></div>${
         possede?bouton("acc:"+k,mis?"Retirer":"Installer",false,mis?"":"go"):niv<a.niv?bouton("","🔒 "+"Niveau "+a.niv,true):bouton("acc:"+k,argent(prix),s.argent<prix,"go")}</div>`};
@@ -3648,7 +3736,11 @@ function boutique(){
         <small>${nombre(v.deg)} ${"dégâts"} · ${"chargeur"} ${v.charg} · ${"portée"} ${v.portee}</small>
         ${niv>=NIVEAU_ARME?bouton("","Niveau maximum",true):bouton("nv","Monter au niveau "+(niv+1)+" · "+argent(prixNv(n)),s.argent<prixNv(n),"go")}</div></div>
       <h3>${"Viseurs"}</h3><div class="ameliorations">${Object.entries(ACCESSOIRES).filter(([,a])=>a.viseur).map(carte).join("")}</div><h3>${"Accessoires"}</h3><div class="ameliorations">${Object.entries(ACCESSOIRES).filter(([,a])=>!a.viseur).map(carte).join("")}
-      <div class="amelio sac"><i>🎒</i><div><strong>Sac plus grand</strong><small>+10 places · ${enSac}/${capacite()}</small>${pips(s.grandSac,5)}</div>${s.grandSac>=5?bouton("","Max",true):bouton("sac",argent(p),s.argent<p,"go")}</div></div>`;
+      </div>`;
+  }else if(onglet==="sacs"){
+    const mien=sacActuel();
+    h=`<div class="sacs">`+SACS.map((S,i)=>`<div class="un-sac${i===mien?" mien":""}${i>mien+1?" verrou":""}" style="--c:${S.c1}">${dessinSac(i)}<strong>${S.nom}</strong><b>${S.places} ${"places"}</b>${
+      i===mien?bouton("","✔ Équipé",true):i<mien?bouton("","Dépassé",true):i===mien+1?bouton("sac",argent(S.prix),s.argent<S.prix,"go"):`<small>🔒 ${argent(S.prix)}</small>`}</div>`).join("")+`</div>`;
   }else if(onglet==="invoc"){
     h=`<div class="eclats etal">`+RANGS.map((r,i)=>{const prix=prixEclat(i);
       return`<div class="eclat" style="--r:${r.css}"><span class="cristal"><i></i></span><strong>Éclat ${r.nom.toLowerCase()}</strong><div class="chances">${texteChances(i)}</div><small>Dans ton sac : <b>${s.eclats[i]}</b></small>${bouton("achat:"+i+":1","× 1 · "+argent(prix),s.argent<prix,"go")}${bouton("achat:"+i+":10","× 10 · "+argent(prix*10),s.argent<prix*10)}</div>`}).join("")+`</div>`+bouton("sacEclats","Ouvrir mon sac ("+s.eclats.reduce((a,b)=>a+b,0)+")",false,"large");
@@ -3662,7 +3754,7 @@ function boutique(){
 const propre=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const nomJoueur=()=>s.nom||"Chasseur";
 /* le nom du panneau de jeu, dans la couleur choisie */
-let nomAffiche="";
+let nomAffiche="",portraitHud=-1,armeAffichee_="";
 function afficherNom(){const h=nomEnCouleur();if(h!==nomAffiche){nomAffiche=h;$("hNom").innerHTML=h}}
 const pc=x=>"+"+(Math.round(x*1000)/10).toLocaleString("fr-FR")+" %";
 let ongletP="profil";
@@ -3719,7 +3811,7 @@ function personnage(){
     h+=bouton("sacEclats","Sac d'éclats ("+s.eclats.reduce((x,y)=>x+y,0)+")",false,"large");
   }else if(ongletP==="equip"){
     const tri=s.inv.map((p,i)=>[p,i]).sort((a,b)=>b[0].r-a[0].r);
-    h=`<div class="mannequin">${Object.keys(PIECES).map(cartePiece).join("")}</div>
+    h=inventaireSac()+`<h3>${"Armure"}</h3><div class="mannequin">${Object.keys(PIECES).map(cartePiece).join("")}</div>
       <h3>Pièces rangées ${s.inv.length}/${SAC_ARMURES}</h3>`+
       (tri.map(([p,i])=>{const r=RARETES[p.r],P=PIECES[p.k];return ligne(`<span style="color:${r.c}">${P.icone} ${nomPiece(p.k,p)}</span>`,
         `${r.nom} · niveau ${nivP(p)} · ${pc(protectionDe(p))} protection · ${pc(P.par*forceDe(p))} ${P.texte}${texteFamille(p)}${cassee(p)?" · <b class=casse>CASSÉE</b>":r.solide?` · solidité ${Math.ceil(solideDe(p)-p.u)}/${solideDe(p)}`:" · incassable"}`,
@@ -4192,7 +4284,7 @@ contenu.addEventListener("click",e=>{
     if(l[v]!==undefined)l[v]=l[v]?0:1;else if(nivArme(i)>=ACCESSOIRES[v].niv&&s.argent>=prixAcc(i,v)){s.argent-=prixAcc(i,v);l[v]=1}
     if(l[v]===1&&ACCESSOIRES[v].viseur)for(const k in l)if(k!==v&&ACCESSOIRES[k]?.viseur)l[k]=0;
     J.balles=Math.min(J.balles,arme().charg);if(l[v]===1)J.balles=arme().charg;refaireArme(i);son("chargeurEntre",.6);boutique()}
-  else if(a==="sac"){const p=300*(s.grandSac+1);if(s.argent>=p){s.argent-=p;s.grandSac++}boutique()}
+  else if(a==="sac"){const n=sacActuel()+1,S=SACS[n];if(S&&s.argent>=S.prix){s.argent-=S.prix;s.sacNiv=n;son("vente",.4)}boutique()}
   else if(a==="s"){const n=Math.min(+b.dataset.n||1,s.points,STAT_MAX[v]-s.stats[v]);if(n>0){s.points-=n;s.stats[v]+=n;if(v==="vie")J.vie=Math.min(vieMax(),J.vie+pvNiveau(s.niv)*.01*n)}personnage()}
   sauver();
 });
@@ -4344,6 +4436,8 @@ $("bQualite").onclick=e=>{e.target.blur();choixQ=String(choixQ==="auto"?0:(+choi
 $("bReglages").onclick=e=>{e.target.blur();reglages()};
 $("bPause").onclick=e=>{e.target.blur();pause()};
 $("bCarte").addEventListener("click",ouvrirCarte);
+const majBoussole=()=>{$("bBoussole").textContent=R.carteFixe?"🔒":"🧭";$("bBoussole").title=R.carteFixe?"Carte fixe : le nord reste en haut":"La carte tourne avec toi"};
+$("bBoussole").onclick=e=>{e.target.blur();R.carteFixe=!R.carteFixe;sauverReglages();majBoussole();minicarte();dire(R.carteFixe?"Carte fixe : le nord reste en haut":"La carte tourne avec toi",2)};majBoussole();
 $("bPerso").onclick=e=>{e.target.blur();personnage()};
 
 /* ---------- Invocations : des éclats achetés au marchand font venir une créature qui combat avec toi ---------- */
@@ -7574,7 +7668,8 @@ function minicarte(){
   const k=125/48;
   mini.setTransform(1,0,0,1,0,0);mini.fillStyle="#132521";mini.fillRect(0,0,260,260);
   /* la carte tourne autour du chasseur : le haut correspond à la direction du regard */
-  mini.translate(130,130);mini.rotate(J.yaw-Math.PI);mini.scale(k,k);mini.translate(-J.x,-J.z);
+  const tourne=R.carteFixe?0:J.yaw-Math.PI;
+  mini.translate(130,130);mini.rotate(tourne);mini.scale(k,k);mini.translate(-J.x,-J.z);
   if(chroniques.dedans){
     mini.beginPath();mini.arc(ARENE.x,ARENE.z,18,0,Math.PI*2);
     mini.fillStyle="#252c3b";mini.fill();mini.strokeStyle="#bca578";mini.stroke();
@@ -7587,7 +7682,10 @@ function minicarte(){
   for(const b of butins)rond(b.m.position.x,b.m.position.z,3,"#ffffff");
   if(chroniques.porte.visible)rond(chroniques.porte.position.x,chroniques.porte.position.z,7,"#76ffce");
   for(const m of monstres)rond(m.x,m.z,m.boss?11:4,m.special?"#ffcd6c":m.boss?"#c58bff":"#e8604c");
-  mini.setTransform(1,0,0,1,130,130);mini.fillStyle="#6cc6e8";mini.strokeStyle="#000";mini.beginPath();mini.moveTo(0,-11);mini.lineTo(8,8);mini.lineTo(-8,8);mini.closePath();mini.fill();mini.stroke();
+  mini.setTransform(1,0,0,1,130,130);if(R.carteFixe)mini.rotate(Math.PI-J.yaw);mini.fillStyle="#6cc6e8";mini.strokeStyle="#000";mini.beginPath();mini.moveTo(0,-11);mini.lineTo(8,8);mini.lineTo(-8,8);mini.closePath();mini.fill();mini.stroke();
+  /* le nord, sur le bord */
+  mini.setTransform(1,0,0,1,130,130);const nx=Math.sin(tourne)*112,ny=-Math.cos(tourne)*112;
+  mini.fillStyle="#0c1a17";mini.beginPath();mini.arc(nx,ny,14,0,6.283);mini.fill();mini.fillStyle="#ffd874";mini.font="bold 19px sans-serif";mini.textAlign="center";mini.textBaseline="middle";mini.fillText("N",nx,ny+1);
 }
 let gardien=null,modeNuit=null;
 const lumGardien=new THREE.PointLight(lin(0x9db8ff),0,13,2);lumGardien.position.set(2.8,3.8,-2.8);lumGardien.visible=false;scene.add(lumGardien);
@@ -7745,7 +7843,8 @@ function dessiner(dt){
   const majInfos=dt===0||performance.now()-dernierHud>100;
   if(majInfos){dernierHud=performance.now();
   majMission();
-  afficherNom();$("hNiv").textContent=s.niv;$("hVie").textContent=nombre(Math.max(0,J.vie))+"/"+nombre(vieMax());
+  afficherNom();$("hNiv").textContent=s.niv;
+  const qui=monChasseur();if(qui!==portraitHud){portraitHud=qui;const u=photoPerso(qui);if(u)$("hPortrait").src=u}$("hVie").textContent=nombre(Math.max(0,J.vie))+"/"+nombre(vieMax());
   $("bVie").style.width=Math.max(0,J.vie/vieMax()*100)+"%";
   const plein=s.niv>=niveauMax();
   $("hXp").textContent=plein?(chefAttendu()?"bats le chef !":chefAuRepos()&&s.ici===s.chapitre?"chef vaincu":s.niv>=100?"max":"va dans la zone "+(s.chapitre+1)):Math.floor(s.xp)+"/"+xpRequise();
@@ -7753,7 +7852,10 @@ function dessiner(dt){
   $("hZone").textContent="Zone "+(s.ici+1)+" · "+zone().court+" · "+difficulte().nom;
   $("bEnd").style.width=J.end/endMax()*100+"%";
   $("hArgent").textContent=argent(s.argent);$("hSac").textContent=remplissage()+"/"+capacite();
-  $("munitions").textContent=a.nom+" · "+(J.rech>0?"recharge…":J.balles+"/"+a.charg);
+  $("bSac").style.width=Math.min(100,remplissage()/capacite()*100)+"%";$("hSac").parentNode.classList.toggle("plein",remplissage()>=capacite());
+  /* la plaque de l'arme : sa photo, son nom, les balles qui restent */
+  const iArme=armeEnMain(),plaque=iArme+"|"+a.charg+"|"+(J.rech>0?"r":J.balles)+"|"+nivArme(iArme)+JSON.stringify(s.acc[iArme]||"");
+  if(plaque!==armeAffichee_){armeAffichee_=plaque;$("munitions").innerHTML=`${photo(iArme)?`<img src="${photo(iArme)}" alt="">`:""}<span><small>${a.nom}</small>${J.rech>0?`<b class="rech">${"recharge…"}</b>`:`<b class="${J.balles<=a.charg*.25?"bas":""}">${J.balles}<i>/${a.charg}</i></b>`}</span>`}
   boutonsLieu();if(!dedans&&!enPause&&presMarcel()){$("bParler").hidden=false;$("bParler").textContent=texteParler("marcel")}else if(!dedans)$("bParler").hidden=true;
   minicarte();
   }
