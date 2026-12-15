@@ -34,6 +34,24 @@ with sync_playwright() as pw:
         }""")
         print(lang,result,flush=True)
         assert result[:4]==[True,{'fr':'Voir Aldric à la maison des quêtes','en':'See Aldric at the quest house','es':'Visita a Aldric en la casa de misiones'}[lang],150,None]
+        voices = page.evaluate("""async () => {
+          const keys=new Set();
+          for(const [who,text] of ARRIVEE.flatMap(plan=>plan.repliques)){
+            if(who!=="passeur")continue;
+            const key=cleVoix(who,text), audio=await decoder(key);
+            if(!audio||!audio.getChannelData(0).some(x=>Math.abs(x)>.01))throw Error(key);
+            if(Math.abs(audio.duration-REPLIQUES[key][0])>.15)throw Error("Durée "+key);
+            if(dureeReplique(who,text)<audio.duration)throw Error("Coupure "+key);
+            parlerVoix(text,who);
+            await new Promise(resolve=>setTimeout(resolve,0));
+            if(voixSource?.buffer!==audio)throw Error("Lecture "+key);
+            taire();
+            keys.add(key);
+          }
+          return keys.size;
+        }""")
+        assert voices==23, voices
+        print(lang,voices,"voix OK",flush=True)
         page.reload()
         assert page.evaluate('() => [s.nom,s.argent,s.mission]')==['Louve',result[4],None]
         page.close()

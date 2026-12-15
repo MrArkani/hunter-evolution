@@ -86,7 +86,7 @@ function perso(nom,a){
   const vent=Math.sin(T*3+ph)*4+(a.vent||0)*40-(e.xv||0)*.05;
   g.save();
   /* l'ombre reste au sol */
-  g.globalAlpha=.3;rond("#000",x,a.sol===undefined?262:a.sol,78*ech*d.large*(1-borne((260-y)/500)),13*ech,0);g.globalAlpha=1;
+  g.save();g.globalAlpha*=.3*(a.ombre??1);rond("#000",x,a.sol===undefined?262:a.sol,78*ech*d.large*(1-borne((260-y)/500)),13*ech,0);g.restore();
   g.translate(x,y-(a.saut||0));g.scale(ech*(a.miroir||1),ech);g.rotate(penche);g.translate(0,-rebond);
   const L=d.large,hy=-168,ey=-292+souffle*2.2,ty=-362+souffle*3;
   /* cheveux de dos */

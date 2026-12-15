@@ -1,10 +1,11 @@
 {
-  "version": 149,
-  "taille": 22210728,
-  "sha256": "ae63e107779618b3a441537c026cdf7bab0506c463ebdc1f3772f77613054720",
+  "version": 150,
+  "taille": 22830221,
+  "sha256": "3549031baaac8f7e5b5128303db6ec9858529f62e0d407af064bab696bab5a66",
   "nouveautes": [
-    "Première mission : retrouver Aldric à la maison des quêtes",
-    "Photos du village recentrées dans le tutoriel sur PC et mobile"
+    "Le Passeur garde sa voix grave pendant toute la visite et disparaît dans l’orbe",
+    "Première mission : voir Aldric à la maison des quêtes après les trois monstres",
+    "Cadrage des maisons amélioré dans le tutoriel"
   ],
   "lanceur": {
     "taille": 639455,

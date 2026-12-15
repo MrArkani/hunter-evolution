@@ -392,9 +392,10 @@ function portes(S){
   else if(k===fin)S.camera(A.mel(60,20,doux(.4,3.5,S.tl)),A.mel(90,-330,doux(.6,3.8,S.tl)),A.mel(1.05,.8,doux(.6,3.8,S.tl)),"pfin");else S.camera(A.mel(110,0,doux(0,3,S.tl)),90,A.mel(1.05,.88,doux(0,4,S.tl)),"p3");
   A.village(true,false);
   for(const s of[-1,1]){const px=A.mel(0,0,0)+s*640;A.poly("#3a2a22",[[px-22,330],[px+22,330],[px+18,-90],[px-18,-90]],6);A.halo(px,-110,170,"rgba(255,190,80,.6)");A.rond("#ffd878",px,-110,22,28,6)}
-  const mont=k===fin?doux(1.6,5,S.tl):0,fondu=k===fin?1-doux(.9,1,mont):1;
+  const mont=k===fin?doux(1.6,4.95,S.tl):0,absorption=k===fin?doux(3.55,4.95,S.tl):0;
+  const fondu=1-doux(.6,1,absorption);
   if(k===fin){const tx=document.getElementById("iTexte");if(tx)tx.classList.add("loin");if(S.tl>.6&&S.une("lointain")&&typeof sonLointain==="function")sonLointain()}else{const tx=document.getElementById("iTexte");if(tx)tx.classList.remove("loin")}
-  if(k===fin&&S.tl>.9){const q=doux(.9,2.6,S.tl)*(1-doux(5.1,6.3,S.tl)),cy=-430,boum=doux(4.6,5.1,S.tl)*(1-doux(5.1,5.8,S.tl));
+  if(k===fin&&S.tl>.9&&S.tl<6.3){const q=doux(.9,2.6,S.tl)*(1-doux(5.1,6.3,S.tl)),cy=-430,boum=doux(4.6,5.1,S.tl)*(1-doux(5.1,5.8,S.tl));
     g.save();g.globalCompositeOperation="source-over";
     for(let i=0;i<3;i++){g.save();g.globalAlpha=q*(.5-i*.12);g.strokeStyle=i?"#6a4aff":"#b49bff";g.lineWidth=5-i;g.beginPath();g.ellipse(20,cy,(64+i*18+Math.sin(S.t*3+i)*4)*q+2,(64+i*18)*q+2,S.t*.6*(i%2?1:-1),0,TAU);g.stroke();g.restore()}
     A.halo(20,cy,300*q+4,"rgba(110,60,255,.6)");A.rond("#04010a",20,cy,56*q,56*q,0);
@@ -403,7 +404,17 @@ function portes(S){
   g.globalAlpha=1;A.voiture(x,335-(roule?Math.abs(Math.sin(S.t*13))*4:0),.95,x/40,fondu,roule?()=>A.perso("passeur",{x:-10,y:-20,e:.5,id:"vitre2",pose:"volant",regard:.6,sol:-600}):null);
   if(!roule){
     const sorti=doux(S.d[0]-.1,S.d[0]+.9,S.t);
-    g.globalAlpha=fondu;P(S,"passeur",{x:A.mel(-280,20,sorti),y:322-mont*750,sol:324,e:.86*(1-.45*mont),pose:k===fin?(S.tl<.9?"salut":"montre"):k%2?"explique":"montre",regard:k===0?.7:0,marche:sorti<1});g.globalAlpha=1;
+    // Centrer le corps dans l'orbe sans que le ressort des pieds retarde sa disparition.
+    if(absorption<1){
+      const taille=(1-.45*mont)*(1-absorption);
+      g.save();
+      g.globalAlpha=fondu;
+      g.translate(20,A.mel(162,-430,mont));
+      g.scale(taille,taille);
+      g.translate(-20,-162);
+      P(S,"passeur",{x:A.mel(-280,20,sorti),y:322,sol:324,ombre:1-doux(0,.15,mont),e:.86,pose:k===fin?(S.tl<.9?"salut":"montre"):k%2?"explique":"montre",regard:k===0?.7:0,marche:sorti<1});
+      g.restore();
+    }
     moi(A.mel(-40,330,doux(S.d[0]-.1,S.d[0]+1,S.t)),345+(S.t<S.d[0]+1.8?Math.abs(Math.sin(S.t*9))*-8:0),.78,1,0);
   }
   for(let i=0;i<14;i++){const u=(A.alea(i)*2400+S.t*(20+A.alea(i+1)*40))%2400-1200;g.globalAlpha=.1+(k===2?doux(2,3.4,S.tl)*.25:0);A.rond("#b8b0e0",u,300+A.alea(i+2)*90,190,42,0)}g.globalAlpha=1;

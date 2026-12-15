@@ -6192,7 +6192,7 @@ addEventListener("keydown",e=>{
   if(est(e,"perso")){if(enPause)fermer();else personnage();return}
   if(est(e,"carte")){if(!e.repeat){if(enPause)fermer();else ouvrirCarte()}return}
   if(e.code==="KeyK"){if(!e.repeat){if(enPause)fermer();else quetes.ouvrir()}return}
-  if(est(e,"marchand")&&!e.repeat){if(enPause)fermer();else if(actionLieu()){}else if(presMarcel())parler("marcel");else dire("Retourne voir Gaspard au village");return}
+  if(est(e,"marchand")&&!e.repeat){if(enPause)fermer();else if(actionLieu()){}else if(presMarcel())parler("marcel");else dire(s.mission&&s.mission.n>=MISSION_BUT?"Mission : va voir Aldric (maison des quêtes)":"Retourne voir Gaspard au village");return}
   if(enPause)return;
   /* si la souris s'est libérée (fréquent avec deux écrans), la première touche la reprend */
   if(e.code!=="Escape")capturer();

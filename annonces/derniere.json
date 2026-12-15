@@ -1,9 +1,10 @@
 {
-  "version": 149,
-  "titre": "🐺 Nouvelle mise à jour !",
+  "version": 150,
+  "titre": "🌒 La voix du Passeur · The Ferryman’s voice · La voz del Barquero",
   "texte": [
-    "🔸 Première mission : retrouver Aldric à la maison des quêtes",
-    "🔸 Photos du village recentrées dans le tutoriel sur PC et mobile"
+    "🇫🇷 Le Passeur garde sa voix grave jusqu’à son dernier mot, puis disparaît dans l’orbe. Après les trois monstres, rendez-vous chez Aldric, à la maison des quêtes.",
+    "🇬🇧 The Ferryman keeps his deep voice to the last word, then vanishes into the orb. After defeating three monsters, visit Aldric at the quest house.",
+    "🇪🇸 El Barquero conserva su voz grave hasta la última palabra y desaparece en el orbe. Tras derrotar a tres monstruos, visita a Aldric en la casa de misiones."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",
