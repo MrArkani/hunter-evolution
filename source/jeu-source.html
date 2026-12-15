@@ -395,9 +395,6 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .bulle.elle{align-self:flex-start;background:#ffffff14}.bulle.moi{align-self:flex-end;background:#3a5a8a88}.bulle b{color:var(--or);margin-right:4px}
 .casse{color:#ff6a5a}
 #jeu.tel.dedans #actions{padding-inline:180px 16px}
-.invitation{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}.invitation svg{width:min(190px,44vh);height:auto;border-radius:10px}
-.invitation div{display:flex;flex-direction:column;gap:8px;max-width:280px}.invitation code{user-select:text;-webkit-user-select:text;background:#0006;padding:8px;border-radius:8px;font-size:14px;overflow-wrap:anywhere}
-.invitation button{margin:0}.bouton-discord{display:block;text-align:center;background:#5865f2;color:#fff;text-decoration:none;font-weight:700;padding:12px;border-radius:10px}
 #actions button[hidden]{display:none}
 #jeu.dedans #viseur,#jeu.dedans #lunette,#jeu.dedans #etatJ,#jeu.dedans #droite>canvas,#jeu.dedans #bCarte,#jeu.dedans #feu,#jeu.dedans #bSaut,#jeu.dedans #bViser,#jeu.dedans #bRech,#jeu.dedans #munitions,#jeu.dedans #maux,#jeu.dedans #alerte,#jeu.dedans #voileMal,#jeu.dedans #degats,#jeu.dedans #bPerso{display:none}
 @media(max-height:500px){
@@ -411,7 +408,6 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .rond-discord svg{width:100%;height:100%}#contenu.accueil>.rond-discord:hover{filter:brightness(1.15)}
 .tel #contenu.accueil>.rond-discord{width:46px;height:46px;padding:10px}
 #contenu.accueil>.rond-discord.rond-twitch{margin-right:66px;background:#9146ff}.tel #contenu.accueil>.rond-discord.rond-twitch{margin-right:56px}
-.invitation .bouton-discord.violet{background:#9146ff}
 /* la première rencontre : le personnage à l'image, sa bulle en bas */
 #panneau.rencontre,.tel #panneau.rencontre:not(.principal):not(.flou){background:linear-gradient(#0000 55%,#000a);backdrop-filter:none;-webkit-backdrop-filter:none;overflow:hidden}
 #parole{position:absolute;z-index:4;transform:translate(-50%,-100%);width:max-content;max-width:min(300px,70vw);background:#fdf6e3;color:#231a10;border:2px solid var(--or);border-radius:16px;padding:7px 14px;text-align:left;box-shadow:0 6px 18px #0009;pointer-events:none}
@@ -546,6 +542,25 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .badge-fondateur{display:inline-block;margin:2px 0;padding:2px 12px;border-radius:12px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#2a1700;background:linear-gradient(100deg,#b8862f,#ffe9a8 45%,#f2c14e 55%,#b8862f);box-shadow:0 0 14px #f2c14e88}
 .salle .qui.fondateur p{display:none}
 @media(max-height:500px){.salle .qui.fondateur h2{font-size:19px}.badge-fondateur{font-size:9px;padding:1px 8px;margin:0}}
+/* les chasseurs au choix et la couleur du nom */
+.nom-fondateur{background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:arc 3s linear infinite;font-weight:800}
+.salle .qui.fondateur h2{background:none;-webkit-text-fill-color:initial;animation:none;filter:drop-shadow(0 2px 0 #000) drop-shadow(0 0 10px #ffffff55)}
+.pastilles{display:flex;flex-wrap:wrap;gap:10px}.salle .pastille{width:40px;height:40px;padding:0;border-radius:50%;border:3px solid #0008}.salle .pastille.anime{width:76px;border-radius:20px;background-size:200% 100%;animation:arc 3s linear infinite}
+.salle .pastille.actif{border-color:#fff;box-shadow:0 0 0 3px var(--accent),0 0 16px var(--accent)}
+.persos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.salle .choix-perso{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border-radius:12px;background:radial-gradient(ellipse at 50% 30%,#2f8a7533,transparent 65%),#0007;border:1px solid #ffffff22;min-width:0}.choix-perso img{width:100%;aspect-ratio:300/440;object-fit:contain}.choix-perso strong{font-size:13px}
+.salle .choix-perso.actif{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset,0 0 18px color-mix(in srgb,var(--accent) 40%,transparent)}
+.salle button.pied{display:block;padding:0;width:100%;cursor:pointer}.pied em{position:absolute;z-index:2;top:8px;right:8px;font-style:normal;font-size:11px;padding:2px 9px;border-radius:9px;background:#000a;border:1px solid var(--accent);color:var(--accent)}
+@media(max-width:600px){.persos{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-height:500px){.salle .pastille{width:30px;height:30px}.salle .pastille.anime{width:58px}}
+/* le choix de la langue */
+.drapeau{width:1.5em;height:1em;vertical-align:-.12em;border-radius:2px;box-shadow:0 0 0 1px #0006}
+#choixLangue{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#000a;pointer-events:auto}
+#choixLangue>div{display:flex;flex-direction:column;gap:10px;width:min(320px,86vw);padding:18px;border-radius:18px;background:#12241f;border:2px solid #f2c14e;box-shadow:0 20px 50px #000a;color:#fff}
+#choixLangue strong{text-align:center;font-size:14px}
+#choixLangue button{display:flex;align-items:center;gap:14px;margin:0;width:100%;padding:12px 16px;border-radius:12px;border:2px solid #ffffff22;background:#0006;color:#fff;font-weight:700;font-size:19px;font-family:inherit;cursor:pointer}
+#choixLangue button .drapeau{width:48px;height:32px}#choixLangue button.actif{border-color:#f2c14e;background:#f2c14e22}
+@media(max-height:420px){#choixLangue>div{gap:6px;padding:12px}#choixLangue button{padding:7px 14px}}
 </style>
 <div id="demarrage"><img src="../mobile/logo-v52.jpg" alt="Chargement de Hunter Evolution"></div>
 <div id="jeu">
@@ -593,13 +608,26 @@ function versFrancais(t){
   const net=String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’'¿¡]/g," ");
   return(TRADUCTIONS[LANGUE]&&TRADUCTIONS[LANGUE].mots||[]).reduce((x,[re,fr])=>x.replace(new RegExp("\\b(?:"+re+")\\b","g"),fr),net);
 }
-/* chaque appui passe à la langue suivante : le bouton annonce laquelle */
-const langueSuivante=()=>{const l=Object.keys(LANGUES);return l[(l.indexOf(LANGUE)+1)%l.length]};
-const boutonLangue=()=>`<button type="button" data-langue>🌐 ${LANGUES[langueSuivante()]}</button>`;
+/* un clic : les trois langues s'affichent avec leur drapeau (dessinés ici : Windows n'affiche pas les drapeaux emoji) */
+const drapeau=d=>`<svg class="drapeau" viewBox="0 0 30 20" aria-hidden="true">${d}</svg>`;
+const DRAPEAUX={fr:drapeau('<path fill="#fff" d="M0 0h30v20H0z"/><path fill="#0055a4" d="M0 0h10v20H0z"/><path fill="#ef4135" d="M20 0h10v20H20z"/>'),
+  en:drapeau('<path fill="#012169" d="M0 0h30v20H0z"/><path stroke="#fff" stroke-width="4" d="M0 0l30 20M30 0L0 20"/><path stroke="#c8102e" stroke-width="1.6" d="M0 0l30 20M30 0L0 20"/><path stroke="#fff" stroke-width="7" d="M15 0v20M0 10h30"/><path stroke="#c8102e" stroke-width="4" d="M15 0v20M0 10h30"/>'),
+  es:drapeau('<path fill="#aa151b" d="M0 0h30v20H0z"/><path fill="#f1bf00" d="M0 5h30v10H0z"/><path fill="#aa151b" d="M7 7.5h4v4a2 2 0 0 1-4 0z"/>')};
+const boutonLangue=()=>`<button type="button" data-langues>${DRAPEAUX[LANGUE]} ${LANGUES[LANGUE]} ▾</button>`;
 window.addEventListener("click",e=>{
-  if(!e.target.closest||!e.target.closest("[data-langue]"))return;
+  if(!e.target.closest)return;
+  const ouvert=document.getElementById("choixLangue"),choix=e.target.closest("[data-lang]");
+  if(!ouvert&&!e.target.closest("[data-langues]"))return;
   e.stopImmediatePropagation();e.preventDefault();
-  try{localStorage.setItem("hunter-langue",langueSuivante())}catch(_){}
+  if(!ouvert){
+    const d=document.createElement("div");d.id="choixLangue";
+    d.innerHTML=`<div role="dialog" aria-label="Langue · Language · Idioma"><strong>Langue · Language · Idioma</strong>${Object.keys(LANGUES).map(l=>`<button type="button" data-lang="${l}"${l===LANGUE?' class="actif"':""}>${DRAPEAUX[l]}<span>${LANGUES[l]}</span></button>`).join("")}</div>`;
+    document.body.append(d);return;
+  }
+  if(!choix){if(e.target===ouvert||!ouvert.contains(e.target))ouvert.remove();return}
+  ouvert.remove();
+  if(choix.dataset.lang===LANGUE)return;
+  try{localStorage.setItem("hunter-langue",choix.dataset.lang)}catch(_){}
   relancerJeu();
 },true);
 /* L'appli PC interdit de recharger sa page : le jeu repart alors dans un cadre qui couvre la fenêtre
@@ -2574,6 +2602,23 @@ function pan(parent,profil,angle,aplati,couleur){
   return aplat(parent,g,couleur,{trait:0});
 }
 function anneau(parent,x,y,z,r,tube,couleur){const g=new THREE.TorusGeometry(r,tube,8,36);g.translate(x,y,z);return aplat(parent,g,couleur,{trait:1.2})}
+function peindreVisage(toile,d,nom,femme,barbu,clos,parle){
+    const c=toile.getContext("2d");c.setTransform(2.56,0,0,2.56,128,128);c.clearRect(-50,-50,100,100);c.lineCap=c.lineJoin="round";c.strokeStyle="#1c1016";
+    const trait=(l,couleur,x1,y1,x2,y2)=>{c.strokeStyle=couleur;c.lineWidth=l;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.strokeStyle="#1c1016"};
+    for(const s of[-1,1]){const x=s*21,y=2;
+      if(clos){c.lineWidth=4;c.beginPath();c.moveTo(x-13,y);c.quadraticCurveTo(x,y+9,x+13,y);c.stroke()}
+      else{c.beginPath();c.moveTo(x-14,y-5);c.quadraticCurveTo(x,y-17,x+14,y-5);c.quadraticCurveTo(x+12,y+13,x,y+13);c.quadraticCurveTo(x-12,y+13,x-14,y-5);c.fillStyle="#fff";c.fill();c.lineWidth=2;c.stroke();
+        c.save();c.clip();c.fillStyle=d.oeil;c.beginPath();c.ellipse(x,y+1,9,12,0,0,7);c.fill();c.fillStyle="#1c1016";c.beginPath();c.ellipse(x,y+2,4.5,6.5,0,0,7);c.fill();
+        c.fillStyle="#fff";c.beginPath();c.ellipse(x-3.5,y-4,3.4,4,0,0,7);c.fill();c.restore();
+        c.lineWidth=5;c.beginPath();c.moveTo(x-15,y-5);c.quadraticCurveTo(x,y-18,x+15,y-5);c.stroke();
+        if(femme)trait(3.5,"#1c1016",x+s*13,y-6,x+s*19,y-10)}
+      c.fillStyle=hex(d.sourcils);c.lineWidth=2.6;c.beginPath();c.moveTo(x-s*13,-22);c.quadraticCurveTo(x,-30,x+s*17,-21);c.lineTo(x+s*16,-15);c.quadraticCurveTo(x,-21,x-s*13,-15);c.closePath();c.fill();c.stroke();
+      if(femme)for(let i=0;i<3;i++)trait(1.8,"#e2786a",s*(27+i*6),19,s*(24+i*6),25);
+    }
+    if(nom==="marcel"){trait(3.5,"#9a5a4a",-34,-16,-25,22);trait(2,"#c08664",-34,27,-24,33);trait(2,"#c08664",26,29,35,24)}
+    if(nom==="brunhild"){c.fillStyle="rgba(60,40,30,.35)";c.beginPath();c.ellipse(-28,24,8,4,-.4,0,7);c.fill()}
+    if(!barbu&&!parle){c.lineWidth=4;c.beginPath();c.moveTo(-12,36);c.quadraticCurveTo(0,46,12,35);c.stroke()}
+}
 function personnage3D(nom,pose,tenir){
   const d=HABITANTS[nom],L=d.large,femme=!!d.femme;
   const tout=new THREE.Group(),corps=new THREE.Group(),tete=new THREE.Group();
@@ -2686,21 +2731,7 @@ function personnage3D(nom,pose,tenir){
   let etat=null;
   const visage=(clos,parle)=>{
     const cle=(clos?1:0)+(parle?2:0);if(cle===etat)return;etat=cle;
-    const c=toile.getContext("2d");c.setTransform(2.56,0,0,2.56,128,128);c.clearRect(-50,-50,100,100);c.lineCap=c.lineJoin="round";c.strokeStyle="#1c1016";
-    const trait=(l,couleur,x1,y1,x2,y2)=>{c.strokeStyle=couleur;c.lineWidth=l;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.strokeStyle="#1c1016"};
-    for(const s of[-1,1]){const x=s*21,y=2;
-      if(clos){c.lineWidth=4;c.beginPath();c.moveTo(x-13,y);c.quadraticCurveTo(x,y+9,x+13,y);c.stroke()}
-      else{c.beginPath();c.moveTo(x-14,y-5);c.quadraticCurveTo(x,y-17,x+14,y-5);c.quadraticCurveTo(x+12,y+13,x,y+13);c.quadraticCurveTo(x-12,y+13,x-14,y-5);c.fillStyle="#fff";c.fill();c.lineWidth=2;c.stroke();
-        c.save();c.clip();c.fillStyle=d.oeil;c.beginPath();c.ellipse(x,y+1,9,12,0,0,7);c.fill();c.fillStyle="#1c1016";c.beginPath();c.ellipse(x,y+2,4.5,6.5,0,0,7);c.fill();
-        c.fillStyle="#fff";c.beginPath();c.ellipse(x-3.5,y-4,3.4,4,0,0,7);c.fill();c.restore();
-        c.lineWidth=5;c.beginPath();c.moveTo(x-15,y-5);c.quadraticCurveTo(x,y-18,x+15,y-5);c.stroke();
-        if(femme)trait(3.5,"#1c1016",x+s*13,y-6,x+s*19,y-10)}
-      c.fillStyle=hex(d.sourcils);c.lineWidth=2.6;c.beginPath();c.moveTo(x-s*13,-22);c.quadraticCurveTo(x,-30,x+s*17,-21);c.lineTo(x+s*16,-15);c.quadraticCurveTo(x,-21,x-s*13,-15);c.closePath();c.fill();c.stroke();
-      if(femme)for(let i=0;i<3;i++)trait(1.8,"#e2786a",s*(27+i*6),19,s*(24+i*6),25);
-    }
-    if(nom==="marcel"){trait(3.5,"#9a5a4a",-34,-16,-25,22);trait(2,"#c08664",-34,27,-24,33);trait(2,"#c08664",26,29,35,24)}
-    if(nom==="brunhild"){c.fillStyle="rgba(60,40,30,.35)";c.beginPath();c.ellipse(-28,24,8,4,-.4,0,7);c.fill()}
-    if(!barbu&&!parle){c.lineWidth=4;c.beginPath();c.moveTo(-12,36);c.quadraticCurveTo(0,46,12,35);c.stroke()}
+    peindreVisage(toile,d,nom,femme,barbu,clos,parle);
     tex.needsUpdate=true;
   };
   visage(false,false);bouche.visible=false;
@@ -2726,6 +2757,102 @@ function dessinerHabitant(g,camera){
   m.leve.visible=salue;m.leve.rotation.z=Math.sin(t*11)*.22;
   m.bouche.visible=voix>.06;
   m.visage((t+u.nom.length*.7)%3.7<.13,voix>.06);
+}
+/* ---------- Les dix chasseurs au choix : cinq garçons, cinq filles ---------- */
+const CHASSEURS=[
+ {n:"Léo",peau:0xf0b98f,cheveux:0x7a4a26,habit:0x3f7a48,habitO:0x2b5532,bas:0x4a3a2c,oeil:"#5b3a1e",coiffe:"court",chapeau:"chasseur",sangle:1},
+ {n:"Kenji",peau:0xf3c29a,cheveux:0x23212e,habit:0x2f3440,habitO:0x1d2029,bas:0x2a2a34,oeil:"#3a2a22",coiffe:"pics",echarpe:0xc8342c},
+ {n:"Malik",peau:0x8a5638,cheveux:0x1c140f,habit:0x2f62a8,habitO:0x1f437a,bas:0x3a2e24,oeil:"#3a2010",coiffe:"boucles",chapeau:"bandeau",tissu:0xf2c14e,sangle:1},
+ {n:"Erik",peau:0xf2bc94,cheveux:0xd8a84a,habit:0x7a4a28,habitO:0x55321a,bas:0x3a3440,oeil:"#3a6a9a",coiffe:"court",barbe:1,fourrure:0xe8dcc4,large:1.2},
+ {n:"Noah",peau:0xe8b492,cheveux:0xe8e8f4,habit:0x4a2a78,habitO:0x321a54,bas:0x262238,oeil:"#8a40d0",coiffe:"pics",cape:0x2a1648},
+ {n:"Léa",femme:1,peau:0xf5c4a0,cheveux:0x8a4a22,habit:0x5a8a3a,habitO:0x3d6226,bas:0x4a3426,oeil:"#3a7a3a",coiffe:"queue",ruban:0xf2c14e,sangle:1},
+ {n:"Yuki",femme:1,peau:0xfad2b4,cheveux:0x1e1c2a,habit:0xb8303a,habitO:0x80202a,bas:0x2a2430,oeil:"#6a2a2a",coiffe:"long",ruban:0xc8342c},
+ {n:"Amara",femme:1,peau:0x9a6040,cheveux:0x2a1810,habit:0xe08a26,habitO:0xa86014,bas:0x3a2a3a,oeil:"#4a2408",coiffe:"afro",ruban:0x2fa88a},
+ {n:"Freya",femme:1,peau:0xf7caa8,cheveux:0xf0cc6a,habit:0x3a6a9a,habitO:0x264c74,bas:0x33303a,oeil:"#2a8ab0",coiffe:"tresse",fourrure:0xf0ece0},
+ {n:"Nova",femme:1,peau:0xf2bfa0,cheveux:0xd04aa8,habit:0x2a2838,habitO:0x17161f,bas:0x1f1d2a,oeil:"#20b0c0",coiffe:"carre",chapeau:"lunettes",tissu:0x40e0d0}
+];
+const monChasseur=()=>CHASSEURS[s.perso]?s.perso|0:0;
+function chasseur3D(n){
+  const d={botte:0x33231a,large:1,haut:1,...CHASSEURS[n]},femme=!!d.femme,L=d.large*(femme?.9:1.08);d.sourcils=d.sourcils??new THREE.Color(d.cheveux).multiplyScalar(.75).getHex();
+  const tout=new THREE.Group(),corps=new THREE.Group(),tete=new THREE.Group(),jambes=[];
+  /* jambes pliables : la hanche et le genou pivotent quand il monte en selle */
+  for(const c of[-1,1]){
+    const hanche=new THREE.Group(),genou=new THREE.Group();hanche.position.set(c*26*L,170,0);genou.position.set(c*4*L,-82,2);tout.add(hanche);hanche.add(genou);
+    os3D(hanche,[0,0,0],[c*4*L,-82,2],femme?26:29,femme?20:22,d.bas);os3D(genou,[0,0,0],[c*4*L,-62,-2],femme?20:22,femme?16:18,d.bas);
+    os3D(genou,[c*4*L,-42,-2],[c*4*L,-72,-2],22,23,d.botte);boule3D(genou,c*6,-75,10,24,15,34,d.botte);
+    hanche.userData.genou=genou;jambes.push(hanche);
+  }
+  const torse=tour3D([[0,158],[38*L+2,162],[36*L,192],[38*L,228],[46*L,262],[51*L,288],[41*L,306],[19,316],[0,318]]);torse.scale(1,1,.66);aplat(corps,torse,d.habit);
+  const ceint=tour3D([[38*L+1,168],[38*L+5,170],[38*L+5,186],[38*L+1,188]]);ceint.scale(1,1,.82);aplat(corps,ceint,0x3a2416);
+  relief3D(corps,[[-8,185],[8,185],[8,172],[-8,172]],31,4,0xc9a24a,0,{trait:1.6});
+  pan(corps,[[38*L,188],[38*L,228],[46*L,262],[50*L,286]],femme?.5:.65,.66,d.habitO);
+  relief3D(corps,[[-24,310],[0,282],[24,310],[0,300]],30,5,0xf2e6c8,4,{trait:2});
+  if(d.sangle){os3D(corps,[-34,306,20],[-10,258,36],6,6,0x8a6a44);os3D(corps,[-10,258,36],[26,196,32],6,6,0x8a6a44)}
+  if(d.cape)relief3D(corps,[[-46,306],[-86,150],[-60,90],[-20,120],[20,90],[62,140],[86,150],[46,306]],-48,8,d.cape,-20);
+  if(d.fourrure)for(const c of[-1,1])for(let k=0;k<3;k++)boule3D(corps,c*(20+k*15)*L,308-k*7,8-k*3,17,13,20,d.fourrure,{trait:2.2});
+  os3D(corps,[0,300,0],[0,330,2],femme?13:16,femme?12:15,d.peau);
+  if(d.echarpe){const e=new THREE.TorusGeometry(19,8,8,28);e.rotateX(Math.PI/2);e.translate(0,312,2);aplat(corps,e,d.echarpe,{trait:1.6});os3D(corps,[14,308,20],[24,252,36],7,9,d.echarpe)}
+  /* les bras tiennent l'arme devant lui */
+  const gros=femme?.86:1;
+  for(const c of[-1,1]){
+    const b=new THREE.Group();b.position.set(c*46*L,284,0);corps.add(b);
+    const coude=[c*12,-56,14],main=[-c*(46*L-11),-42,c<0?52:86];
+    os3D(b,[0,0,0],coude,20*gros,16*gros,d.habit);os3D(b,coude,main,15*gros,12*gros,d.habit);boule3D(b,main[0],main[1],main[2]+4,12,13,12,d.peau);
+  }
+  tete.position.set(0,362,0);corps.add(tete);
+  boule3D(tete,0,2,0,50,57,46,d.peau);
+  for(const c of[-1,1])boule3D(tete,c*49,-4,-2,10,15,8,d.peau);
+  if(d.coiffe!=="afro")boule3D(tete,0,4,-10,54,56,44,d.cheveux,{trait:2.6});
+  const toile=document.createElement("canvas");toile.width=toile.height=256;
+  const tex=new THREE.CanvasTexture(toile);tex.encoding=THREE.sRGBEncoding;tex.minFilter=THREE.LinearFilter;tex.generateMipmaps=false;
+  const masque=new THREE.SphereGeometry(1,36,26,Math.PI*.14,Math.PI*.72,Math.PI*.2,Math.PI*.6);masque.scale(50.8,57.8,46.8);masque.translate(0,2,0);
+  const P=masque.attributes.position,U=masque.attributes.uv;for(let i=0;i<P.count;i++)U.setXY(i,(P.getX(i)+50)/100,(P.getY(i)+50)/100);
+  tete.add(new THREE.Mesh(masque,new THREE.MeshBasicMaterial({map:tex,transparent:true,toneMapped:false,depthWrite:false})));
+  peindreVisage(toile,d,"",femme,false,false,false);tex.needsUpdate=true;
+  boule3D(tete,0,-14,femme?45:48,femme?5:7,femme?7:9,femme?7:9,d.peau,{trait:1.8});
+  const frange=()=>relief3D(tete,trace([[-53,30],[-68,-66,0,-60],[70,-64,53,30],[40,6,44,-18],[14,-22,-6,-44],[-10,-20,-44,-10],[-42,12,-53,30]]),36,9,d.cheveux,28,{trait:2.4});
+  const dos=bas=>relief3D(tete,[[-52,4],[-70,-57],[-56,bas],[-26,bas+24],[0,bas+10],[26,bas+24],[56,bas],[70,-57],[52,4]],-52,14,d.cheveux,-6);
+  if(d.coiffe!=="afro")calotte(tete,56,63,54,.45,-.45,d.cheveux);
+  if(d.coiffe==="court")relief3D(tete,trace([[-54,14],[-72,-76,0,-70],[74,-72,54,14],[44,-20],[38,-30,30,-20],[24,-48,8,-36],[2,-48,-8,-20],[-20,-44,-30,-18],[-40,-34,-44,-4]]),36,9,d.cheveux,28,{trait:2.4});
+  else if(d.coiffe==="pics"){frange();for(let k=0;k<7;k++){const a=(k-3)*.36,c=new THREE.ConeGeometry(17,48,8);c.translate(0,24,0);c.rotateZ(-a);c.translate(Math.sin(a)*46,Math.cos(a)*50+4,-6);aplat(tete,c,d.cheveux,{trait:2.2})}}
+  else if(d.coiffe==="boucles")for(let k=0;k<18;k++){const a=k*2.4,r=8+k*2.3;boule3D(tete,Math.cos(a)*r,62-k*.9,Math.sin(a)*r*.7-4,17,16,17,d.cheveux,{trait:2.2})}
+  else if(d.coiffe==="queue"){frange();for(let k=0;k<7;k++)boule3D(tete,k*5,44-k*24,-54-Math.sin(k/6*Math.PI)*26,22-k*1.8,19-k,20-k*1.6,d.cheveux,{trait:2.4});boule3D(tete,0,46,-48,15,12,15,d.ruban,{trait:2})}
+  else if(d.coiffe==="long"){frange();dos(-138);for(const c of[-1,1])os3D(tete,[c*50,20,18],[c*46,-86,30],13,7,d.cheveux);boule3D(tete,36,48,30,11,8,8,d.ruban,{trait:2})}
+  else if(d.coiffe==="afro"){calotte(tete,57,63,54,.42,-.55,d.cheveux);for(const c of[-1,1]){boule3D(tete,c*52,48,-12,36,36,34,d.cheveux,{trait:2.6});boule3D(tete,c*34,38,-6,10,10,12,d.ruban,{trait:1.8})}}
+  else if(d.coiffe==="tresse"){frange();for(let k=0;k<6;k++)boule3D(tete,52+k*3.2,-8-k*25,6+Math.min(k,3)*13,18-k*1.6,17-k,17-k*1.6,d.cheveux,{trait:2.6});boule3D(tete,70,-154,45,10,8,9,0xf2c14e,{trait:2})}
+  else if(d.coiffe==="carre"){frange();dos(-64);for(const c of[-1,1])boule3D(tete,c*47,-22,8,15,40,26,d.cheveux,{trait:2.4})}
+  if(d.barbe){relief3D(tete,[[-46,-18],[-48,-46],[-26,-68],[0,-76],[26,-68],[48,-46],[46,-18],[28,-46],[0,-50],[-28,-46]],32,16,d.cheveux,22);relief3D(tete,[[0,-25],[-16,-24],[-30,-36],[-12,-34],[0,-31],[12,-34],[30,-36],[16,-24]],45,5,d.cheveux,9,{trait:2})}
+  if(d.chapeau==="chasseur"){
+    const c=new THREE.Group();c.position.set(0,44,-2);c.rotation.x=-.12;tete.add(c);
+    const bord=tour3D([[0,-6],[76,-6],[82,-1],[77,4],[0,6]],36);bord.scale(1,1,.84);aplat(c,bord,0x4a3628);
+    aplat(c,tour3D([[52,2],[50,24],[42,40],[20,48],[0,48]]),0x5c4432);aplat(c,tour3D([[53,5],[52,17],[50,17]]),0x2f5a34,{trait:1.8});
+  }else if(d.chapeau==="bandeau"){const b=new THREE.TorusGeometry(1,.085,8,44);b.rotateX(Math.PI/2);b.scale(53,62,51);b.translate(0,30,-1);aplat(tete,b,d.tissu,{trait:1.4})}
+  else if(d.chapeau==="lunettes"){for(const c of[-1,1]){anneau(tete,c*19,42,45,13,4,0x22202a);boule3D(tete,c*19,42,43,11,11,5,d.tissu,{trait:0})}os3D(tete,[-52,36,12],[-30,43,44],3,3,0x22202a);os3D(tete,[52,36,12],[30,43,44],3,3,0x22202a)}
+  tout.add(corps);tout.scale.setScalar(METRE*d.haut*1.08);
+  return{tout,jambes,hanche:170*METRE*d.haut*1.08,mains:[0,244*METRE*1.08,70*METRE*1.08]};
+}
+/* le chasseur choisi, avec son arme dans les mains */
+function chasseurArme(n=monChasseur(),arme_=s.arme){
+  const m=chasseur3D(n),g=new THREE.Group();g.add(m.tout);
+  const mo=modelesArmes[arme_]||(modelesArmes[arme_]=fabriquerArme(arme_)),a=mo.g.clone();
+  a.position.set(...m.mains);a.scale.setScalar(.85);a.visible=true;g.add(a);
+  g.userData={jambes:m.jambes,hanche:m.hanche,fusil:a,arme:arme_};return g;
+}
+const photosPerso={};
+function photoPerso(n){
+  const cle=n+"|"+s.arme;
+  if(photosPerso[cle]===undefined)try{const g=chasseurArme(n),h=new THREE.Group();g.rotation.y=.62;h.add(g);photosPerso[cle]=photoObjet(h,300,440)}catch(e){console.warn("portrait du chasseur",n,e);photosPerso[cle]=""}
+  return photosPerso[cle];
+}
+/* la couleur du nom : dix au choix pour tout le monde, des couleurs animées pour les fondateurs */
+const COULEURS_NOM=["#f2c14e","#ff5a4f","#ff9a3c","#8fe35a","#2fd6a8","#4fc3ff","#6f8cff","#b77bff","#ff6fc4","#eef5ec"];
+const COULEURS_FONDATEUR=["linear-gradient(90deg,#ffd45e,#ff6fae,#b77bff,#5bd0ff,#7dffb0,#ffd45e)","linear-gradient(90deg,#fff2b0,#ffb020,#ff3b1f,#8a0f0f,#ff3b1f,#ffb020,#fff2b0)",
+  "linear-gradient(90deg,#ffffff,#8fe9ff,#2a7cff,#8fe9ff,#ffffff,#c9f6ff,#ffffff)","linear-gradient(90deg,#ff4ad8,#7a2bff,#1b1466,#2bd4ff,#7a2bff,#ff4ad8)","linear-gradient(90deg,#d8ff5a,#1dffb0,#00b37a,#f6ffb8,#1dffb0,#d8ff5a)"];
+const idFondateur=()=>moi?SPECIAUX[moi.code]:undefined;
+function nomEnCouleur(){
+  const f=idFondateur();
+  if(f)return`<span class="nom-fondateur" style="background-image:${COULEURS_FONDATEUR[s.couleurF]||COULEURS_FONDATEUR[0]}">${propre(nomJoueur())}</span>`;
+  return`<span style="color:${COULEURS_NOM[s.couleur]||COULEURS_NOM[0]}">${propre(nomJoueur())}</span>`;
 }
 const gaspard=habitant("gaspard","hanches");
 gaspard.position.set(MARCHAND.x+Math.sin(.8)*.45,0,MARCHAND.z+Math.cos(.8)*.45);gaspard.rotation.y=.8;scene.add(gaspard);
@@ -3381,6 +3508,9 @@ function boutique(){
 }
 const propre=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const nomJoueur=()=>s.nom||"Chasseur";
+/* le nom du panneau de jeu, dans la couleur choisie */
+let nomAffiche="";
+function afficherNom(){const h=nomEnCouleur();if(h!==nomAffiche){nomAffiche=h;$("hNom").innerHTML=h}}
 const pc=x=>"+"+(Math.round(x*1000)/10).toLocaleString("fr-FR")+" %";
 let ongletP="profil";
 function demanderNom(ensuite){
@@ -3399,33 +3529,33 @@ function cartePiece(k){
     ${r.solide?`<div class="barre"><i style="width:${Math.max(0,100-p.u/solideDe(p)*100)}%;background:${r.c}"></i></div>`:""}
     ${bouton("oter:"+k,"Retirer")}</div>`;
 }
-function portraitChasseur(){
-  const c=perso.clone(true);c.visible=true;c.position.set(0,0,0);c.rotation.set(0,0,0);
-  for(const o of c.children.slice())if(o.isLight||o.children.some(x=>x.isSprite))c.remove(o);
-  const m=modelesArmes[s.arme]||(modelesArmes[s.arme]=fabriquerArme(s.arme)),a=m.g.clone();
-  a.position.set(.2,1.38,.55);a.rotation.set(0,Math.PI,0);a.scale.setScalar(.85);c.add(a);return c;
-}
 function personnage(){
-  if(!["profil","armes","creatures","equip","stats"].includes(ongletP))ongletP="profil";
+  if(!["profil","perso","armes","creatures","equip","stats"].includes(ongletP))ongletP="profil";
   const a=arme(),plein=s.niv>=100,mesCreatures=LISTE_ALLIES.filter(i=>s.invoc[i]);
   const part=plein?100:Math.min(100,Math.round(s.xp/xpRequise()*100));
   /* les fondateurs (les ID spéciaux) ont leur nom aux mille couleurs ; l'identité se lit une fois, puis l'écran se redessine */
   if(!moi&&crypto.subtle)identite().then(()=>{if(SPECIAUX[moi.code]&&!panneau.hidden&&contenu.classList.contains("profil"))personnage()}).catch(e=>console.warn("identité",e));
-  const fondateur=moi?SPECIAUX[moi.code]:undefined;
-  const tete=`<div class="anneau" style="--p:${part}"><b>${s.niv}</b></div><div class="qui${fondateur?" fondateur":""}"><h2>${propre(nomJoueur())}</h2>${fondateur?`<span class="badge-fondateur">👑 ${"Fondateur"} · ${fondateur}</span>`:""}<p>${s.chroniques?.titre?propre(s.chroniques.titre):"Chasseur niveau "+s.niv}</p></div>
+  const fondateur=idFondateur();
+  const tete=`<div class="anneau" style="--p:${part}"><b>${s.niv}</b></div><div class="qui${fondateur?" fondateur":""}"><h2>${nomEnCouleur()}</h2>${fondateur?`<span class="badge-fondateur">👑 ${"Fondateur"} · ${fondateur}</span>`:""}<p>${s.chroniques?.titre?propre(s.chroniques.titre):"Chasseur niveau "+s.niv}</p></div>
     <div class="bourse"><small>Lunes</small><b>${argent(s.argent)}</b></div>${bouton(auMenu?"principal":"fermer","✕",false,"croix")}`;
-  const rail=onglets_("p",[["profil","🤠","Profil"],["armes","🔫","Armes",s.armes.length],["creatures","🐉","Créatures",mesCreatures.length||""],["equip","🛡️","Inventaire"],["stats","⭐","Compétences",s.points||""]],ongletP);
+  const rail=onglets_("p",[["profil","🤠","Profil"],["perso","🧍","Personnage"],["armes","🔫","Armes",s.armes.length],["creatures","🐉","Créatures",mesCreatures.length||""],["equip","🛡️","Inventaire"],["stats","⭐","Compétences",s.points||""]],ongletP);
   let h="";
   if(ongletP==="profil"){
-    let photo_="";try{photo_=photoObjet(portraitChasseur(),360,460)}catch(e){console.warn("chasseur",e)}
+    const photo_=photoPerso(monChasseur());
     const compagnon_=ALLIES[s.allie]&&s.invoc[s.allie]?ALLIES[s.allie]:null;
-    h=`<div class="heros"><div class="pied">${photo_?`<img src="${photo_}" alt="">`:""}<span class="socle"></span></div><div class="infos">
+    h=`<div class="heros"><button type="button" class="pied" data-a="p:perso">${photo_?`<img src="${photo_}" alt="">`:""}<span class="socle"></span><em>${"Changer"}</em></button><div class="infos">
       <div class="xp"><span>Niveau ${s.niv}</span><span>${plein?"Niveau maximum":`Expérience ${nombre(s.xp)}/${nombre(xpRequise())}`}</span><div><i style="width:${part}%"></i></div></div>
       <div class="tuiles">${[["❤️","Points de vie",nombre(vieMax())],["🛡️","Protection",pc(protection())],["💥","Dégâts",nombre(a.deg)],["🎯","Coups critiques",Math.round(a.crit*100)+" %"],["👟","Vitesse",pc((1+s.stats.vitesse*.015)*(1+bonusArmure("vit"))-1)],["🪨","Résistance",pc(Math.min(.75,s.stats.resist*.015))]].map(([ico,n,v])=>`<div class="tuile"><i>${ico}</i><b>${v}</b><small>${n}</small></div>`).join("")}</div>
       <div class="duo"><button type="button" class="carte-mini" data-a="p:armes">${vignette(s.arme)}<small>Arme équipée</small><strong>${ARMES[s.arme].nom}</strong></button>
       ${compagnon_?`<button type="button" class="carte-mini" data-a="vc:${compagnon_.id}" style="--r:${RANGS[compagnon_.rang].css}">${imageAllie(compagnon_.id)}<small>Compagnon</small><strong>${compagnon_.nom}</strong></button>`:`<button type="button" class="carte-mini" data-a="p:creatures"><i>?</i><small>Compagnon</small><strong>Aucun</strong></button>`}</div></div></div>`+
       ligne("Titre",propre(s.chroniques?.titre||"Aucun"),bouton("journal:profil","Journal"))+ligne("Nom",propre(nomJoueur()),bouton("renommer","Changer"))+
       `<h3>Sac de butin ${remplissage()}/${capacite()}</h3><p>${RESS.map((r,i)=>s.sac[i]?r[0]+" × "+s.sac[i]:"").filter(Boolean).join(" · ")||"Vide"}</p>`;
+  }else if(ongletP==="perso"){
+    const carte=i=>`<button type="button" data-a="perso:${i}" class="choix-perso${monChasseur()===i?" actif":""}">${photoPerso(i)?`<img src="${photoPerso(i)}" alt="">`:""}<strong>${CHASSEURS[i].n}</strong></button>`;
+    const couleurs=fondateur?COULEURS_FONDATEUR.map((c,i)=>`<button type="button" data-a="coulf:${i}" class="pastille anime${(s.couleurF||0)===i?" actif":""}" style="background-image:${c}" aria-label="${"Couleur"} ${i+1}"></button>`)
+      :COULEURS_NOM.map((c,i)=>`<button type="button" data-a="coul:${i}" class="pastille${(s.couleur||0)===i?" actif":""}" style="background-color:${c}" aria-label="${"Couleur"} ${i+1}"></button>`);
+    h=`<h3>${"Couleur de ton nom"}</h3><div class="pastilles">${couleurs.join("")}</div>${fondateur?`<p>${"Couleurs animées réservées aux fondateurs."}</p>`:""}
+      <h3>${"Garçons"}</h3><div class="persos">${[0,1,2,3,4].map(carte).join("")}</div><h3>${"Filles"}</h3><div class="persos">${[5,6,7,8,9].map(carte).join("")}</div>`;
   }else if(ongletP==="armes"){
     h=`<div class="arsenal">`+s.armes.slice().sort((x,y)=>x-y).map(i=>{const v=valeursArme(i);return`<div class="possedee${s.arme===i?" actif":""}">${vignette(i)}<strong>${ARMES[i].nom}</strong>
       <small>${nombre(v.deg)} dégâts · chargeur ${v.charg}</small><div class="niveaux">${Object.entries(AMELIOS).map(([k,[n]])=>`<span>${n}</span>${pips(s.am[i][k],5)}`).join("")}</div>${s.arme===i?bouton("","✔ Équipée",true):bouton("pe:"+i,"Équiper",false,"go")}</div>`}).join("")+`</div>`;
@@ -3833,13 +3963,11 @@ contenu.addEventListener("click",e=>{
   if(a==="am"){ameliorerPiece(v,b.dataset.a.split(":")[2]);sauver();return}
   if(a==="ongletF"){ongletF=v;forge();return}
   if(a==="entrainer"){entrainer(v,+b.dataset.a.split(":")[2]);sauver();return}
-  if(a==="discord"){pageDiscord();return}
+  if(a==="discord"){ouvrirLien(DISCORD);return}
   if(a==="pres"){suitePresentation(v==="passer");return}
   if(a==="intro"){ouvrirIntro();return}
   if(a==="arrivee"){ouvrirArrivee(true);return}
-  if(a==="twitch"){pageTwitch();return}
-  if(a==="copierTwitch"){copierDiscord(b,TWITCH);return}
-  if(a==="copierDiscord"){copierDiscord(b);return}
+  if(a==="twitch"){ouvrirLien(TWITCH);return}
   if(a==="jouer"){initAudio();if(!s.nom){demanderNom("jouer");return}partir()}
   else if(a==="nom"){
     s.nom=$("champNom").value.trim().slice(0,16)||"Chasseur";$("champNom").blur();sauver();
@@ -3882,6 +4010,9 @@ contenu.addEventListener("click",e=>{
   else if(a==="defaut"){const mode=R.mode;R=defauts();R.mode=mode;attente=null;sauverReglages();reglerVolumes();majLibelles();taille();reglages();return}
   else if(a==="o"){onglet=v;boutique()}
   else if(a==="vit"){vueArme=+v;boutique()}
+  else if(a==="perso"){s.perso=+v;if(monture){scene.remove(monture.cav);monture.cav=cavalier();scene.add(monture.cav);monture.arme=monture.cav.userData.arme}personnage()}
+  else if(a==="coul"){s.couleur=+v;personnage()}
+  else if(a==="coulf"){s.couleurF=+v;personnage()}
   else if(a==="pe"){s.arme=+v;J.balles=arme().charg;J.rech=0;son("chargeurEntre",.5);personnage()}
   else if(a==="vc"){retourCollection="profil";vueAllie=v;ongletColl="creatures";collection();return}
   else if(a==="inv"){initAudio();invoquer(+v,+(b.dataset.a.split(":")[2]||1))}
@@ -4803,13 +4934,9 @@ let monture=null,volHaut=false,volBas=false;
 const AILES=["ailes","plumes","ailesInsecte","ailesLumiere"];
 const saitVoler=a=>a.plan==="volant"||a.plan==="esprit"||!!a.det.vole||AILES.includes(a.det.d);
 const enVol=()=>!!monture&&monture.vole;
-function cavalier(){
-  const c=perso.clone(true);c.visible=true;
-  for(const o of c.children.slice())if(o.isLight||o.children.some(x=>x.isSprite))c.remove(o);
-  c.userData.jambes=[c.children[0],c.children[1]];return c;
-}
+function cavalier(){return chasseurArme(monChasseur(),armeEnMain())}
 /* debout : 0, assis à califourchon : 1 */
-function asseoir(c,k){c.userData.jambes.forEach((h,i)=>{const s=i?1:-1;h.rotation.set(-1.35*k,0,s*.5*k);if(h.children[2])h.children[2].rotation.x=1.25*k})}
+function asseoir(c,k){c.userData.jambes.forEach((h,i)=>{const s=i?1:-1;h.rotation.set(-1.35*k,0,s*.5*k);h.userData.genou.rotation.x=1.25*k})}
 function basculerMonture(){
   if(enPause||auMenu||dedans||passage||intro||J.vie<=0)return;
   if(monture){if(monture.sens>0){if(monture.vole&&J.h>.6)monture.atterrit=true;else monture.sens=-1}return}
@@ -4853,13 +4980,9 @@ function majMonture(dt,sauf){
   animerAllie(c.g,c.temps,vit,c.coup*.5);
   /* le chasseur : debout à côté, puis un bond jusque sur le dos */
   const u=c.g.userData,sel=u.selle,ry=c.g.rotation.y,cy=Math.cos(ry),sy=Math.sin(ry);
-  const sx=c.x+sel[2]*ech*sy,sz=c.z+sel[2]*ech*cy,sh=c.y+(sel[1]+u.corps.position.y)*ech-.98;
+  const sx=c.x+sel[2]*ech*sy,sz=c.z+sel[2]*ech*cy,sh=c.y+(sel[1]+u.corps.position.y)*ech-m.cav.userData.hanche;
   const cote=1.5*(1-saut),px=sx+cy*cote,pz=sz-sy*cote,py=(J.y||0)+(sh-(J.y||0))*saut+Math.sin(saut*Math.PI)*1.2;
-  if(m.arme!==armeEnMain()){
-    m.arme=armeEnMain();if(m.fusil)m.cav.remove(m.fusil);
-    const mo=modelesArmes[m.arme]||(modelesArmes[m.arme]=fabriquerArme(m.arme));
-    m.fusil=mo.g.clone();m.fusil.position.set(.2,1.38,.55);m.fusil.rotation.set(0,Math.PI,0);m.fusil.scale.setScalar(.85);m.fusil.visible=true;m.cav.add(m.fusil);
-  }
+  if(m.cav.userData.arme!==armeEnMain()){scene.remove(m.cav);m.cav=cavalier();scene.add(m.cav)}
   m.cav.position.set(px,py,pz);m.cav.rotation.y=ry-(1-saut)*1.2;m.cav.visible=m.k>.12;asseoir(m.cav,saut);
   m.selle=(sel[1])*ech;
 }
@@ -5363,8 +5486,9 @@ async function codeDe(sig,dh){
 const SPECIAUX={"48EENS5TGY":"0000",HRFKYTF7AY:"0001",MY4ZAYXKVS:"0002"};
 const joli=c=>SPECIAUX[c]||c.slice(0,5)+"-"+c.slice(5);
 const SIGN={name:"ECDSA",namedCurve:"P-256"},ECH={name:"ECDH",namedCurve:"P-256"},H={name:"ECDSA",hash:"SHA-256"};
-async function identite(){
-  if(moi)return moi;
+let enIdentite=null;
+function identite(){return moi?Promise.resolve(moi):enIdentite||(enIdentite=creerIdentite().finally(()=>{enIdentite=null}))}
+async function creerIdentite(){
   const C=crypto.subtle;
   if(!soc.cles){
     const a=await C.generateKey(SIGN,true,["sign","verify"]),b=await C.generateKey(ECH,true,["deriveKey"]);
@@ -6485,7 +6609,7 @@ function dialogue(a,v){
   else if(a==="boutique"){onglet=v||onglet;boutique()}
   else if(a==="forge")forge();
   else if(a==="armurerie")armurerie();
-  else if(a==="discord")pageDiscord();
+  else if(a==="discord")ouvrirLien(DISCORD);
   else if(a==="profil"){ongletP="profil";personnage()}
   else if(a==="carte")ouvrirCarte();
   else if(a==="collection"){retourCollection=auMenu?"menu":"pause";ongletColl="creatures";collection()}
@@ -6713,44 +6837,19 @@ addEventListener("keydown",e=>{if(!intro)return;e.preventDefault();e.stopImmedia
   const lien="https://discord.gg/RFZ6G7mJaP",b=document.createElement("button"),appel="Rejoindre le Discord";b.type="button";b.id="bandeauNox";
   b.setAttribute("aria-label","Partenaire Noxira : rejoindre son Discord");
   b.innerHTML=`<span aria-hidden="true">${`<span><i></i><small>${"Partenaire"}</small><b>Noxira</b><em>${appel} ›</em></span>`.repeat(8)}</span>`;
-  b.onclick=async()=>{
-    if(!/Electron/.test(navigator.userAgent)){window.open(lien,"_blank","noopener");return}
-    /* l'application Windows n'ouvre pas les pages web : on appelle Discord par son adresse « discord:// » */
-    const f=document.createElement("iframe");f.hidden=true;f.src="discord://-/invite/RFZ6G7mJaP";document.body.append(f);setTimeout(()=>f.remove(),5000);
-    try{await navigator.clipboard.writeText(lien)}catch(e){}
-    const t=b.querySelectorAll("em"),ouverture="Ouverture de Discord…";t.forEach(x=>x.textContent=ouverture);setTimeout(()=>t.forEach(x=>x.textContent=appel+" ›"),6000);
-  };
+  b.onclick=()=>ouvrirLien(lien);
   $("jeu").appendChild(b);
 }
 
 /* ---------- La page Discord ---------- */
-const DISCORD="https://discord.gg/GFKqAJEDp8",QR_DISCORD="33|M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM13 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM21 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM27 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM2 3h1v1h-1zM8 3h1v1h-1zM11 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM30 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM21 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM28 4h1v1h-1zM30 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM18 5h1v1h-1zM21 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM27 5h1v1h-1zM28 5h1v1h-1zM30 5h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM13 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM16 6h1v1h-1zM17 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM24 7h1v1h-1zM30 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1zM10 11h1v1h-1zM11 11h1v1h-1zM14 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM20 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM25 11h1v1h-1zM26 11h1v1h-1zM30 11h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM13 12h1v1h-1zM19 12h1v1h-1zM20 12h1v1h-1zM22 12h1v1h-1zM24 12h1v1h-1zM25 12h1v1h-1zM9 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM16 13h1v1h-1zM18 13h1v1h-1zM20 13h1v1h-1zM21 13h1v1h-1zM22 13h1v1h-1zM24 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM29 13h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM18 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM4 15h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM12 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM24 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM30 15h1v1h-1zM3 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM22 16h1v1h-1zM23 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM5 17h1v1h-1zM6 17h1v1h-1zM10 17h1v1h-1zM14 17h1v1h-1zM15 17h1v1h-1zM17 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM29 17h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM21 18h1v1h-1zM25 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM2 19h1v1h-1zM3 19h1v1h-1zM4 19h1v1h-1zM5 19h1v1h-1zM6 19h1v1h-1zM9 19h1v1h-1zM10 19h1v1h-1zM11 19h1v1h-1zM13 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM26 19h1v1h-1zM28 19h1v1h-1zM30 19h1v1h-1zM2 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM22 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM28 20h1v1h-1zM2 21h1v1h-1zM5 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM16 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM22 21h1v1h-1zM23 21h1v1h-1zM29 21h1v1h-1zM2 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM22 22h1v1h-1zM23 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM26 22h1v1h-1zM28 22h1v1h-1zM29 22h1v1h-1zM30 22h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM22 23h1v1h-1zM26 23h1v1h-1zM27 23h1v1h-1zM28 23h1v1h-1zM29 23h1v1h-1zM30 23h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM12 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM18 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM24 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM2 25h1v1h-1zM8 25h1v1h-1zM10 25h1v1h-1zM14 25h1v1h-1zM15 25h1v1h-1zM17 25h1v1h-1zM20 25h1v1h-1zM21 25h1v1h-1zM22 25h1v1h-1zM26 25h1v1h-1zM2 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM11 26h1v1h-1zM12 26h1v1h-1zM13 26h1v1h-1zM16 26h1v1h-1zM17 26h1v1h-1zM19 26h1v1h-1zM20 26h1v1h-1zM22 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h1v1h-1zM2 27h1v1h-1zM4 27h1v1h-1zM5 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM13 27h1v1h-1zM14 27h1v1h-1zM15 27h1v1h-1zM17 27h1v1h-1zM18 27h1v1h-1zM19 27h1v1h-1zM21 27h1v1h-1zM22 27h1v1h-1zM23 27h1v1h-1zM27 27h1v1h-1zM28 27h1v1h-1zM2 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM13 28h1v1h-1zM15 28h1v1h-1zM16 28h1v1h-1zM20 28h1v1h-1zM21 28h1v1h-1zM23 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM11 29h1v1h-1zM14 29h1v1h-1zM18 29h1v1h-1zM20 29h1v1h-1zM22 29h1v1h-1zM24 29h1v1h-1zM26 29h1v1h-1zM27 29h1v1h-1zM29 29h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM5 30h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM11 30h1v1h-1zM15 30h1v1h-1zM16 30h1v1h-1zM20 30h1v1h-1zM21 30h1v1h-1zM23 30h1v1h-1zM24 30h1v1h-1zM25 30h1v1h-1zM26 30h1v1h-1zM28 30h1v1h-1z";
-function pageDiscord(){
-  const retour=auMenu?"principal":"fermer",[n,d]=QR_DISCORD.split("|");
-  /* l'application Windows n'ouvre pas les liens : on y propose seulement de copier */
-  const appli=/Electron/.test(navigator.userAgent);
-  ouvrir(`<h2>Discord de MrArkani</h2><p>Viens parler du jeu, donner tes idées et retrouver les autres chasseurs.</p>
-    <div class="invitation"><svg viewBox="0 0 ${n} ${n}" role="img" aria-label="Code QR vers le Discord"><rect width="${n}" height="${n}" fill="#fff"/><path d="${d}" fill="#000"/></svg>
-    <div>${appli?"":`<a class="bouton-discord" href="${DISCORD}" target="_blank" rel="noopener">Rejoindre le Discord</a>`}
-    <code>${DISCORD}</code>${bouton("copierDiscord","Copier le lien",false,appli?"go":"")}<small>${appli?"Copie le lien et colle-le dans ton navigateur, ou scanne le code avec ton téléphone.":"Sur un autre appareil ? Scanne le code avec l'appareil photo."}</small></div></div>
-    ${bouton(retour,"Retour",false)}`);
-  contenu.className="discord";
-}
-const TWITCH="https://www.twitch.tv/mrarkani_",QR_TWITCH="33|M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM16 2h1v1h-1zM19 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM27 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM19 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM30 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM13 4h1v1h-1zM17 4h1v1h-1zM21 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM28 4h1v1h-1zM30 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM12 5h1v1h-1zM15 5h1v1h-1zM18 5h1v1h-1zM20 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM27 5h1v1h-1zM28 5h1v1h-1zM30 5h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM11 6h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM15 6h1v1h-1zM18 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM21 7h1v1h-1zM24 7h1v1h-1zM30 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM17 9h1v1h-1zM19 9h1v1h-1zM22 9h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM11 10h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM26 10h1v1h-1zM29 10h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM9 11h1v1h-1zM11 11h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM22 11h1v1h-1zM24 11h1v1h-1zM27 11h1v1h-1zM30 11h1v1h-1zM2 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM14 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM18 12h1v1h-1zM20 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM28 12h1v1h-1zM29 12h1v1h-1zM30 12h1v1h-1zM3 13h1v1h-1zM4 13h1v1h-1zM6 13h1v1h-1zM7 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM18 13h1v1h-1zM19 13h1v1h-1zM20 13h1v1h-1zM21 13h1v1h-1zM22 13h1v1h-1zM23 13h1v1h-1zM26 13h1v1h-1zM29 13h1v1h-1zM5 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM19 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM27 14h1v1h-1zM29 14h1v1h-1zM30 14h1v1h-1zM3 15h1v1h-1zM4 15h1v1h-1zM5 15h1v1h-1zM7 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM13 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM24 15h1v1h-1zM25 15h1v1h-1zM27 15h1v1h-1zM30 15h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM15 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM22 16h1v1h-1zM23 16h1v1h-1zM24 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM29 16h1v1h-1zM30 16h1v1h-1zM3 17h1v1h-1zM6 17h1v1h-1zM10 17h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM22 17h1v1h-1zM24 17h1v1h-1zM27 17h1v1h-1zM29 17h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM11 18h1v1h-1zM18 18h1v1h-1zM19 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM23 18h1v1h-1zM24 18h1v1h-1zM25 18h1v1h-1zM27 18h1v1h-1zM29 18h1v1h-1zM30 18h1v1h-1zM3 19h1v1h-1zM4 19h1v1h-1zM5 19h1v1h-1zM6 19h1v1h-1zM7 19h1v1h-1zM12 19h1v1h-1zM13 19h1v1h-1zM15 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM30 19h1v1h-1zM2 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM22 20h1v1h-1zM25 20h1v1h-1zM29 20h1v1h-1zM30 20h1v1h-1zM3 21h1v1h-1zM5 21h1v1h-1zM6 21h1v1h-1zM7 21h1v1h-1zM11 21h1v1h-1zM13 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM18 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM27 21h1v1h-1zM29 21h1v1h-1zM2 22h1v1h-1zM5 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM21 22h1v1h-1zM22 22h1v1h-1zM23 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM26 22h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM19 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM26 23h1v1h-1zM28 23h1v1h-1zM29 23h1v1h-1zM30 23h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM15 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM24 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM29 24h1v1h-1zM30 24h1v1h-1zM2 25h1v1h-1zM8 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM18 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM22 25h1v1h-1zM26 25h1v1h-1zM27 25h1v1h-1zM30 25h1v1h-1zM2 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM12 26h1v1h-1zM13 26h1v1h-1zM14 26h1v1h-1zM17 26h1v1h-1zM19 26h1v1h-1zM22 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM29 26h1v1h-1zM2 27h1v1h-1zM4 27h1v1h-1zM5 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM13 27h1v1h-1zM14 27h1v1h-1zM17 27h1v1h-1zM18 27h1v1h-1zM22 27h1v1h-1zM26 27h1v1h-1zM28 27h1v1h-1zM2 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM11 28h1v1h-1zM12 28h1v1h-1zM14 28h1v1h-1zM16 28h1v1h-1zM19 28h1v1h-1zM22 28h1v1h-1zM23 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM30 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM15 29h1v1h-1zM17 29h1v1h-1zM19 29h1v1h-1zM21 29h1v1h-1zM22 29h1v1h-1zM26 29h1v1h-1zM29 29h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM5 30h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM11 30h1v1h-1zM12 30h1v1h-1zM13 30h1v1h-1zM15 30h1v1h-1zM17 30h1v1h-1zM18 30h1v1h-1zM19 30h1v1h-1zM21 30h1v1h-1zM22 30h1v1h-1zM24 30h1v1h-1zM25 30h1v1h-1zM26 30h1v1h-1zM27 30h1v1h-1zM29 30h1v1h-1zM30 30h1v1h-1z";
-function pageTwitch(){
-  const retour=auMenu?"principal":"fermer",[n,d]=QR_TWITCH.split("|");
-  const appli=/Electron/.test(navigator.userAgent);
-  ouvrir(`<h2>Twitch de MrArkani</h2><p>Viens voir les lives et suis la chaîne MrArkani_.</p>
-    <div class="invitation"><svg viewBox="0 0 ${n} ${n}" role="img" aria-label="Code QR vers la chaîne Twitch"><rect width="${n}" height="${n}" fill="#fff"/><path d="${d}" fill="#000"/></svg>
-    <div>${appli?"":`<a class="bouton-discord violet" href="${TWITCH}" target="_blank" rel="noopener">Ouvrir Twitch</a>`}
-    <code>${TWITCH}</code>${bouton("copierTwitch","Copier le lien",false,appli?"go":"")}<small>${appli?"Copie le lien et colle-le dans ton navigateur, ou scanne le code avec ton téléphone.":"Sur un autre appareil ? Scanne le code avec l'appareil photo."}</small></div></div>
-    ${bouton(retour,"Retour",false)}`);
-  contenu.className="discord";
-}
-function copierDiscord(b,lien=DISCORD){
-  const secours=()=>{const z=document.createElement("textarea");z.value=lien;document.body.appendChild(z);z.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}z.remove();return ok};
-  const fait=ok=>b.textContent=ok?"Lien copié ✔":"Copie impossible : recopie le lien";
-  try{navigator.clipboard.writeText(lien).then(()=>fait(true),()=>fait(secours()))}catch(e){fait(secours())}
+const DISCORD="https://discord.gg/GFKqAJEDp8",TWITCH="https://www.twitch.tv/mrarkani_";
+/* Sur le web et dans l'application récente, la page s'ouvre dans le navigateur. L'ancienne application refuse les pages :
+   on passe alors par une adresse que Windows sait ouvrir seul (« discord:// », ou « microsoft-edge: » pour le reste). */
+function ouvrirLien(url){
+  const ua=navigator.userAgent;
+  if(!/Electron/.test(ua)||/HunterLiens/.test(ua)){window.open(url,"_blank","noopener");return}
+  const invite=url.match(/discord\.gg\/(\w+)/),f=document.createElement("iframe");f.hidden=true;
+  f.src=invite?"discord://-/invite/"+invite[1]:"microsoft-edge:"+url;document.body.append(f);setTimeout(()=>f.remove(),5000);
 }
 
 /* ---------- Boucle ---------- */
@@ -7325,7 +7424,7 @@ function dessiner(dt){
   const majInfos=dt===0||performance.now()-dernierHud>100;
   if(majInfos){dernierHud=performance.now();
   majMission();
-  $("hNom").textContent=nomJoueur();$("hNiv").textContent=s.niv;$("hVie").textContent=nombre(Math.max(0,J.vie))+"/"+nombre(vieMax());
+  afficherNom();$("hNiv").textContent=s.niv;$("hVie").textContent=nombre(Math.max(0,J.vie))+"/"+nombre(vieMax());
   $("bVie").style.width=Math.max(0,J.vie/vieMax()*100)+"%";
   const plein=s.niv>=niveauMax();
   $("hXp").textContent=plein?(chefAttendu()?"bats le chef !":chefAuRepos()&&s.ici===s.chapitre?"chef vaincu":s.niv>=100?"max":"va dans la zone "+(s.chapitre+1)):Math.floor(s.xp)+"/"+xpRequise();

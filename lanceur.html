@@ -72,14 +72,10 @@ addEventListener("message",e=>{
   /* sans accès, le bouton le dit (il reste cliquable : l'écran du jeu montre l'ID) */
   $("jouer").textContent=a.editeur||a.ouvert||a.invite?"Jouer":"Bêta fermée";
 });
-/* la fenêtre du lanceur n'ouvre pas les pages web : on appelle l'application Discord par son adresse « discord:// »
-   (dans un cadre caché, pour ne pas quitter le lanceur). Sans Discord sur le PC, il reste le lien copié. */
-$("partenaire").onclick=async()=>{
+/* application récente : la page s'ouvre dans le navigateur ; ancienne : on appelle Discord par son adresse « discord:// » */
+$("partenaire").onclick=()=>{
+  if(/HunterLiens/.test(navigator.userAgent)){window.open("https://discord.gg/RFZ6G7mJaP","_blank","noopener");return}
   const f=document.createElement("iframe");f.hidden=true;f.src="discord://-/invite/RFZ6G7mJaP";document.body.append(f);setTimeout(()=>f.remove(),5000);
-  let copie=false;try{await navigator.clipboard.writeText("https://discord.gg/RFZ6G7mJaP");copie=true}catch(e){}
-  const textes=document.querySelectorAll(".annonce em");
-  textes.forEach(x=>x.textContent=copie?"Ouverture de Discord… lien copié":"Ouverture de Discord…");
-  setTimeout(()=>textes.forEach(x=>x.textContent="Rejoindre le Discord ›"),6000);
 };
 window.lanceur.suivre(e=>{
   $("message").textContent=e.message;

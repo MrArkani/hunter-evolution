@@ -1420,7 +1420,13 @@
 "Ce code demande la dernière version : relance le jeu.": "This code needs the latest version: restart the game.",
 "Avance jusqu'au comptoir.": "Walk up to the counter.",
 "Fondateur": "Founder",
-"Lunes": "Moons"
+"Lunes": "Moons",
+"Personnage": "Character",
+"Couleur": "Color",
+"Couleur de ton nom": "Your name color",
+"Couleurs animées réservées aux fondateurs.": "Animated colors reserved for founders.",
+"Garçons": "Boys",
+"Filles": "Girls"
 },
 "mots": [
 [

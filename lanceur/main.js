@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, ipcMain } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -22,6 +22,16 @@ async function viserDernierePublication() {
 // Demande à Windows la carte graphique performante plutôt que la puce intégrée.
 app.commandLine.appendSwitch('force_high_performance_gpu');
 app.commandLine.appendSwitch('ignore-gpu-blocklist');
+// Les seules pages qui s'ouvrent dans le navigateur de l'ordinateur. La marque « HunterLiens » le dit à la page.
+app.userAgentFallback += ' HunterLiens';
+const SITES = ['www.twitch.tv', 'discord.gg'];
+function ouvrirDehors({ url }) {
+  try {
+    const u = new URL(url);
+    if (u.protocol === 'https:' && SITES.includes(u.hostname)) shell.openExternal(u.href);
+  } catch (e) { console.error(e); }
+  return { action: 'deny' };
+}
 
 let lanceur = null;
 let jeu = null;
@@ -126,7 +136,7 @@ function jouer() {
     if (saisie.type === 'keyDown' && saisie.key === 'F11') { jeu.setFullScreen(!jeu.isFullScreen()); e.preventDefault(); }
   });
   jeu.webContents.on('will-navigate', (e) => e.preventDefault());
-  jeu.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  jeu.webContents.setWindowOpenHandler(ouvrirDehors);
   jeu.once('ready-to-show', () => { jeu.show(); lanceur.hide(); });
   jeu.on('closed', () => app.quit());
   jeu.loadURL(pathToFileURL(path.join(dossier(), 'jeu.html')).href);
@@ -144,7 +154,7 @@ else {
     preparer();
     lanceur.loadFile(path.join(dossier(), 'lanceur.html'));
     lanceur.webContents.on('will-navigate', (e) => e.preventDefault());
-    lanceur.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    lanceur.webContents.setWindowOpenHandler(ouvrirDehors);
     let verifie = false;
     ipcMain.on('pret-a-recevoir', () => { if (verifie) return publier({}); verifie = true; mettreAJour(); });
     ipcMain.on('jouer', jouer);

@@ -1,17 +1,15 @@
 {
-  "version": 80,
-  "taille": 21602019,
-  "sha256": "520da889e6acaab7bebd5bd86d8b8a024c4f173b14fa6c4b33f184eb5835e08c",
+  "version": 81,
+  "taille": 21602672,
+  "sha256": "ce9344cdc790037c82a4bf0888e8dd8e9e0f63d1964f8f0d9771e03049b1e061",
   "nouveautes": [
-    "Nouvelle monnaie du jeu : les Lunes",
-    "Nouvelle boutique chez Gaspard et nouveau profil (armes, créatures)",
-    "Tire avec ton arme même sur ta monture",
-    "Corrigé : le Loup alpha ne revient plus en boucle",
-    "Vrai son de porte, et le marchand s'ouvre quand tu vas au comptoir",
-    "Les fondateurs ont leur nom en couleurs"
+    "10 chasseurs au choix (5 garçons, 5 filles) dans le profil",
+    "Choisis la couleur de ton nom ; couleurs animées pour les fondateurs",
+    "Les 3 langues s'affichent d'un coup, avec leur drapeau",
+    "Twitch et Discord s'ouvrent directement"
   ],
   "lanceur": {
-    "taille": 639803,
-    "sha256": "901367e2193ca58a813b1dafb384e2bf0159631100ca01643bb1d4209b8613c4"
+    "taille": 639455,
+    "sha256": "fb47d399622cce236bcfb74df94b1521991b9784f897757ff8411ff77c79e23c"
   }
 }

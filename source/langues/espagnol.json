@@ -1420,7 +1420,13 @@
 "Ce code demande la dernière version : relance le jeu.": "Este código necesita la última versión: reinicia el juego.",
 "Avance jusqu'au comptoir.": "Acércate al mostrador.",
 "Fondateur": "Fundador",
-"Lunes": "Lunas"
+"Lunes": "Lunas",
+"Personnage": "Personaje",
+"Couleur": "Color",
+"Couleur de ton nom": "Color de tu nombre",
+"Couleurs animées réservées aux fondateurs.": "Colores animados reservados a los fundadores.",
+"Garçons": "Chicos",
+"Filles": "Chicas"
 },
 "mots": [
 [
