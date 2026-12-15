@@ -1,10 +1,10 @@
 {
-  "version": 151,
-  "titre": "🌒 Sur la route du village · On the village road · Camino al pueblo",
+  "version": 152,
+  "titre": "🌙 Chasse nocturne · Night hunt · Caza nocturna",
   "texte": [
-    "🇫🇷 Dans l’introduction, des yeux vous suivent entre les arbres et un monstre bondit sur la voiture. Le récit du Passeur prend vie en images, de la chute de la météorite à la cité enfouie. La transition vocale avant Gaspard a été retravaillée.",
-    "🇬🇧 Eyes follow you through the trees before a creature leaps onto the car. New illustrations follow the Ferryman’s story from the meteor strike to the buried city. The voice transition before Gaspard has been revised.",
-    "🇪🇸 Unos ojos te siguen entre los árboles y una criatura salta sobre el coche. Nuevas ilustraciones acompañan el relato del Barquero desde la caída del meteorito hasta la ciudad sepultada. Se ha revisado la transición de voz antes de Gaspard."
+    "🇫🇷 Réglages → Vision propose trois modes daltoniens, un contraste élevé et des repères personnalisés. La nuit, les bêtes repèrent les chasseurs de plus loin et les poursuivent plus vite. Le sac se met à jour dès la vente.",
+    "🇬🇧 Settings → Vision adds three colorblind modes, high contrast and custom markers. At night, beasts spot hunters from farther away and pursue them faster. Bag space updates immediately after sales.",
+    "🇪🇸 Ajustes → Visión incluye tres modos para el daltonismo, alto contraste e indicadores personalizables. De noche las bestias detectan a los cazadores desde más lejos y los persiguen más rápido. La bolsa se actualiza al vender."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

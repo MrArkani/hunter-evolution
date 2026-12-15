@@ -1,11 +1,11 @@
 {
-  "version": 151,
-  "taille": 22837622,
-  "sha256": "722e4d214f61d2314bb958fa9b0dce46f418c0e7b5bb8b9210f94b9cfc44e229",
+  "version": 152,
+  "taille": 22849352,
+  "sha256": "b717ba9834d435b4ddcdaaf9e5e5791dadddc7943911e07a2a2ff0753f61701f",
   "nouveautes": [
-    "Introduction : voix du Passeur corrigée avant Gaspard",
-    "Regards dans les bois, bond du monstre et impact sur le pare-brise",
-    "Huit tableaux animés accompagnent le récit du village et de la météorite"
+    "Réglages → Vision : modes daltoniens et couleurs personnalisables",
+    "Le sac et les lunes se mettent à jour dès la vente",
+    "La nuit, les animaux détectent de plus loin, poursuivent plus vite et attaquent plus souvent"
   ],
   "lanceur": {
     "taille": 639455,

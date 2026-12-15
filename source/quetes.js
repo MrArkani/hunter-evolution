@@ -290,7 +290,7 @@ const quetes=(()=>{
       const l=cibles(o,true);
       for(const c of l){
         if(!dedans(c.x,c.z))continue;
-        const x=X(c.x),y=Y(c.z),col="#"+c.col.toString(16).padStart(6,"0");
+        const x=X(c.x),y=Y(c.z),col=paletteVue?.[5]||"#"+c.col.toString(16).padStart(6,"0");
         if(o.ev==="tue"||o.ev==="tueR"||o.ev==="tueAny"||o.ev==="boss"){g.fillStyle=col+"33";g.beginPath();g.arc(x,y,45*k,0,6.283);g.fill()}
         g.strokeStyle=col;g.fillStyle=col;g.lineWidth=3;g.beginPath();g.arc(x,y,c.grand?14:8,0,6.283);g.stroke();
         g.beginPath();g.arc(x,y,3,0,6.283);g.fill();

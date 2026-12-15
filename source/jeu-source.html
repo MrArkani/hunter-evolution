@@ -701,7 +701,43 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .rangs-liste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}.rangs-liste li{display:grid;grid-template-columns:34px minmax(0,1fr) repeat(3,auto);align-items:center;gap:10px;padding:7px 10px;border-radius:10px;background:#0007;border-left:4px solid var(--c)}.rangs-liste li.moi{background:color-mix(in srgb,var(--c) 30%,#000a)}.rangs-liste b{text-align:center}.rangs-liste span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rangs-liste em{margin-left:6px;font-style:normal;font-size:11px;color:var(--or)}
 .code-tr{font:700 clamp(24px,7vw,38px) "Chakra Petch",monospace;letter-spacing:.08em;text-align:center;color:var(--or);margin:14px 0!important;user-select:all}
 .deux-tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.deux-tr>div{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:12px;background:#0006;border:1px solid #ffffff26;text-align:center}.deux-tr b{font-size:24px}.deux-tr p{margin:0;flex:1}
+.filtre-vue :is(#scene canvas,#iToile,.vue-paysage){filter:url(#filtreDaltonien)}
+.vision-active .jaugeH.vie i{background:var(--rep0)}
+.vision-active .jaugeH.exp i{background:var(--rep1)}
+.vision-active .jaugeH.souffle i,.vision-active .pilule.sac:not(.plein) em i{background:var(--rep2)}
+.vision-active .jaugeH span{text-shadow:0 1px 2px #000,-1px -1px 1px #000,1px 0 1px #000}
+.vision-active #viseur.cible{border-color:var(--rep3);box-shadow:0 0 0 2px #000;transform:rotate(45deg);border-radius:3px}
+.vision-active :is(#mission,#quete){color:var(--rep5)}
+.vue{display:grid;gap:10px;padding-block:4px 8px}
+.vue-titre{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.vue-titre strong{font:700 19px "Chakra Petch",sans-serif;color:var(--or)}
+.vue button{padding:5px 7px;border-radius:8px;font-size:13px;background:#102521;border:1px solid #ffffff29;color:#f1fff8;min-height:34px}
+.vue button[aria-pressed=true]{border-color:var(--or);box-shadow:inset 0 0 0 1px var(--or);background:#493b21}
+.vue button:focus-visible{outline:2px solid white;outline-offset:1px}
+.vue-profils,.vue-reperes,.vue-tons{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.vue-profils button{min-height:48px;font-weight:700}
+.vue-profils small{display:flex;justify-content:center;gap:3px;margin-top:5px}
+.vue-profils i{width:12%;height:6px;border-radius:3px}
+.vue-reperes{grid-template-columns:repeat(4,minmax(0,1fr));background:#050e0d99;border-radius:10px;padding:5px}
+.vue-reperes button{text-align:left;display:flex;align-items:center;gap:6px}
+.vue-reperes b{font:700 18px sans-serif;min-width:20px;text-align:center}
+.vue-tons{grid-template-columns:repeat(8,minmax(0,1fr))}
+.vue-tons button{background:var(--teinte)!important;color:#091514;border:2px solid transparent}
+.vue-tons button[aria-pressed=true]::after{content:"✓";font-weight:900;font-size:16px}
+.vue>small{color:var(--doux);font-size:13px}
+.vue .option{padding:2px 0 6px}
+.vue-apercu{height:68px;position:relative;overflow:hidden;border-radius:10px;box-shadow:0 0 0 1px #ffffff22}
+.vue-paysage{position:absolute;inset:0;background:linear-gradient(145deg,#193c35 28%,transparent 28.5%),linear-gradient(35deg,#324929 47%,transparent 47.5%),linear-gradient(155deg,transparent 58%,#563f46 58.5%),linear-gradient(#6f667e,#eda650)}
+.vue-barres{position:absolute;left:2%;top:17%;width:30%;padding:7px;background:#050d12db;border-radius:7px;display:grid;gap:5px}
+.vue-barres i{height:7px;border-radius:4px}
+.vue-apercu b{position:absolute;font:bold 21px sans-serif;text-shadow:1px 1px 3px #000,-1px -1px 2px #000}
+.menu nav{overflow-y:auto}
+@media(max-width:700px){.vue-reperes{grid-template-columns:repeat(2,minmax(0,1fr))}.vue-profils{grid-template-columns:repeat(2,minmax(0,1fr))}.vue-tons{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-height:500px){.vue{gap:6px}.vue-profils button{min-height:41px}.vue-titre strong{font-size:16px}}
 </style>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none"><defs>
+<filter id="filtreDaltonien" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+<feColorMatrix id="matriceVue" type="matrix"/></filter></defs></svg>
 <div id="demarrage"><img src="../mobile/logo-v52.jpg" alt="Chargement de Hunter Evolution"></div>
 <div id="jeu">
 <div id="scene"></div>
@@ -966,13 +1002,78 @@ const PV_ZONE=[1,12,26,48,80,130,210,330,520,800],PV_CHEF=[1,7,14,25,42,68,110,1
 const CLE="hunter-evolution-v1";
 /* Réglages : chaque touche est [emplacement physique, nom affiché] ; les noms par défaut sont ceux d'un clavier AZERTY */
 const ACTIONS={avant:"Avancer",arriere:"Reculer",gauche:"Aller à gauche",droite:"Aller à droite",courir:"Courir",sauter:"Sauter",monter:"Monter / descendre de sa créature",descendre:"Perdre de l'altitude (en vol)",tirer:"Tirer",viser:"Viser",recharger:"Recharger",ranger:"Ranger l'arme (mains nues)",couteau:"Sortir ou ranger le couteau",couteauSuiv:"Couteau suivant",marchand:"Ouvrir la porte, marchand",sortir:"Sortir de la maison",perso:"Profil et inventaire",carte:"Carte",menu:"Ouvrir les réglages"};
-const defauts=()=>({touches:{avant:["KeyW","Z"],arriere:["KeyS","S"],gauche:["KeyA","Q"],droite:["KeyD","D"],courir:["ShiftLeft","Maj"],sauter:["Space","Espace"],monter:["KeyG","G"],descendre:["KeyB","B"],tirer:["KeyF","F"],viser:["KeyV","V"],recharger:["KeyR","R"],ranger:["KeyH","H"],couteau:["KeyJ","J"],couteauSuiv:["KeyK","K"],marchand:["KeyE","E"],sortir:["KeyX","X"],perso:["KeyI","I"],carte:["KeyC","C"],menu:["Semicolon","M"]},mode:"normal",sens:1,inverser:false,volume:.8,musique:.6,general:.8,voix:true,champ:65,ips:false});
+const defauts=()=>({touches:{avant:["KeyW","Z"],arriere:["KeyS","S"],gauche:["KeyA","Q"],droite:["KeyD","D"],courir:["ShiftLeft","Maj"],sauter:["Space","Espace"],monter:["KeyG","G"],descendre:["KeyB","B"],tirer:["KeyF","F"],viser:["KeyV","V"],recharger:["KeyR","R"],ranger:["KeyH","H"],couteau:["KeyJ","J"],couteauSuiv:["KeyK","K"],marchand:["KeyE","E"],sortir:["KeyX","X"],perso:["KeyI","I"],carte:["KeyC","C"],menu:["Semicolon","M"]},mode:"normal",sens:1,inverser:false,volume:.8,musique:.6,general:.8,voix:true,champ:65,ips:false,vision:"standard",baseVue:"standard",filtreVue:70,teintes:null});
 const CLE_R="hunter-reglages";
 let R=defauts();
 try{const d=JSON.parse(localStorage.getItem(CLE_R));if(d&&d.touches){R={...R,...d,touches:{...R.touches,...d.touches}};
   /* anciens réglages : Espace tirait, il sert maintenant à sauter */
   if(!d.touches.sauter&&d.touches.tirer&&d.touches.tirer[0]==="Space")R.touches.tirer=["KeyF","F"]}}catch(e){}
 function sauverReglages(){try{localStorage.setItem(CLE_R,JSON.stringify(R))}catch(e){}}
+/* Aides visuelles : les couleurs des repères sont indépendantes du filtre du décor. */
+const profilsVue={
+  standard:["Standard",["#e8604c","#6cc6e8","#9fd672","#e8604c","#c58bff","#ffcd6c","#ffd040","#6cc6e8"]],
+  protan:["Protanopie",["#ffcf52","#64cfff","#fff4d8","#ff9f3d","#ebacff","#7affff","#ffe277","#ffffff"],[1,0,0, .34,.66,0, .44,-.44,1]],
+  deutan:["Deutéranopie",["#ffc65a","#83c4ff","#67fff0","#ff8c42","#db9aff","#fff68a","#72eeff","#ffffff"],[.75,.25,0, 0,1,0, -.46,.46,1]],
+  tritan:["Tritanopie",["#ff789b","#45ffdc","#fff4c9","#ff6680","#ffb65c","#53ffe2","#e0baff","#ffffff"],[1,.42,-.42, 0,.8,.2, 0,0,1]],
+  contraste:["Contraste élevé",["#fff454","#38cfff","#ffffff","#ff8638","#ff93f1","#5affff","#ffff50","#ffffff"],[1.22,0,0,0,1.22,0,0,0,1.22]],
+  perso:["Personnalisé"]
+};
+const rolesVue=["Vie","Expérience","Endurance","Monstre","Boss","Quête","Coffre","Joueur"];
+const signesVue=["♥","★","ϟ","▲","◆","◎","■","➤"];
+const nuancierVue=["#ff5656","#ff9350","#ffd34a","#f4ff76","#aaff60","#50f298","#34e8ca","#78faff","#52bdff","#809bff","#b490ff","#ed94ff","#ff72af","#ffc4aa","#ecdfac","#ffffff"];
+const indexVue=()=>Object.hasOwn(profilsVue,R.vision)?R.vision:"standard";
+let paletteVue=null,roleVue=0;
+function appliquerVue(){
+  const id=indexVue(),jeu=$("jeu"),perso=id==="perso";
+  const base=perso&&Object.hasOwn(profilsVue,R.baseVue)?R.baseVue:id;
+  paletteVue=id==="standard"?null:perso?rolesVue.map((_,i)=>{
+    const c=R.teintes?.[i];return typeof c==="string"&&/^#[a-f0-9]{6}$/i.test(c)?c:profilsVue.standard[1][i]
+  }):profilsVue[id][1];
+  jeu.classList.toggle("vision-active",!!paletteVue);
+  (paletteVue||profilsVue.standard[1]).forEach((c,i)=>jeu.style.setProperty("--rep"+i,c));
+  const m=profilsVue[base][2],f=Number.isFinite(R.filtreVue)?Math.max(0,Math.min(100,R.filtreVue))/100:.7;
+  if(m&&f){
+    // Interpolation avec l'identité, en sRGB. Aucun changement de géométrie ou de coordonnées tactiles.
+    const valeurs=[];
+    for(let i=0;i<3;i++){
+      for(let j=0;j<3;j++)valeurs.push(m[i*3+j]*f+(i===j?1-f:0));
+      valeurs.push(0,base==="contraste"?-.11*f:0);
+    }
+    $("matriceVue").setAttribute("values",valeurs.concat(0,0,0,1,0).join(" "));
+  }
+  jeu.classList.toggle("filtre-vue",!!(m&&f));
+}
+if(!Array.isArray(R.teintes)||R.teintes.length!==rolesVue.length||!R.teintes.every(c=>typeof c==="string"&&/^#[a-f0-9]{6}$/i.test(c)))R.teintes=null;
+if(!Number.isFinite(R.filtreVue)||R.filtreVue<0||R.filtreVue>100)R.filtreVue=70;
+appliquerVue();
+function panneauVue(curseur){
+  const id=indexVue(),base=id==="perso"?R.baseVue:id,actif=paletteVue||profilsVue.standard[1];
+  return `<div class="vue"><div class="vue-titre"><strong>${"Mode daltonien"}</strong>
+    <button type="button" data-a="vueReset">${"Réinitialiser les couleurs"}</button></div>
+    <div class="vue-profils">${Object.entries(profilsVue).map(([k,[nom,p]])=>
+      `<button type="button" data-a="profilVue:${k}" aria-pressed="${id===k}"><span>${nom}</span><small aria-hidden="true">${(p||R.teintes||actif).slice(0,6).map(c=>`<i style="background:${c}"></i>`).join("")}</small></button>`).join("")}</div>
+    <div class="vue-reperes">${rolesVue.map((n,i)=>`<button type="button" data-a="roleVue:${i}" aria-pressed="${id==="perso"&&roleVue===i}"><b aria-hidden="true" style="color:${actif[i]}">${signesVue[i]}</b>${n}</button>`).join("")}</div>
+    ${id==="perso"?`<div class="vue-tons">${nuancierVue.map((c,i)=>`<button type="button" data-a="teinteVue:${i}" aria-label="${rolesVue[roleVue]} ${c}" aria-pressed="${actif[roleVue]===c}" style="--teinte:${c}"></button>`).join("")}</div>`:""}
+    <small>${"Sélectionne un repère pour changer sa couleur."}</small>
+    ${profilsVue[base]?.[2]?curseur("filtreVue","Intensité du filtre","Décor et cinématiques",0,100,5,R.filtreVue,R.filtreVue+" %"):""}
+    <div class="vue-apercu" aria-hidden="true"><div class="vue-paysage"></div><div class="vue-barres">${[0,1,2].map((n)=>`<i style="width:${90-n*18}%;background:var(--rep${n})"></i>`).join("")}</div>
+    ${[3,4,5,6,7].map((i,j)=>`<b style="color:var(--rep${i});left:${36+j*13}%;top:${j%2?12:43}%">${signesVue[i]}</b>`).join("")}</div></div>`;
+}
+function choisirVue(a,v){
+  if(a==="vueReset"){R.vision="standard";R.teintes=null;R.baseVue="standard";R.filtreVue=70;roleVue=0}
+  else if(a==="profilVue"&&v!=="perso")R.vision=v;
+  else{
+    if(!R.teintes){R.teintes=[...(paletteVue||profilsVue.standard[1])];R.baseVue=indexVue()}
+    if(a==="roleVue"){
+      if(indexVue()!=="perso"){R.teintes=[...(paletteVue||profilsVue.standard[1])];R.baseVue=indexVue()}
+      roleVue=+v;
+    }
+    R.vision="perso";
+    if(a==="teinteVue")R.teintes[roleVue]=nuancierVue[+v];
+  }
+  appliquerVue();sauverReglages();reglages();
+}
+
 /* les armures : neuf raretés. chance en %, force des bonus, nombre de coups encaissés avant de casser (0 : incassable) */
 const RARETES=[
   {nom:"Novice",c:"#b9b9b9",hex:0xb9b9b9,chance:35,m:1,solide:25,prix:60},
@@ -2054,7 +2155,7 @@ function appliquerMeteo(w){
   scene.fog.density=QUALITES[niveauQ].brume*(1+.9*pl+.35*couv+.25*nuit);
   u.nuitT.value=nuit;u.crep.value=crep;u.couv.value=couv;u.sombre.value=sombre;u.eclair.value=METEO.flash*.9;u.bolt.value=METEO.bolt||0;
   /* l'annonce du jour qui se lève et de la nuit qui tombe */
-  const estNuit=nuit>.6;if(estNuit!==METEO.nuit){METEO.nuit=estNuit;if(!dedans)dire(estNuit?"La nuit tombe…":"Le jour se lève.",3.2)}
+  const estNuit=nuit>.6;if(estNuit!==METEO.nuit){METEO.nuit=estNuit;if(!dedans)dire(estNuit?"La nuit tombe… Les bêtes deviennent plus féroces.":"Le jour se lève.",3.2)}
 }
 /* la pluie suit la caméra */
 function placerMeteo(dt){
@@ -2181,11 +2282,11 @@ function ouvrirCarte(vue){
     const txt=(r.ferme?"🔒 ":"")+r.t;g.font="600 "+(r.f==="lieu"?15:r.ferme?14:17)+"px Inter,sans-serif";g.strokeText(txt,x,y-15);g.fillStyle=r.c;g.fillText(txt,x,y-15)
   }
   if(!monde){g.fillStyle="#2f6b3a99";for(const t of arbres)if(dedans(t.x,t.z)){g.beginPath();g.arc(X(t.x),Y(t.z),3,0,6.283);g.fill()}g.fillStyle="#c8ccd2aa";for(const t of pierres)if(dedans(t.x,t.z)){g.beginPath();g.arc(X(t.x),Y(t.z),2.5,0,6.283);g.fill()}}
-  for(const c of coffres){if(!dedans(c.x,c.z))continue;g.fillStyle=c.ouvert>0?"#777":"#ffd040";g.fillRect(X(c.x)-6,Y(c.z)-5,12,10);g.strokeRect(X(c.x)-6,Y(c.z)-5,12,10)}
+  for(const c of coffres){if(!dedans(c.x,c.z))continue;g.fillStyle=c.ouvert>0?"#777":paletteVue?.[6]||"#ffd040";g.fillRect(X(c.x)-6,Y(c.z)-5,12,10);g.strokeRect(X(c.x)-6,Y(c.z)-5,12,10)}
   for(const c of coffresArmure)if(c.attente<=0&&dedans(c.x,c.z)){g.fillStyle="#c58bff";g.beginPath();g.moveTo(X(c.x),Y(c.z)-11);g.lineTo(X(c.x)+9,Y(c.z));g.lineTo(X(c.x),Y(c.z)+11);g.lineTo(X(c.x)-9,Y(c.z));g.closePath();g.stroke();g.fill()}
   quetes.surCarte(g,X,Y,dedans,k);
-  if(alpha){g.fillStyle="#c58bff";g.beginPath();g.arc(X(alpha.x),Y(alpha.z),11,0,6.283);g.fill();g.stroke()}
-  g.save();g.translate(X(J.x),Y(J.z));g.rotate(Math.PI-J.yaw);g.fillStyle="#6cc6e8";g.beginPath();g.moveTo(0,-17);g.lineTo(11,13);g.lineTo(0,7);g.lineTo(-11,13);g.closePath();g.stroke();g.fill();g.restore();
+  if(alpha){g.fillStyle=paletteVue?.[4]||"#c58bff";g.beginPath();g.arc(X(alpha.x),Y(alpha.z),11,0,6.283);g.fill();g.stroke()}
+  g.save();g.translate(X(J.x),Y(J.z));g.rotate(Math.PI-J.yaw);g.fillStyle=paletteVue?.[7]||"#6cc6e8";g.beginPath();g.moveTo(0,-17);g.lineTo(11,13);g.lineTo(0,7);g.lineTo(-11,13);g.closePath();g.stroke();g.fill();g.restore();
 }
 /* ---------- Animaux volants de décoration : on ne peut ni les toucher ni les tuer ---------- */
 const DECO_TYPES=[
@@ -3525,7 +3626,7 @@ function passer(m,etat){m.etat=etat;m.temps=0;m.avance=0}
 function volerDragon(m,dt,d,chasse,sauf){
   if(!m.centre){m.centre={x:m.x,z:m.z};m.sens=Math.random()<.5?1:-1;m.angle=hasard(0,6.283);m.cap=m.angle+m.sens*1.57;m.v=0;m.attente=hasard(1.5,3);passer(m,"tourne")}
   if(chasse&&!m.alerte&&d<40)crier(m);m.alerte=chasse;m.temps+=dt;
-  const rapide=difficulte().vit,pointe=m.t.vit*(m.boss?2:2.1)*rapide,braque=(m.boss?1.3:1.9)*rapide,avant=m.g.rotation.y;
+  const allure=allureFaune(m),rapide=difficulte().vit,pointe=m.t.vit*(m.boss?2:2.1)*rapide,braque=(m.boss?1.3:1.9)*rapide,avant=m.g.rotation.y;
   let hauteur=m.t.vole,nx=m.x,nz=m.z;
   if(!chasse&&m.etat!=="tourne"&&m.etat!=="monte")passer(m,"monte");
   if(m.etat==="tourne"||m.etat==="monte"){
@@ -3533,11 +3634,11 @@ function volerDragon(m,dt,d,chasse,sauf){
     const centre=chasse?J:m.centre,rayon=chasse?(m.boss?19:13):9,dx=m.x-centre.x,dz=m.z-centre.z,loin=Math.hypot(dx,dz)||1;
     const a=Math.atan2(dx,dz)+m.sens*.75,tx=centre.x+Math.sin(a)*rayon,tz=centre.z+Math.cos(a)*rayon,veut=Math.atan2(tx-m.x,tz-m.z);
     m.cap+=Math.max(-braque*dt,Math.min(braque*dt,angle(veut-m.cap)));
-    m.v=lisse(m.v,pointe*(chasse?1:.6),Math.min(1,dt*1.6));
+    m.v=lisse(m.v,pointe*(chasse?allure.vitesse:.6),Math.min(1,dt*1.6));
     nx+=Math.sin(m.cap)*m.v*dt;nz+=Math.cos(m.cap)*m.v*dt;
     if(m.etat==="monte"&&m.temps>1.2)passer(m,"tourne");
     if(chasse&&!sauf&&m.etat==="tourne"){
-      m.attente-=dt*rapide/difficulte().delai;
+      m.attente-=dt*rapide*allure.rythme/difficulte().delai;
       if(m.attente<=0&&d<32){
         if(Math.random()<.35){passer(m,"pique");m.touche=false;m.duree=Math.max(1.6,Math.min(2.8,d*2/pointe));
           const vx=(J.x-m.x)/(d||1),vz=(J.z-m.z)/(d||1);m.p0={x:m.x,y:m.y,z:m.z};m.p2={x:J.x+vx*13,z:J.z+vz*13};cri(m,"attack",.9)}
@@ -5522,7 +5623,8 @@ const boutonArme=i=>s.arme===i?bouton("","Équipée",true):s.armes.includes(i)?b
 const MOTS_GASPARD={armes:"Regarde-moi ces beautés. Choisis bien !",amelio:"Confie-moi ton arme, je vais la muscler.",invoc:"Des éclats tout frais. Qui sait ce qui en sortira ?",vendre:"Montre-moi ton butin, je paie comptant.",sacs:"Un bon sac, c'est un chasseur qui rentre riche."};
 function boutique(){
   if(!MOTS_GASPARD[onglet])onglet="vendre";
-  const total=s.sac.reduce((a,n,i)=>a+(i<DE_CHASSE?n*prixRess(i):0),0),enSac=remplissage();
+  majSacHud();
+  const total=s.sac.reduce((a,n,i)=>a+(i<DE_CHASSE?n*prixRess(i):0),0),enSac=s.sac.slice(0,DE_CHASSE).reduce((a,n)=>a+n,0);
   const tete=`${medaillon("gaspard",()=>habitant("gaspard","hanches"))}<div class="qui"><h2>L'Échoppe</h2><p>« ${MOTS_GASPARD[onglet]} »</p></div>
     <div class="bourse"><small>Lunes</small><b>${argent(s.argent)}</b></div>${bouton("fermer","✕",false,"croix")}`;
   const rail=onglets_("o",[["armes","🔫","Armes"],["amelio","🔧","Atelier"],["invoc","💎","Éclats"],["vendre","💰","Vendre",enSac||""],["sacs","🎒","Sacs"]],onglet)+
@@ -5555,7 +5657,8 @@ function boutique(){
     h=`<div class="eclats etal">`+RANGS.map((r,i)=>{const prix=prixEclat(i);
       return`<div class="eclat" style="--r:${r.css}"><span class="cristal"><i></i></span><strong>Éclat ${r.nom.toLowerCase()}</strong><div class="chances">${texteChances(i)}</div><small>Dans ton sac : <b>${s.eclats[i]}</b></small>${bouton("achat:"+i+":1","× 1 · "+argent(prix),s.argent<prix,"go")}${bouton("achat:"+i+":10","× 10 · "+argent(prix*10),s.argent<prix*10)}</div>`}).join("")+`</div>`+bouton("sacEclats","Ouvrir mon sac ("+s.eclats.reduce((a,b)=>a+b,0)+")",false,"large");
   }else{
-    h=total?`<div class="comptoir">`+RESS.map((r,i)=>s.sac[i]&&i<DE_CHASSE?`<div class="butin" style="--r:#${r[4].toString(16).padStart(6,"0")}"><i></i><strong>${r[0]}</strong><em>${r[3]}</em><b>× ${s.sac[i]}</b><small>${argent(prixRess(i))} pièce</small>${bouton("v:"+i,argent(prixRess(i)*s.sac[i]))}</div>`:"").join("")+`</div>${bouton("tout","Tout vendre pour "+argent(total),false,"go large tout")}`
+    h=total?`<div class="comptoir">`+RESS.map((r,i)=>s.sac[i]&&i<DE_CHASSE?`<div class="butin" style="--r:#${r[4].toString(16).padStart(6,"0")}"><i></i><strong>${r[0]}</strong><em>${r[3]}</em><b>× ${s.sac[i]}</b><small>${argent(prixRess(i))} pièce</small>${bouton("v:"+i,argent(prixRess(i)*s.sac[i]))}</div>`:"").join("")+`</div>${bouton("tout","Vendre le butin de chasse pour "+argent(total),false,"go large tout")}`
+      :remplissage()?`<div class="rien"><i>🎒</i><p>${"Il reste des matériaux dans ton sac. Ysolde les rachète au Troc."}</p></div>`
       :`<div class="rien"><i>🎒</i><p>Ton sac est vide. Va chasser dans la forêt.</p></div>`;
   }
   salle({o:"b-"+onglet,cls:"echoppe"},tete,rail,h);
@@ -5675,7 +5778,7 @@ function ajusterTel(ips){
     if(echelle<1){echelle=1;resolution()}else if(niveauQ<1)qualite(niveauQ+1)}
 }
 let attente=null,dansReglages=false,origine="jeu",ongletR=MOBILE?"souris":"commandes";
-const ONGLETS=MOBILE?{souris:"Tactile",image:"Image",son:"Son"}:{commandes:"Commandes",souris:"Souris",image:"Image",son:"Son"};
+const ONGLETS=MOBILE?{souris:"Tactile",image:"Image",vision:"Vision",son:"Son"}:{commandes:"Commandes",souris:"Souris",image:"Image",vision:"Vision",son:"Son"};
 const GROUPES={"Déplacement":["avant","arriere","gauche","droite","courir","sauter","monter","descendre"],"Combat":["tirer","viser","recharger","ranger","couteau","couteauSuiv"],"Menus":["marchand","sortir","perso","carte","menu"]};
 function reglages(){
   if(!dansReglages)origine=auMenu?"accueil":enPause?"pause":"jeu";
@@ -5688,6 +5791,7 @@ function reglages(){
   }else if(ongletR==="souris"){
     corps=curseur("sens","Sensibilité","Vitesse à laquelle la vue tourne",.2,3,.1,R.sens,R.sens.toFixed(1))+
       option("Inverser l'axe vertical",MOBILE?"Glisser vers le haut : regarder en bas":"Souris vers le haut : regarder en bas",`<input type="checkbox" class="interrupteur" id="inverser" ${R.inverser?"checked":""} aria-label="Inverser l'axe vertical">`);
+  }else if(ongletR==="vision"){corps=panneauVue(curseur)
   }else if(ongletR==="image"){
     corps=option("Qualité graphique","Basse si le jeu saccade",`<span class="segments">${[["auto","Auto"],["0","Basse"],["1","Moyenne"],["2","Haute"]].map(([v,n])=>`<button type="button" data-a="q:${v}" class="${choixQ===v?"actif":""}" aria-pressed="${choixQ===v}">${n}</button>`).join("")}</span>`)+
       curseur("champ","Champ de vision","Plus grand : tu vois plus large",55,90,1,R.champ,R.champ+"°")+
@@ -5724,7 +5828,8 @@ function majLibelles(){$("ips").hidden=!R.ips;$("bReglages").textContent=`Régla
 contenu.addEventListener("input",e=>{
   const i=e.target;
   if(i.type==="range")i.style.setProperty("--p",(i.value-i.min)/(i.max-i.min)*100+"%");
-  if(i.id==="sens"){R.sens=+i.value;$("sensV").textContent=R.sens.toFixed(1)}
+  if(i.id==="filtreVue"){R.filtreVue=+i.value;$("filtreVueV").textContent=R.filtreVue+" %";appliquerVue()}
+  else if(i.id==="sens"){R.sens=+i.value;$("sensV").textContent=R.sens.toFixed(1)}
   else if(i.id==="champ"){R.champ=+i.value;$("champV").textContent=R.champ+"°";taille()}
   else if(i.id==="musique"){R.musique=+i.value;$("musiqueV").textContent=Math.round(R.musique*100)+" %";reglerVolumes()}
   else if(i.id==="volume"){R.volume=+i.value;$("volumeV").textContent=Math.round(R.volume*100)+" %";reglerVolumes()}
@@ -6110,10 +6215,11 @@ contenu.addEventListener("click",e=>{
     if(+v>s.chapitre||+v>=limite)return;
     /* depuis la carte du menu on reste sur la carte ; après un chef, on part tout de suite */
     const surCarte=auMenu;voyager(+v);if(surCarte)decors();else{fermer();dire(zone().nom,3)}return}
+  else if(["profilVue","roleVue","teinteVue","vueReset"].includes(a)){choisirVue(a,v);return}
   else if(a==="t"){ongletR=v;attente=null;reglages();return}
   else if(a==="q"){choixQ=v;try{localStorage.setItem(CLE_Q,v)}catch(_){}qualite(v==="auto"?1:+v);reglages();return}
   else if(a==="k"){attente=v;reglages();return}
-  else if(a==="defaut"){const mode=R.mode;R=defauts();R.mode=mode;attente=null;sauverReglages();reglerVolumes();majLibelles();taille();reglages();return}
+  else if(a==="defaut"){const mode=R.mode;R=defauts();R.mode=mode;appliquerVue();attente=null;sauverReglages();reglerVolumes();majLibelles();taille();reglages();return}
   else if(a==="o"){onglet=v;boutique()}
   else if(a==="vit"){vueArme=+v;boutique()}
 
@@ -8195,6 +8301,7 @@ const valeurSac=()=>s.sac.reduce((t,n,i)=>t+n*prixRess(i),0);
 let ongletT="vendre";
 const pierreSvg=(c,t=54)=>`<svg class="gemme" style="--c:${c}" width="${t}" height="${t}" viewBox="0 0 60 60" aria-hidden="true"><path d="M17 8h26l13 16-26 30L4 24z" fill="${c}" stroke="#0008" stroke-width="2"/><path d="M4 24h52M17 8l-2 16 15 30 15-30-2-16M15 24l15-16 15 16" fill="none" stroke="#fff9" stroke-width="1.6"/><path d="M17 8l-2 16H4z" fill="#fff5"/></svg>`;
 function boutiqueTroc(){
+  majSacHud();
   const total=valeurSac(),n=remplissage(),mes=s.gemmes.reduce((t,q,i)=>t+q*cours(i),0),j=jourDe();
   const rail=railArtisan("ot",[["vendre","🪵","Vendre",n||""],["gemmes","💎","Pierres précieuses",s.gemmes.reduce((a,b)=>a+b,0)||""]],ongletT,"ysolde","Parler à Ysolde");
   let h;
@@ -9198,6 +9305,7 @@ function dessinerSalle(S,x,z,yaw,pitch){
 }
 function dessinerDedans(dt){
   if(!dedans)return; /* on vient de sortir en marchant */
+
   const S=salles[dedans],ct=Math.cos(J.pitch);
   if(S.cam.aspect!==cam.aspect||S.cam.fov!==cam.fov){S.cam.aspect=cam.aspect;S.cam.fov=cam.fov;S.cam.updateProjectionMatrix()}
   S.cam.position.set(pieds.x,1.72,pieds.z);S.cam.lookAt(pieds.x+Math.sin(J.yaw)*ct,1.72+Math.sin(J.pitch),pieds.z+Math.cos(J.yaw)*ct);
@@ -10426,6 +10534,11 @@ function afficherMaux(dt){
   const texte=Object.keys(maux).map(k=>`<span style="color:${MAUX[k].couleur}">${MAUX[k].nom} · ${Math.ceil(maux[k].t)} s</span>`).join("");
   if(texte!==mauxAffiches){mauxAffiches=texte;$("maux").innerHTML=texte}
 }
+// Facteurs temporaires : aucune statistique sauvegardée ne change au lever du jour.
+const calmeFaune={vue:1,vitesse:1,rythme:1},nuitFaune={vue:1.28,vitesse:1.15,rythme:1.2};
+function allureFaune(m){
+  return METEO.nuit&&!m.boss&&!m.special&&!chroniques.dedans?nuitFaune:calmeFaune;
+}
 function maj(dt){
   const liee=c=>Object.values(R.touches).some(t=>t[0]===c),fl=c=>touches[c]&&!liee(c)?1:0;
   J.yaw+=(fl("ArrowLeft")-fl("ArrowRight"))*2.4*R.sens*dt;
@@ -10493,14 +10606,15 @@ function maj(dt){
   const lim=attaquantsMax(),rayonVue=Math.min(1,.5+.5*douceur());
   const permis=lim<99&&!sauf?new Set(monstres.filter(m=>!m.boss&&!m.colere).sort((a,b)=>Math.hypot(J.x-a.x,J.z-a.z)-Math.hypot(J.x-b.x,J.z-b.z)).slice(0,Math.max(0,lim-monstres.filter(m=>m.colere&&!m.boss).length))):null;
   for(const m of monstres){
-    m.anim+=dt;m.attaque-=dt;m.dt=dt;
-    const dx=J.x-m.x,dz=J.z-m.z,d=Math.hypot(dx,dz),chasse=!sauf&&(d<(m.t.vole?30:17)*difficulte().portee*rayonVue&&(!permis||m.boss||permis.has(m))||m.colere);
+    const allure=allureFaune(m);
+    m.anim+=dt;m.attaque-=dt*allure.rythme;m.dt=dt;
+    const dx=J.x-m.x,dz=J.z-m.z,d=Math.hypot(dx,dz),chasse=!sauf&&(d<(m.t.vole?30:17)*difficulte().portee*rayonVue*allure.vue&&(!permis||m.boss||permis.has(m))||m.colere);
     if(m.t.vole){volerDragon(m,dt,d,chasse,sauf);continue}
     let ang=m.g.rotation.y,vit=0;
     if(chasse&&!m.alerte&&d<32){crier(m)}m.alerte=chasse;
     /* de temps en temps un animal tranquille se fait entendre au loin */
     if(!chasse&&d<34&&Math.random()<dt*.012)crier(m);
-    if(chasse){const but=detour(m,J);ang=Math.atan2(but.x-m.x,but.z-m.z);vit=d>m.t.r+.7||but!==J?m.t.vit*difficulte().vit:0}
+    if(chasse){const but=detour(m,J);ang=Math.atan2(but.x-m.x,but.z-m.z);vit=d>m.t.r+.7||but!==J?m.t.vit*difficulte().vit*allure.vitesse:0}
     else{
       if(!m.cible||Math.hypot(m.cible.x-m.x,m.cible.z-m.z)<2)m.cible={x:m.x+hasard(-10,10),z:m.z+hasard(-10,10)};
       ang=Math.atan2(m.cible.x-m.x,m.cible.z-m.z);vit=m.boss?0:1.4;
@@ -10575,6 +10689,18 @@ function minicarte(){
   }else if(Math.hypot(J.x,J.z)<140)mini.drawImage(dessinerFond(),-200,-200);
   else{const f=fondAutour(J.x,J.z);if(f)mini.drawImage(f.img,f.cx-128,f.cz-128,256,256)}
   const rond=(x,z,r,c)=>{mini.fillStyle=c;mini.beginPath();mini.arc(x,z,r/k,0,6.283);mini.fill()};
+  const repere=(x,z,r,role,c)=>{
+    if(!paletteVue){rond(x,z,r,c);return}
+    if(Math.abs(x-J.x)>60||Math.abs(z-J.z)>60)return;
+    mini.save();mini.translate(x,z);mini.rotate(-tourne);mini.scale(1/k,1/k);
+    mini.fillStyle=paletteVue[role];mini.strokeStyle="#071315";mini.lineWidth=2;
+    mini.beginPath();
+    if(role===3){mini.moveTo(0,-7);mini.lineTo(7,5);mini.lineTo(-7,5)}
+    if(role===4){mini.moveTo(0,-12);mini.lineTo(10,0);mini.lineTo(0,12);mini.lineTo(-10,0)}
+    if(role===5){mini.arc(0,0,r+4,0,Math.PI*2);mini.lineWidth=6;mini.stroke();mini.lineWidth=3;mini.strokeStyle=paletteVue[5];mini.stroke();mini.restore();return}
+    if(role===6)mini.rect(-r,-r,r*2,r*2);
+    mini.closePath();mini.fill();mini.stroke();mini.restore();
+  };
   for(const L of Object.values(LIEUX))rond(L.porte.x,L.porte.z,6,L.couleur);
   if(!chroniques.dedans){
     /* arbres et rochers proches : la carte est plus détaillée loin du village */
@@ -10584,13 +10710,13 @@ function minicarte(){
     for(const q of portesActives)rond(q.q.x,q.q.z,8,q.q.type==="grotte"?"#c9b79a":"#9fb4d8");
   }
   if(chroniques.dedans)rond(ARENE.x,ARENE.z,8,"#ffcf76");
-  else for(const c of coffres)if(c.ouvert<=0)rond(c.x,c.z,6,"#ffd040");
-  if(!chroniques.dedans)for(const c of coffresArmure)if(c.attente<=0)rond(c.x,c.z,7,"#c58bff");
+  else for(const c of coffres)if(c.ouvert<=0)repere(c.x,c.z,6,6,"#ffd040");
+  if(!chroniques.dedans)for(const c of coffresArmure)if(c.attente<=0)repere(c.x,c.z,7,6,"#c58bff");
   for(const b of butins)rond(b.m.position.x,b.m.position.z,3,"#ffffff");
   if(chroniques.porte.visible)rond(chroniques.porte.position.x,chroniques.porte.position.z,7,"#76ffce");
-  for(const c of quetes.cibles)if(Math.abs(c.x-J.x)<60&&Math.abs(c.z-J.z)<60)rond(c.x,c.z,c.grand?10:6,"#"+c.col.toString(16).padStart(6,"0"));
-  for(const m of monstres)rond(m.x,m.z,m.boss?11:4,m.special?"#ffcd6c":m.boss?"#c58bff":"#e8604c");
-  mini.setTransform(1,0,0,1,130,130);if(R.carteFixe)mini.rotate(Math.PI-J.yaw);mini.fillStyle="#6cc6e8";mini.strokeStyle="#000";mini.beginPath();mini.moveTo(0,-11);mini.lineTo(8,8);mini.lineTo(-8,8);mini.closePath();mini.fill();mini.stroke();
+  for(const c of quetes.cibles)if(Math.abs(c.x-J.x)<60&&Math.abs(c.z-J.z)<60)repere(c.x,c.z,c.grand?10:6,5,"#"+c.col.toString(16).padStart(6,"0"));
+  for(const m of monstres)repere(m.x,m.z,m.boss?11:4,m.boss||m.special?4:3,m.special?"#ffcd6c":m.boss?"#c58bff":"#e8604c");
+  mini.setTransform(1,0,0,1,130,130);if(R.carteFixe)mini.rotate(Math.PI-J.yaw);mini.fillStyle=paletteVue?.[7]||"#6cc6e8";mini.strokeStyle="#000";mini.beginPath();mini.moveTo(0,-11);mini.lineTo(8,8);mini.lineTo(-8,8);mini.closePath();mini.fill();mini.stroke();
   /* le nord, sur le bord */
   mini.setTransform(1,0,0,1,130,130);const nx=Math.sin(tourne)*112,ny=-Math.cos(tourne)*112;
   mini.fillStyle="#0c1a17";mini.beginPath();mini.arc(nx,ny,14,0,6.283);mini.fill();mini.fillStyle="#ffd874";mini.font="bold 19px sans-serif";mini.textAlign="center";mini.textBaseline="middle";mini.fillText("N",nx,ny+1);
@@ -10696,6 +10822,13 @@ function viser(dt){
   const voir=k&&(lunette?J.lunette:v>.55)?k:"",r=$("reticule");
   if(voir!==reticuleMis){reticuleMis=voir;r.hidden=!voir;r.innerHTML=voir?RETICULES[voir]:"";$("lunette").classList.toggle("nue",!!voir);$("viseur").style.visibility=voir?"hidden":""}
 }
+function majSacHud(){
+  const n=remplissage(),max=capacite(),sac=$("hSac");
+  $("hArgent").textContent=argent(s.argent);
+  sac.textContent=n+"/"+max;
+  $("bSac").style.width=Math.min(100,n/max*100)+"%";
+  sac.parentNode.classList.toggle("plein",n>=max);
+}
 function dessiner(dt){
   surveillerSouris();
   const bouge=J.marche!==J.avant?1:0;J.avant=J.marche;
@@ -10761,10 +10894,9 @@ function dessiner(dt){
   const plein=s.niv>=niveauMax();
   $("hXp").textContent=plein?(chefAttendu()?"bats le chef !":chefAuRepos()&&s.ici===s.chapitre?"chef vaincu":s.niv>=100?"max":"va dans la zone "+(s.chapitre+1)):Math.floor(s.xp)+"/"+xpRequise();
   $("bXp").style.width=(plein?100:s.xp/xpRequise()*100)+"%";
-  $("hZone").textContent="Zone "+(s.ici+1)+" · "+zone().court+" · "+difficulte().nom;
+  $("hZone").textContent="Zone "+(s.ici+1)+" · "+zone().court+" · "+difficulte().nom+(METEO.nuit&&!chroniques.dedans?" ☾":"");
   $("bEnd").style.width=J.end/endMax()*100+"%";
-  $("hArgent").textContent=argent(s.argent);$("hSac").textContent=remplissage()+"/"+capacite();
-  $("bSac").style.width=Math.min(100,remplissage()/capacite()*100)+"%";$("hSac").parentNode.classList.toggle("plein",remplissage()>=capacite());
+  majSacHud();
   /* la plaque de l'arme : sa photo, son nom, les balles qui restent */
   const mm=modeMain(),iArme=armeEnMain(),plaque=mm?"m"+mm+"|"+s.couteau:iArme+"|"+a.charg+"|"+(J.rech>0?"r":J.balles)+"|"+nivArme(iArme)+JSON.stringify(s.acc[iArme]||"");
   $("jeu").classList.toggle("a-main",mm>0);
