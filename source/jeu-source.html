@@ -656,6 +656,13 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .cases u.p{border-color:var(--r);background:color-mix(in srgb,var(--r) 22%,#0008)}.cases i{width:44%;height:44%;transform:rotate(45deg);border-radius:3px;background:linear-gradient(135deg,#fff,var(--r) 55%);box-shadow:0 0 8px var(--r)}
 /* le troc d'Ysolde */
 .salle.troc{--bord:#2f9a86;--accent:#7ae0c8;--fond-salle:radial-gradient(ellipse at 50% -10%,#4a2a68,transparent 62%),linear-gradient(#1a1030,#0b0814)}
+.salle.quetes{--bord:#c8742a;--accent:#ffb14a;--fond-salle:radial-gradient(ellipse at 50% -10%,#6a3a14,transparent 62%),linear-gradient(#2a1608,#140a04)}
+.salle.quetes article{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;background:#ffffff0a;border-left:3px solid var(--accent);border-radius:4px 10px 10px 4px;margin:6px 0}
+.salle.quetes article div{flex:1;min-width:0}.salle.quetes article strong{color:#fff3d8}.salle.quetes article small{display:block;color:#e8d6b8;font-size:13px;line-height:1.5;margin:4px 0}
+.salle.quetes progress{display:block;height:7px;width:100%;accent-color:var(--accent)}
+.salle.quetes .q-niveaux{display:block;color:var(--accent);font-weight:700;margin:0 0 6px}
+.salle.quetes .q-bientot{margin:16px 0 6px;padding:14px;border:2px dashed var(--accent);border-radius:12px;text-align:center;background:#ffffff08}.salle.quetes .q-bientot b{display:block;color:var(--accent);font-size:16px}.salle.quetes .q-bientot small{display:block;color:#e8d6b8;margin-top:4px}
+.tel .salle.quetes article{padding:8px;font-size:13px}
 .paiement{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--bord);background:#0007}.paiement>div{flex:1;min-width:150px;display:flex;flex-direction:column}.paiement small{color:var(--doux)}.paiement b{font-size:26px;color:var(--or)}.salle .paiement button{padding:11px 16px}
 .gemmes{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px}
 .une-gemme{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 10px;border-radius:14px;text-align:center;border:1px solid color-mix(in srgb,var(--c) 60%,transparent);background:radial-gradient(circle at 50% 20%,color-mix(in srgb,var(--c) 34%,transparent),transparent 62%),#0007}
@@ -1691,7 +1698,6 @@ function maison(x,z,l,p,h,mur,toit){
   const ry=Math.atan2(-x,-z);g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
   for(let k=-1;k<=1;k++)bloquer(x+Math.cos(ry)*k*l*.34,z-Math.sin(ry)*k*l*.34,p*.56);
 }
-maison(-13,19,6.4,5,3.4,0xfff0c8,0xe8862f);
 maison(-9,-25,6.6,5,3.6,0xffe0a0,0xd05a30);maison(10,-26,5,4.4,3,0xe8e0ff,0x4a7ac0);
 {const bois=mat(0x8a5a36),pierre=mat(0xb0b6be);
  /* (le puits a été retiré : la place est libre) */
@@ -3589,6 +3595,7 @@ const HABITANTS={
   marcel:{peau:0xe3ad86,cheveux:0xe9e6da,sourcils:0xe9e6da,habit:0x667a42,habitO:0x47572c,bas:0x453a2e,botte:0x2c2018,oeil:"#4a6a7a",large:1.06,haut:.97},
   brunhild:{peau:0xeeb48c,cheveux:0xd5521f,sourcils:0x9d3512,habit:0x8a2f2a,habitO:0x5e1c1b,bas:0x4a3426,botte:0x2f2018,oeil:"#2f8a4a",large:1.04,haut:1.03,femme:true},
   zelie:{peau:0xf4c4a2,cheveux:0xd84a38,sourcils:0x9a3428,habit:0x2a7a86,habitO:0x1c5660,bas:0x34405a,botte:0x5a3424,oeil:"#2a6ad0",large:.9,haut:.96,femme:true},
+  aldric:{peau:0xdba67e,cheveux:0x6a3a22,sourcils:0x4a2a18,habit:0xb8651f,habitO:0x7a3e12,bas:0x3a2a20,botte:0x2a1c14,oeil:"#3a6a3a",large:1.12,haut:1.02},
   ysolde:{peau:0xc98e68,cheveux:0xf0ece4,sourcils:0xb8b0a0,habit:0x5a2e78,habitO:0x3e1f56,bas:0x3e1f56,botte:0x2a1a22,oeil:"#1f8a70",large:.94,haut:1,femme:true},
   mireille:{peau:0xf7cbab,cheveux:0xb9b6cc,sourcils:0x8c88a6,habit:0x3a68a8,habitO:0x284a7c,bas:0x284a7c,botte:0x2a2230,oeil:"#6a48b0",large:.9,haut:.96,femme:true}
 };
@@ -3678,6 +3685,13 @@ function personnage3D(nom,pose,tenir){
     pan(corps,[[40,96],[38,130],[38,170],[36.5,192],[38,228],[45,258]],.9,.68,0xf2e6c8);
     for(const s of[-1,1])os3D(corps,[s*26,258,26],[s*30,312,16],4,4,0xc89058);
     [[-14,238,30,0xff5a8a],[12,206,27,0x3ac0e0],[-6,150,29,0xffc02a],[18,128,29,0x7ad04a],[-20,112,28,0xa060e0],[8,246,31,0xffc02a]].forEach(([x,y,z,c],i)=>boule3D(corps,x,y,z,7+i%3*2,6+i%2*3,4,c,{trait:0}));
+  }else if(nom==="aldric"){
+    /* la cape de messager, la sangle, la sacoche et les parchemins roulés dans le dos */
+    relief3D(corps,[[-44,306],[-90,170],[-80,60],[-40,84],[-10,56],[44,80],[74,60],[78,170],[44,306]],-46,8,d.habitO,-22);
+    os3D(corps,[-36,306,19],[-12,262,35],6,6,0xd8c08a);os3D(corps,[-12,262,35],[14,200,31],6,6,0xd8c08a);os3D(corps,[14,200,31],[28,160,27],6,6,0xd8c08a);
+    boule3D(corps,30,150,30,18,15,10,0x5a3418,{trait:2});boule3D(corps,30,160,40,5,5,4,0xf2c14e,{trait:1.4});
+    for(let i=0;i<3;i++)os3D(corps,[-26+i*22,310-i*4,-56],[-30+i*22,190,-60],8,8,i%2?0xf2e6c8:0xe8d0a0);
+    boule3D(corps,-14,266,38,9,9,5,0xf2c14e,{trait:1.6});
   }else if(nom==="ysolde"){
     /* la longue robe violette, la ceinture de gemmes et le col doré */
     const jupe=tour3D([[0,30],[80,28],[68,70],[50,120],[36,170],[0,172]],32);jupe.scale(1,1,.68);aplat(corps,jupe,d.habit);
@@ -3762,6 +3776,16 @@ function personnage3D(nom,pose,tenir){
     const beret=new THREE.Group();beret.position.set(-8,52,-4);beret.rotation.set(-.1,0,.22);tete.add(beret);
     boule3D(beret,0,6,0,58,20,52,0x2b2440,{trait:2.6});boule3D(beret,0,26,0,6,9,6,0x2b2440,{trait:1.6});
     os3D(tete,[52,-6,30],[66,40,2],3.5,3.5,0x9a6a3a);boule3D(tete,68,46,0,6,10,6,0xff5a8a,{trait:1.4});
+  }else if(nom==="aldric"){
+    /* cheveux courts et casquette de messager à plume verte */
+    calotte(tete,55,62,53,.45,-.6,d.cheveux);
+    for(const s of[-1,1])relief3D(tete,[[40,34],[56,10],[56,-14],[48,-26],[43,0]].map(p=>[s*p[0],p[1]]),8,14,d.cheveux);
+    relief3D(tete,[[0,-19],[-16,-21],[-36,-36],[-15,-32],[0,-29],[15,-32],[36,-36],[16,-21]],43,6,d.cheveux,10,{trait:2.2});
+    relief3D(tete,[[-30,-40],[-22,-54],[0,-60],[22,-54],[30,-40],[0,-46]],36,6,d.cheveux,6,{trait:2});
+    const casquette=new THREE.Group();casquette.position.set(0,44,0);casquette.rotation.set(-.08,0,.06);tete.add(casquette);
+    const visiere=tour3D([[0,-4],[66,-4],[80,2],[0,6]],36);visiere.scale(1,1,1.05);aplat(casquette,visiere,0x7a3e12);
+    aplat(casquette,tour3D([[54,0],[52,24],[40,44],[20,52],[0,54]]),0xb8651f);
+    relief3D(casquette,[[28,12],[42,40],[58,60],[76,64],[64,46],[50,24],[44,8]],-4,6,0x4aa86a,0,{trait:2.4});
   }else if(nom==="ysolde"){
     calotte(tete,56,63,54,.46,-.45,d.cheveux);
     relief3D(tete,trace([[-53,30],[-68,-66,0,-60],[70,-64,53,30],[46,-4,26,-34],[6,-30,-4,-46],[-14,-30,-44,-8],[-46,6,-53,30]]),36,9,d.cheveux,28,{trait:2.4});
@@ -4920,15 +4944,16 @@ const PAS={
 for(const[nom,[d,f]]of Object.entries(PAS))for(let k=0;k<4;k++)SONS["pas"+nom+k]=[d,f];
 const VOL_PAS={Herbe:.12,Pierre:.2,Terre:.14,Sable:.16,Cendre:.15,Neige:.17,Bois:.2,Eau:.2,Boue:.17};
 /* sur quoi marche le chasseur ? */
+/* « Bois » et « Pierre » sont aussi des mots traduits : on les coupe en deux pour que ce soient toujours les noms des sons */
 function typeSol(){
   if(sol(J.x,J.z)<EAU)return"Eau";
-  if(surPont(J.x,J.z))return"Bois";
-  if(Math.hypot(J.x,J.z)<12.8)return"Pierre";
+  if(surPont(J.x,J.z))return"Bo"+"is";
+  if(Math.hypot(J.x,J.z)<12.8)return"Pie"+"rre";
   const z=zone().sol;
-  if(z==="neige")return"Neige";if(z==="sable")return"Sable";if(z==="cendre")return"Cendre";if(z==="boue")return"Boue";if(z==="pierre")return"Pierre";
+  if(z==="neige")return"Neige";if(z==="sable")return"Sable";if(z==="cendre")return"Cendre";if(z==="boue")return"Boue";if(z==="pierre")return"Pie"+"rre";
   return distChemin(J.x,J.z)<2.2?"Terre":"Herbe";
 }
-function jouerPas(court,fort=1,type=typeSol()){son("pas"+type+(Math.random()*4|0),VOL_PAS[type]*(court?1.45:1)*fort,type==="Pierre"?{varie:.08,echo:.28}:{varie:.1})}
+function jouerPas(court,fort=1,type=typeSol()){son("pas"+type+(Math.random()*4|0),VOL_PAS[type]*(court?1.45:1)*fort,type==="Pie"+"rre"?{varie:.08,echo:.28}:{varie:.1})}
 function son(nom,volume,o={}){
   if(!ac||ac.state!=="running"||muet||!R.general||!R.volume)return;
   const[d,f]=SONS[nom],s=ac.createBufferSource(),g=ac.createGain();
@@ -5086,7 +5111,7 @@ function bouche(pnj){
 }
 function taire(){voixActive=null;voixJeton++;if(voixSource){try{voixSource.stop()}catch(e){}voixSource=null}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 /* Une réplique sans enregistrement est dite par la voix de l'appareil (Windows, iPhone, Android), grave ou aiguë selon le personnage */
-const VOIX_PNJ={gaspard:{h:1,p:.8,v:.95},marcel:{h:1,p:.65,v:.85},brunhild:{h:0,p:.9,v:.95},mireille:{h:0,p:1.05,v:1},zelie:{h:0,p:1.25,v:1.05},ysolde:{h:0,p:1.1,v:.98},passeur:{h:1,p:.5,v:.85}};
+const VOIX_PNJ={gaspard:{h:1,p:.8,v:.95},marcel:{h:1,p:.65,v:.85},brunhild:{h:0,p:.9,v:.95},mireille:{h:0,p:1.05,v:1},zelie:{h:0,p:1.25,v:1.05},ysolde:{h:0,p:1.1,v:.98},passeur:{h:1,p:.5,v:.85},aldric:{h:1,p:.78,v:.92}};
 const VOIX_FEMME=/hortense|amelie|am[ée]lie|marie|julie|denise|eloise|[ée]lodie|audrey|aur[ée]lie|chantal|sylvie|virginie|zira|helena|elvira|paulina|monica|sabina|lucia|laura|samantha|susan|karen|female|femme|google fran|google espa|google uk english female|google us english/i;
 let voixSys=[];
 const chargerVoix=()=>{try{voixSys=speechSynthesis.getVoices()}catch(e){}};
@@ -5127,7 +5152,8 @@ function chargerPack(pnj){
     }catch(e){delete packsVoix[pnj]}
   })();
 }
-function parlerVoix(texte,pnj){
+/* dialogue=true : dans la discussion, Marcel parle toujours avec la voix de l'appareil, pour que ce soit la même voix à chaque réplique */
+function parlerVoix(texte,pnj,dialogue){
   taire();
   const t=String(texte).replace(/^(?:Gaspard|Brunhild|Mireille|Marcel) ?: « (.*) »$/,"$1"),voix=voixActive={pnj,t0:performance.now(),duree:Math.min(9,.3+t.length*.062),vol:null};
   if(!ac||!R.voix||muet||!R.general)return;
@@ -5135,7 +5161,7 @@ function parlerVoix(texte,pnj){
   const joue=()=>{
     if(jeton!==voixJeton)return;
     let cle=cleVoix(pnj,t);
-    if(!REPLIQUES[cle]){
+    if(!REPLIQUES[cle]||dialogue&&pnj==="marcel"){
       if(voixAppareil(t,pnj,voix))return;
       const l=Object.keys(REPLIQUES).filter(k=>k.startsWith(pnj+"|~"));cle=l[Math.random()*l.length|0]}
     if(!cle)return;
@@ -5143,7 +5169,7 @@ function parlerVoix(texte,pnj){
   };
   /* la réserve du personnage n'est pas encore là : on l'attend un instant (la voix de l'appareil prend le relais si elle tarde) */
   const attente=chargerPack(pnj);
-  if(attente&&!REPLIQUES[cleVoix(pnj,t)])Promise.race([attente,new Promise(r=>setTimeout(r,2500))]).then(joue);else joue();
+  if(attente&&!(dialogue&&pnj==="marcel")&&!REPLIQUES[cleVoix(pnj,t)])Promise.race([attente,new Promise(r=>setTimeout(r,2500))]).then(joue);else joue();
 }
 addEventListener("pagehide",taire);
 
@@ -5158,7 +5184,8 @@ function saluer(pnj,texte){
   const t=texte.replace(/^[^«]*« (.*) »$/,"$1");
   parole={pnj,dedans,fin:performance.now()+Math.max(20000,texte.length*150)};signes[pnj]=performance.now()+1800;
   paroleEl.innerHTML=`<b>${PNJ[pnj].nom}</b><p>${t}</p><small>${MOBILE?"Touche « Parler »":"T pour parler"}</small>`;
-  parlerVoix(t,pnj);
+  /* Marcel, dehors : juste la bulle, sans voix */
+  if(pnj!=="marcel"||dedans)parlerVoix(t,pnj);
 }
 const posParole=new THREE.Vector3();
 function placerParole(){
@@ -5711,11 +5738,27 @@ function pageMaux(n){
     return`<div class="sceau"><em aria-hidden="true">${SCEAUX[k]}</em><div><strong>${MAUX[k].nom.split(" :")[0]}</strong><p>${DESC_MAUX[k]}</p><small><i>${qui.slice(0,4).join(", ")}${qui.length>4?"…":""}</i></small></div></div>`};
   return[cles.slice(n*6,n*6+3).map(fiche).join(""),cles.slice(n*6+3,n*6+6).map(fiche).join("")];
 }
+/* les marchands du village : ce qu'ils font, ce qu'ils vendent */
+const MARCHANDS=[
+  {id:"gaspard",lieu:"L'Échoppe",metier:"marchand du village",desc:"Il rachète ton butin de chasse et vend de quoi mieux chasser.",lignes:[["Vend","Des armes, des améliorations d'armes et des éclats d'invocation"],["Rachète","Ton butin de chasse"],["Contrats","Des contrats chaque jour et chaque semaine, payés en lunes"]]},
+  {id:"mireille",lieu:"Armurerie",metier:"armurière",desc:"Elle vend les armures : quatre pièces pour te protéger, de rareté croissante.",lignes:[["Vend","Douze armures différentes chaque jour (il en existe 224)"],["Pièces","Casque, torse, bras et jambes"],["Astuce","Les coffres violets donnent aussi des armures"]]},
+  {id:"brunhild",lieu:"Forge",metier:"forgeronne",desc:"Elle remet les armures à neuf et les rend plus solides.",lignes:[["Répare","Les armures cassées, contre quelques lunes"],["Améliore","Chaque pièce d'armure, niveau après niveau"]]},
+  {id:"zelie",lieu:"L'Atelier",metier:"peintre d'armes",desc:"Elle peint tes armes : cinq camouflages pour chacune.",lignes:[["Peint","Forêt, Désert, Tigre de braise, Galaxie et Or royal"],["Essai","Tu vois la peinture sur ton arme avant de l'acheter"],["Note","La peinture ne change que l'allure, pas la puissance"]]},
+  {id:"ysolde",lieu:"Le Troc",metier:"troqueuse",desc:"Elle rachète tout ce que la forêt donne et change tes lunes en pierres précieuses.",lignes:[["Rachète","Bois, pierres, fleurs, champignons, minerai, cristal et butin"],["Vend","Émeraude, saphir, rubis et diamant"],["Cours","Le prix des pierres change chaque nuit"]]},
+  {id:"aldric",lieu:"Quêtes",metier:"chef des quêtes",desc:"Il distribue les quêtes : on les accepte et on les abandonne chez lui.",lignes:[["Quêtes","Niveaux 0 à 30 pour l'instant, d'autres arrivent bientôt"],["Gains","Des lunes, de l'expérience et parfois un éclat d'invocation"],["Suivi","La touche K montre tes quêtes en cours"]]}
+];
+function pageMarchand(M){
+  if(!M)return"";
+  const P=PNJ[M.id];
+  return`<div class="surtitre">${"Marchand"+" · "+M.lieu}</div><h3>${P.nom}</h3><p class="texte"><i>${M.metier}</i></p><p class="texte">${M.desc}</p>
+    <table class="releve">${M.lignes.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join("")}</table>`;
+}
 const betesConnues=()=>BESTIAIRE.filter(b=>b.zone<limite);
 const CHAPITRES={bestiaire:{nom:"Bestiaire",pages:()=>betesConnues().length+1,page:n=>n?pageBete(betesConnues()[n-1]):pageSommaire()},
   armurerie:{nom:"Armurerie",pages:()=>RARETES.length+1,page:n=>n?pageEnsemble(n-1):pageEquipement()},
-  maux:{nom:"Les maux",pages:()=>Math.ceil(Object.keys(MAUX).length/6),page:pageMaux}};
-let livre={chap:"bestiaire",page:{bestiaire:0,armurerie:0,maux:0},retour:"menu"};
+  maux:{nom:"Les maux",pages:()=>Math.ceil(Object.keys(MAUX).length/6),page:pageMaux},
+  marchands:{nom:"Marchands",pages:()=>Math.ceil(MARCHANDS.length/2),page:n=>[pageMarchand(MARCHANDS[n*2]),pageMarchand(MARCHANDS[n*2+1])]}};
+let livre={chap:"bestiaire",page:{bestiaire:0,armurerie:0,maux:0,marchands:0},retour:"menu"};
 function grimoire(sens){
   const C=CHAPITRES[livre.chap],total=C.pages(),n=Math.min(livre.page[livre.chap],total-1),[g,d]=C.page(n);
   ouvrir(`<div class="signets">${Object.entries(CHAPITRES).map(([k,c])=>bouton("gc:"+k,c.nom,false,k===livre.chap?"actif":"")).join("")}${bouton("gfin","Fermer",false,"ferme")}</div>
@@ -5884,6 +5927,7 @@ contenu.addEventListener("click",e=>{
   if(a==="am"){ameliorerPiece(v,b.dataset.a.split(":")[2]);sauver();return}
   if(a==="ongletF"){ongletF=v;forge();return}
   if(a==="ot"){ongletT=v;boutiqueTroc();return}
+  if(a==="oq"){quetes.onglet(v);return}
   if(a==="tr"){transfert(v);return}
   if(a==="cl"){if(v==="ouvrir")ecranClassement();else{fermerRelaisRang();if(auMenu)accueil();else fermer()}return}
   if(a==="oa"){boutiqueAtelier();return}
@@ -8137,7 +8181,8 @@ const LIEUX={
   armurerie:{x:13,z:20,p:6,pnj:"mireille",titre:"Armurerie",couleur:"#7fc4ff",ouvrir:()=>armurerie(),action:"Voir les armures"},
   boutique:{x:-22,z:4,p:6,pnj:"gaspard",titre:"L'Échoppe",couleur:"#f2c14e",ouvrir:()=>boutique(),action:"Voir la boutique"},
   atelier:{x:23,z:-12,p:6,pnj:"zelie",titre:"L'Atelier",couleur:"#ff7ab8",ouvrir:()=>boutiqueAtelier(),action:"Voir les camouflages"},
-  troc:{x:23,z:11,p:6,pnj:"ysolde",titre:"Le Troc",couleur:"#7ae0c8",ouvrir:()=>boutiqueTroc(),action:"Échanger"}
+  troc:{x:23,z:11,p:6,pnj:"ysolde",titre:"Le Troc",couleur:"#7ae0c8",ouvrir:()=>boutiqueTroc(),action:"Échanger"},
+  quetes:{x:-13,z:19,p:6,pnj:"aldric",titre:"Quêtes",couleur:"#ffb14a",ouvrir:()=>quetes.marchand(),action:"Voir les quêtes"}
 };
 for(const id in LIEUX){
   const L=LIEUX[id],ry=Math.atan2(-L.x,-L.z),sx=Math.sin(ry),cz=Math.cos(ry);
@@ -8263,12 +8308,14 @@ function banniere(sc,x,y,z,ry,couleur,h=2.2){
 
 function fabriquerSalle(id){
   const sc=new THREE.Scene();sc.background=new THREE.Color(0x0c0908);
-  const feu=id==="forge",negoce=id==="boutique",troc=id==="troc",art=id==="atelier",F=fabriqueDecor(),{M,groupe,boite,cyl,boule}=F,anim=[],decor=new THREE.Group();
+  const feu=id==="forge",negoce=id==="boutique",troc=id==="troc",art=id==="atelier",qu=id==="quetes",F=fabriqueDecor(),{M,groupe,boite,cyl,boule}=F,anim=[],decor=new THREE.Group();
   const phong=(c,tx,o={})=>new THREE.MeshPhongMaterial(Object.assign({color:lin(c),map:tx||null,shininess:0,specular:0x000000},o));
   const W=SALLE.w,H=SALLE.h,Z0=SALLE.fond,Z1=SALLE.avant,L=Z1-Z0,ZM=(Z0+Z1)/2;
   const bois=phong(0xffffff,feu?txBois:peindre(256,2,1,(g,t)=>{g.fillStyle="#6a3c22";g.fillRect(0,0,t,t);for(let i=0;i<220;i++){g.strokeStyle=i%2?"#5a3018":"#7c4a2a";g.lineWidth=hasard(1,4);const y=Math.random()*t;g.beginPath();g.moveTo(0,y);g.lineTo(t,y+hasard(-6,6));g.stroke()}})),boisS=mat(0x3e2616),pierre=mat(0x6a6660);
   const mur=(rx,ry)=>art?phong(0xffffff,peindre(256,rx*2,ry*1.4,(g,t)=>{g.fillStyle="#efe4cc";g.fillRect(0,0,t,t);g.fillStyle="#e8dcc2";for(let x=0;x<t;x+=64)g.fillRect(x,0,30,t);
       for(let i=0;i<9;i++){const x=(i*97+31)%226+15,y=(i*59+17)%226+15,c=["#ff5a8a","#3ac0e0","#ffc02a","#7ad04a","#a060e0"][i%5];g.fillStyle=c;g.beginPath();g.arc(x,y,6+i%3*3,0,7);g.fill();for(let k=0;k<6;k++){g.beginPath();g.arc(x+Math.cos(k*1.7)*17,y+Math.sin(k*2.3)*17,1.5+k%3,0,7);g.fill()}}}))
+    :qu?phong(0xffffff,peindre(256,rx*2,ry*1.4,(g,t)=>{g.fillStyle="#5a3418";g.fillRect(0,0,t,t);g.fillStyle="#683c1c";for(let x=0;x<t;x+=64)g.fillRect(x,0,30,t);
+      g.fillStyle="#f2e6c8";for(const[x,y]of[[47,64],[111,192],[175,64],[239,192]]){g.fillRect(x-12,y-16,24,32);g.fillStyle="#b8651f";g.fillRect(x-8,y-9,16,3);g.fillRect(x-8,y-2,12,3);g.fillRect(x-8,y+5,14,3);g.fillStyle="#f2e6c8"}}))
     :troc?phong(0xffffff,peindre(256,rx*2,ry*1.4,(g,t)=>{g.fillStyle="#3a2450";g.fillRect(0,0,t,t);g.fillStyle="#452c5e";for(let x=0;x<t;x+=64)g.fillRect(x,0,30,t);
       for(const[x,y,c]of[[47,64,"#7ae0c8"],[111,192,"#ff8ac0"],[175,64,"#ffd45e"],[239,192,"#7ab8ff"]]){g.fillStyle=c;g.beginPath();g.moveTo(x,y-20);g.lineTo(x+14,y-5);g.lineTo(x,y+20);g.lineTo(x-14,y-5);g.fill();g.fillStyle="#ffffff88";g.beginPath();g.moveTo(x,y-20);g.lineTo(x+5,y-5);g.lineTo(x-14,y-5);g.fill()}}))
     :negoce?phong(0xffffff,peindre(256,rx*2,ry*1.4,(g,t)=>{g.fillStyle="#24503c";g.fillRect(0,0,t,t);g.fillStyle="#2b5c46";for(let x=0;x<t;x+=64)g.fillRect(x,0,30,t);
@@ -8298,10 +8345,10 @@ function fabriquerSalle(id){
    for(const y of[.45,1.45,2.45])boite(v,F.fer,1.74,.13,.14,.88,y,0);for(const c of[-1,1]){M(v,new THREE.TorusGeometry(.11,.022,8,20),F.or,1.45,1.3,c*.11);boule(v,F.or,.05,1.45,1.41,c*.09)}souder(v,porte)}
   /* la grande fenêtre du fond */
   const fenetre=(x,y,z,ry)=>{const g=groupe(decor,x,y,z,ry);boite(g,bois,1.5,1.5,.12,0,0,0);boite(g,lueurMat(feu?0x6a90c8:0xa8d4ff),1.26,1.26,.14,0,0,0);boite(g,boisS,.07,1.26,.17,0,0,0);boite(g,boisS,1.26,.07,.17,0,0,0);boite(g,bois,1.7,.12,.3,0,-.8,.08);
-    if(!feu)for(const s of[-1,1]){boite(g,mat(art?0xd84a86:troc?0x2a8a78:negoce?0xb8862c:0x8a2030),.42,1.9,.1,s*.9,-.1,.12);boite(g,F.or,.46,.1,.14,s*.9,-.3,.14)}};
+    if(!feu)for(const s of[-1,1]){boite(g,mat(art?0xd84a86:qu?0xc8742a:troc?0x2a8a78:negoce?0xb8862c:0x8a2030),.42,1.9,.1,s*.9,-.1,.12);boite(g,F.or,.46,.1,.14,s*.9,-.3,.14)}};
   /* le comptoir */
   boite(decor,bois,7,1,.8,0,.5,-2.5);boite(decor,boisS,7.3,.12,1,0,1.06,-2.5);
-  for(let i=-3;i<=3;i++){boite(decor,boisS,.1,.92,.06,i*1.13,.5,-2.09);if(i<3)rondache(decor,i*1.13+.565,.52,-2.07,.0,.27,blason(feu?"#8a2a20":negoce?"#1f4a34":troc?"#4a2a68":art?"#b0306a":"#24406a","#f0d890",i%2?"loup":"chevron"))}
+  for(let i=-3;i<=3;i++){boite(decor,boisS,.1,.92,.06,i*1.13,.5,-2.09);if(i<3)rondache(decor,i*1.13+.565,.52,-2.07,.0,.27,blason(feu?"#8a2a20":qu?"#7a3a14":negoce?"#1f4a34":troc?"#4a2a68":art?"#b0306a":"#24406a","#f0d890",i%2?"loup":"chevron"))}
   /* de chaque côté du comptoir, une petite barrière de bois : on voit bien qu'on n'entre pas dans l'arrière-boutique */
   for(const sg of[-1,1]){
     const x0=3.5,x1=W-.12,ln=x1-x0,cx=sg*(x0+x1)/2,ma=feu?F.fer:boisS,mp=feu?F.fer:bois;
@@ -8371,6 +8418,8 @@ function fabriquerSalle(id){
     /* un tapis de cuir devant le comptoir et des chaînes au plafond */
     boite(decor,mat(0x6a3a22),3.4,.025,1.9,0,.02,-.7);boite(decor,mat(0x8a5030),3,.03,1.5,0,.022,-.7);
     for(const[x,z]of[[-2.6,-3.6],[2.7,-3.4],[-3.4,2.6]])for(let i=0;i<9;i++)M(decor,new THREE.TorusGeometry(.07,.016,6,12).rotateY(i%2?rote:0),F.fer,x,H-.4-i*.11,z);
+  }else if(qu){
+    amenagerQuetes({sc,decor,F,anim,bougie,fenetre,banniere,bois,boisS,rote});
   }else if(negoce){
     amenagerNegoce({sc,decor,F,anim,flamme,bougie,fenetre,phong,bois,boisS,pierre});
   }else if(art){
@@ -8397,14 +8446,14 @@ function fabriquerSalle(id){
     F.caisse(decor,-5.9,0,-4.4,.7,.3);F.caisse(decor,5.9,0,-4.4,.7,-.3);
   }
   /* sur les mannequins : des armures de la boutique du jour */
-  const manne=negoce||troc||art?[]:feu?[[5.6,3.3,-1.2]]:[[-5.7,-2.4,.9],[5.7,-2.4,-.9],[-5.8,-.1,1.35],[5.8,-.1,-1.35],[-5.8,2.2,1.6],[5.8,2.2,-1.6],[-4.9,4.6,2.4],[4.9,4.6,-2.4]];
+  const manne=negoce||troc||art||qu?[]:feu?[[5.6,3.3,-1.2]]:[[-5.7,-2.4,.9],[5.7,-2.4,-.9],[-5.8,-.1,1.35],[5.8,-.1,-1.35],[-5.8,2.2,1.6],[5.8,2.2,-1.6],[-4.9,4.6,2.4],[4.9,4.6,-2.4]];
   const mannequins=manne.map(([x,z,ry])=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;sc.add(g);
     cyl(decor,feu?pierre:bois,.56,.18,x,.09,z);M(decor,new THREE.TorusGeometry(.56,.025,8,36).rotateX(rote),F.or,x,.18,z);
     if(!feu){const h=halo(0x8ab8ff,1.5,true);h.position.set(x,.3,z);h.material.opacity=.35;sc.add(h)}
     return g});
   souder(decor,sc);
   const decor2=new THREE.Group();
-  const perso=art?habitant("zelie","hanches"):troc?habitant("ysolde","hanches"):negoce?habitant("gaspard","hanches"):feu?habitant("brunhild","repos",{d:"marteau"}):habitant("mireille","hanches");
+  const perso=qu?habitant("aldric","hanches"):art?habitant("zelie","hanches"):troc?habitant("ysolde","hanches"):negoce?habitant("gaspard","hanches"):feu?habitant("brunhild","repos",{d:"marteau"}):habitant("mireille","hanches");
   /* le marchand est à la même hauteur que le chasseur : ni estrade ni agrandissement */
   perso.position.set(0,0,-3.35);perso.scale.setScalar(.98);sc.add(perso);
   souder(decor2,sc);
@@ -8493,6 +8542,33 @@ function amenagerTroc({sc,decor,F,anim,bougie,fenetre,banniere,bois,boisS,rote})
   for(const s of[-1,1]){const x=s*2.3;boite(decor,bois,.9,.2,.55,x,1.22,-2.45);boite(decor,F.or,.94,.04,.59,x,1.32,-2.45);for(let i=0;i<10;i++)gemme(x-.33+(i%5)*.165,1.4,-2.57+Math.floor(i/5)*.22,.06,TEINTES[(i+(s>0?3:0))%6]);
     bougie(s*3.25,1.14,-2.4)}
   for(let i=0;i<14;i++){const x=-5+i*.77,z=i%2?-.6:-1.4;boite(decor,F.fer,.015,.5,.015,x,H-.55,z);for(let k=0;k<5;k++)M(decor,gCone,verdure[k%2],x+(k-2)*.04,H-.98,z+(k%2)*.05,(k-2)*.14+3.14,.06,.42,.06);boule(decor,mat([0xff6fa5,0xffd83a,0xb48cff][i%3]),.08,x,H-1.18,z)}
+  for(const s of[-1,1]){fenetre(s*(W-.02),2.9,-3.2,-s*rote);fenetre(s*(W-.02),2.9,2.6,-s*rote)}
+}
+
+/* ---------- La maison d'Aldric : le tableau des quêtes ---------- */
+function amenagerQuetes({sc,decor,F,anim,bougie,fenetre,banniere,bois,boisS,rote}){
+  const{M,boite,cyl,boule}=F,W=SALLE.w,Z0=SALLE.fond,Z1=SALLE.avant,H=SALLE.h;
+  const parchemin=[0xf2e6c8,0xffe0a0,0xe8d0a0,0xf8eed8],liege=mat(0x9a6a3a),rouge=mat(0xc8302a);
+  /* le grand tableau d'affichage derrière Aldric, couvert de parchemins punaisés */
+  boite(decor,boisS,7.8,3.5,.14,0,2.8,Z0+.14);boite(decor,liege,7.4,3.1,.06,0,2.8,Z0+.24);
+  for(let i=0;i<28;i++){const x=-3.35+(i%7)*1.12+((i*37)%10)/40,y=1.7+Math.floor(i/7)*.78+((i*53)%10)/60,z=Z0+.3;
+    boite(decor,mat(parchemin[i%4]),.62,.66,.012,x,y,z);boule(decor,rouge,.035,x,y+.26,z+.02);
+    for(let k=0;k<3;k++)boite(decor,mat(0x7a4a28),.4-k*.06,.016,.004,x,y+.1-k*.1,z+.012)}
+  /* les bannières orangées et les lanternes suspendues */
+  for(const s of[-1,1])banniere(sc,s*5.2,3.4,Z0+.06,0,"#a8561a",2.1);
+  [[-3,-1],[3,-1],[-3,3.2],[3,3.2]].forEach(([x,z],i)=>{cyl(decor,F.fer,.01,1.1,x,H-.55,z);boite(decor,F.fer,.3,.05,.3,x,H-1.12,z);boite(decor,lueurMat(0xffc060),.24,.3,.24,x,H-1.3,z);boite(decor,F.fer,.3,.05,.3,x,H-1.47,z);
+    const h=halo(0xffb860,1.7,true);h.position.set(x,H-1.3,z);sc.add(h);anim.push(t=>{h.material.opacity=.4+Math.sin(t*2.1+i*1.9)*.15})});
+  /* la grande table-carte, sur la gauche */
+  {const x=-4.1,z=1.5;boite(decor,bois,2.8,.12,1.7,x,1,z);for(const a of[-1,1])for(const b of[-1,1])boite(decor,boisS,.14,.95,.14,x+a*1.25,.48,z+b*.72);
+   boite(decor,mat(0xe8d6a8),2.5,.02,1.4,x,1.07,z);boite(decor,mat(0x6a9a4a),.9,.025,.7,x-.5,1.08,z-.1);boite(decor,mat(0x6a8ac0),.6,.025,.5,x+.5,1.08,z+.3);boite(decor,mat(0xe8f0f8),.6,.025,.4,x+.4,1.08,z-.45);
+   for(const[dx,dz,c]of[[-.6,.1,0xc8302a],[.5,.2,0xf2c14e],[.5,-.5,0x4a90ff]])M(decor,gCone,mat(c),x+dx,1.2,z+dz,0,.07,.22,.07);bougie(x+1.05,1.07,z-.55)}
+  /* à droite : un râtelier de tubes à parchemins, un coffre et des caisses */
+  for(let i=0;i<7;i++)cyl(decor,mat(i%2?0xe8d8b0:0xf2e6c8),.11,1.1,4.1+(i%4)*.3,.6+Math.floor(i/4)*.05,-.4+Math.floor(i/4)*.3);
+  boite(decor,bois,1.5,.12,.9,4.7,.52,-.1);for(const a of[-1,1])boite(decor,boisS,.1,.52,.7,4.7+a*.66,.26,-.1);
+  F.caisse(decor,5.6,0,2.4,.7,-.3);F.caisse(decor,5.9,0,-4.4,.7,.3);F.caisse(decor,-5.9,0,-4.4,.7,-.3);
+  /* le tapis orangé, le comptoir : parchemins, encrier et plume */
+  boite(decor,F.or,2.5,.02,7.7,0,.018,1.95);boite(decor,mat(0x7a3a14),2.25,.026,7.55,0,.02,1.95);
+  for(const s of[-1,1]){const x=s*2.3;boite(decor,mat(0xf2e6c8),.9,.1,.6,x,1.17,-2.45);boite(decor,mat(0xffe0a0),.7,.06,.5,x+.05,1.25,-2.4);cyl(decor,mat(0x1a1a22),.07,.12,x-.5,1.2,-2.2);boite(decor,mat(0xe8e0d0),.02,.4,.02,x-.5,1.45,-2.2);bougie(s*3.25,1.14,-2.4)}
   for(const s of[-1,1]){fenetre(s*(W-.02),2.9,-3.2,-s*rote);fenetre(s*(W-.02),2.9,2.6,-s*rote)}
 }
 
@@ -8612,7 +8688,7 @@ function amenagerNegoce({sc,decor,F,anim,flamme,bougie,fenetre,phong,bois,boisS,
 /* ---------- L'extérieur des maisons où l'on entre : le même style que leur intérieur ---------- */
 const feuxVillage=[];
 function facade(id){
-  const L=LIEUX[id],feu=id==="forge",negoce=id==="boutique",troc=id==="troc",art=id==="atelier",F=fabriqueDecor(),{M,groupe,boite,cyl,boule}=F,W=4,D=L.p/2,H=4,HT=2.7,ry=L.ry;
+  const L=LIEUX[id],feu=id==="forge",negoce=id==="boutique",troc=id==="troc",art=id==="atelier",qu=id==="quetes",F=fabriqueDecor(),{M,groupe,boite,cyl,boule}=F,W=4,D=L.p/2,H=4,HT=2.7,ry=L.ry;
   const g=new THREE.Group();g.position.set(L.x,0,L.z);g.rotation.y=ry;scene.add(g);
   const d=new THREE.Group();d.position.copy(g.position);d.rotation.y=ry;
   const monde=(x,z)=>[L.x+Math.cos(ry)*x+Math.sin(ry)*z,L.z-Math.sin(ry)*x+Math.cos(ry)*z];
@@ -8620,8 +8696,8 @@ function facade(id){
   const pierre=phong(3,2,(c,t)=>appareil(c,t,"#3a352f",["#9a9086","#8d8379","#a89e92","#82796f","#958b80"],4,8));
   const soubassement=phong(5,1,(c,t)=>appareil(c,t,"#3a352f",["#8d8379","#a89e92","#82796f"],3,4));
   const enduit=phong(2,2,(c,t)=>grain(c,t,"#fff2d6",["#f6e6c4","#fffaec","#efdcb8"],900,7,7));enduit.emissive.setHex(0x3a2e1c);enduit.emissiveMap=enduit.map;
-  const tuiles=phong(.9,.9,(c,t)=>appareil(c,t,feu?"#2a0e0a":"#0e1830",feu?["#9a3222","#86281c","#b0402a","#7a2018"]:negoce?["#2f6a4a","#27593e","#3a7c58","#1f4a34"]:troc?["#6a3a8a","#5a2e78","#7a48a0","#4a2466"]:art?["#d84a86","#b83a72","#ee62a0","#9a2e60"]:["#2e4a86","#263e74","#3a5a9c","#1f3460"],6,8));
-  const mur=feu?pierre:enduit,bois=feu?mat(0x4e2e1a,txBois):negoce?mat(0x6a4226,txBois):mat(0x24386a),boisS=mat(0x3e2616),rocher=mat(0x6a6660),teinte=feu?"#8a2a20":negoce?"#1f4a34":troc?"#4a2a68":art?"#b0306a":"#24406a";
+  const tuiles=phong(.9,.9,(c,t)=>appareil(c,t,feu?"#2a0e0a":"#0e1830",feu?["#9a3222","#86281c","#b0402a","#7a2018"]:qu?["#c8742a","#b0621e","#dc8a3a","#9a5018"]:negoce?["#2f6a4a","#27593e","#3a7c58","#1f4a34"]:troc?["#6a3a8a","#5a2e78","#7a48a0","#4a2466"]:art?["#d84a86","#b83a72","#ee62a0","#9a2e60"]:["#2e4a86","#263e74","#3a5a9c","#1f3460"],6,8));
+  const mur=feu?pierre:enduit,bois=feu?mat(0x4e2e1a,txBois):qu?mat(0x5a3418,txBois):negoce?mat(0x6a4226,txBois):mat(0x24386a),boisS=mat(0x3e2616),rocher=mat(0x6a6660),teinte=feu?"#8a2a20":qu?"#c8742a":negoce?"#1f4a34":troc?"#4a2a68":art?"#b0306a":"#24406a";
   /* les murs, la charpente apparente et le soubassement */
   boite(d,mur,W*2,H,D*2,0,H/2,0);/* le soubassement s'arrête de chaque côté de la porte : rien ne barre l'entrée */
   {const h_=feu?.6:1.1;boite(d,soubassement,W*2+.24,h_,.14,0,h_/2,-D-.05);for(const s of[-1,1])boite(d,soubassement,.14,h_,D*2+.11,s*(W+.05),h_/2,-.065);for(const s of[-1,1])boite(d,soubassement,W-.78,h_,.13,s*(W+1.02)/2,h_/2,D+.055)}
@@ -8644,7 +8720,7 @@ function facade(id){
   boite(d,rocher,2.4,.14,.8,0,.07,D+.35);
   const fond=new THREE.Mesh(new THREE.PlaneGeometry(1.76,2.6),seuil);fond.position.set(0,1.31,D+.055);g.add(fond);L.seuil=fond;
   const vantail=new THREE.Group();vantail.position.set(-.88,0,D+.13);g.add(vantail);L.vantail=vantail;
-  {const v=new THREE.Group(),planches=feu?mat(0x7a4c2c,txBois):mat(negoce?0x2f6a4a:troc?0x5a2e78:art?0x1f7a86:0x2c4478,txBois);boite(v,planches,1.76,2.6,.09,.88,1.31,0);
+  {const v=new THREE.Group(),planches=feu?mat(0x7a4c2c,txBois):mat(qu?0x8a4a1c:negoce?0x2f6a4a:troc?0x5a2e78:art?0x1f7a86:0x2c4478,txBois);boite(v,planches,1.76,2.6,.09,.88,1.31,0);
    for(let i=1;i<6;i++)boite(v,boisS,.025,2.58,.11,i*.293,1.31,0);
    for(const y of[.4,1.31,2.22]){boite(v,feu?F.fer:F.or,1.76,.11,.13,.88,y,0);for(let i=0;i<6;i++)boule(v,feu?F.acier:F.or,.035,.14+i*.3,y,.075)}
    M(v,new THREE.TorusGeometry(.11,.022,8,20),F.or,1.45,1.05,.09);boule(v,F.or,.05,1.45,1.16,.08);souder(v,vantail)}
@@ -8658,7 +8734,7 @@ function facade(id){
     else{for(let k=0;k<6;k++)boule(d,mat([0xff5a6e,0xffd84a,0xc07aff][k%3]),.1,x-.55+k*.22,1.27,D+.22);boite(d,bois,1.5,.22,.28,x,1.02,D+.24)}
   }
   /* les armes et les blasons de la façade */
-  if(!negoce&&!troc&&!art){F.rondache(d,0,H+1.15,D+.1,0,.62,blason(teinte,"#f0d890","loup"));
+  if(!negoce&&!troc&&!art&&!qu){F.rondache(d,0,H+1.15,D+.1,0,.62,blason(teinte,"#f0d890","loup"));
   for(const s of[-1,1]){F.epee(d,s*.12,H+1.15,D+.04,0,s*.8,1.5);F.trophee(d,s*2.75,3.2,D+.14,0,blason(feu?"#24406a":"#8a2030","#f0d890",feu?(s>0?"croix":"chevron"):"loup"),.78,feu);}}
   for(const s of[-1,1])for(const z of feu&&s<0?[-1.5]:[-1.5,1.2]){F.rondache(d,s*(W+.08),2.5,z,s*Math.PI/2,.5,blason(teinte,"#f0d890",z>0?"loup":"quart"))}
   const flamme=(x,y,z,t,h)=>{for(let i=0;i<3;i++){const s=halo(i%2?0xff8020:0xffd060,t,true);g.add(s);feuxVillage.push(T=>{const p=(T*1.7+i/3+x*.7)%1;s.position.set(x+Math.sin(T*9+i*2)*t*.08,y+p*h,z);s.scale.setScalar(t*(1-p*.75))})}};
@@ -8675,6 +8751,18 @@ function facade(id){
     for(const[x,i]of[[-3.3,0],[-2.55,1],[2.55,2],[3.3,3]]){cyl(d,boisS,.32,.66,x,.33,D+.6);cyl(d,mat(TEINTES[i]),.28,.06,x,.68,D+.6);boite(d,mat(TEINTES[i]),.13,.28,.04,x+.1,.52,D+.93)}
     for(const x of[-1.7,1.7]){const[X,Z]=monde(x,D+.6);bloquer(X,Z,.3)}
     for(const x of[-3,3]){const[X,Z]=monde(x,D+.6);bloquer(X,Z,.7)}
+  }
+  else if(qu){
+    torche(-1.55);torche(1.55);drapeau(-3.55,3.1,D+.2,1.9);drapeau(3.55,3.1,D+.2,1.9);
+    /* au pignon : un grand point d'exclamation doré dans un anneau, la marque des quêtes */
+    M(d,new THREE.TorusGeometry(.78,.06,8,36),F.or,0,H+1.25,D+.08);boite(d,F.or,.2,.62,.1,0,H+1.4,D+.12);boule(d,F.or,.12,0,H+.96,D+.12);
+    /* devant la porte : le grand tableau d'affichage, couvert de parchemins, et des tubes à parchemins */
+    for(const x of[-3.75,-2.15]){cyl(d,boisS,.07,2.1,x,1.05,D+.85)}
+    boite(d,boisS,1.9,1.25,.1,-2.95,1.55,D+.85);boite(d,mat(0x9a6a3a),1.72,1.07,.06,-2.95,1.55,D+.9);boite(d,boisS,2.1,.1,.2,-2.95,2.2,D+.85);
+    [[-3.5,1.85,0xf2e6c8],[-3.05,1.4,0xffe0a0],[-2.6,1.8,0xf2e6c8],[-3.4,1.3,0xe8d0a0],[-2.45,1.35,0xf8eed8]].forEach(([x,y,c],i)=>{boite(d,mat(c),.34,.46,.015,x,y,D+.95);boule(d,mat(0xc8302a),.03,x,y+.18,D+.97)});
+    for(let i=0;i<5;i++)cyl(d,mat(i%2?0xe8d8b0:0xf2e6c8),.07,.55,2.6+i*.18,.28,D+.65);
+    cyl(d,mat(0x7a4a28),.32,.62,2.9,.31,D+.5);
+    {const[X,Z]=monde(-2.95,D+.85);bloquer(X,Z,.9)}
   }
   else if(troc){
     torche(-1.55);torche(1.55);drapeau(-3.55,3.1,D+.2,1.9);drapeau(3.55,3.1,D+.2,1.9);
@@ -8818,10 +8906,9 @@ function majDedans(dt){
   const l=Math.hypot(av,cote);if(l>1){av/=l;cote/=l}
   const sy=Math.sin(J.yaw),cy=Math.cos(J.yaw),court=(enfonce("courir")||(R.touches.courir[0]==="ShiftLeft"&&touches.ShiftRight)||Math.hypot(stickX,stickY)>.96)&&l>0,v=3.4*(court?1.85:1)*dt;
   const x=pieds.x+(sy*av-cy*cote)*v,z=pieds.z+(cy*av+sy*cote)*v;
-  /* on sort aussi en retournant simplement à la porte, derrière soi en entrant */
-  if(z>5.45&&Math.abs(x)<1.2){franchirSortie();return}
+  /* on ne sort que sur E (ou le bouton) : marcher jusqu'à la porte arrête simplement le joueur */
   const px=pieds.x,pz=pieds.z;marcherDedans(x,z);boutonsLieu();
-  pasDedans+=Math.hypot(pieds.x-px,pieds.z-pz);if(pasDedans>(court?1.1:.7)){pasDedans=0;jouerPas(court,.9,"Bois")}
+  pasDedans+=Math.hypot(pieds.x-px,pieds.z-pz);if(pasDedans>(court?1.1:.7)){pasDedans=0;jouerPas(court,.9,"Bo"+"is")}
   /* mission remplie : Gaspard paie dès qu'on arrive à son comptoir */
   if(dedans==="boutique"&&presComptoir()&&!presentation&&s.mission&&s.mission.n>=MISSION_BUT)missionRendue();
   tMsg-=dt;if(tMsg<=0&&$("message").textContent)$("message").textContent="";
@@ -8887,6 +8974,8 @@ const PNJ={
     soi:"Moi c'est Gaspard. Je tiens cet étal depuis avant que les monstres arrivent. J'achète ton butin, je vends des armes, des améliorations et des éclats d'invocation.",bouf:"Par ma barbe",puces:["Raconte ton passé","Que vaut mon butin ?","Quelle arme acheter ?","Un conseil ?","Parle-moi du chef"],bouton:["boutique","Ouvrir la boutique"]},
   brunhild:{nom:"Brunhild",metier:"forgeronne",salut:"Brunhild : « Pose ça là, je regarde. »",accueil:"Ici on répare tout ce qui peut encore tenir un marteau. Ton armure a souffert ?",
     soi:"Brunhild, forgeronne. Une armure cassée n'est pas perdue : tu me l'apportes, je la remets à neuf. Contre quelques pièces, bien sûr.",bouf:"Par l'enclume",puces:["Comment es-tu devenue forgeronne ?","Mon armure est abîmée ?","Combien pour réparer ?","Un conseil ?","C'est quoi la solidité ?"],bouton:["forge","Ouvrir la forge"]},
+  aldric:{nom:"Aldric",metier:"chef des quêtes",salut:"Aldric : « Un but, un chasseur : voilà mon métier. »",accueil:"Bienvenue ! Je distribue les quêtes du village : bûcheronnage, cueillette, chasse, exploration. Tu peux en garder quatre à la fois.",
+    soi:"Aldric. Ancien messager des routes, maintenant je tiens le tableau des quêtes. Tu acceptes, tu accomplis, tu reviens réclamer ta paie.",bouf:"Par mes parchemins",puces:["Comment ça marche ?","Que rapportent les quêtes ?","Comment me repérer ?"],bouton:["quetes","Voir les quêtes"]},
   ysolde:{nom:"Ysolde",metier:"troqueuse",salut:"Ysolde : « Montre-moi ce que la forêt t'a donné. »",accueil:"Bois, pierres, fleurs, butin : je reprends tout. Je paie en lunes, ou en pierres précieuses.",
     soi:"Ysolde. J'ai parcouru tous les chemins avec ma balance. Ici j'achète tout ce que tu récoltes, et je change les lunes en pierres précieuses.",bouf:"Par mes émeraudes",puces:["Qu'achètes-tu ?","À quoi servent les pierres ?","Comment récolter ?"],bouton:["troc","Voir les échanges"]},
   zelie:{nom:"Zélie",metier:"peintre d'armes",salut:"Zélie : « Une arme grise ? Quelle tristesse ! »",accueil:"Bienvenue à l'atelier ! Je peins tes armes : cinq camouflages pour chacune.",
@@ -8934,6 +9023,7 @@ const SALUTS={
   ysolde:["Te voilà ! J'ai senti l'odeur du bois frais.","Pose ton sac sur le comptoir, je vais peser ça.","Les pierres chantent aujourd'hui. Bon signe."],
   gaspard:["Tiens, revoilà mon meilleur client !","Alors, chasseur, la forêt t'a rendu en un seul morceau ?","Approche ! J'ai fait le tri ce matin, rien que du solide."],
   brunhild:["Entre ! Et essuie tes bottes, j'ai balayé.","Toi, tu as encore cogné ton armure. Je le vois d'ici."],
+  aldric:["Tiens, un chasseur ! J'ai de quoi t'occuper.","Quatre quêtes à la fois, pas une de plus. Choisis bien.","Le tableau est tout neuf ce matin. Viens voir."],
   mireille:["Ah, te voilà ! Je pensais justement à toi.","Entre vite, il fait meilleur près de la lampe."],
   marcel:["Encore debout ? C'est bien, petit.","Chut, écoute. La forêt parle beaucoup aujourd'hui.","Viens donc souffler un peu. Les bêtes attendront."]
 };
@@ -8978,6 +9068,10 @@ const CONTES={
     {si:/ (chute|etoile|meteor\w*|ciel|cette nuit) /,dit:["La nuit de la chute, ma meilleure balance a explosé d'un coup. Depuis j'en ai une neuve, et je pèse tout deux fois."]},
     {si:/ (passeur|capuche|conducteur) /,dit:["Le Passeur ne marchande jamais. Il paie ce que je demande, sans un mot. Un client qui ne discute pas, c'est louche."]},
     {si:/ (peur|reve\w*|dragon|citadelle|cauchemar\w*) /,dit:["Mon rêve ? Une pierre précieuse plus grosse que mon poing. Il paraît que le Dragon en garde une."]}
+  ],
+  aldric:[
+    {si:/ (messager|metier|devenu\w*|avant|passe|pourquoi) /,dit:["J'ai été messager sur toutes les routes du royaume, une sacoche de lettres sur l'épaule.","Un jour, plus personne à qui les porter : les routes étaient coupées par les bêtes. Alors je me suis posé ici, et j'ai affiché des missions à la place."]},
+    {si:/ (sacoche|lettre\w*|courrier) /,dit:["Ma sacoche ? Elle contient une seule lettre que je n'ai jamais pu livrer. Je la garde pour le jour où la route sera libre."]}
   ],
   mireille:[
     {si:/ (devenu\w*|appris|commence\w*|avant|passe|metier|pourquoi (tu )?(couds|armur\w*)) /,dit:["J'étais couturière. Des robes de mariée, figure-toi. Après la chute, on m'a demandé de recoudre des cuirs.","J'ai gardé mon dé et mes aiguilles. La dentelle en moins, les clous en plus."]},
@@ -9093,6 +9187,12 @@ function comprendre(q,pnj,memoire){
   if(!a(/ (repar\w*|combien|prix|acheter|vendre|arme\w*|ou est|ou se) /)){const i=(CONTES[pnj]||[]).findIndex(x=>x.si.test(" "+q+" "));if(i>=0)return raconter(i,0)}
   if(a(/ (con|connard|connasse|merde|nul|idiot|debile|ta gueule|ferme la|pute|salope|encule) /))return r("Oh, doucement. On parle poliment ici, et après on s'entend bien.");
   if(a(/ discord|communaute|serveur /))return r("Le Discord de MrArkani ? Toute la bande des chasseurs s'y retrouve. Tiens, je te montre.","discord",[["discord","Voir le Discord"]]);
+  if(pnj==="aldric"){
+    if(a(/ (aide|repere\w*|trouver|carte|lumiere\w*|faisceau\w*|perdu|ou) /))return r("Ouvre la fenêtre des quêtes (K) et active le mode aide : les cibles s'illuminent dans le monde et sur la carte.","quetes");
+    if(a(/ (recompense\w*|rapporte\w*|gain\w*|paie|argent|xp|experience) /))return r("Chaque quête paie en lunes et en expérience. Les plus dures donnent même un éclat d'invocation.","quetes");
+    if(a(/ (niveau\w*|bientot|autres?|nouvelle\w*|suite) /))return r("Pour l'instant, je n'ai des quêtes que pour les niveaux 0 à 30. D'autres arrivent bientôt, je les prépare.","quetes");
+    if(a(/ (comment|marche|fonctionne|accept\w*|quetes?|missions?|prendre|prends) /))return r("Je te propose des quêtes, tu en acceptes jusqu'à quatre. Tu les accomplis dehors, puis tu viens réclamer ta paie ici ou dans la fenêtre des quêtes (touche K).","quetes");
+  }
   /* Zélie et Ysolde : leur métier */
   if(pnj==="zelie"){
     if(a(/ (puissance|degats?|plus fort|force|bonus|efficace|stats?) /))return r("Non : la peinture ne change que l'allure. Ton arme tape pareil, mais elle a bien plus de gueule.","camo");
@@ -9151,6 +9251,7 @@ function comprendre(q,pnj,memoire){
   if(a(/ (coffre\w*) /))return r("Les coffres dorés donnent du butin. Les coffres violets, les losanges sur la carte, donnent des pièces d'armure.","coffre",[["carte","Voir la carte"]]);
   if(a(/ (zone\w*|carte|monde|suivant\w*|apres|ensuite|aller) /))return r(`Tu es dans la zone ${s.ici+1}, ${zone().nom.toLowerCase()}. ${limite<10&&s.chapitre+1>=limite?"La suite arrive bientôt.":s.chapitre<9?`La suivante, ${ZONES[s.chapitre+1].nom.toLowerCase()}, s'ouvre quand tu bats le chef de la zone ${s.chapitre+1}.`:"Tout le monde est ouvert."}`,"zone",[["carte","Voir la carte"]]);
   if(a(/ (gaspard|marchand) /)&&pnj!=="gaspard")return r("Gaspard a sa maison de marchand, à l'enseigne « L'Échoppe ». "+ouEst(LIEUX.boutique.porte.x,LIEUX.boutique.porte.z),"lieu");
+  if(a(/ (aldric|quetes?) /)&&pnj!=="aldric")return r("Aldric distribue les quêtes, à l'enseigne « Quêtes ». "+ouEst(LIEUX.quetes.porte.x,LIEUX.quetes.porte.z),"lieu");
   if(a(/ (brunhild) /)&&pnj!=="brunhild")return r("Brunhild travaille à la forge. "+ouEst(LIEUX.forge.porte.x,LIEUX.forge.porte.z),"lieu");
   if(a(/ (mireille|armurerie) /)&&pnj!=="mireille")return r("Mireille tient l'armurerie. "+ouEst(LIEUX.armurerie.porte.x,LIEUX.armurerie.porte.z),"lieu");
   if(a(/ (conseil\w*|astuce\w*|aide\w*|comment|perdu|meurs|mort|faire|difficile|dur) /))return r(conseil(),"conseil");
@@ -9172,6 +9273,7 @@ const fils={};let interlocuteur="gaspard",memoire="";
 /* ---------- La première rencontre : chacun se présente, une seule fois par partie ---------- */
 const PRESENTATIONS={
   zelie:["Salut ! Moi c'est Zélie, peintre d'armes.","J'ai cinq camouflages : Forêt, Désert, Tigre de braise, Galaxie et Or royal.","Chaque peinture s'achète pour une arme. Ensuite, tu la mets et tu l'enlèves quand tu veux."],
+  aldric:["Salut, chasseur ! Moi c'est Aldric, le chef des quêtes.","Je te propose des missions : couper du bois, cueillir, chasser, explorer. Chacune paie en lunes et en expérience.","Pour l'instant, j'ai des quêtes pour les niveaux 0 à 30. D'autres arriveront bientôt !"],
   ysolde:["Bienvenue ! Moi c'est Ysolde, la troqueuse.","Abats des arbres, casse des rochers, cueille des fleurs : je t'achète tout, et ton butin de chasse aussi.","Tu peux être payé en lunes, ou en pierres précieuses dont le cours change chaque jour."],
   gaspard:["Salut, chasseur ! Moi, c'est Gaspard, le marchand du village.","Rapporte-moi ton butin, je te le rachète. Je vends aussi des armes, des améliorations et des éclats d'invocation.","Et si tu cherches du travail, j'ai des contrats chaque jour et chaque semaine."],
   brunhild:["Hé ! Moi c'est Brunhild, la forgeronne.","Quand ton armure est abîmée ou cassée, apporte-la-moi : je la remets à neuf.","Je peux aussi améliorer chaque pièce jusqu'au niveau 10."],
@@ -9216,7 +9318,7 @@ function suitePresentation(passer){
   (s.vus||(s.vus={}))[P.pnj]=1;sauver();fermer();P.suite();
 }
 function parler(pnj){presenter(pnj,()=>discuter(pnj))}
-function discuter(pnj){interlocuteur=pnj;memoire="";if(!fils[pnj])fils[pnj]=[{q:"",r:PNJ[pnj].accueil,actions:[]}];vueDialogue();parlerVoix(fils[pnj][fils[pnj].length-1].r,pnj);if(!MOBILE)$("champDial").focus()}
+function discuter(pnj){interlocuteur=pnj;memoire="";if(!fils[pnj])fils[pnj]=[{q:"",r:PNJ[pnj].accueil,actions:[]}];vueDialogue();parlerVoix(fils[pnj][fils[pnj].length-1].r,pnj,true);if(!MOBILE)$("champDial").focus()}
 function vueDialogue(){
   const P=PNJ[interlocuteur],f=fils[interlocuteur];
   ouvrir(`<header><h2>${P.nom} <small>${P.metier}</small></h2>${bouton("fermer","Fermer")}</header>
@@ -9231,11 +9333,11 @@ function dire_(texte){
   if(bloque){
     const f=fils[interlocuteur],texteB=varier("interdit"+bloque+interlocuteur,REPONSES_INTERDITES[bloque]);
     f.push({q:"•••",r:texteB,actions:[]});if(f.length>20)f.shift();
-    memoire="";vueDialogue();parlerVoix(texteB,interlocuteur);if(!MOBILE)$("champDial").focus();return;
+    memoire="";vueDialogue();parlerVoix(texteB,interlocuteur,true);if(!MOBILE)$("champDial").focus();return;
   }
   const rep=comprendre(simple(LANGUE!=="fr"?versFrancais(t):t),interlocuteur,memoire);memoire=rep.sujet||memoire;
   const f=fils[interlocuteur];f.push({q:t,r:rep.texte,actions:rep.actions||[]});if(f.length>20)f.shift();
-  son("vente",.12);vueDialogue();parlerVoix(rep.texte,interlocuteur);if(!MOBILE)$("champDial").focus();
+  son("vente",.12);vueDialogue();parlerVoix(rep.texte,interlocuteur,true);if(!MOBILE)$("champDial").focus();
 }
 function dialogue(a,v){
   if(a==="envoyer")dire_($("champDial").value);
@@ -9243,6 +9345,7 @@ function dialogue(a,v){
   else if(a==="puce")dire_(PNJ[interlocuteur].puces[+v]);
   else if(a==="atelier")boutiqueAtelier();
   else if(a==="troc")boutiqueTroc();
+  else if(a==="quetes")quetes.marchand();
   else if(a==="boutique"){onglet=v||onglet;boutique()}
   else if(a==="forge")forge();
   else if(a==="armurerie")armurerie();
@@ -9409,7 +9512,7 @@ const ARRIVEE=[
   ["passeur","Ta première mission : abats trois de ces bêtes, puis va trouver Gaspard."],
   ["passeur","On se reverra, chasseur. Je reviens toujours chercher quelqu'un."]]}
 ];
-const NOMS_HISTOIRE={zelie:"Zélie",ysolde:"Ysolde",passeur:"Le Passeur",narrateur:"",gaspard:"Gaspard",marcel:"Marcel",brunhild:"Brunhild",mireille:"Mireille"};
+const NOMS_HISTOIRE={zelie:"Zélie",ysolde:"Ysolde",passeur:"Le Passeur",narrateur:"",gaspard:"Gaspard",marcel:"Marcel",brunhild:"Brunhild",mireille:"Mireille",aldric:"Aldric"};
 let intro=null;
 function ouvrirIntro(){
   if(intro)return;

@@ -38,7 +38,16 @@ const quetes=(()=>{
     nouvelle:["Nouvelle quête : {m}","New quest: {m}","Nueva misión: {m}"],
     complete:["Quête terminée : {m} — ouvre les quêtes (K)","Quest complete: {m} — open the quests (K)","Misión completada: {m} — abre las misiones (K)"],
     payee:["Quête rendue : {m}","Quest turned in: {m}","Misión entregada: {m}"],
-    eclat:["éclat","shard","fragmento"]
+    eclat:["éclat","shard","fragmento"],
+    kInfo:["Ici : tes quêtes en cours. Pour en accepter ou en abandonner, va voir Aldric, le chef des quêtes, au village.","Here: your active quests. To accept or abandon quests, visit Aldric, the quest master, in the village.","Aquí: tus misiones en curso. Para aceptar o abandonar misiones, visita a Aldric, el maestro de misiones, en el pueblo."],
+    aucune:["Aucune quête en cours. Va voir Aldric, au village.","No active quest. Go and see Aldric in the village.","Ninguna misión en curso. Ve a ver a Aldric, en el pueblo."],
+    bientot:["Bientôt disponible : de nouvelles quêtes !","Coming soon: new quests!","¡Próximamente: nuevas misiones!"],
+    bientotSous:["Aldric prépare d'autres missions, pour des chasseurs de plus haut niveau.","Aldric is preparing more missions, for higher-level hunters.","Aldric prepara más misiones, para cazadores de mayor nivel."],
+    aldric:["Les Quêtes d'Aldric","Aldric's Quests","Las Misiones de Aldric"],
+    mot:["Un chasseur sans but n'est qu'un promeneur.","A hunter without a goal is just a wanderer.","Un cazador sin meta es solo un paseante."],
+    parler:["Parler à Aldric","Talk to Aldric","Hablar con Aldric"],
+    ongDispo:["Quêtes disponibles","Available quests","Misiones disponibles"],ongCours:["En cours","In progress","En curso"],ongFinies:["Terminées","Completed","Completadas"],
+    niveaux:["Niveaux 0 à 30","Levels 0 to 30","Niveles 0 a 30"]
   };
   const f=(a,o={})=>t3(a).replace(/\{(\w+)\}/g,(_,k)=>o[k]);
   /* la liste des quêtes : id, évènement, cible, nombre, niveau mini, valeur de la récompense, titre */
@@ -145,7 +154,7 @@ const quetes=(()=>{
       e.prog[id]=Math.min(o.n,(e.prog[id]||0)+n);touche=true;
       if(prog(o)>=o.n)dire(dit("complete",{m:nom(o)}),4);
     }
-    if(touche){hud();if($("quetesFiche"))ouvrirPanneau(true)}
+    if(touche){hud();if($("quetesFiche"))rafraichir()}
   }
   function unique(ev,cle){
     const e=E();
@@ -252,7 +261,7 @@ const quetes=(()=>{
   }
   /* ---- la fenêtre des quêtes ---- */
   const barre=(v,m)=>`<progress value="${v}" max="${m}"></progress>`;
-  function fiche(o){
+  function fiche(o,marchand){
     const a=active(o),fini=faite(o),pret=prete(o),lock=s.niv<o.niv&&!a&&!fini,rec=recompense(o);
     const v=prog(o);
     let ou="";
@@ -262,26 +271,42 @@ const quetes=(()=>{
     let btn="";
     if(fini)btn=`<button type="button" disabled>${t3(UI.fait)}</button>`;
     else if(pret)btn=bouton("quete:rendre:"+o.id,t3(UI.reclamer),false,"go");
-    else if(a)btn=bouton("quete:quitter:"+o.id,t3(UI.abandonner));
-    else btn=bouton("quete:prendre:"+o.id,lock?dit("niveau",{n:o.niv}):t3(UI.accepter),lock);
+    else if(a)btn=marchand?bouton("quete:quitter:"+o.id,t3(UI.abandonner)):"";
+    else btn=marchand?bouton("quete:prendre:"+o.id,lock?dit("niveau",{n:o.niv}):t3(UI.accepter),lock):"";
     return `<article${fini||lock?' style="opacity:.55"':""}><div><strong>${nom(o)}${a?" · "+v+" / "+o.n:""}</strong><small>${objectif(o)}${ou?"<br>"+ou:""}<br>${t3(UI.gain)} : ${gain}</small>${a?barre(v,o.n):""}</div>${btn}</article>`;
   }
-  let pageQ=0;
+  /* ---- la touche K : seulement les quêtes en cours (pour en accepter, il faut aller voir Aldric) ---- */
+  let vue="k",ongletQ="dispo";
   function ouvrirPanneau(garder){
+    vue="k";
     const e=E(),pos=garder&&contenu.querySelector(".feuillets")?contenu.querySelector(".feuillets").scrollTop:0;
-    const enCours=Q.filter(active),dispo=Q.filter(o=>!active(o)&&!faite(o)).sort((a,b)=>(s.niv<a.niv)-(s.niv<b.niv)||a.niv-b.niv),finies=Q.filter(faite);
-    let h=`<p>${t3(UI.aideInfo)}</p>${bouton("quete:aide",t3(e.aide?UI.aideOn:UI.aideOff),false,e.aide?"go":"")}`;
-    if(enCours.length)h+=`<h3>${t3(UI.en_cours)} (${enCours.length}/${MAX_ACTIVES})</h3>`+enCours.map(fiche).join("");
-    h+=`<h3>${t3(UI.dispo)}</h3>`+dispo.map(fiche).join("");
-    if(finies.length)h+=`<h3>${t3(UI.finies)} (${finies.length}/${Q.length})</h3>`+finies.map(fiche).join("");
+    const enCours=Q.filter(active);
+    let h=`<p>${t3(UI.aideInfo)}</p>${bouton("quete:aide",t3(e.aide?UI.aideOn:UI.aideOff),false,e.aide?"go":"")}<small>${t3(UI.kInfo)}</small>`;
+    h+=`<h3>${t3(UI.en_cours)} (${enCours.length}/${MAX_ACTIVES})</h3>`+(enCours.length?enCours.map(o=>fiche(o,false)).join(""):`<p>${t3(UI.aucune)}</p>`);
     ouvrir(`<header><h2>${t3(UI.titre)}</h2>${bouton("fermer",t3(UI.retour))}</header><div class="feuillets" id="quetesFiche">${h}</div>`);
     contenu.className="journal";
     const fe=contenu.querySelector(".feuillets");if(fe)fe.scrollTop=pos;
   }
+  /* ---- chez Aldric : on accepte et on abandonne les quêtes (niveaux 0 à 30 pour l'instant) ---- */
+  function ouvrirMarchand(garder){
+    vue="marchand";
+    const e=E(),corps=$("salleCorps"),pos=garder&&corps?corps.scrollTop:0;
+    const ok=Q.filter(o=>o.niv<=30);
+    const enCours=ok.filter(active),dispo=ok.filter(o=>!active(o)&&!faite(o)).sort((a,b)=>(s.niv<a.niv)-(s.niv<b.niv)||a.niv-b.niv),finies=ok.filter(faite);
+    const rail=railArtisan("oq",[["dispo","📜",t3(UI.ongDispo),dispo.length||""],["cours","🧭",t3(UI.ongCours),enCours.length||""],["finies","🏆",t3(UI.ongFinies),finies.length||""]],ongletQ,"aldric",t3(UI.parler));
+    let h=`<small class="q-niveaux">${t3(UI.niveaux)} · ${enCours.length}/${MAX_ACTIVES} ${t3(UI.en_cours).toLowerCase()}</small><div id="quetesFiche" class="q-liste">`;
+    const liste=ongletQ==="cours"?enCours:ongletQ==="finies"?finies:dispo;
+    h+=liste.length?liste.map(o=>fiche(o,true)).join(""):`<p>${ongletQ==="cours"?t3(UI.aucune):"…"}</p>`;
+    h+=`</div><div class="q-bientot"><b>🔒 ${t3(UI.bientot)}</b><small>${t3(UI.bientotSous)}</small></div>`;
+    salle({o:"q-"+ongletQ,cls:"quetes"},teteArtisan("aldric",t3(UI.aldric),t3(UI.mot)),rail,h);
+    const c2=$("salleCorps");if(c2)c2.scrollTop=pos;
+  }
+  const rafraichir=()=>{if(vue==="marchand")ouvrirMarchand(true);else ouvrirPanneau(true)};
+  function onglet(k){ongletQ=k;ouvrirMarchand(false)}
   function clic(v){
     const e=E(),[act,id]=v.split(":");
     if(v==="ouvrir"){ouvrirPanneau(false);return}
-    if(v==="aide"){e.aide=!e.aide;if(!e.aide){proches=[];placer()}else{tempsAide=0}sauver();ouvrirPanneau(true);return}
+    if(v==="aide"){e.aide=!e.aide;if(!e.aide){proches=[];placer()}else{tempsAide=0}sauver();rafraichir();return}
     const o=par[id];if(!o)return;
     if(act==="prendre"&&!active(o)&&!faite(o)&&s.niv>=o.niv){
       if(e.act.length>=MAX_ACTIVES){dire(t3(UI.pleines),3);return}
@@ -292,8 +317,8 @@ const quetes=(()=>{
       s.argent+=r.or;gagnerXp(r.xp);if(r.eclat)s.eclats[Math.floor(Math.random()*3)]++;
       son("vente",.35);dire(dit("payee",{m:nom(o)}),3.5);
     }
-    sauver();hud();ouvrirPanneau(true);
+    sauver();hud();rafraichir();
   }
   setTimeout(hud,0);
-  return{clic,evenement,hud,maj,surCarte,favori,ouvrir:()=>ouvrirPanneau(false),get cibles(){return proches}};
+  return{clic,evenement,hud,maj,surCarte,favori,ouvrir:()=>ouvrirPanneau(false),marchand:()=>ouvrirMarchand(false),onglet,get cibles(){return proches}};
 })();

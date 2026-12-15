@@ -1,9 +1,9 @@
 {
-  "version": 125,
-  "taille": 22125892,
-  "sha256": "5ca5caeed91f41394218934acf520e228fb981392f29797283e43b4b07516523",
+  "version": 126,
+  "taille": 22154546,
+  "sha256": "3a77f3a86b30d6d0933b5acee46b7763e328bf9ae854afdc8326e7c5f658b713",
   "nouveautes": [
-    "Quêtes : plus de 50 quêtes avec mode aide"
+    "Aldric et ses quêtes, grimoire des marchands, sortie des maisons sur E"
   ],
   "lanceur": {
     "taille": 639455,
