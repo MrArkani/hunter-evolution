@@ -1,10 +1,10 @@
 {
-  "version": 118,
-  "titre": "🌲 Forêt aérée et tir plus précis · 🌲 Airy forest and sharper aim · 🌲 Bosque despejado y puntería precisa",
+  "version": 119,
+  "titre": "🌱 L'herbe reste toujours · 🌱 Grass always stays · 🌱 La hierba siempre se queda",
   "texte": [
-    "🇫🇷 **Corrections** : les arbres et les rochers ne se touchent plus ; il faut maintenant vraiment viser un monstre pour le toucher.",
-    "🇬🇧 **Fixes**: trees and rocks no longer touch each other; you now have to really aim at a monster to hit it.",
-    "🇪🇸 **Correcciones**: los árboles y las rocas ya no se tocan; ahora hay que apuntar de verdad a un monstruo para acertarle."
+    "🇫🇷 **Correction** : l'herbe ne disparaît plus quand le jeu baisse tout seul la qualité.",
+    "🇬🇧 **Fix**: the grass no longer disappears when the game lowers the quality on its own.",
+    "🇪🇸 **Corrección**: la hierba ya no desaparece cuando el juego baja la calidad por sí solo."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

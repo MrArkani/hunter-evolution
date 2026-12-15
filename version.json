@@ -1,9 +1,9 @@
 {
-  "version": 118,
-  "taille": 22093607,
-  "sha256": "9b8b10622554bc55dbc0cdeaa589184b9fdf8f3fa6d5662af9bbb9b126786990",
+  "version": 119,
+  "taille": 22093610,
+  "sha256": "e4bfd68422b4b372701d86e6aa6703506449a61c69afd6dd8052950250b1688e",
   "nouveautes": [
-    "arbres et rochers espacés, visée plus précise"
+    "l'herbe reste même en qualité basse"
   ],
   "lanceur": {
     "taille": 639455,

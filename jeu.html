@@ -1186,7 +1186,7 @@ const ciel=new THREE.Mesh(new THREE.SphereGeometry(200,24,16),new THREE.ShaderMa
 scene.add(ciel);
 function taille(){const w=$("jeu").clientWidth,h=$("jeu").clientHeight;rendu.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?R.champ+12:R.champ;cam.updateProjectionMatrix()}
 new ResizeObserver(taille).observe($("jeu"));taille();
-const QUALITES=[{nom:"basse",px:.7,ombre:0,herbe:0,brume:.019,loin:120,vue:50,arbres:60},{nom:"moyenne",px:.9,ombre:0,herbe:6500,brume:.0105,loin:180,vue:70,arbres:95},{nom:"haute",px:1,ombre:1024,herbe:16000,brume:.0065,loin:330,vue:110,arbres:170}];
+const QUALITES=[{nom:"basse",px:.7,ombre:0,herbe:4500,brume:.019,loin:120,vue:50,arbres:60},{nom:"moyenne",px:.9,ombre:0,herbe:9000,brume:.0105,loin:180,vue:70,arbres:95},{nom:"haute",px:1,ombre:1024,herbe:16000,brume:.0065,loin:330,vue:110,arbres:170}];
 /* un écran de téléphone a des points très serrés : il faut en calculer davantage pour que l'image reste nette */
 if(MOBILE)[1.2,1.6,2].forEach((px,i)=>QUALITES[i].px=px);
 let echelle=1;
