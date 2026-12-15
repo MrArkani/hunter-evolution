@@ -1,10 +1,10 @@
 {
-  "version": 133,
-  "titre": "🪟 Vraies fenêtres et allées soignées · 🪟 Real windows and tidy paths · 🪟 Ventanas reales y caminos cuidados",
+  "version": 134,
+  "titre": "🪟 Fenêtres en 3D · 🪟 3D windows · 🪟 Ventanas en 3D",
   "texte": [
-    "🇫🇷 Chaque boutique a maintenant de grandes fenêtres : de l'intérieur tu vois le vrai village en direct, et de l'extérieur tu vois l'intérieur de la maison. Les allées sont dégagées de l'herbe, avec des bordures, des barrières, des lanternes et des massifs fleuris. À l'atelier, les tableaux cachent maintenant de mystérieuses silhouettes…",
-    "🇬🇧 Every shop now has large windows: from inside you see the real village live, and from outside you can see into the house. The paths are clear of grass, with curbs, fences, lanterns and flower beds. At the workshop, the paintings now hide mysterious silhouettes…",
-    "🇪🇸 Cada tienda tiene ahora grandes ventanas: desde dentro ves el pueblo real en directo, y desde fuera ves el interior de la casa. Los caminos están libres de hierba, con bordillos, vallas, farolas y parterres. En el taller, los cuadros esconden ahora misteriosas siluetas…"
+    "🇫🇷 Les fenêtres sont maintenant en vraie 3D, en temps réel : depuis une maison, tu regardes dehors et le village bouge pour de vrai (relief, arbres, villageois). Depuis l'extérieur, tu vois l'intérieur en relief par toutes les fenêtres, y compris sur les côtés.",
+    "🇬🇧 Windows are now real 3D, in real time: from inside a house you look out and the village is truly alive (depth, trees, villagers). From outside you can see the interior in 3D through every window, including the sides.",
+    "🇪🇸 Las ventanas ahora son 3D real, en tiempo real: desde dentro miras fuera y el pueblo está vivo de verdad (relieve, árboles, aldeanos). Desde fuera ves el interior en 3D por todas las ventanas, también las laterales."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

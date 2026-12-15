@@ -8417,7 +8417,7 @@ function fabriquerSalle(id){
     const matV=new THREE.MeshBasicMaterial({color:0xbfdcf6,toneMapped:false});
     const wg=new THREE.Group();wg.position.set(x,y,z);wg.rotation.y=ry;sc.add(wg);
     const vue=new THREE.Mesh(new THREE.PlaneGeometry(LW,LH),matV);vue.position.set(0,0,.016);wg.add(vue);
-    fens.push({s:sg,zl:z,mat:matV,cible:null,t:0});
+    vue.visible=false;fens.push({s:sg,zw:z,vue,P:null});
     for(const s of[-1,1])boite(g,bois,.16,LH+.2,.22,s*(LW/2+.08),0,.08);
     boite(g,bois,LW+.32,.16,.22,0,LH/2+.08,.08);boite(g,bois,LW+.32,.12,.22,0,-LH/2-.06,.08);
     boite(g,boisS,LW+.5,.1,.28,0,LH/2+.2,.12);boite(g,boisS,LW+.52,.09,.4,0,-LH/2-.15,.2);
@@ -8865,7 +8865,7 @@ function facade(id){
   /* les deux fenêtres éclairées, volets et jardinières */
   /* les grandes fenêtres : le vrai intérieur s'y voit (dessiné en direct quand on est proche) */
   L.vitres={};
-  const vitre=(cle,x,y,z,ry_,w,h,cx,cz,yaw,asp)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:0xffe2a8,toneMapped:false}));m.position.set(x,y,z);m.rotation.y=ry_;g.add(m);L.vitres[cle]={m,cx,cz,yaw,asp,cible:null}};
+  const vitre=(cle,x,y,z,ry_,w,h,cx,cz,yaw,asp,genre="f",s=0)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:0xffe2a8,toneMapped:false}));m.position.set(x,y,z);m.rotation.y=ry_;g.add(m);L.vitres[cle]={m,genre,s,P:null}};
   for(const s of[-1,1]){const x=s*2.6;
     boite(d,feu?rocher:bois,1.8,1.7,.1,x,1.9,D+.04);boite(d,lumiere,1.5,1.42,.1,x,1.9,D+.07);
     boite(d,boisS,.07,1.42,.12,x,1.9,D+.09);boite(d,boisS,1.5,.07,.12,x,1.9,D+.09);boite(d,feu?rocher:F.or,1.95,.12,.3,x,1.02,D+.14);
@@ -8873,11 +8873,11 @@ function facade(id){
     if(feu){for(const k of[-.4,.4])cyl(d,F.fer,.022,1.4,x+k,1.9,D+.17)}
     else{for(let k=0;k<7;k++)boule(d,mat([0xff5a6e,0xffd84a,0xc07aff][k%3]),.1,x-.66+k*.22,1.2,D+.22);boite(d,bois,1.8,.22,.28,x,.96,D+.24)}
   }
-  /* sur les côtés, une fenêtre sur la salle (pas du côté de la cheminée de la forge) */
+  /* sur les côtés, une fenêtre de la taille de celle de la salle : on voit vraiment dedans, en 3D (pas du côté de la cheminée de la forge) */
   for(const s of[-1,1]){if(feu&&s<0)continue;const X=s*(W+.03);
-    boite(d,feu?rocher:bois,.12,1.8,1.8,X,2.35,0);boite(d,lumiere,.14,1.5,1.5,X,2.35,0);
-    boite(d,boisS,.16,1.5,.07,s*(W+.07),2.35,0);boite(d,boisS,.16,.07,1.5,s*(W+.07),2.35,0);boite(d,feu?rocher:F.or,.3,.12,2.05,s*(W+.15),1.4,0);
-    vitre("c"+s,s*(W+.05),2.35,0,s*Math.PI/2,1.5,1.5,s*6.4,-.2,-s*Math.PI/2,1)}
+    for(const e of[-1,1]){boite(d,feu?rocher:bois,.12,2.3,.16,X,2.4,e*1.17);boite(d,feu?rocher:bois,.12,.16,2.5,X,2.4+e*1.07,0)}
+    boite(d,boisS,.16,2.0,.06,s*(W+.07),2.4,0);boite(d,boisS,.16,.06,2.2,s*(W+.07),2.4,0);boite(d,feu?rocher:F.or,.3,.12,2.75,s*(W+.15),1.24,0);
+    vitre("c"+s,s*(W+.05),2.4,0,s*Math.PI/2,2.2,2.0,0,0,0,1,"c",s)}
   /* les armes et les blasons de la façade */
   if(!negoce&&!troc&&!art&&!qu){F.rondache(d,0,H+1.15,D+.1,0,.62,blason(teinte,"#f0d890","loup"));
   for(const s of[-1,1]){F.epee(d,s*.12,H+1.15,D+.04,0,s*.8,1.5);F.trophee(d,s*2.75,3.2,D+.14,0,blason(feu?"#24406a":"#8a2030","#f0d890",feu?(s>0?"croix":"chevron"):"loup"),.78,feu);}}
@@ -9075,8 +9075,11 @@ function dessinerSalle(S,x,z,yaw,pitch){
 }
 function dessinerDedans(dt){
   if(!dedans)return; /* on vient de sortir en marchant */
-  majFenetres(salles[dedans],dedans);
-  dessinerSalle(salles[dedans],pieds.x,pieds.z,J.yaw,J.pitch);
+  const S=salles[dedans],ct=Math.cos(J.pitch);
+  if(S.cam.aspect!==cam.aspect||S.cam.fov!==cam.fov){S.cam.aspect=cam.aspect;S.cam.fov=cam.fov;S.cam.updateProjectionMatrix()}
+  S.cam.position.set(pieds.x,1.72,pieds.z);S.cam.lookAt(pieds.x+Math.sin(J.yaw)*ct,1.72+Math.sin(J.pitch),pieds.z+Math.cos(J.yaw)*ct);
+  majFenetres(S,dedans);
+  dessinerSalle(S,pieds.x,pieds.z,J.yaw,J.pitch);
 }
 const taille_ecran=()=>$("jeu").clientWidth/Math.max(1,$("jeu").clientHeight);
 /* les boutons en bas de l'écran : entrer, sortir, parler */
@@ -9094,43 +9097,73 @@ function boutonsLieu(){
   $("bParler").hidden=!comptoir;if(comptoir)$("bParler").textContent=texteParler(LIEUX[dedans].pnj);
 }
 const texteParler=pnj=>MOBILE?"Parler":"Parler à "+PNJ[pnj].nom+" (T)";
-/* ---------- Les vraies fenêtres : ce qu'on voit à travers est dessiné pour de vrai ---------- */
-/* dedans : le village, vu depuis le côté de la maison */
-function vueMondeFenetre(L,f){
-  if(!f.cible){const w=MOBILE?384:512,h=MOBILE?350:464;f.cible=new THREE.WebGLRenderTarget(w,h);f.cible.texture.encoding=THREE.sRGBEncoding;f.cible.texture.generateMipmaps=false;f.cible.texture.minFilter=THREE.LinearFilter;f.mat.map=f.cible.texture;f.mat.color.setHex(0xffffff);f.mat.needsUpdate=true}
-  const sv={x:J.x,y:J.y,z:J.z,yaw:J.yaw,pitch:J.pitch,h:J.h,oeil:J.oeil,asp:cam.aspect,pas:passage};
-  const p=auVillage(L,f.s*4.8,f.zl*.4);
-  J.x=p.x;J.z=p.z;J.y=sol(p.x,p.z);J.h=0;J.oeil=1.9;
-  J.yaw=Math.atan2(f.s*Math.cos(L.ry),-f.s*Math.sin(L.ry));J.pitch=-.05;
-  cam.aspect=f.cible.width/f.cible.height;cam.updateProjectionMatrix();
-  passage=sv.pas||{};
-  rendu.setRenderTarget(f.cible);dessiner(0);rendu.setRenderTarget(null);
-  passage=sv.pas;Object.assign(J,{x:sv.x,y:sv.y,z:sv.z,yaw:sv.yaw,pitch:sv.pitch,h:sv.h,oeil:sv.oeil});
-  cam.aspect=sv.asp;cam.updateProjectionMatrix();
+/* ---------- Les vraies fenêtres en 3D ----------
+   À travers chaque fenêtre, on voit l'autre côté en vrai et en relief : le jeu dessine la scène de l'autre côté avec une caméra
+   placée comme la tienne, coupée au plan du mur, puis colle ce dessin dans l'ouverture (comme pour la porte). */
+const V3a=new THREE.Vector3(),V3b=new THREE.Vector3(),PLAN=new THREE.Plane(),FRUS=new THREE.Frustum(),M4=new THREE.Matrix4(),SPH=new THREE.Sphere(),V2a=new THREE.Vector2();
+function nouveauPortail(){
+  const cible=new THREE.WebGLRenderTarget(2,2);cible.texture.encoding=THREE.sRGBEncoding;cible.texture.generateMipmaps=false;cible.texture.minFilter=THREE.LinearFilter;
+  const mat=new THREE.ShaderMaterial({uniforms:{carte:{value:cible.texture},taille:{value:new THREE.Vector2(1,1)}},
+    vertexShader:"void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+    fragmentShader:"uniform sampler2D carte;uniform vec2 taille;void main(){gl_FragColor=texture2D(carte,gl_FragCoord.xy/taille);}"});
+  return{cible,mat,w:0,h:0,pret:false};
+}
+function calerPortail(P){
+  const t=rendu.getDrawingBufferSize(V2a),k=MOBILE?.5:.7,w=Math.max(8,Math.round(t.x*k)),h=Math.max(8,Math.round(t.y*k));
+  if(P.w!==w||P.h!==h){P.w=w;P.h=h;P.cible.setSize(w,h)}
+  P.mat.uniforms.taille.value.set(t.x,t.y);
+}
+function dansLeChamp(camera,x,y,z,r){camera.updateMatrixWorld(true);M4.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);FRUS.setFromProjectionMatrix(M4);SPH.set(V3a.set(x,y,z),r);return FRUS.intersectsSphere(SPH)}
+/* dedans : le village, vu comme si le mur de la maison n'était pas là */
+function portailMonde(L,S,f){
+  if(!f.P){f.P=nouveauPortail();f.vue.material=f.P.mat}
+  calerPortail(f.P);
+  const sv={x:J.x,y:J.y,z:J.z,yaw:J.yaw,pitch:J.pitch,h:J.h,oeil:J.oeil,pas:passage};
+  const p=auVillage(L,f.s*4.01+(pieds.x-f.s*6.98),pieds.z-f.zw);
+  J.x=p.x;J.z=p.z;J.y=sol(p.x,p.z);J.h=0;J.oeil=1.72;J.yaw=sv.yaw+L.ry;
+  const nx=f.s*Math.cos(L.ry),nz=-f.s*Math.sin(L.ry),w=auVillage(L,f.s*4.01,0);
+  PLAN.set(V3b.set(nx,0,nz),-(nx*w.x+nz*w.z));
+  const au=rendu.shadowMap.autoUpdate;rendu.shadowMap.autoUpdate=false;
+  rendu.clippingPlanes=[PLAN];rendu.setRenderTarget(f.P.cible);passage=sv.pas||{};
+  dessiner(0);
+  passage=sv.pas;rendu.setRenderTarget(null);rendu.clippingPlanes=[];rendu.shadowMap.autoUpdate=au;
+  J.x=sv.x;J.y=sv.y;J.z=sv.z;J.yaw=sv.yaw;J.pitch=sv.pitch;J.h=sv.h;J.oeil=sv.oeil;
+  f.vue.visible=true;
 }
 function majFenetres(S,id){
   if(!S.fens||!S.fens.length)return;
-  const now=performance.now(),L=LIEUX[id];
-  for(const f of S.fens){const d=Math.hypot(pieds.x-f.s*7,pieds.z-f.zl);if(!f.cible||now-f.t>(d<8?420:1800)){f.t=now;vueMondeFenetre(L,f);break}}
+  const L=LIEUX[id];
+  for(const f of S.fens)if(dansLeChamp(S.cam,f.s*6.98,2.4,f.zw,1.9))portailMonde(L,S,f);
 }
-/* dehors : l'intérieur, vu depuis la fenêtre */
-function dessinerSalleVers(S,cible,x,z,yaw,asp){
-  const t=performance.now()/1000,sa=S.cam.aspect;
-  S.cam.aspect=asp;S.cam.updateProjectionMatrix();S.cam.position.set(x,1.7,z);S.cam.lookAt(x+Math.sin(yaw),1.62,z+Math.cos(yaw));
-  dessinerHabitant(S.perso,S.cam);S.anim.forEach(f=>f(t));
-  rendu.setRenderTarget(cible);rendu.render(S.sc,S.cam);rendu.setRenderTarget(null);
-  S.cam.aspect=sa;S.cam.updateProjectionMatrix();
+/* dehors : l'intérieur de la maison, avec une caméra de salle placée comme la tienne */
+const CIEL_NEUTRE=new THREE.MeshBasicMaterial({color:0xbfdcf6,toneMapped:false});
+function portailSalle(L,S,v,P,fr){
+  calerPortail(P);
+  const c=Math.cos(L.ry),s=Math.sin(L.ry),loc=chezSoi(L,cam.position.x,cam.position.z),D=L.p/2;
+  cam.getWorldDirection(V3b);const dx=c*V3b.x-s*V3b.z,dz=s*V3b.x+c*V3b.z;
+  const rx=fr?loc.x:loc.x+v.s*2.95,rz=fr?loc.z-(D+.125)+6:loc.z-.2,y=cam.position.y;
+  S.cam.aspect=cam.aspect;S.cam.fov=cam.fov;S.cam.updateProjectionMatrix();
+  S.cam.position.set(rx,y,rz);S.cam.lookAt(rx+dx,y+V3b.y,rz+dz);
+  if(fr)PLAN.set(V3a.set(0,0,-1),5.99);else PLAN.set(V3a.set(-v.s,0,0),v.s*6.99);
+  const tt=performance.now()/1000;dessinerHabitant(S.perso,S.cam);S.anim.forEach(f=>f(tt));
+  for(const f of S.fens)f.vue.material=CIEL_NEUTRE;
+  rendu.clippingPlanes=[PLAN];rendu.setRenderTarget(P.cible);rendu.render(S.sc,S.cam);rendu.setRenderTarget(null);rendu.clippingPlanes=[];
+  for(const f of S.fens)if(f.P)f.vue.material=f.P.mat;
 }
-let vitreT=0,vitreN=0;
+let vitreT=0;
 function majVitres(){
   if(dedans||passage||auMenu||enPause)return;
-  const now=performance.now();if(now-vitreT<(MOBILE?650:380))return;
-  let id=null,bd=22;for(const k in LIEUX){const L=LIEUX[k];if(!L.vitres)continue;const d=Math.hypot(L.x-J.x,L.z-J.z);if(d<bd){bd=d;id=k}}
-  if(!id)return;vitreT=now;
-  const S=salles[id];if(!S){salleDe(id);return}
-  const L=LIEUX[id],ks=Object.keys(L.vitres),v=L.vitres[ks[vitreN++%ks.length]];
-  if(!v.cible){v.cible=new THREE.WebGLRenderTarget(MOBILE?192:256,MOBILE?192:256);v.cible.texture.encoding=THREE.sRGBEncoding;v.cible.texture.generateMipmaps=false;v.cible.texture.minFilter=THREE.LinearFilter;v.m.material.map=v.cible.texture;v.m.material.color.setHex(0xffffff);v.m.material.needsUpdate=true}
-  dessinerSalleVers(S,v.cible,v.cx,v.cz,v.yaw,v.asp);
+  let id=null,bd=24;for(const k in LIEUX){const L=LIEUX[k];if(!L.vitres)continue;const d=Math.hypot(L.x-J.x,L.z-J.z);if(d<bd){bd=d;id=k}}
+  if(!id)return;
+  const S=salles[id],now=performance.now();
+  if(!S){if(now-vitreT>700){vitreT=now;salleDe(id)}return}
+  const L=LIEUX[id];cam.updateMatrixWorld(true);let faitF=false;
+  for(const k in L.vitres){const v=L.vitres[k];v.m.getWorldPosition(V3b);
+    if(!dansLeChamp(cam,V3b.x,V3b.y,V3b.z,1.5))continue;
+    if(v.genre==="f"){if(!L.pf){L.pf=nouveauPortail()}
+      if(!faitF){portailSalle(L,S,v,L.pf,true);faitF=true}
+      for(const kk in L.vitres)if(L.vitres[kk].genre==="f"){L.vitres[kk].m.material=L.pf.mat}}
+    else{if(!v.P){v.P=nouveauPortail();v.m.material=v.P.mat}portailSalle(L,S,v,v.P,false)}}
 }
 /* la personne à portée de voix */
 const presComptoir=()=>!!dedans&&Math.hypot(pieds.x,pieds.z+3.35)<3.2;

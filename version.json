@@ -1,9 +1,9 @@
 {
-  "version": 133,
-  "taille": 22174717,
-  "sha256": "5e6d7b386bfc5da25dc2faf3cc019f9b832449d549dcd2ec68bc70747c07e601",
+  "version": 134,
+  "taille": 22176973,
+  "sha256": "8224f7eff94b00742e38b63c5648be1914fa9b8572e59118f49389ef423c5fef",
   "nouveautes": [
-    "Vraies fenêtres, allées soignées, tableaux mystérieux"
+    "Fenêtres en 3D temps réel"
   ],
   "lanceur": {
     "taille": 639455,
