@@ -1,9 +1,9 @@
 {
-  "version": 140,
-  "taille": 22180048,
-  "sha256": "94aff57fedac4636952d1f1ed3c5014c0db91f8611b366997403ef06e38924c8",
+  "version": 141,
+  "taille": 22180476,
+  "sha256": "66d12e0890924fe783983b371ea34f614a88933dffefc9e3ff249b10056f25ec",
   "nouveautes": [
-    "Fenêtres intérieures rétablies"
+    "Fenêtres extérieures : même cadrage de près et de loin"
   ],
   "lanceur": {
     "taille": 639455,

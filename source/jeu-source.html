@@ -9158,7 +9158,7 @@ function majFenetres(S,id){
 /* dehors : l'intérieur de la maison, avec une caméra de salle placée comme la tienne */
 const CIEL_NEUTRE=new THREE.MeshBasicMaterial({color:0xbfdcf6,toneMapped:false});
 function portailSalle(L,S,v,P,fr){
-  if(fr)return portailFace(L,S,v,P);
+  return portailFace(L,S,v,P,fr);
   calerPortail(P);
   const c=Math.cos(L.ry),s=Math.sin(L.ry),loc=chezSoi(L,cam.position.x,cam.position.z),D=L.p/2+.125;
   cam.getWorldDirection(V3b);const dx=c*V3b.x-s*V3b.z,dz=s*V3b.x+c*V3b.z;
@@ -9173,14 +9173,17 @@ function portailSalle(L,S,v,P,fr){
 }
 /* fenêtres à côté de la porte : vue en 3D comme une vraie fenêtre, mais de loin la vue ne change plus (même cadrage à partir de 3 m) */
 const FACE_MAX=3.2,FACE_MIN=1.2;
-function portailFace(L,S,v,P){
+function portailFace(L,S,v,P,fr){
   const loc=chezSoi(L,cam.position.x,cam.position.z),D=L.p/2+.125;
   v.m.getWorldPosition(V3b);const dy=cam.position.y-V3b.y;
-  const ox=loc.x-v.s*2.6,oy=dy,oz=loc.z-D,d=Math.max(.01,Math.hypot(ox,oy,oz)),c=Math.max(FACE_MIN,Math.min(FACE_MAX,d)),k=c/d;
-  const W=new THREE.Vector3(v.s*4.3,1.9,6);
-  S.cam.aspect=P.asp;S.cam.fov=2*Math.atan(.71/c)*180/Math.PI*1.0;S.cam.updateProjectionMatrix();
-  S.cam.position.set(W.x+ox*k,W.y+oy*k,W.z+oz*k);S.cam.lookAt(W);
-  PLAN.set(V3a.set(0,0,-1),5.99);
+  /* la caméra de la salle reste sur ta ligne de visée à distance fixe : même cadrage de près comme de loin, avec du relief quand tu tournes autour */
+  const W=fr?new THREE.Vector3(v.s*4.3,1.9,6):new THREE.Vector3(v.s*6.98,2.4,-.2),h=fr?.71:1,c=fr?2.1:2.6;
+  /* de très près sur le côté, on ne regarde pas en biais derrière le mur : l'angle est limité */
+  let dep=fr?loc.z-D:v.s*(loc.x-v.s*4.05),lat=fr?loc.x-v.s*2.6:loc.z;dep=Math.max(.3,dep);lat=Math.max(-1.4*dep,Math.min(1.4*dep,lat));
+  const d=Math.max(.01,Math.hypot(lat,dy,dep)),k=c/d;
+  S.cam.aspect=P.asp;S.cam.fov=2*Math.atan(h/c)*180/Math.PI;S.cam.updateProjectionMatrix();
+  S.cam.position.set(fr?W.x+lat*k:W.x+v.s*dep*k,W.y+dy*k,fr?W.z+dep*k:W.z+lat*k);S.cam.lookAt(W);
+  if(fr)PLAN.set(V3a.set(0,0,-1),5.99);else PLAN.set(V3a.set(-v.s,0,0),v.s*6.99);
   for(const f of S.fens)f.vue.material=CIEL_NEUTRE;
   rendu.clippingPlanes=[PLAN];rendu.setRenderTarget(P.cible);rendu.render(S.sc,S.cam);rendu.setRenderTarget(null);rendu.clippingPlanes=[];
   for(const f of S.fens)if(f.P)f.vue.material=f.P.mat;
@@ -9195,7 +9198,7 @@ function majVitres(){
   const L=LIEUX[id];cam.updateMatrixWorld(true);let anime=false;
   for(const k in L.vitres){const v=L.vitres[k];v.m.getWorldPosition(V3b);
     if(Math.hypot(V3b.x-J.x,V3b.z-J.z)>18||!dansLeChamp(cam,V3b.x,V3b.y,V3b.z,1.5))continue;
-    if(!v.P){v.P=v.genre==="f"?nouvelleVue(v.asp):nouveauPortail();v.m.material=v.P.mat}
+    if(!v.P){v.P=nouvelleVue(v.asp);v.m.material=v.P.mat}
     if(!anime){anime=true;const tt=performance.now()/1000;dessinerHabitant(S.perso,S.cam);S.anim.forEach(f=>f(tt))}
     portailSalle(L,S,v,v.P,v.genre==="f")}
 }
