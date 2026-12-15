@@ -1,89 +1,95 @@
-// Hunter Evolution : annonce automatiquement chaque nouvelle version du jeu dans un salon Discord.
-// Pour un bot discord.js 14 en modules (import/export), Node 18 ou plus. Aucun mot de passe : tout est lu sur le dépôt public.
-//
-// 1. Copier ce fichier dans  services/hunterAnnouncements.js
-// 2. Mettre l'ID du salon de publication dans la variable d'environnement HUNTER_ANNOUNCE_CHANNEL_ID
-//    (Discord, mode développeur, clic droit sur le salon, « Copier l'identifiant »).
-//    Le bot doit pouvoir y voir le salon, envoyer des messages, intégrer des liens et joindre des fichiers.
-// 3. Dans le fichier principal du bot :
-//      import { startHunterAnnouncements } from "./services/hunterAnnouncements.js";
-//      startHunterAnnouncements(client);
-//
-// Source officielle des annonces : https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/version.json
-// (numéro de version + liste des nouveautés). Une annonce plus soignée, si elle existe, est lue dans annonces/vNN.json.
-import fs from "node:fs";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { EmbedBuilder, AttachmentBuilder } from "discord.js";
+import { EmbedBuilder } from "discord.js";
 
-const DEPOT = "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/";
-const JEU = "https://mrarkani.github.io/hunter-evolution/";
-const SALON = process.env.HUNTER_ANNOUNCE_CHANNEL_ID || "";
-const DOSSIER = path.resolve(process.env.HUNTER_ANNOUNCE_DATA || "data");
-const MEMOIRE = path.join(DOSSIER, "hunter_derniere_version.txt");
+const SOURCE_URL = "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/version.json";
+const ANNOUNCE_URL = "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/derniere.json";
+const GAME_URL = "https://mrarkani.github.io/hunter-evolution/";
+const statePath = path.resolve("data", "hunter-announcements.json");
+const CHECK_EVERY_MS = 5 * 60 * 1000;
 
-async function lire(chemin) {
-  const r = await fetch(DEPOT + chemin);
-  return r.ok ? Buffer.from(await r.arrayBuffer()) : null;
+// Salon de publication : variable d'environnement HUNTER_ANNOUNCE_CHANNEL_ID
+// (Discord, mode développeur, clic droit sur le salon, « Copier l'identifiant »).
+// HUNTER_ANNOUNCE_FIRST=1 : annonce aussi la version actuelle au tout premier démarrage.
+const channelId = () => process.env.HUNTER_ANNOUNCE_CHANNEL_ID || "";
+
+async function getJson(url) {
+  const res = await fetch(url, { headers: { "cache-control": "no-cache" } });
+  if (!res.ok) throw new Error(`${url} -> HTTP ${res.status}`);
+  return res.json();
 }
-const lireJson = async (chemin) => {
-  const b = await lire(chemin);
-  return b ? JSON.parse(b.toString("utf8")) : null;
-};
-const derniereAnnoncee = () => (fs.existsSync(MEMOIRE) ? Number(fs.readFileSync(MEMOIRE, "utf8")) : null);
-const retenir = (v) => {
-  fs.mkdirSync(DOSSIER, { recursive: true });
-  fs.writeFileSync(MEMOIRE, String(v));
-};
 
-async function veiller(client) {
-  if (!SALON) throw new Error("HUNTER_ANNOUNCE_CHANNEL_ID n'est pas rempli");
-  const infos = await lireJson("version.json");
-  if (!infos) return;
-  const v = infos.version;
-  const vue = derniereAnnoncee();
-  // premier démarrage : on note la version actuelle sans annoncer une vieille version
-  // (mettre HUNTER_ANNOUNCE_FIRST=1 pour l'annoncer quand même)
-  if (vue === null && process.env.HUNTER_ANNOUNCE_FIRST !== "1") return retenir(v);
-  if (vue !== null && vue >= v) return;
-
-  const perso = await lireJson(`annonces/v${v}.json`);
-  const titre = perso ? perso.titre : "🐺 Nouvelle mise à jour !";
-  const lignes = perso ? perso.texte : (infos.nouveautes || []).map((n) => "🔸 " + n);
-  const image = (await lire(`annonces/images/v${v}.jpg`)) || (await lire("annonces/images/bandeau.jpg"));
-
-  const encart = new EmbedBuilder()
-    .setTitle(String(titre).slice(0, 256))
-    .setDescription(lignes.join("\n\n").slice(0, 3500))
-    .setColor(0xc8102e)
-    .setThumbnail(JEU + "logo-v52.jpg")
-    .addFields(
-      { name: "📱 Sur téléphone", value: `[Ouvrir le jeu](${JEU})`, inline: true },
-      { name: "💻 Sur PC", value: `[Installer](${JEU}installer/) · déjà installé ? relance-le`, inline: true },
-    )
-    .setFooter({ text: `Hunter Evolution · version ${v}` });
-  const fichiers = [];
-  if (image) {
-    fichiers.push(new AttachmentBuilder(image, { name: "annonce.jpg" }));
-    encart.setImage("attachment://annonce.jpg");
+async function readState() {
+  try {
+    return JSON.parse(await readFile(statePath, "utf8"));
+  } catch {
+    return { lastVersion: null };
   }
-  const salon = await client.channels.fetch(SALON);
-  await salon.send({ embeds: [encart], files: fichiers, allowedMentions: { parse: [] } });
-  retenir(v);
+}
+
+async function saveState(state) {
+  await mkdir(path.dirname(statePath), { recursive: true });
+  await writeFile(statePath, JSON.stringify(state, null, 2));
+}
+
+function buildEmbed(version, announce, notes) {
+  const lines = announce?.texte?.length ? announce.texte : notes.map((n) => `🔸 ${n}`);
+  const embed = new EmbedBuilder()
+    .setTitle(String(announce?.titre || "🐺 Nouvelle mise à jour !").slice(0, 256))
+    .setDescription(lines.join("\n\n").slice(0, 3900))
+    .setColor(0xc8102e)
+    .setThumbnail(announce?.logo || `${GAME_URL}logo-v52.jpg`)
+    .addFields(
+      { name: "📱 Sur téléphone", value: `[Ouvrir le jeu](${announce?.telephone || GAME_URL})`, inline: true },
+      { name: "💻 Sur PC", value: `[Installer](${announce?.pc || `${GAME_URL}installer/`}) · déjà installé ? relance-le`, inline: true },
+    )
+    .setFooter({ text: `Hunter Evolution · version ${version}` });
+  if (announce?.image) embed.setImage(announce.image);
+  return embed;
+}
+
+async function check(client) {
+  const id = channelId();
+  if (!id) throw new Error("HUNTER_ANNOUNCE_CHANNEL_ID n'est pas rempli");
+  const info = await getJson(SOURCE_URL);
+  const version = Number(info.version);
+  if (!Number.isFinite(version)) return;
+
+  const state = await readState();
+  // premier démarrage : on note la version actuelle sans l'annoncer (sauf HUNTER_ANNOUNCE_FIRST=1)
+  if (state.lastVersion === null && process.env.HUNTER_ANNOUNCE_FIRST !== "1") {
+    await saveState({ lastVersion: version });
+    return;
+  }
+  if (state.lastVersion !== null && state.lastVersion >= version) return;
+
+  // l'annonce soignée (3 langues, image) ; sans elle, on reprend les nouveautés de version.json
+  let announce = null;
+  try {
+    const a = await getJson(ANNOUNCE_URL);
+    if (Number(a.version) === version) announce = a;
+  } catch {
+    /* pas d'annonce soignée : on utilise les nouveautés */
+  }
+
+  const channel = await client.channels.fetch(id);
+  if (!channel?.send) throw new Error("salon introuvable ou sans droit d'écriture");
+  await channel.send({ embeds: [buildEmbed(version, announce, info.nouveautes || [])], allowedMentions: { parse: [] } });
+  await saveState({ lastVersion: version });
 }
 
 export function startHunterAnnouncements(client) {
-  const tour = () =>
-    veiller(client).catch((e) => console.log("Annonce Hunter Evolution impossible :", e.message));
-  let lance = false;
-  const demarrer = () => {
-    if (lance) return;
-    lance = true;
-    tour();
-    setInterval(tour, 5 * 60 * 1000);
+  let started = false;
+  const run = () => check(client).catch((e) => console.log("Annonce Hunter Evolution impossible :", e.message));
+  const start = () => {
+    if (started) return;
+    started = true;
+    run();
+    setInterval(run, CHECK_EVERY_MS);
   };
-  if (client.isReady()) demarrer();
+  if (client.isReady()) start();
   else {
-    client.once("clientReady", demarrer); // discord.js 14.22+
-    client.once("ready", demarrer);
+    client.once("clientReady", start); // discord.js 14.22+
+    client.once("ready", start);
   }
 }
