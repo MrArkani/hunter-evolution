@@ -1,25 +1,16 @@
-name: Annonce X
+name: Brouillon X
 on:
   push:
     branches: [main]
-    paths: [version.json, annonces/bienvenue.txt]
+    paths: [version.json]
+  workflow_dispatch:
 permissions:
   contents: read
-concurrency: annonce-x
 jobs:
-  publier:
-    if: vars.X_USER_ID != '' && github.run_attempt == '1'
+  brouillon:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
-          filter: blob:none
-      - run: python3 annonces/post_x.py --publier
-        env:
-          AVANT: ${{ github.event.before }}
-          X_USER_ID: ${{ vars.X_USER_ID }}
-          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
-          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
-          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
-          GH_TOKEN: ${{ secrets.X_ROTATION_TOKEN }}
+          persist-credentials: false
+      - run: python3 annonces/post_x.py >> "$GITHUB_STEP_SUMMARY"
