@@ -31,10 +31,10 @@ def dit(qui, *textes):
 
 # Cette branche génère uniquement les répliques manquantes du Passeur.
 avant=json.loads((ici/"voix.json").read_text())
-manque=[t for t in re.findall(r'\["passeur","([^"]+)"\]',morceau("const ARRIVEE=[","\n];")) if "passeur|"+t not in avant]
-assert len(manque)==18,len(manque)
+manque=[t for t in re.findall(r'\["passeur","([^"]+)"\]',morceau("const ARRIVEE=[","\n];")) ]
+assert len(manque)==23,len(manque)
 lot=int(os.environ["LOT"])
-dit("passeur",*manque[lot::6])
+dit("passeur",manque[lot])
 print(lignes,flush=True)
 torch.set_num_threads(2)
 _charger = torch.load
@@ -86,6 +86,7 @@ def note(fichier, texte):
     st = ecoute.create_stream()
     st.accept_waveform(16000, np.frombuffer(pcm, dtype="float32"))
     ecoute.decode_stream(st)
+    print("TRANSCRIPTION",st.result.text,flush=True)
     return difflib.SequenceMatcher(None, simple(texte), simple(st.result.text)).ratio()
 
 scores = []
@@ -100,7 +101,7 @@ def enregistrer(qui, texte, tmp):
     coupe = "silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse,apad=pad_dur=0.08"
     meilleur = (-9, None, 0)
     for essai in range(5):
-        torch.manual_seed(1000 + essai)
+        torch.manual_seed(1510 + essai)
         a = parler(dire, language_id="fr", audio_prompt_path=str(ici / "references" / (ref + ".wav")),
                    exaggeration=min(.9, expression + (.2 if crie else 0) - essai * .05), cfg_weight=fidelite)
         sf.write(brut, a, tts.sr)
@@ -111,12 +112,18 @@ def enregistrer(qui, texte, tmp):
         n = juste - max(0, duree - (1.4 + len(dire) * .085)) * .3
         if n > meilleur[0]:
             meilleur = (n, pathlib.Path(mp3).read_bytes(), duree)
-        if n >= .93:
+        if n >= .98:
             break
     scores.append((round(meilleur[0], 2), qui, texte))
     print(round(meilleur[0], 2), qui, texte, flush=True)
     return [round(meilleur[2], 2), base64.b64encode(meilleur[1]).decode()]
 
+if lot==7:
+    with tempfile.TemporaryDirectory() as dossier:
+        for i,t in enumerate(manque):
+            f=pathlib.Path(dossier)/"avant.mp3"
+            f.write_bytes(base64.b64decode(avant["passeur|"+t][1]))
+            print("AVANT",i,round(note(str(f),t),3),flush=True)
 sortie = ici / f"lot{lot}.json"
 anciennes = json.loads(sortie.read_text()) if sortie.exists() and "--tout" not in sys.argv else {}
 voix = {}

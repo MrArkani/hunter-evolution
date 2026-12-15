@@ -1,7 +1,7 @@
 name: Voix du Passeur
 on:
   push:
-    branches: [voix-passeur]
+    branches: [voix151]
 permissions:
   contents: read
 jobs:
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lot: [0,1,2,3,4,5]
+        lot: [6,7]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -35,3 +35,19 @@ jobs:
           name: lot${{ matrix.lot }}
           path: source/voix/lot${{ matrix.lot }}.json
           if-no-files-found: error
+  assembler:
+    needs: enregistrer
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: prises
+      - run: |
+          git config user.name "voix-bot"
+          git config user.email "voix-bot@users.noreply.github.com"
+          git add prises/lot6/lot6.json prises/lot7/lot7.json
+          git commit -m "Prises de contrôle de Marcel et Gaspard"
+          git push origin HEAD:voix151
