@@ -1,9 +1,9 @@
 {
-  "version": 127,
-  "taille": 22154331,
-  "sha256": "3ef641af6dfab7c5717e72fdd7ebbfcde85a7fc18e60fc7a19fc2df87739e558",
+  "version": 128,
+  "taille": 22154350,
+  "sha256": "259e91c68dbdbe6442a37680299c2b664ca9b0270a791f30b41672d4afe9aa2b",
   "nouveautes": [
-    "Voix de Marcel rétablie, Aldric a sa voix"
+    "Correction : accepter une quête chez Aldric"
   ],
   "lanceur": {
     "taille": 639455,

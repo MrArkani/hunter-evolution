@@ -1,10 +1,10 @@
 {
-  "version": 127,
-  "titre": "🎙️ Voix de Marcel et d'Aldric · 🎙️ Voices of Marcel and Aldric · 🎙️ Voces de Marcel y Aldric",
+  "version": 128,
+  "titre": "🔧 Quêtes d'Aldric corrigées · 🔧 Aldric's quests fixed · 🔧 Misiones de Aldric corregidas",
   "texte": [
-    "🇫🇷 **Nouveauté** : Marcel retrouve sa voix d'origine dans la discussion, et Aldric, le chef des quêtes, a maintenant sa propre voix. Les réponses sur les monstres et les chefs sont enregistrées.",
-    "🇬🇧 **New**: Marcel gets his original voice back in conversations, and Aldric, the quest master, now has a voice of his own. Answers about monsters and bosses are recorded.",
-    "🇪🇸 **Novedad**: Marcel recupera su voz original en las conversaciones, y Aldric, el maestro de misiones, ya tiene su propia voz. Las respuestas sobre monstruos y jefes están grabadas."
+    "🇫🇷 **Correction** : les boutons Accepter, Abandonner et Réclamer des quêtes fonctionnent maintenant bien chez Aldric.",
+    "🇬🇧 **Fix**: the Accept, Abandon and Claim buttons now work properly at Aldric's.",
+    "🇪🇸 **Corrección**: los botones Aceptar, Abandonar y Reclamar de las misiones funcionan ya en casa de Aldric."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

@@ -5932,7 +5932,7 @@ contenu.addEventListener("click",e=>{
   const[a,v]=(b.dataset.a||"").split(":");
   if(a!=="effacer")confirmeEffacer=false;
   if(a==="journal"){chroniques.clic(v);return}
-  if(a==="quete"){quetes.clic(v);return}
+  if(a==="quete"){quetes.clic(b.dataset.a.slice(6));return}
   if(a==="soc"){social(v,b.dataset.a.split(":")[2],b);return}
   if(a==="dl"){initAudio();if(v==="parler")parler(b.dataset.a.split(":")[2]||"gaspard");else dialogue(v,b.dataset.a.split(":")[2]);sauver();return}
   if(a==="ar"){acheterArmure(v,b.dataset.a.split(":")[2]);sauver();return}
