@@ -1,9 +1,9 @@
 {
-  "version": 107,
-  "taille": 22026920,
-  "sha256": "81533fe7b155ffc283bf3d833784f9b7c2c2b2df9c3f4ee2cc713174ee5913fa",
+  "version": 108,
+  "taille": 22027501,
+  "sha256": "e6aeb73fca5e31e9e6ecfffd92d3c92829f61144c5ff11160b481ac629466263",
   "nouveautes": [
-    "La souris apparaît instantanément quand on parle à un habitant ou qu'on ouvre une fenêtre"
+    "Chez Gaspard devient L'Échoppe ; on peut courir dans les boutiques ; une barrière de bois derrière chaque comptoir"
   ],
   "lanceur": {
     "taille": 639455,

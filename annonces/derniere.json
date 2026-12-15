@@ -1,10 +1,10 @@
 {
-  "version": 107,
-  "titre": "🖱️ La souris apparaît tout de suite ! · The mouse shows up instantly! · ¡El ratón aparece al instante!",
+  "version": 108,
+  "titre": "🏪 Les boutiques du village changent ! · The village shops are changing! · ¡Las tiendas del pueblo cambian!",
   "texte": [
-    "🇫🇷 **Quand tu parles à un habitant** (ou ouvres une fenêtre), le curseur de la souris apparaît instantanément. Plus besoin d'appuyer sur la touche Windows !",
-    "🇬🇧 **When you talk to a villager** (or open a window), the mouse cursor now appears instantly. No more pressing the Windows key!",
-    "🇪🇸 **Cuando hablas con un aldeano** (o abres una ventana), el cursor del ratón aparece al instante. ¡Ya no hace falta pulsar la tecla Windows!"
+    "🇫🇷 **Chez Gaspard devient « L'Échoppe »** 🏪 · On peut maintenant **courir dans toutes les boutiques** (Maj) · Une petite **barrière en bois** ferme l'arrière-boutique de chaque comptoir.",
+    "🇬🇧 **Gaspard's shop is now “The Emporium”** 🏪 · You can now **run inside every shop** (Shift) · A small **wooden fence** now closes off the back room behind each counter.",
+    "🇪🇸 **La casa de Gaspard pasa a llamarse «El Emporio»** 🏪 · Ahora puedes **correr dentro de todas las tiendas** (Mayús) · Una pequeña **valla de madera** cierra la trastienda detrás de cada mostrador."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",
