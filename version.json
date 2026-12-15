@@ -1,12 +1,14 @@
 {
-  "version": 79,
-  "taille": 21539224,
-  "sha256": "27a90db8dc7e8ef315491174137b4c1a47222e22a1a9afa40b57fb7d110fdf65",
+  "version": 80,
+  "taille": 21602019,
+  "sha256": "520da889e6acaab7bebd5bd86d8b8a024c4f173b14fa6c4b33f184eb5835e08c",
   "nouveautes": [
-    "Chaque créature a son propre pouvoir quand elle attaque",
-    "Tu peux monter tes créatures (G sur PC, bouton Monter sur téléphone)",
-    "Les créatures volantes s'envolent avec toi",
-    "Un nouveau code cadeau marche tout de suite, sans relancer le jeu"
+    "Nouvelle monnaie du jeu : les Lunes",
+    "Nouvelle boutique chez Gaspard et nouveau profil (armes, créatures)",
+    "Tire avec ton arme même sur ta monture",
+    "Corrigé : le Loup alpha ne revient plus en boucle",
+    "Vrai son de porte, et le marchand s'ouvre quand tu vas au comptoir",
+    "Les fondateurs ont leur nom en couleurs"
   ],
   "lanceur": {
     "taille": 639803,

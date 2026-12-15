@@ -3,15 +3,16 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Teko:wght@500;700&family=Inter:wght@400;600&display=swap">
 <style>
+@font-face{font-family:"Lune";unicode-range:U+E000;font-display:block;src:url(data:font/ttf;base64,AAEAAAAMAIAAAwBAQ09MUgAeADMAAATwAAAAKENQQUxW/lrOAAAFGAAAAB5PUy8yRQE2EAAAAUgAAABgY21hcL/xIJ0AAAG8AAAAPGdseWb8j6W+AAACDAAAAi5oZWFkMYvS9AAAAMwAAAA2aGhlYQc8A9YAAAEEAAAAJGhtdHgG+QF8AAABqAAAABJsb2NhAlUB1wAAAfgAAAASbWF4cAAKACIAAAEoAAAAIG5hbWVdPWR6AAAEPAAAAFdwb3N0W/LjaAAABJQAAABaAAEAAAABAAB3Ggl0Xw889QADA+gAAAAA50ZHrAAAAADnRkesADL/nAO2AyAAAAADAAIAAAAAAAAAAQAAA1L/agAABBAAMgBaA7YAAQAAAAAAAAAAAAAAAAAAAAEAAQAAAAgAIAABAAAAAAACAAAAAAAAAAAAAAAAAAAAAAADBBABkAAFAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEQAAAAAAAAAAAAAAA/Pz8/AAAAIOAAA1L/agAAA1IAlgAAAAAAAAAAAAAAAAAAACAAAAQQAAAAAAAyADIAXwClAOsCEgAAAAAAAgAAAAMAAAAUAAMAAQAAABQABAAoAAAABgAEAAEAAgAg4AD//wAAACDgAP///+EgAgABAAAAAAAAAAAAAAAAADUAagCfANQBAwEXAAAAAQAy/5wDtgMgAB8AAAEUBwYHBgcGIyInJicmJyY1NDc2NzY3NjMyFxYXFhcWA7YiIz8/U1JaWlJTPz8jIiIjPz9TUlpaUlM/PyMiAV5aUlM/PyMiIiM/P1NSWlpSUz8/IyIiIz8/U1IAAAEAMv+cA7YDIAAfAAABFAcGBwYHBiMiJyYnJicmNTQ3Njc2NzYzMhcWFxYXFgO2IiM/P1NSWlpSUz8/IyIiIz8/U1JaWlJTPz8jIgFeWlJTPz8jIiIjPz9TUlpaUlM/PyMiIiM/P1NSAAABAF//yQOJAvMAHwAAARQHBgcGBwYjIicmJyYnJjU0NzY3Njc2MzIXFhcWFxYDiR8fOTlKSlFRSko5OR8fHx85OUpKUVFKSjk5Hx8BXlFKSjk5Hx8fHzk5SkpRUUpKOTkfHx8fOTlKSgAAAQClAA8DQwKtAB8AAAEUBwYHBgcGIyInJicmJyY1NDc2NzY3NjMyFxYXFhcWA0MaGS8vPj1DQz0+Ly8ZGhoZLy8+PUNDPT4vLxkaAV5DPT4vLxkaGhkvLz49Q0M9Pi8vGRoaGS8vPj0AAAEA6wBlAloCVwAfAAABDwQfBQcHLwc/BxcXAjMfGRILAwMLEhkfJy8zMzIvKSIZEAUFEBkiKS8yMzMvAhYlJSQlJSUlJCUlJRMJAQwWHyYtMTMzMS0mHxYMAQkTAAABAhIBCQLkAdsABwAAARcXBwcnJzcCexxNTRwcTU0B200cHE1NHBwAAAAAAAQANgABAAAAAAABAAQAAAABAAAAAAACAAcABAADAAEECQABAAgACwADAAEECQACAA4AE0x1bmVSZWd1bGFyAEwAdQBuAGUAUgBlAGcAdQBsAGEAcgAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAwECAQMBBAEFAQYBBwRsdW5lBGJvcmQHdHJhbmNoZQRmb25kCWNyb2lzc2FudAZldG9pbGUAAAAAAAEAAAAOAAAAFAAFAAIAAAAFAAMAAAAEAAEABQACAAYAAwAHAAMAAAAEAAEABAAAAA4AAA9Pev9e1v//JJ7b/8f1//8AAA==)}
 /* Plan : la scène 3D remplit l'écran, infos aux coins, panneaux au centre. Univers unique : forêt au crépuscule. */
 :root{--fond:#10201d;--carte:#172c28;--trait:#2f4d45;--texte:#eef5ec;--doux:#a9c0b4;--or:#f2c14e;--vie:#e8604c;--xp:#6cc6e8;color-scheme:dark}
 html,body{height:100%;margin:0}
 [hidden]{display:none!important}
-body{background:var(--fond);color:var(--texte);font:14px/1.45 "Inter",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+body{background:var(--fond);color:var(--texte);font:14px/1.45 "Lune","Inter",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
 #jeu{position:relative;height:100%;overflow:hidden}
 #scene canvas{display:block;touch-action:none;cursor:none}
 #scene{position:absolute;inset:0}
-h1,h2,h3,.t{font-family:"Chakra Petch",system-ui,sans-serif;margin:0}
+h1,h2,h3,.t{font-family:"Lune","Chakra Petch",system-ui,sans-serif;margin:0}
 button{font:inherit;color:var(--texte);background:var(--carte);border:1px solid var(--trait);border-radius:6px;padding:7px 12px;cursor:pointer}
 button:hover:not(:disabled){border-color:var(--or)}
 button:disabled{opacity:.45;cursor:default}
@@ -33,7 +34,7 @@ button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
 #bandeauNox{display:none;position:absolute;left:0;top:0;width:100%;height:36px;z-index:6;overflow:hidden;padding:0;border:0;border-bottom:1px solid #1f6bff;border-radius:0;background:#000d;box-shadow:0 0 18px #1456ff66;color:#fff;cursor:pointer;text-align:left}
 #bandeauNox>span{display:flex;width:max-content;animation:defileNox 34s linear infinite}#bandeauNox:hover>span{animation-play-state:paused}
 @keyframes defileNox{to{transform:translateX(-50%)}}
-#bandeauNox>span>span{display:flex;align-items:center;gap:10px;height:35px;padding:0 30px;white-space:nowrap;font:600 12px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase}
+#bandeauNox>span>span{display:flex;align-items:center;gap:10px;height:35px;padding:0 30px;white-space:nowrap;font:600 12px "Lune","Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase}
 #bandeauNox i{width:28px;height:28px;background:url(NOXIRA_IMG) center/cover}#bandeauNox small{font:inherit;color:#6ea2ff}#bandeauNox b{font:700 22px/1 Teko,sans-serif}#bandeauNox em{font-style:normal;color:#dbe4ee;letter-spacing:.06em}
 #jeu.au-menu:has(#contenu.accueil>.logo) #bandeauNox{display:block}
 #jeu.au-menu:has(#contenu.accueil>.logo) #panneau{padding-top:40px}
@@ -43,7 +44,7 @@ button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
 #ouverture.partie{opacity:0}
 #ouverture>div{width:100%;padding:12vh 12px max(3vh,env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,#000c 55%,#000e);opacity:0;transform:scale(1.7);filter:blur(12px)}
 #ouverture.nom>div{opacity:1;transform:none;filter:none;transition:opacity .35s,transform .5s cubic-bezier(.2,.9,.25,1),filter .45s}
-#ouverture>div>strong,#ouverture>div>em{display:block;font-family:"Teko","Chakra Petch",sans-serif;font-style:normal;font-weight:700;line-height:.82}
+#ouverture>div>strong,#ouverture>div>em{display:block;font-family:"Lune","Teko","Chakra Petch",sans-serif;font-style:normal;font-weight:700;line-height:.82}
 #ouverture>div>strong{font-size:min(19vw,25vh);letter-spacing:.06em;color:#fff;text-shadow:0 0 18px #ff1a0a,0 0 60px #c40000,0 4px 0 #5a0000}
 #ouverture>div>em{font-size:min(7vw,9vh);letter-spacing:.62em;padding-left:.62em;color:#ff3b28;text-shadow:0 0 22px #a00000,0 2px 0 #000}
 #panneau{position:absolute;inset:0;display:flex;background:rgba(6,14,12,.78);overflow:auto;padding:16px;z-index:5}
@@ -62,7 +63,7 @@ p{margin:0;color:var(--doux)}
 .coffret{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:22px 26px 24px;border-radius:18px;border:2px solid var(--or);
   background:radial-gradient(120% 70% at 50% 0,#3a5a3f 0,#17302a 48%,#0d1a18 100%);box-shadow:0 0 0 5px #0d1a18,0 0 0 7px #8a6420,0 24px 60px #000c,0 0 60px #f2c14e33;animation:surgir .35s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes surgir{from{opacity:0;transform:scale(.86) translateY(20px)}}
-.coffret h2{font:700 34px "Teko","Chakra Petch",sans-serif;text-transform:uppercase;letter-spacing:.12em;line-height:1;color:var(--or);text-shadow:0 3px 0 #000a}
+.coffret h2{font:700 34px "Lune","Teko","Chakra Petch",sans-serif;text-transform:uppercase;letter-spacing:.12em;line-height:1;color:var(--or);text-shadow:0 3px 0 #000a}
 .coffret .aideC{margin:-6px 0 0;color:var(--doux);font-size:15px}
 .coffret .coffre{width:160px;height:130px;overflow:visible;flex:none}
 .coffre .rayons{opacity:0;transform-origin:80px 62px;transition:opacity .4s .2s}
@@ -71,10 +72,10 @@ p{margin:0;color:var(--doux)}
 @keyframes luire{50%{transform:scale(1.14)}}
 .coffret.erreur{animation:secouer .35s}@keyframes secouer{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
 .coffret .croix{position:absolute;top:10px;right:10px;width:36px;height:36px;padding:0;border-radius:50%;background:#0006;border:1px solid var(--trait)}
-#champCode{box-sizing:border-box;width:100%;font:700 24px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;text-align:center;color:#fff;background:#08110f;border:2px dashed #8a6420;border-radius:12px;padding:13px}
+#champCode{box-sizing:border-box;width:100%;font:700 24px "Lune","Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;text-align:center;color:#fff;background:#08110f;border:2px dashed #8a6420;border-radius:12px;padding:13px}
 #champCode:focus{outline:none;border:2px solid var(--or);box-shadow:0 0 18px #f2c14e55}
 #champCode::placeholder{color:#4f665d}
-.coffret .go{width:100%;font:700 24px "Teko","Chakra Petch",sans-serif;text-transform:uppercase;letter-spacing:.16em;padding:8px;border-radius:12px;box-shadow:0 5px 0 #8a6420}
+.coffret .go{width:100%;font:700 24px "Lune","Teko","Chakra Petch",sans-serif;text-transform:uppercase;letter-spacing:.16em;padding:8px;border-radius:12px;box-shadow:0 5px 0 #8a6420}
 .coffret .go:active{transform:translateY(3px);box-shadow:0 2px 0 #8a6420}
 #retourCode{margin:0;min-height:1.3em;font-weight:600;color:var(--doux)}
 .coffret.erreur #retourCode{color:#ff8a76}.coffret.gagne #retourCode{color:var(--or);font-size:20px}
@@ -84,7 +85,7 @@ p{margin:0;color:var(--doux)}
 #cadeaux span{font-weight:600}
 .tel .coffret{gap:8px;padding:12px 18px 16px}.tel .coffret .coffre{width:100px;height:81px}.tel .coffret h2{font-size:28px}.tel .coffret .aideC{display:none}
 @media (max-height:500px){.coffret.gagne #champCode,.coffret.gagne .go{display:none}.coffret .coffre{width:92px;height:75px}.coffret{gap:7px;padding-block:10px}.coffret .aideC{display:none}}
-#champNom{font:600 24px Inter,sans-serif;padding:12px 14px;border-radius:8px;border:2px solid var(--or);background:var(--carte);color:var(--texte);text-align:center}
+#champNom{font:600 24px "Lune",Inter,sans-serif;padding:12px 14px;border-radius:8px;border:2px solid var(--or);background:var(--carte);color:var(--texte);text-align:center}
 .mannequin{display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-template-areas:"casque casque" "torse bras" "jambes jambes"}
 .piece{background:var(--carte);border:2px solid var(--trait);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center}
 .piece.casque{grid-area:casque}.piece.torse{grid-area:torse}.piece.bras{grid-area:bras}.piece.jambes{grid-area:jambes}
@@ -92,9 +93,9 @@ p{margin:0;color:var(--doux)}
 .raretes{font-size:13px;line-height:1.7}
 .rang{display:flex;gap:8px;flex-wrap:wrap}
 /* ---- le grimoire : un livre ouvert, couverture de cuir et pages de parchemin ---- */
-#contenu.grimoire{width:min(1060px,100%);height:min(680px,100%);gap:0;font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif}
+#contenu.grimoire{width:min(1060px,100%);height:min(680px,100%);gap:0;font-family:"Lune","Palatino Linotype","Book Antiqua",Palatino,Georgia,serif}
 .signets{display:flex;gap:6px;padding:0 34px;justify-content:flex-start;flex-wrap:wrap}
-.signets button{font:700 15px "Palatino Linotype","Book Antiqua",Georgia,serif;letter-spacing:.06em;color:#f3e3bd;background:linear-gradient(#6a1f1a,#4a1410);border:1px solid #c79a45;border-bottom:0;border-radius:8px 8px 0 0;padding:8px 18px 6px}
+.signets button{font:700 15px "Lune","Palatino Linotype","Book Antiqua",Georgia,serif;letter-spacing:.06em;color:#f3e3bd;background:linear-gradient(#6a1f1a,#4a1410);border:1px solid #c79a45;border-bottom:0;border-radius:8px 8px 0 0;padding:8px 18px 6px}
 .signets button.actif{background:linear-gradient(#e9d7a9,#dcc48c);color:#3a1d0c}
 .signets .ferme{margin-left:auto;background:#1b100a}
 .livre{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;padding:14px;border-radius:12px;position:relative;perspective:1800px;
@@ -120,7 +121,7 @@ p{margin:0;color:var(--doux)}
 .sommaire{display:flex;flex-direction:column;gap:2px}
 .sommaire h4{margin-top:8px}
 .sommaire div{display:flex;flex-wrap:wrap;gap:2px 4px}
-.feuille .sommaire button{font:15px "Palatino Linotype","Book Antiqua",Georgia,serif;background:none;border:0;border-bottom:1px dotted #8a5a2299;border-radius:0;color:#3b2714;padding:2px 3px}
+.feuille .sommaire button{font:15px "Lune","Palatino Linotype","Book Antiqua",Georgia,serif;background:none;border:0;border-bottom:1px dotted #8a5a2299;border-radius:0;color:#3b2714;padding:2px 3px}
 .feuille .sommaire button:hover,.feuille .sommaire button:focus-visible{background:#7a2a14;color:#f6e8c4}
 .relique{display:flex;gap:12px;align-items:center;border-bottom:1px solid #8a5a2244;padding-bottom:8px}
 .relique svg{width:64px;height:64px;flex-shrink:0}
@@ -130,7 +131,7 @@ p{margin:0;color:var(--doux)}
 .releve{width:100%;border-collapse:collapse;font-size:15px}.releve td{padding:5px 2px;border-bottom:1px dotted #8a5a2277}.releve td+td{text-align:right;font-weight:700}
 .folio{margin-top:auto;text-align:center;font-size:13px;color:#8a6a3a}
 .tourner{display:flex;justify-content:center;align-items:center;gap:18px;padding-top:10px;font-size:15px;color:#f3e3bd}
-.tourner button{font:700 16px "Palatino Linotype",Georgia,serif;background:#3a2011;color:#f3e3bd;border:1px solid #c79a45;border-radius:6px;padding:8px 20px}
+.tourner button{font:700 16px "Lune","Palatino Linotype",Georgia,serif;background:#3a2011;color:#f3e3bd;border:1px solid #c79a45;border-radius:6px;padding:8px 20px}
 .tourne-d .feuille:last-of-type{animation:page-d .42s ease-out;transform-origin:left center}
 .tourne-g .feuille:first-child{animation:page-g .42s ease-out;transform-origin:right center}
 @keyframes page-d{from{transform:rotateY(-80deg);filter:brightness(.6)}}
@@ -167,7 +168,7 @@ p{margin:0;color:var(--doux)}
 .au-menu #lunette,.au-menu #etatJ,.au-menu #droite,.au-menu #actions,.au-menu #viseur,.au-menu #tactile,.au-menu #message{display:none}
 #panneau.principal{background:radial-gradient(ellipse at 70% 45%,transparent 35%,#02050acc 100%),linear-gradient(90deg,#03070df5 0,#03070dd0 30%,transparent 62%);padding:max(20px,4vh) max(24px,6vw);overflow-x:hidden}
 #contenu.accueil{margin:auto auto auto 0;width:min(460px,100%);gap:clamp(14px,3.5vh,30px);position:relative;z-index:1}
-.signature{margin-top:12px;display:inline-flex;align-items:baseline;gap:10px;font-family:"Teko","Chakra Petch",sans-serif;text-transform:uppercase;letter-spacing:.2em;font-size:clamp(15px,2.4vh,19px);color:#dbe4ee;border-left:3px solid var(--or);padding:4px 16px 0 12px;background:linear-gradient(90deg,#0009,transparent)}
+.signature{margin-top:12px;display:inline-flex;align-items:baseline;gap:10px;font-family:"Lune","Teko","Chakra Petch",sans-serif;text-transform:uppercase;letter-spacing:.2em;font-size:clamp(15px,2.4vh,19px);color:#dbe4ee;border-left:3px solid var(--or);padding:4px 16px 0 12px;background:linear-gradient(90deg,#0009,transparent)}
 .signature strong{font-size:clamp(24px,4.2vh,34px);font-weight:700;letter-spacing:.08em;text-transform:none;background:linear-gradient(#fff3c4,#f2c14e 45%,#e07b1f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px #ff8a2a99)}
 .logo h1{line-height:0}
 .logo h1 img{width:min(30vh,300px,100%);height:auto;mask-image:radial-gradient(ellipse,#000 58%,transparent 73%)}
@@ -181,21 +182,21 @@ p{margin:0;color:var(--doux)}
 .accueil .difficulte button.actif{background:var(--or);border-color:var(--or);color:#160f02;font-weight:700}
 .accueil .difficulte small{flex-basis:100%;color:#c3cedb;font-size:12px}
 .accueil nav{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
-.accueil nav button{white-space:nowrap;font-family:"Teko","Chakra Petch",sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:clamp(23px,4.2vh,31px);line-height:1.1;background:none;border:0;border-radius:0;color:#c3cedb;padding:6px 14px 3px 0;text-align:left;width:100%;transition:padding .15s,color .15s}
+.accueil nav button{white-space:nowrap;font-family:"Lune","Teko","Chakra Petch",sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:clamp(23px,4.2vh,31px);line-height:1.1;background:none;border:0;border-radius:0;color:#c3cedb;padding:6px 14px 3px 0;text-align:left;width:100%;transition:padding .15s,color .15s}
 .accueil nav button:hover:not(:disabled),.accueil nav button:focus-visible{color:#fff;padding-left:18px;background:linear-gradient(90deg,#f2c14e33,transparent);box-shadow:inset 3px 0 var(--or);outline:none}
 .accueil nav .principal-btn{font-size:clamp(30px,5.8vh,44px);font-weight:700;color:#160f02;background:linear-gradient(100deg,#ffd979,#e99a2c);padding:9px 34px 4px 20px;width:auto;margin-bottom:10px;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)}
 .accueil nav .principal-btn:hover:not(:disabled),.accueil nav .principal-btn:focus-visible{color:#000;padding-left:28px;background:linear-gradient(100deg,#ffe7a8,#ffab3d);box-shadow:none}
 .fiche{display:flex;gap:14px;align-items:center;border-top:1px solid #ffffff22;padding-top:14px;max-width:340px}
-.niveau{font-family:"Teko",sans-serif;font-size:32px;line-height:.9;width:54px;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;background:#000a;border:2px solid var(--or);border-radius:8px}
+.niveau{font-family:"Lune","Teko",sans-serif;font-size:32px;line-height:.9;width:54px;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;background:#000a;border:2px solid var(--or);border-radius:8px}
 .niveau small{font-size:13px;line-height:1;color:var(--or)}
 .details{flex:1;min-width:0;font-size:13px;color:#b9c6d6}.details strong{display:block;color:#fff;font-size:15px}.details .barre{margin:6px 0 0;height:4px}.details i{background:var(--or)}
 #panneau.choix-zone{background:linear-gradient(transparent 50%,#02060ae6)}
 #contenu.zones{margin:auto auto 0;width:min(760px,100%);align-items:center;text-align:center}
 .zones h2{text-shadow:0 2px 10px #000}
 .cartes{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;width:100%}
-.cartes button{flex:1 1 180px;height:clamp(70px,16vh,130px);display:flex;align-items:flex-end;padding:10px 14px;border:3px solid #ffffff33;border-radius:12px;font-family:"Teko","Chakra Petch",sans-serif;font-size:26px;text-transform:uppercase;letter-spacing:.06em;color:#fff;text-shadow:0 2px 6px #000}
+.cartes button{flex:1 1 180px;height:clamp(70px,16vh,130px);display:flex;align-items:flex-end;padding:10px 14px;border:3px solid #ffffff33;border-radius:12px;font-family:"Lune","Teko","Chakra Petch",sans-serif;font-size:26px;text-transform:uppercase;letter-spacing:.06em;color:#fff;text-shadow:0 2px 6px #000}
 .cartes button.actif{border-color:var(--or);box-shadow:0 0 22px #f2c14e77}
-.cartes button small{display:block;font:600 11px "Inter",sans-serif;letter-spacing:.04em;text-transform:none}.cartes button span{text-align:left;line-height:1}.cartes button:disabled{filter:grayscale(.8) brightness(.55);cursor:default}
+.cartes button small{display:block;font:600 11px "Lune","Inter",sans-serif;letter-spacing:.04em;text-transform:none}.cartes button span{text-align:left;line-height:1}.cartes button:disabled{filter:grayscale(.8) brightness(.55);cursor:default}
 .zones .cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.zones .cartes button{height:clamp(66px,14vh,110px);font-size:21px}
 .braises{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .braises i{position:absolute;bottom:-10px;width:var(--t);height:var(--t);border-radius:50%;background:#ffb04a;box-shadow:0 0 8px 2px #ff7a1a;animation:monte linear infinite}
@@ -216,14 +217,14 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .menu header span{color:var(--doux)}
 .milieu{flex:1;display:flex;min-height:0}
 .menu nav{display:flex;flex-direction:column;gap:4px;padding:16px 10px;width:170px;background:#0004}
-.menu nav button{background:none;border-color:transparent;text-align:left;padding:11px 14px;font-family:"Chakra Petch",sans-serif;font-size:17px;color:var(--doux)}
+.menu nav button{background:none;border-color:transparent;text-align:left;padding:11px 14px;font-family:"Lune","Chakra Petch",sans-serif;font-size:17px;color:var(--doux)}
 .menu nav button.actif{background:var(--or);color:#1d1a0c}
 #corps{flex:1;min-width:0;overflow:auto;padding:12px 24px 20px}
 #corps h3{margin:14px 0 2px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--or)}
 .option{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:11px 2px;border-bottom:1px solid #ffffff14}
 .option small{display:block;color:var(--doux)}
 .aide{padding-top:4px}
-.touche{min-width:76px;font-family:"Chakra Petch",sans-serif;font-size:16px;font-weight:700;background:linear-gradient(#34524b,#213a35);border:1px solid #6d8c82;border-bottom:4px solid #0a1513;border-radius:8px}
+.touche{min-width:76px;font-family:"Lune","Chakra Petch",sans-serif;font-size:16px;font-weight:700;background:linear-gradient(#34524b,#213a35);border:1px solid #6d8c82;border-bottom:4px solid #0a1513;border-radius:8px}
 .touche.ecoute{background:var(--or);color:#1d1a0c;border-color:#fff3}
 .segments{display:flex;flex-wrap:wrap;gap:2px;background:#0005;border-radius:9px;padding:3px}
 .segments button{border-color:transparent;background:none}.segments button.actif{background:var(--or);color:#1d1a0c}
@@ -241,8 +242,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 #stick{position:absolute;bottom:0;left:max(16px,env(safe-area-inset-left,0px));width:110px;height:110px;border-radius:50%;background:#fff2;pointer-events:auto;touch-action:none}
 #stick i{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:#fff8}
 #feu{position:absolute;bottom:10px;right:max(16px,env(safe-area-inset-right,0px));width:90px;height:90px;border-radius:50%;pointer-events:auto;background:var(--vie);touch-action:none}
-#bBas{display:none}.tel.en-vol #bBas{display:block}.a-cheval #viseur,.a-cheval #lunette,.tel.a-cheval #bViser,.tel.a-cheval #bRech,.a-cheval #munitions{display:none}
-.tel #bBas{width:60px;height:60px;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);right:calc(env(safe-area-inset-right,0px) + 122px)}
+#bBas{display:none}.tel.en-vol #bBas{display:block}
+.tel #bBas{width:60px;height:60px;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);right:calc(env(safe-area-inset-right,0px) + 164px)}
 #bSaut,#bViser,#bRech{display:none}.tel #bSaut,.tel #bViser,.tel #bRech{display:block}
 .tel #tactile{display:block}
 @media(max-width:520px){#etatJ{width:170px;font-size:12px}#carte{width:90px;height:90px}}
@@ -434,19 +435,19 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 #barriere #champNom,#barriere #champSoc{box-sizing:border-box;font:600 18px inherit;text-align:center;color:#fff;background:#172b28;border:2px solid var(--trait);border-radius:8px;padding:8px}
 .clavier-ouvert #barriere{bottom:var(--clavier)}
 #barriere img{width:min(22vh,220px);mask-image:radial-gradient(ellipse,#000 58%,transparent 73%)}
-#barriere h2{margin:4px 0;font:700 34px "Teko",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--or)}
-#barriere p{margin:6px 0;color:#dbe4ee}#barriere .idB b{font:700 20px "Chakra Petch",sans-serif;color:#c8b6ff;letter-spacing:.08em;user-select:text}#barriere .aideB{font-size:13px;color:#aab8c9}
+#barriere h2{margin:4px 0;font:700 34px "Lune","Teko",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--or)}
+#barriere p{margin:6px 0;color:#dbe4ee}#barriere .idB b{font:700 20px "Lune","Chakra Petch",sans-serif;color:#c8b6ff;letter-spacing:.08em;user-select:text}#barriere .aideB{font-size:13px;color:#aab8c9}
 #barriere .rangB{display:flex;gap:8px;justify-content:center;margin:10px 0}#barriere input{flex:1;min-width:0;margin:0}#barriere button{width:auto;margin:0;flex:none}
-#intro{position:absolute;inset:0;z-index:20;background:#000;text-align:center;color:#fff;font-family:"Teko","Chakra Petch",sans-serif;text-transform:uppercase;overflow:hidden}
+#intro{position:absolute;inset:0;z-index:20;background:#000;text-align:center;color:#fff;font-family:"Lune","Teko","Chakra Petch",sans-serif;text-transform:uppercase;overflow:hidden}
 #iToile{position:absolute;inset:0;width:100%;height:100%;display:block}#intro.final>:not(canvas){position:relative;z-index:2}
 #intro .bande{position:absolute;left:0;right:0;background:#000;z-index:2}#intro .haut{top:0;height:8%;min-height:30px}
 #intro .bas{bottom:0;min-height:14%;display:flex;align-items:center;justify-content:center;padding:6px max(16px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-#iTexte{font-family:Inter,sans-serif;text-transform:none;font-size:clamp(14px,2.9vmin,24px);line-height:1.4;max-width:900px;margin:0;letter-spacing:0}
+#iTexte{font-family:"Lune",Inter,sans-serif;text-transform:none;font-size:clamp(14px,2.9vmin,24px);line-height:1.4;max-width:900px;margin:0;letter-spacing:0}
 #iTexte.narrateur{font-style:italic;color:#e8dcc0}#iTexte b{font-style:normal;margin-right:6px}#iTexte .passeur{color:#c8b6ff}#iTexte .gaspard{color:#8fd672}#iTexte .marcel{color:#f2c14e}#iTexte .brunhild{color:#ff8a5a}#iTexte .mireille{color:#7ec8ff}
 #iFlash,#iNoir{position:absolute;inset:0;pointer-events:none;opacity:0}#iFlash{background:#fff4dc}#iNoir{background:#000;opacity:1;z-index:1}
 #iTitre{position:absolute;left:0;right:0;top:13%;z-index:2;opacity:0;transition:opacity .8s;pointer-events:none}#iTitre.visible{opacity:1}
 #iTitre b{font-size:clamp(34px,9vmin,90px);letter-spacing:.08em;color:#f8d477;text-shadow:0 3px 18px #000,0 0 4px #000}
-#iSac{position:absolute;z-index:2;right:max(12px,env(safe-area-inset-right,0px));top:14%;background:#0a0814e6;border:2px solid #f8d477;border-radius:14px;padding:8px 14px;text-align:left;font-family:Inter,sans-serif;text-transform:none;font-size:clamp(11px,2.4vmin,16px);opacity:0;transform:translateX(30px);transition:.6s}
+#iSac{position:absolute;z-index:2;right:max(12px,env(safe-area-inset-right,0px));top:14%;background:#0a0814e6;border:2px solid #f8d477;border-radius:14px;padding:8px 14px;text-align:left;font-family:"Lune",Inter,sans-serif;text-transform:none;font-size:clamp(11px,2.4vmin,16px);opacity:0;transform:translateX(30px);transition:.6s}
 #iSac.visible{opacity:1;transform:none}#iSac b{color:#f8d477}#iSac ul{list-style:none;margin:4px 0 0;padding:0}#iSac li{display:flex;align-items:center;gap:8px;line-height:1.7}#iSac i{width:10px;height:10px;border-radius:3px}#iSac .inconnu{color:#777f92}
 #intro .passer{position:absolute;z-index:3;top:max(8px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));width:auto;margin:0;padding:6px 16px;background:#000a;color:#fff;border:1px solid #ffffff55}
 #intro.carte,#intro.final{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:min(2.5vh,18px)}
@@ -454,7 +455,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 #intro.carte img,#intro.final img{width:min(44vh,340px,70vw);mask-image:radial-gradient(ellipse,#000 58%,transparent 73%);animation:intro-titre 1.4s both}
 #intro p#iTexte{font-size:clamp(14px,2.9vmin,24px);letter-spacing:0;color:#fff}#intro p#iTexte.narrateur{color:#e8dcc0}
 #intro.carte p,#intro.final p{margin:0;font-size:clamp(18px,3.6vmin,28px);letter-spacing:.2em;color:#dbe4ee}
-#intro.carte button:not(.passer),#intro.final button{width:auto;margin:0;padding:12px 30px;font:700 18px "Chakra Petch",sans-serif}
+#intro.carte button:not(.passer),#intro.final button{width:auto;margin:0;padding:12px 30px;font:700 18px "Lune","Chakra Petch",sans-serif}
 @keyframes intro-titre{from{opacity:0;transform:translateY(30px) scale(1.12)}}
 .signature{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 #contenu.journal{box-sizing:border-box;width:min(760px,100%);height:min(690px,100%);gap:10px;background:linear-gradient(145deg,#19362ff7,#0a1616fa);border:1px solid #c0e0ca47;border-radius:16px;padding:clamp(10px,2vw,22px);box-shadow:0 12px 64px #0008;overflow:auto}
@@ -464,13 +465,87 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .journal .feuillets{overflow:auto;min-height:110px;touch-action:pan-y;overscroll-behavior:contain}
 .journal article{padding:12px;background:#ffffff08;border-left:3px solid #69c6ac;border-radius:4px 10px 10px 4px;margin:6px 0}
 .journal article div{flex:1}
-.journal small{display:block;color:#b9d1c9;font:13px/1.5 Inter,sans-serif;margin:4px 0}
+.journal small{display:block;color:#b9d1c9;font:13px/1.5 "Lune",Inter,sans-serif;margin:4px 0}
 .journal progress{display:block;height:7px;width:100%;accent-color:#69c6ac}
 .journal h3,.journal b{color:var(--or);margin:10px 0 4px}
 .tel #contenu.journal{gap:4px;padding:8px}
 .tel .journal button{font-size:12px;padding:5px}
 .tel .journal article{padding:7px;font-size:13px}
 .tel .journal small{font-size:11px}
+/* la boutique de Gaspard et le profil */
+#contenu.salle{width:min(1040px,100%);height:min(660px,100%);min-height:0;margin:auto;gap:0;border-radius:18px;overflow:hidden;border:2px solid var(--bord);box-shadow:0 30px 90px #000c,inset 0 0 0 1px #0008;background:var(--fond-salle)}
+.salle.echoppe{--bord:#b8862f;--accent:#f2c14e;--fond-salle:radial-gradient(ellipse at 50% -10%,#6b4320,transparent 60%),repeating-linear-gradient(90deg,#0000 0 78px,#0005 78px 80px),linear-gradient(#2c1b10,#160d08)}
+.salle.profil{--bord:#3f8f7a;--accent:#6fe0c0;--fond-salle:radial-gradient(ellipse at 50% -10%,#1d5a50,transparent 60%),linear-gradient(#10261f,#08130f)}
+.salle>header{display:flex;align-items:center;gap:14px;padding:12px 16px;background:linear-gradient(#0006,#0002);border-bottom:2px solid var(--bord)}
+.salle .qui{flex:1;min-width:0}.salle .qui h2{margin:0;font-size:26px;color:var(--accent);letter-spacing:.04em;text-transform:uppercase;text-shadow:0 2px 0 #000}.salle .qui p{font-style:italic;font-size:13px;color:#e8dcc6}
+.medaillon,.anneau{flex:none;width:64px;height:64px;border-radius:50%;border:3px solid var(--bord);overflow:hidden;background:radial-gradient(circle at 50% 35%,#7a5530,#1c110a);box-shadow:0 4px 14px #000a}
+.medaillon img{width:100%;display:block;transform-origin:50% 0;transform:scale(2.1) translateY(-17%)}
+.anneau{display:grid;place-items:center;border:0;background:conic-gradient(var(--accent) calc(var(--p)*1%),#ffffff1c 0)}.anneau b{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#0d201a;font-size:21px;color:var(--accent)}
+.bourse{flex:none;text-align:right;padding:4px 14px;border-radius:10px;background:#0007;border:1px solid var(--bord)}.bourse small{display:block;font-size:10px;color:var(--doux);text-transform:uppercase;letter-spacing:.12em}.bourse b{font-size:20px;color:var(--or);font-variant-numeric:tabular-nums}
+.salle button{width:auto;margin:0}
+.salle .croix{flex:none;width:38px;height:38px;padding:0;border-radius:50%}
+.salle-milieu{flex:1;display:flex;min-height:0}
+.salle-milieu>nav{flex:none;width:172px;display:flex;flex-direction:column;gap:6px;padding:12px 10px;background:#0005;border-right:1px solid #ffffff14;overflow-y:auto}
+.salle-milieu>nav button{display:flex;align-items:center;gap:10px;text-align:left;padding:9px 10px;border-radius:10px;background:transparent;border:1px solid transparent;font-size:14px}
+.salle-milieu>nav button i{font-style:normal;font-size:19px;flex:none}.salle-milieu>nav button span{flex:1;min-width:0}
+.salle-milieu>nav button em{font-style:normal;font-size:11px;font-weight:800;border-radius:9px;padding:1px 7px;background:var(--accent);color:#1a1208}
+.salle-milieu>nav button.actif{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 30%,transparent),transparent);border-color:var(--accent);color:var(--accent);font-weight:700}
+.salle-milieu>nav hr{border:0;border-top:1px solid #ffffff1c;width:100%;margin:auto 0 2px}
+#salleCorps{flex:1;min-width:0;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+#salleCorps>*{flex:none}
+#salleCorps h3{margin:4px 0 0}
+.vitrine{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.scene{position:relative;min-height:240px;border-radius:14px;border:1px solid var(--bord);background:radial-gradient(ellipse at 50% 38%,#8a5c2c66,transparent 62%),linear-gradient(#1d1109,#0e0805);overflow:hidden;display:flex}
+#presentoir{flex:1;min-width:0;position:relative;z-index:1}#presentoir canvas,#presentoir img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain}
+.socle{position:absolute;left:14%;right:14%;bottom:12%;height:22px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 45%,transparent),transparent);pointer-events:none}
+.fiche-arme{display:flex;flex-direction:column;gap:7px;min-width:0}.fiche-arme h3{font-size:22px;color:var(--accent);margin:0!important}.fiche-arme>small{color:var(--doux)}.fiche-arme>button{margin-top:auto;padding:12px;font-size:16px}
+.jauge{display:grid;grid-template-columns:92px 1fr 62px;gap:8px;align-items:center;font-size:12px}.jauge>div{position:relative;height:9px;border-radius:5px;background:#ffffff17}
+.jauge i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:linear-gradient(90deg,#a8721f,#ffd874)}.jauge u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff}
+.jauge b{text-align:right;font-variant-numeric:tabular-nums}.jauge.mieux i{background:linear-gradient(90deg,#3f8a3a,#9dff8a)}.jauge.mieux b{color:#9dff8a}.jauge.moins i{background:linear-gradient(90deg,#8a3a2a,#ff8a70)}.jauge.moins b{color:#ff8a70}
+#rangee{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px}
+#rangee .arme{flex:none;width:138px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border-radius:12px;background:#0007;border:1px solid #ffffff22}
+#rangee .arme img{width:100%!important;height:auto!important}#rangee .arme strong{font-size:12px;line-height:1.2}#rangee .arme small{font-size:11px;color:var(--or)}#rangee .mienne small{color:#9dff8a}
+#rangee .arme.actif{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset,0 0 18px color-mix(in srgb,var(--accent) 35%,transparent)}
+#rangee .arme i{font-style:normal;font-size:36px;line-height:56px;opacity:.6}
+.etabli{display:flex;align-items:center;gap:16px;padding:8px 14px;border-radius:14px;border:1px solid var(--bord);background:radial-gradient(ellipse at 20% 50%,#8a5c2c55,transparent 60%),#0006}.etabli img{width:200px!important;height:auto!important}.etabli h3{color:var(--accent);margin:0!important}.etabli small{color:var(--doux)}
+.ameliorations{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.amelio{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:#0007;border:1px solid #ffffff1c}.amelio>i{font-style:normal;font-size:24px}.amelio>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.amelio small{font-size:11px;color:var(--doux)}.amelio button{padding:9px 12px}
+.pips{display:flex;gap:3px}.pips i{width:16px;height:6px;border-radius:2px;background:#ffffff22}.pips i.plein{background:var(--accent);box-shadow:0 0 6px var(--accent)}
+.etal{gap:12px}.salle .etal .eclat{background:radial-gradient(circle at 50% 20%,color-mix(in srgb,var(--r) 38%,transparent),transparent 65%),#0007;padding:14px 10px;border-width:2px}
+.cristal{height:74px;display:grid;place-items:center;filter:drop-shadow(0 0 14px var(--r))}.salle .cristal i{width:40px;height:66px;animation:flotter 2.6s ease-in-out infinite}.eclat:nth-child(2) .cristal i{animation-delay:-.9s}.eclat:nth-child(3) .cristal i{animation-delay:-1.7s}
+@keyframes flotter{50%{transform:translateY(-7px) rotate(4deg)}}
+.salle .large{padding:11px;font-size:15px}.salle .tout{position:sticky;bottom:0;box-shadow:0 -6px 18px #000a}
+.comptoir{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.butin{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:10px 8px;border-radius:12px;border:1px solid color-mix(in srgb,var(--r) 60%,transparent);background:radial-gradient(circle at 50% 18%,color-mix(in srgb,var(--r) 30%,transparent),transparent 60%),#0007}
+.butin>i{width:30px;height:30px;margin:2px 0 6px;transform:rotate(45deg);border-radius:7px;background:linear-gradient(135deg,#fff,var(--r) 45%,#0006);box-shadow:0 0 16px color-mix(in srgb,var(--r) 60%,transparent)}
+.butin strong{font-size:13px}.butin em{font-style:normal;font-size:11px;color:var(--r)}.butin b{font-size:20px}.butin small{font-size:11px;color:var(--doux)}.butin button{align-self:stretch;margin-top:5px;padding:7px}
+.rien{margin:auto;text-align:center}.rien i{font-style:normal;font-size:56px;opacity:.7}
+.heros{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:12px}
+.pied{position:relative;border-radius:14px;border:1px solid var(--bord);background:radial-gradient(ellipse at 50% 35%,#2f8a7555,transparent 65%),#0007;min-height:250px;overflow:hidden}.pied img{position:absolute;inset:4% 0 6%;width:100%;height:90%;object-fit:contain;z-index:1}.pied .socle{bottom:5%}
+.infos{display:flex;flex-direction:column;gap:8px;min-width:0}
+.xp{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;font-size:13px}.xp div{width:100%;height:10px;border-radius:5px;background:#ffffff17;overflow:hidden}.xp i{display:block;height:100%;background:linear-gradient(90deg,#3f8f7a,var(--accent))}
+.tuiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tuile{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px;border-radius:10px;background:#0007;border:1px solid #ffffff1c;text-align:center}.tuile i{font-style:normal;font-size:17px}.tuile b{font-size:18px;font-variant-numeric:tabular-nums}.tuile small{font-size:10px;color:var(--doux)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.salle .carte-mini{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px;border-radius:12px;background:#0007;border:1px solid color-mix(in srgb,var(--r,var(--bord)) 70%,transparent);min-width:0}
+.carte-mini img{width:auto!important;height:62px!important;max-width:100%;object-fit:contain}.carte-mini i{font-style:normal;font-size:40px;line-height:62px;opacity:.5}.carte-mini small{font-size:10px;color:var(--doux);text-transform:uppercase;letter-spacing:.1em}.carte-mini strong{font-size:13px}
+.arsenal{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.possedee{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;border-radius:14px;background:#0007;border:1px solid #ffffff22;text-align:center}.possedee.actif{border-color:var(--accent);box-shadow:0 0 20px color-mix(in srgb,var(--accent) 30%,transparent)}
+.possedee img{width:100%!important;height:auto!important}.possedee small{font-size:11px;color:var(--doux)}.possedee button{align-self:stretch;margin-top:4px;padding:8px}
+.niveaux{display:grid;grid-template-columns:1fr auto;gap:3px 8px;align-items:center;align-self:stretch;text-align:left;font-size:11px}.niveaux .pips i{width:11px}
+.profil .bestioles{grid-template-columns:repeat(auto-fill,minmax(108px,1fr))}
+.barre-comp{display:block;height:5px;margin-top:4px;width:min(220px,40vw);border-radius:3px;background:#ffffff17;overflow:hidden}.barre-comp i{display:block;height:100%;background:var(--accent)}
+.salle .raretes{font-size:12px}
+.tel #contenu.salle{width:100%;height:100%}
+@media(max-width:700px){.salle-milieu{flex-direction:column}.salle-milieu>nav{width:auto;flex-direction:row;overflow-x:auto;padding:6px;border-right:0;border-bottom:1px solid #ffffff14}.salle-milieu>nav button{flex:none;flex-direction:column;gap:1px;font-size:11px;padding:5px 8px;text-align:center}.salle-milieu>nav hr{display:none}.vitrine,.heros{grid-template-columns:1fr}.scene{min-height:170px}.pied{min-height:220px}.salle .qui p{display:none}.salle .qui h2{font-size:18px}.bourse b{font-size:15px}.medaillon,.anneau{width:46px;height:46px}.anneau b{width:36px;height:36px;font-size:15px}}
+@media(max-height:500px){.salle>header{padding:4px 10px;gap:10px}.medaillon,.anneau{width:40px;height:40px;border-width:2px}.anneau b{width:32px;height:32px;font-size:14px}.salle .qui h2{font-size:17px}.salle .qui p{font-size:11px}.bourse{padding:1px 10px}.bourse b{font-size:15px}.salle .croix{width:30px;height:30px}
+  .salle-milieu>nav{width:132px;padding:5px;gap:2px}.salle-milieu>nav button{padding:4px 7px;font-size:12px;gap:6px}.salle-milieu>nav button i{font-size:15px}.salle-milieu>nav hr{margin:2px 0}
+  #salleCorps{padding:8px 10px;gap:6px}.scene{min-height:140px}.fiche-arme{gap:3px}.fiche-arme h3{font-size:16px}.fiche-arme>button{padding:7px;font-size:13px}.jauge{font-size:11px;grid-template-columns:82px 1fr 52px}#rangee .arme{width:106px}
+  .etabli img{width:120px!important}.pied{min-height:200px}.cristal{height:44px}.salle .cristal i{width:24px;height:40px}.salle .etal .eclat{padding:6px;gap:2px}.etal .chances{min-height:0;font-size:10px;line-height:1.25}.heros{grid-template-columns:150px minmax(0,1fr)}}
+/* les fondateurs du jeu */
+.salle .qui.fondateur h2{font-size:30px;text-shadow:none;background:linear-gradient(90deg,#ffd45e,#ff6fae,#b77bff,#5bd0ff,#7dffb0,#ffd45e);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 2px 0 #000) drop-shadow(0 0 10px #ffb4f066);animation:arc 3.5s linear infinite}
+@keyframes arc{to{background-position:200% 0}}
+.badge-fondateur{display:inline-block;margin:2px 0;padding:2px 12px;border-radius:12px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#2a1700;background:linear-gradient(100deg,#b8862f,#ffe9a8 45%,#f2c14e 55%,#b8862f);box-shadow:0 0 14px #f2c14e88}
+.salle .qui.fondateur p{display:none}
+@media(max-height:500px){.salle .qui.fondateur h2{font-size:19px}.badge-fondateur{font-size:9px;padding:1px 8px;margin:0}}
 </style>
 <div id="demarrage"><img src="../mobile/logo-v52.jpg" alt="Chargement de Hunter Evolution"></div>
 <div id="jeu">
@@ -484,7 +559,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
   <div>Vie <span id="hVie"></span></div><div class="barre"><i id="bVie" style="background:var(--vie)"></i></div>
   <div>Expérience <span id="hXp"></span></div><div class="barre"><i id="bXp" style="background:var(--xp)"></i></div>
   <div class="barre" style="height:4px"><i id="bEnd" style="background:#9fd672"></i></div>
-  <div><b style="color:var(--or)" id="hArgent">0 $</b> · Sac <span id="hSac"></span></div>
+  <div><b style="color:var(--or)" id="hArgent">0 &#xE000;</b> · Sac <span id="hSac"></span></div>
 </div>
 <div id="droite"><div id="ips" class="boite" hidden></div><canvas id="carte" width="260" height="260" aria-label="Minicarte"></canvas><button id="bCarte" type="button">Carte</button><div class="paire"><button id="bChat" type="button">Chat</button><button id="bPause" type="button">Pause</button></div><button id="bQualite" type="button" hidden>Qualité</button><button id="bReglages" type="button">Réglages</button></div>
 <div id="message"></div>
@@ -554,7 +629,8 @@ if(DICO){
 "use strict";
 const $=id=>document.getElementById(id);
 const hasard=(a,b)=>a+Math.random()*(b-a);
-const argent=n=>n.toLocaleString("fr-FR")+" $";
+/* la monnaie du jeu : les Lunes (le signe vient de la police « Lune », voir source/lune.py) */
+const LUNE="\uE000",argent=n=>n.toLocaleString("fr-FR")+" "+LUNE;
 
 /* ---------- Données ---------- */
 const ARMES=[
@@ -2684,7 +2760,9 @@ function ajouter(type,x,z,t=TYPES[type]){
   monstres.push(m);return m;
 }
 /* le chef apparaît dans la zone la plus avancée, au niveau 10, 20, 30… */
-const chefAttendu=()=>test?!battus.has(s.ici):s.ici===s.chapitre&&s.chapitre<10&&s.niv>=niveauMax();
+/* à la fin de la partie ouverte, la zone suivante reste fermée : le chef vaincu se repose au lieu de revenir aussitôt */
+const REPOS_CHEF=10*60000,chefAuRepos=()=>Date.now()<(s.chefRetour||0);
+const chefAttendu=()=>test?!battus.has(s.ici):s.ici===s.chapitre&&s.chapitre<10&&s.niv>=niveauMax()&&!chefAuRepos();
 function peupler(){
   if(chroniques.dedans)return;
   const[a1,a2,a3,a4]=zone().monstres;
@@ -2792,7 +2870,9 @@ function tuer(m){
     abattre(m);
     if(test){battus.add(s.ici);dire(m.t.nom+" est vaincu (mode test)",4);return}
     if(limite<10&&s.chapitre+1>=limite){
+      s.chefRetour=Date.now()+REPOS_CHEF;const deja=s.finBeta;s.finBeta=true;
       gagnerXp(0);sauver();
+      if(deja){dire(m.t.nom+" est vaincu ! Il reviendra dans 10 minutes.",4);return}
       ouvrir(`<h2>${m.t.nom} est vaincu</h2><p>Bravo, tu as terminé la partie ouverte pendant la bêta. La suite arrive bientôt.</p><button class="go" data-a="fermer">Continuer à chasser</button>`);
       return;
     }
@@ -2866,8 +2946,6 @@ const declic=(f,quand)=>()=>{const r=resonance(f,9);return t=>t>quand?r(bruit())
 /* pas : grains qui craquent (feuilles, sable ou neige) */
 const pasSol=(f,q)=>()=>{const r=resonance(f,q),b=passeBas(260);let g=0;return t=>{if(Math.random()<.012)g=Math.random();g*=.994;return r(bruit())*g*fin(t,.05)*2+b(bruit())*fin(t,.03)*1.5}};
 const SONS={
-  porte:[.95,()=>{let ph=0;const toc=declic(240,.8)();return t=>{const k=Math.min(1,t/.75),f=95+170*k+40*Math.sin(t*23);ph+=f/44100;
-    return(t<.75?((ph%1)*2-1)*.22*Math.sin(k*Math.PI)*(.55+.45*Math.sin(t*61)):0)+toc(t)*.9}}],
   chargeurSort:[.18,declic(700,0)],
   chargeurEntre:[.3,()=>{const a=declic(1100,0)(),b=declic(500,.05)();return t=>a(t)+b(t)}],
   culasse:[.3,()=>{const a=declic(1800,0)(),b=declic(1200,.11)();return t=>a(t)*.8+b(t)}],
@@ -3138,7 +3216,7 @@ function cibleVisee(portee){
     const dx=m.x-J.x,dz=m.z-J.z,d=Math.hypot(dx,dz);if(d>portee||d>bd)continue;
     let a=Math.atan2(dx,dz)-J.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));
     const y=(J.y||0)+(J.h||0)+(J.oeil||1.65)+Math.tan(J.pitch)*d-(m.y||0);
-    if(Math.abs(a)<.04+Math.atan(m.t.r*.7/d)&&y>-.4&&y<m.t.haut+.8&&visible(m.x,m.z,(m.y||0)+m.t.haut*.6)){best=m;bd=d}
+    if(Math.abs(a)<.04+Math.atan(m.t.r*.7/d)&&(monture||y>-.4&&y<m.t.haut+.8)&&visible(m.x,m.z,(m.y||0)+m.t.haut*.6)){best=m;bd=d}
   }
   return best;
 }
@@ -3154,10 +3232,10 @@ function tirer(){
     let touche=null,dist=a.portee;
     for(const m of monstres){
       const rx=m.x-J.x,rz=m.z-J.z,t=rx*dx+rz*dz;
-      const y=(J.y||0)+(J.h||0)+(J.oeil||1.65)+Math.tan(J.pitch)*t-(m.y||0);
-      if(t>0&&t<dist&&Math.abs(rx*dz-rz*dx)<m.t.r&&y>-.4&&y<m.t.haut+.8&&visible(m.x,m.z,(m.y||0)+m.t.haut*.6)){touche=m;dist=t}
+      const y=(J.y||0)+(J.h||0)+yeux()+Math.tan(J.pitch)*t-(m.y||0);
+      if(t>0&&t<dist&&Math.abs(rx*dz-rz*dx)<m.t.r&&(monture||y>-.4&&y<m.t.haut+.8)&&visible(m.x,m.z,(m.y||0)+m.t.haut*.6)){touche=m;dist=t}
     }
-    const base_=(J.y||0)+(J.h||0),de=new THREE.Vector3(J.x+dx*1.1-dz*.2,base_+1.45,J.z+dz*1.1+dx*.2),vers=new THREE.Vector3(J.x+dx*dist,base_+(J.oeil||1.65)+Math.tan(J.pitch)*dist,J.z+dz*dist);
+    const base_=(J.y||0)+(J.h||0),de=new THREE.Vector3(J.x+dx*1.1-dz*.2,base_+(monture&&!viseEnSelle()?yeux()-.65:yeux()-.2),J.z+dz*1.1+dx*.2),vers=new THREE.Vector3(J.x+dx*dist,monture&&touche?(touche.y||0)+touche.t.haut*.6:base_+yeux()+Math.tan(J.pitch)*dist,J.z+dz*dist);
     const trait=piece(scene,gBoite,matTrait,.012,.012,Math.max(.1,de.distanceTo(vers)),0,0,0);
     trait.position.copy(de).add(vers).multiplyScalar(.5);trait.lookAt(vers);traces.push({m:trait,t:.05});
     if(touche){
@@ -3220,24 +3298,86 @@ function photo(i){
   return photos[i];
 }
 const vignette=i=>photo(i)?`<img src="${photo(i)}" alt="" width="168" height="70" style="display:block">`:"";
+/* les grandes fenêtres (boutique et profil) : un bandeau, des onglets à gauche, le contenu à droite */
+function salle(theme,tete,rail,corps){
+  const avant=$("salleCorps"),haut=avant&&avant.dataset.o===theme.o?avant.scrollTop:0,glisse=$("rangee")?$("rangee").scrollLeft:0;
+  ouvrir(`<header>${tete}</header><div class="salle-milieu"><nav>${rail}</nav><div id="salleCorps" data-o="${theme.o}">${corps}</div></div>`);
+  contenu.className="salle "+theme.cls;panneau.classList.add("flou");
+  $("salleCorps").scrollTop=haut;if($("rangee"))$("rangee").scrollLeft=glisse;
+}
+const onglets_=(prefixe,liste,actif)=>liste.map(([k,ico,n,puce])=>`<button type="button" data-a="${prefixe}:${k}" class="${actif===k?"actif":""}"><i>${ico}</i><span>${n}</span>${puce?`<em>${puce}</em>`:""}</button>`).join("");
+let tetes={};
+function medaillon(qui,faire){
+  if(tetes[qui]===undefined)try{const g=faire();tetes[qui]=photoObjet(g,320,520)}catch(e){console.warn("medaillon",qui,e);tetes[qui]=""}
+  return`<div class="medaillon ${qui}">${tetes[qui]?`<img src="${tetes[qui]}" alt="">`:""}</div>`;
+}
+/* ce que vaut une arme avec les améliorations déjà payées */
+function valeursArme(i){const b=ARMES[i],a=s.am[i];return{deg:b.deg*(1+a.deg*.15),cad:1/(b.cad/(1+a.cad*.1)),charg:Math.round(b.charg*(1+a.charg*.25)),portee:b.portee}}
+const niveauArme=i=>Object.values(s.am[i]).reduce((a,b)=>a+b,0);
+const armesEnVente=()=>ARMES.map((a,i)=>i).filter(i=>s.armes.includes(i)||(ARMES[i].zone||1)<=s.chapitre+1);
+function barres(i){
+  const v=valeursArme(i),ref=valeursArme(s.arme),listes=[...new Set([...armesEnVente(),i])].map(valeursArme);
+  return[["Dégâts","deg"],["Tirs par seconde","cad"],["Chargeur","charg"],["Portée","portee"]].map(([n,k])=>{
+    const max=Math.max(...listes.map(x=>x[k])),part=x=>Math.round((k==="deg"?Math.log(1+x)/Math.log(1+max):x/max)*100);
+    const mieux=i===s.arme?"":v[k]>ref[k]*1.001?"mieux":v[k]<ref[k]*.999?"moins":"";
+    return`<div class="jauge ${mieux}"><span>${n}</span><div><i style="width:${part(v[k])}%"></i>${i===s.arme?"":`<u style="left:${part(ref[k])}%"></u>`}</div><b>${k==="cad"?(Math.round(v[k]*10)/10).toLocaleString("fr-FR"):nombre(v[k])}${mieux==="mieux"?" ▲":mieux==="moins"?" ▼":""}</b></div>`}).join("");
+}
+const pips=(n,max)=>`<span class="pips">${Array.from({length:max},(_,k)=>`<i class="${k<n?"plein":""}"></i>`).join("")}</span>`;
+/* l'arme choisie tourne sur son présentoir */
+let presentoir=null,vueArme=-1;
+function exposer(i){
+  const ou=$("presentoir");if(!ou)return;
+  try{
+    if(!presentoir){
+      const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.3;
+      const sc=new THREE.Scene(),c=new THREE.PerspectiveCamera(26,2,.05,30),l=new THREE.DirectionalLight(0xffe2b0,1.9),l2=new THREE.DirectionalLight(0x80b0ff,.9);
+      l.position.set(-2,3,2);l2.position.set(3,1,-2);sc.add(l,l2,new THREE.HemisphereLight(0xfff0d8,0x40301c,.8));
+      presentoir={r,sc,c,pivot:new THREE.Group(),t:0,boucle:false};sc.add(presentoir.pivot);
+    }
+    const P=presentoir,m=modelesArmes[i]||(modelesArmes[i]=fabriquerArme(i)),copie=m.g.clone();
+    P.pivot.clear();P.pivot.rotation.y=Math.PI/2;P.pivot.add(copie);
+    const boite=new THREE.Box3().setFromObject(copie),centre=boite.getCenter(new THREE.Vector3()),dim=boite.getSize(new THREE.Vector3());
+    copie.position.sub(P.pivot.worldToLocal(centre.clone()));
+    const long=Math.max(dim.x,dim.z,dim.y*2.2),L=ou.clientWidth||400,H=ou.clientHeight||170;
+    P.r.setPixelRatio(Math.min(2,devicePixelRatio||1));P.r.setSize(L,H);P.c.aspect=L/H;
+    const d=long*.62/Math.tan(13*Math.PI/180)/Math.max(1,P.c.aspect*.82);P.c.position.set(0,d*.16,d);P.c.lookAt(0,0,0);P.c.updateProjectionMatrix();
+    ou.appendChild(P.r.domElement);P.r.render(P.sc,P.c);
+    if(!P.boucle){P.boucle=true;let avant=performance.now();
+      const tourner=t=>{if(!P.r.domElement.isConnected||panneau.hidden){P.boucle=false;return}P.t+=Math.min(.05,Math.max(0,(t-avant)/1000));avant=t;P.pivot.rotation.y=Math.PI/2+P.t*.7;P.r.render(P.sc,P.c);requestAnimationFrame(tourner)};
+      requestAnimationFrame(tourner)}
+  }catch(e){console.warn("presentoir",e);ou.innerHTML=vignette(i)}
+}
+const boutonArme=i=>s.arme===i?bouton("","Équipée",true):s.armes.includes(i)?bouton("e:"+i,"Équiper",false,"go"):bouton("a:"+i,"Acheter · "+argent(ARMES[i].prix),s.argent<ARMES[i].prix,"go");
+const MOTS_GASPARD={armes:"Regarde-moi ces beautés. Choisis bien !",amelio:"Confie-moi ton arme, je vais la muscler.",invoc:"Des éclats tout frais. Qui sait ce qui en sortira ?",vendre:"Montre-moi ton butin, je paie comptant."};
 function boutique(){
-  let h=`<h2>Marchand</h2><p>Argent : <b style="color:var(--or)">${argent(s.argent)}</b></p><div class="onglets">`+
-    [["vendre","Vendre"],["armes","Armes"],["amelio","Améliorations"],["invoc","Éclats"]].map(([k,n])=>bouton("o:"+k,n,false,onglet===k?"actif":"")).join("")+`</div>`;
-  if(onglet==="invoc"){
-    h+=`<div class="eclats">`+RANGS.map((r,i)=>{const prix=prixEclat(i);
-      return`<div class="eclat" style="--r:${r.css}"><i></i><strong>Éclat ${r.nom.toLowerCase()}</strong><div class="chances">${texteChances(i)}</div><small>Dans ton sac : <b>${s.eclats[i]}</b></small>${bouton("achat:"+i+":1","× 1 · "+argent(prix),s.argent<prix,"go")}${bouton("achat:"+i+":10","× 10 · "+argent(prix*10),s.argent<prix*10)}</div>`}).join("")+`</div>`+bouton("sacEclats","Ouvrir mon sac ("+s.eclats.reduce((a,b)=>a+b,0)+")");
-  }else if(onglet==="vendre"){
-    const total=s.sac.reduce((a,n,i)=>a+n*prixRess(i),0);
-    h+=RESS.map((r,i)=>s.sac[i]?ligne(`${r[0]} × ${s.sac[i]}`,`${r[3]} · ${argent(prixRess(i))} pièce`,bouton("v:"+i,argent(prixRess(i)*s.sac[i]))):"").join("");
-    h+=total?bouton("tout","Tout vendre pour "+argent(total),false,"go"):`<p>Ton sac est vide. Va chasser dans la forêt.</p>`;
-  }else if(onglet==="armes"){
-    h+=ARMES.map((a,i)=>{const a_=s.armes.includes(i);if((a.zone||1)>s.chapitre+1)return (a.zone||1)===s.chapitre+2&&s.chapitre+1<limite?ligne("Nouvelle arme","Bats le chef de la zone pour la débloquer",bouton("","Verrouillée",true)):"";return ligne(vignette(i)+a.nom,`${a.deg} dégâts${a.plombs>1?" (répartis en "+a.plombs+" plombs)":""} · chargeur ${a.charg}`,
-      s.arme===i?bouton("","Équipée",true):a_?bouton("e:"+i,"Équiper"):bouton("a:"+i,argent(a.prix),s.argent<a.prix,"go"))}).join("");
+  if(!MOTS_GASPARD[onglet])onglet="vendre";
+  const total=s.sac.reduce((a,n,i)=>a+n*prixRess(i),0),enSac=remplissage();
+  const tete=`${medaillon("gaspard",()=>habitant("gaspard","hanches"))}<div class="qui"><h2>Chez Gaspard</h2><p>« ${MOTS_GASPARD[onglet]} »</p></div>
+    <div class="bourse"><small>Lunes</small><b>${argent(s.argent)}</b></div>${bouton("fermer","✕",false,"croix")}`;
+  const rail=onglets_("o",[["armes","🔫","Armes"],["amelio","🔧","Atelier"],["invoc","💎","Éclats"],["vendre","💰","Vendre",enSac||""]],onglet)+
+    `<hr><button type="button" data-a="journal:boutique"><i>📜</i><span>Contrats de Gaspard</span></button><button type="button" data-a="dl:parler"><i>💬</i><span>Parler à Gaspard</span></button><button type="button" data-a="fermer"><i>🏹</i><span>Retourner chasser</span></button>`;
+  let h="";
+  if(onglet==="armes"){
+    if(!armesEnVente().includes(vueArme))vueArme=s.arme;
+    const a=ARMES[vueArme];
+    h=`<div class="vitrine"><div class="scene"><div id="presentoir"></div><span class="socle"></span></div>
+      <div class="fiche-arme"><h3>${a.nom}</h3><small>${a.plombs>1?a.plombs+" plombs par tir":"Un tir à la fois"}${s.armes.includes(vueArme)?` · Améliorations ${niveauArme(vueArme)}/25`:""}</small>${barres(vueArme)}${boutonArme(vueArme)}</div></div>
+      <div id="rangee">`+armesEnVente().map(i=>`<button type="button" data-a="vit:${i}" class="arme${i===vueArme?" actif":""}${s.armes.includes(i)?" mienne":""}">${vignette(i)}<strong>${ARMES[i].nom}</strong><small>${s.arme===i?"✔ Équipée":s.armes.includes(i)?"Dans ton coffre":argent(ARMES[i].prix)}</small></button>`).join("")+
+      (ARMES.some(a=>(a.zone||1)===s.chapitre+2)&&s.chapitre+1<limite?`<button type="button" class="arme secret" disabled><i>?</i><strong>Nouvelle arme</strong><small>Bats le chef de la zone</small></button>`:"")+`</div>`;
+  }else if(onglet==="amelio"){
+    const p=300*(s.grandSac+1),ICONES={deg:"💥",cad:"⚡",rech:"🔄",charg:"📦",crit:"🎯"};
+    h=`<div class="etabli">${vignette(s.arme)}<div><h3>${ARMES[s.arme].nom}</h3><small>Arme équipée · Améliorations ${niveauArme(s.arme)}/25</small></div></div><div class="ameliorations">`+
+      Object.entries(AMELIOS).map(([k,[n,d]])=>{const niv=s.am[s.arme][k];return`<div class="amelio"><i>${ICONES[k]}</i><div><strong>${n}</strong><small>${d}</small>${pips(niv,5)}</div>${niv>=5?bouton("","Max",true):bouton("u:"+k,argent(prixAm(niv)),s.argent<prixAm(niv),"go")}</div>`}).join("")+
+      `<div class="amelio sac"><i>🎒</i><div><strong>Sac plus grand</strong><small>+10 places · ${enSac}/${capacite()}</small>${pips(s.grandSac,5)}</div>${s.grandSac>=5?bouton("","Max",true):bouton("sac",argent(p),s.argent<p,"go")}</div></div>`;
+  }else if(onglet==="invoc"){
+    h=`<div class="eclats etal">`+RANGS.map((r,i)=>{const prix=prixEclat(i);
+      return`<div class="eclat" style="--r:${r.css}"><span class="cristal"><i></i></span><strong>Éclat ${r.nom.toLowerCase()}</strong><div class="chances">${texteChances(i)}</div><small>Dans ton sac : <b>${s.eclats[i]}</b></small>${bouton("achat:"+i+":1","× 1 · "+argent(prix),s.argent<prix,"go")}${bouton("achat:"+i+":10","× 10 · "+argent(prix*10),s.argent<prix*10)}</div>`}).join("")+`</div>`+bouton("sacEclats","Ouvrir mon sac ("+s.eclats.reduce((a,b)=>a+b,0)+")",false,"large");
   }else{
-    h+=`<p>Pour l'arme équipée : ${ARMES[s.arme].nom}</p>`+Object.entries(AMELIOS).map(([k,[n,d]])=>{const niv=s.am[s.arme][k];return ligne(`${n} ${niv}/5`,d,niv>=5?bouton("","Max",true):bouton("u:"+k,argent(prixAm(niv)),s.argent<prixAm(niv)))}).join("");
-    const p=300*(s.grandSac+1);h+=ligne(`Sac plus grand ${s.grandSac}/5`,"+10 places",s.grandSac>=5?bouton("","Max",true):bouton("sac",argent(p),s.argent<p));
+    h=total?`<div class="comptoir">`+RESS.map((r,i)=>s.sac[i]?`<div class="butin" style="--r:#${r[4].toString(16).padStart(6,"0")}"><i></i><strong>${r[0]}</strong><em>${r[3]}</em><b>× ${s.sac[i]}</b><small>${argent(prixRess(i))} pièce</small>${bouton("v:"+i,argent(prixRess(i)*s.sac[i]))}</div>`:"").join("")+`</div>${bouton("tout","Tout vendre pour "+argent(total),false,"go large tout")}`
+      :`<div class="rien"><i>🎒</i><p>Ton sac est vide. Va chasser dans la forêt.</p></div>`;
   }
-  ouvrir(h+bouton("journal:boutique","Contrats de Gaspard")+bouton("dl:parler","Parler à Gaspard")+bouton("fermer","Retourner chasser",false));
+  salle({o:"b-"+onglet,cls:"echoppe"},tete,rail,h);
+  if(onglet==="armes")exposer(vueArme);
 }
 const propre=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const nomJoueur=()=>s.nom||"Chasseur";
@@ -3259,30 +3399,54 @@ function cartePiece(k){
     ${r.solide?`<div class="barre"><i style="width:${Math.max(0,100-p.u/solideDe(p)*100)}%;background:${r.c}"></i></div>`:""}
     ${bouton("oter:"+k,"Retirer")}</div>`;
 }
+function portraitChasseur(){
+  const c=perso.clone(true);c.visible=true;c.position.set(0,0,0);c.rotation.set(0,0,0);
+  for(const o of c.children.slice())if(o.isLight||o.children.some(x=>x.isSprite))c.remove(o);
+  const m=modelesArmes[s.arme]||(modelesArmes[s.arme]=fabriquerArme(s.arme)),a=m.g.clone();
+  a.position.set(.2,1.38,.55);a.rotation.set(0,Math.PI,0);a.scale.setScalar(.85);c.add(a);return c;
+}
 function personnage(){
-  let h=`<h2>${propre(nomJoueur())}</h2><p>Niveau ${s.niv} · ${nombre(Math.max(0,J.vie))}/${nombre(vieMax())} PV</p><div class="onglets">`+
-    [["profil","Profil"],["equip","Inventaire"],["stats",`Compétences${s.points?" ("+s.points+")":""}`]].map(([k,n])=>bouton("p:"+k,n,false,ongletP===k?"actif":"")).join("")+`</div>`;
+  if(!["profil","armes","creatures","equip","stats"].includes(ongletP))ongletP="profil";
+  const a=arme(),plein=s.niv>=100,mesCreatures=LISTE_ALLIES.filter(i=>s.invoc[i]);
+  const part=plein?100:Math.min(100,Math.round(s.xp/xpRequise()*100));
+  /* les fondateurs (les ID spéciaux) ont leur nom aux mille couleurs ; l'identité se lit une fois, puis l'écran se redessine */
+  if(!moi&&crypto.subtle)identite().then(()=>{if(SPECIAUX[moi.code]&&!panneau.hidden&&contenu.classList.contains("profil"))personnage()}).catch(e=>console.warn("identité",e));
+  const fondateur=moi?SPECIAUX[moi.code]:undefined;
+  const tete=`<div class="anneau" style="--p:${part}"><b>${s.niv}</b></div><div class="qui${fondateur?" fondateur":""}"><h2>${propre(nomJoueur())}</h2>${fondateur?`<span class="badge-fondateur">👑 ${"Fondateur"} · ${fondateur}</span>`:""}<p>${s.chroniques?.titre?propre(s.chroniques.titre):"Chasseur niveau "+s.niv}</p></div>
+    <div class="bourse"><small>Lunes</small><b>${argent(s.argent)}</b></div>${bouton(auMenu?"principal":"fermer","✕",false,"croix")}`;
+  const rail=onglets_("p",[["profil","🤠","Profil"],["armes","🔫","Armes",s.armes.length],["creatures","🐉","Créatures",mesCreatures.length||""],["equip","🛡️","Inventaire"],["stats","⭐","Compétences",s.points||""]],ongletP);
+  let h="";
   if(ongletP==="profil"){
-    const a=arme(),plein=s.niv>=100;
-    h+=ligne("Titre",propre(s.chroniques?.titre||"Aucun"),bouton("journal:profil","Journal"))+ligne("Nom",propre(nomJoueur()),bouton("renommer","Changer"))+
-      ligne("Niveau "+s.niv,plein?"Niveau maximum":`Expérience ${nombre(s.xp)}/${nombre(xpRequise())}`,"")+
-      [["Points de vie",nombre(vieMax())],["Protection de l'armure",pc(protection())],["Résistance",pc(Math.min(.75,s.stats.resist*.015))],
-       ["Dégâts de l'arme",nombre(a.deg)+" · "+a.nom],["Coups critiques",Math.round(a.crit*100)+" %"],["Vitesse",pc((1+s.stats.vitesse*.015)*(1+bonusArmure("vit"))-1)],["Argent",argent(s.argent)]]
-        .map(([n,v])=>`<div class="ligne"><span>${n}</span><b>${v}</b></div>`).join("")+
+    let photo_="";try{photo_=photoObjet(portraitChasseur(),360,460)}catch(e){console.warn("chasseur",e)}
+    const compagnon_=ALLIES[s.allie]&&s.invoc[s.allie]?ALLIES[s.allie]:null;
+    h=`<div class="heros"><div class="pied">${photo_?`<img src="${photo_}" alt="">`:""}<span class="socle"></span></div><div class="infos">
+      <div class="xp"><span>Niveau ${s.niv}</span><span>${plein?"Niveau maximum":`Expérience ${nombre(s.xp)}/${nombre(xpRequise())}`}</span><div><i style="width:${part}%"></i></div></div>
+      <div class="tuiles">${[["❤️","Points de vie",nombre(vieMax())],["🛡️","Protection",pc(protection())],["💥","Dégâts",nombre(a.deg)],["🎯","Coups critiques",Math.round(a.crit*100)+" %"],["👟","Vitesse",pc((1+s.stats.vitesse*.015)*(1+bonusArmure("vit"))-1)],["🪨","Résistance",pc(Math.min(.75,s.stats.resist*.015))]].map(([ico,n,v])=>`<div class="tuile"><i>${ico}</i><b>${v}</b><small>${n}</small></div>`).join("")}</div>
+      <div class="duo"><button type="button" class="carte-mini" data-a="p:armes">${vignette(s.arme)}<small>Arme équipée</small><strong>${ARMES[s.arme].nom}</strong></button>
+      ${compagnon_?`<button type="button" class="carte-mini" data-a="vc:${compagnon_.id}" style="--r:${RANGS[compagnon_.rang].css}">${imageAllie(compagnon_.id)}<small>Compagnon</small><strong>${compagnon_.nom}</strong></button>`:`<button type="button" class="carte-mini" data-a="p:creatures"><i>?</i><small>Compagnon</small><strong>Aucun</strong></button>`}</div></div></div>`+
+      ligne("Titre",propre(s.chroniques?.titre||"Aucun"),bouton("journal:profil","Journal"))+ligne("Nom",propre(nomJoueur()),bouton("renommer","Changer"))+
       `<h3>Sac de butin ${remplissage()}/${capacite()}</h3><p>${RESS.map((r,i)=>s.sac[i]?r[0]+" × "+s.sac[i]:"").filter(Boolean).join(" · ")||"Vide"}</p>`;
+  }else if(ongletP==="armes"){
+    h=`<div class="arsenal">`+s.armes.slice().sort((x,y)=>x-y).map(i=>{const v=valeursArme(i);return`<div class="possedee${s.arme===i?" actif":""}">${vignette(i)}<strong>${ARMES[i].nom}</strong>
+      <small>${nombre(v.deg)} dégâts · chargeur ${v.charg}</small><div class="niveaux">${Object.entries(AMELIOS).map(([k,[n]])=>`<span>${n}</span>${pips(s.am[i][k],5)}`).join("")}</div>${s.arme===i?bouton("","✔ Équipée",true):bouton("pe:"+i,"Équiper",false,"go")}</div>`}).join("")+`</div>`;
+  }else if(ongletP==="creatures"){
+    h=mesCreatures.length?`<p class="aide">Touche une créature pour voir sa fiche, la prendre avec toi ou l'entraîner.</p>`+[2,1,0].map(r=>{const l=mesCreatures.filter(i=>ALLIES[i].rang===r);
+      return l.length?`<h3 style="color:${RANGS[r].css}">${RANGS[r].pluriel} · ${l.length}</h3><div class="bestioles">${l.map(i=>`<button type="button" data-a="vc:${i}" class="${s.allie===i?"actif":""}" style="--r:${RANGS[r].css}">${imageAllie(i)}<small>${s.allie===i?"✔ ":""}${ALLIES[i].nom}</small><small class="niv">Niv. ${nivC(i)} ${"★".repeat(etoiles(i))}</small></button>`).join("")}</div>`:""}).join("")
+      :`<div class="rien"><i>🥚</i><p>Tu n'as pas encore de créature. Achète un éclat chez le marchand, puis ouvre-le dans ton sac.</p></div>`;
+    h+=bouton("sacEclats","Sac d'éclats ("+s.eclats.reduce((x,y)=>x+y,0)+")",false,"large");
   }else if(ongletP==="equip"){
     const tri=s.inv.map((p,i)=>[p,i]).sort((a,b)=>b[0].r-a[0].r);
-    h+=`<div class="mannequin">${Object.keys(PIECES).map(cartePiece).join("")}</div>
+    h=`<div class="mannequin">${Object.keys(PIECES).map(cartePiece).join("")}</div>
       <h3>Pièces rangées ${s.inv.length}/${SAC_ARMURES}</h3>`+
       (tri.map(([p,i])=>{const r=RARETES[p.r],P=PIECES[p.k];return ligne(`<span style="color:${r.c}">${P.icone} ${nomPiece(p.k,p)}</span>`,
         `${r.nom} · niveau ${nivP(p)} · ${pc(protectionDe(p))} protection · ${pc(P.par*forceDe(p))} ${P.texte}${texteFamille(p)}${cassee(p)?" · <b class=casse>CASSÉE</b>":r.solide?` · solidité ${Math.ceil(solideDe(p)-p.u)}/${solideDe(p)}`:" · incassable"}`,
         `<span style="display:flex;gap:6px">${bouton("mettre:"+i,"Équiper",false,"go")}${bouton("vendre:"+i,argent(prixRevente(p)))}</span>`)}).join("")||"<p>Aucune pièce pour l'instant. Les coffres violets (losanges sur la carte) en contiennent.</p>")+
       `<h3>Chances dans un coffre d'armure</h3><p class="raretes">${RARETES.map(r=>`<span style="color:${r.c}">${r.nom} ${String(r.chance).replace(".",",")} %</span>`).join(" · ")}</p>`;
   }else{
-    h+=`<p>${s.points} point${s.points>1?"s":""} à dépenser</p>`+
-      Object.entries(STATS).map(([k,[n,d]])=>{const non=!s.points||s.stats[k]>=STAT_MAX[k];return ligne(`${n} : ${s.stats[k]}/${STAT_MAX[k]}`,d,`<span style="display:flex;gap:6px">${bouton("s:"+k,"+1",non)}<button type="button" data-a="s:${k}" data-n="10" ${non?"disabled":""}>+10</button></span>`)}).join("");
+    h=`<p>${s.points} point${s.points>1?"s":""} à dépenser</p>`+
+      Object.entries(STATS).map(([k,[n,d]])=>{const non=!s.points||s.stats[k]>=STAT_MAX[k];return ligne(`${n} : ${s.stats[k]}/${STAT_MAX[k]}`,`${d}<span class="barre-comp"><i style="width:${s.stats[k]/STAT_MAX[k]*100}%"></i></span>`,`<span style="display:flex;gap:6px">${bouton("s:"+k,"+1",non)}<button type="button" data-a="s:${k}" data-n="10" ${non?"disabled":""}>+10</button></span>`)}).join("");
   }
-  ouvrir(h+bouton(auMenu?"principal":"fermer","Fermer",false,"go"));
+  salle({o:"p-"+ongletP,cls:"profil"},tete,rail,h);
 }
 function qualite(n){
   niveauQ=n;const q=QUALITES[n];
@@ -3618,7 +3782,7 @@ async function utiliserCode(saisie){
 const CADEAUX=["argent","points","eclats","armure","armes","fin"];
 function donnerCadeau(g){
   const recu=[],entier=n=>Math.max(0,Math.min(1e6,n|0));
-  if(entier(g.argent)){s.argent+=entier(g.argent);recu.push(["$",argent(entier(g.argent)),"#8fd672"])}
+  if(entier(g.argent)){s.argent+=entier(g.argent);recu.push([LUNE,argent(entier(g.argent)),"#8fd672"])}
   if(entier(g.points)){s.points+=entier(g.points);recu.push(["★",entier(g.points)+" points de compétence","#6cc6e8"])}
   (g.eclats||[]).slice(0,3).forEach((n,i)=>{if(entier(n)){s.eclats[i]+=entier(n);recu.push(["◆",entier(n)+" × Éclat "+RANGS[i].nom,RANGS[i].css])}});
   /* des armes, avec toutes leurs améliorations au maximum ; la dernière est prise en main */
@@ -3717,9 +3881,12 @@ contenu.addEventListener("click",e=>{
   else if(a==="k"){attente=v;reglages();return}
   else if(a==="defaut"){const mode=R.mode;R=defauts();R.mode=mode;attente=null;sauverReglages();reglerVolumes();majLibelles();taille();reglages();return}
   else if(a==="o"){onglet=v;boutique()}
+  else if(a==="vit"){vueArme=+v;boutique()}
+  else if(a==="pe"){s.arme=+v;J.balles=arme().charg;J.rech=0;son("chargeurEntre",.5);personnage()}
+  else if(a==="vc"){retourCollection="profil";vueAllie=v;ongletColl="creatures";collection();return}
   else if(a==="inv"){initAudio();invoquer(+v,+(b.dataset.a.split(":")[2]||1))}
   else if(a==="achat"){acheterEclats(+v,+b.dataset.a.split(":")[2]);boutique()}
-  else if(a==="sacEclats"){retourCollection=contenu.className==="pause"?"pause":contenu.className==="collection"?retourCollection:auMenu?"menu":"marchand";ongletColl="sac";collection();return}
+  else if(a==="sacEclats"){retourCollection=contenu.className==="pause"?"pause":contenu.className==="collection"?retourCollection:contenu.classList.contains("profil")?"profil":auMenu?"menu":"marchand";ongletColl="sac";collection();return}
   else if(a==="voirC"){ongletColl="creatures";collection();return}
   else if(a==="invoPasser"){passerInvocation();return}
   else if(a==="invoFin"){ongletColl="sac";collection();return}
@@ -4659,6 +4826,9 @@ function annulerMonture(){
   const m=monture;monture=null;scene.remove(m.cav);volHaut=volBas=false;J.h=0;J.vh=0;
   if(compagnon===m.c)m.c.g.scale.setScalar(statsAllie(m.c.a.id).taille);
 }
+/* où sont les yeux du chasseur : plus haut quand il est en selle */
+const yeux=()=>monture?(monture.selle||1.6)+1.1:J.oeil||1.65;
+const viseEnSelle=()=>!!monture&&(J.vise||0)>.5;
 const facteurMonture=()=>!monture?1:(monture.vole?2.1:1.75)+monture.c.a.rang*.15;
 /* les commandes de la monture : monter, descendre, regarder en l'air pour grimper */
 function piloter(av,dt){
@@ -4685,6 +4855,11 @@ function majMonture(dt,sauf){
   const u=c.g.userData,sel=u.selle,ry=c.g.rotation.y,cy=Math.cos(ry),sy=Math.sin(ry);
   const sx=c.x+sel[2]*ech*sy,sz=c.z+sel[2]*ech*cy,sh=c.y+(sel[1]+u.corps.position.y)*ech-.98;
   const cote=1.5*(1-saut),px=sx+cy*cote,pz=sz-sy*cote,py=(J.y||0)+(sh-(J.y||0))*saut+Math.sin(saut*Math.PI)*1.2;
+  if(m.arme!==armeEnMain()){
+    m.arme=armeEnMain();if(m.fusil)m.cav.remove(m.fusil);
+    const mo=modelesArmes[m.arme]||(modelesArmes[m.arme]=fabriquerArme(m.arme));
+    m.fusil=mo.g.clone();m.fusil.position.set(.2,1.38,.55);m.fusil.rotation.set(0,Math.PI,0);m.fusil.scale.setScalar(.85);m.fusil.visible=true;m.cav.add(m.fusil);
+  }
   m.cav.position.set(px,py,pz);m.cav.rotation.y=ry-(1-saut)*1.2;m.cav.visible=m.k>.12;asseoir(m.cav,saut);
   m.selle=(sel[1])*ech;
 }
@@ -4692,10 +4867,13 @@ function majMonture(dt,sauf){
 function camMonture(){
   const m=monture,k=Math.max(0,Math.min(1,m.k*1.6)),q=k*k*(3-2*k),sy=Math.sin(J.yaw),cy=Math.cos(J.yaw),tang=Math.max(-.9,Math.min(.75,J.pitch)),ct=Math.cos(tang),st=Math.sin(tang);
   const px=J.x,py=(J.y||0)+(J.h||0)+(m.selle||1.6)+1.05,pz=J.z,d=5.2+m.ech*1.1;
-  const x=px-sy*ct*d,z=pz-cy*ct*d,y=Math.max(sol(x,z)+.6,py-st*d+.6);
+  const x=px-sy*ct*d,z=pz-cy*ct*d,y=Math.max(sol(x,z)+.6,py-st*d+1.9);
+  /* en visant, on repasse à la première personne : ni tête ni bête devant le viseur */
+  const vise=viseEnSelle();m.cav.visible=m.cav.visible&&!vise;m.c.g.visible=!vise;
+  if(vise){cam.position.set(J.x,(J.y||0)+(J.h||0)+yeux(),J.z);cam.lookAt(J.x+sy*Math.cos(J.pitch),cam.position.y+Math.sin(J.pitch),J.z+cy*Math.cos(J.pitch));return}
   const oeil=cam.position.clone(),but=new THREE.Vector3(J.x+sy*Math.cos(J.pitch),oeil.y+Math.sin(J.pitch),J.z+cy*Math.cos(J.pitch));
   cam.position.lerp(new THREE.Vector3(x,y,z),q);
-  cam.lookAt(but.lerp(new THREE.Vector3(px+sy*ct*4,py+st*4,pz+cy*ct*4),q));
+  cam.lookAt(but.lerp(new THREE.Vector3(px+sy*ct*6,py+st*6+1.1,pz+cy*ct*6),q));
 }
 function boutonMonture(){
   const b=$("bMonter"),montre=!auMenu&&!enPause&&!dedans&&!passage&&!!compagnon&&compagnon.ko<=0;
@@ -5075,7 +5253,7 @@ function collection(){
   contenu.className="collection";panneau.classList.add("flou");$("corpsInvo").scrollTop=haut;
 }
 function fermerCollection(){
-  if(retourCollection==="marchand"){onglet="invoc";boutique()}else if(retourCollection==="pause")pause();else accueil();
+  if(retourCollection==="marchand"){onglet="invoc";boutique()}else if(retourCollection==="profil"){ongletP="creatures";personnage()}else if(retourCollection==="pause")pause();else accueil();
 }
 
 /* ---------- Voir une créature en grand : appui long (ou clic long) sur sa carte ---------- */
@@ -5508,7 +5686,7 @@ function armurerie(){
       <small>${pc(PROTECTION*r.m)} protection<br>${pc(P.par*r.m)} ${P.texte}${texteFamille({m,r:F.r}).replace(" · ","<br>")}<br>${r.solide?"Solidité "+r.solide:"Incassable"}</small>
       ${bouton("ar:"+k+":"+m,pris?"Acheté ✔":argent(prix),pris||s.argent<prix,pris?"":"go")}</div>`};
   ouvrir(`<header><h2>Armurerie de Mireille</h2>${bouton("fermer","Fermer")}</header>
-    <p>Argent : <b style="color:var(--or)">${argent(s.argent)}</b> · Nouvelles armures dans <b id="resteJour">${resteAujourdhui()}</b></p>
+    <p>Lunes : <b style="color:var(--or)">${argent(s.argent)}</b> · Nouvelles armures dans <b id="resteJour">${resteAujourdhui()}</b></p>
     <div class="articles">${offres().map(carte).join("")}</div>
     <p>${FAMILLES.length*4} armures existent : il y en a douze différentes chaque jour. Les quatre pièces d'une même famille doublent son petit bonus.</p>${bouton("dl:parler:mireille","Parler à Mireille")}`);
   contenu.className="armurerie";
@@ -5544,7 +5722,7 @@ function forge(){
           max?bouton("","Max",true):bouton("am:"+cle,"Améliorer · "+argent(prixNiveau(p)),s.argent<prixNiveau(p),"go"))}).join("")||"<p>Tu n'as pas encore de pièce d'armure.</p>");
   }
   const haut=contenu.className==="forge"?panneau.scrollTop+"/"+contenu.scrollTop:"";
-  ouvrir(`<header><h2>Forge de Brunhild</h2>${bouton("fermer","Fermer")}</header><p>Argent : <b style="color:var(--or)">${argent(s.argent)}</b></p>
+  ouvrir(`<header><h2>Forge de Brunhild</h2>${bouton("fermer","Fermer")}</header><p>Lunes : <b style="color:var(--or)">${argent(s.argent)}</b></p>
     <div class="onglets">${bouton("ongletF:reparer","Réparer"+(l.length?" ("+l.length+")":""),false,ongletF==="reparer"?"actif":"")}${bouton("ongletF:ameliorer","Améliorer",false,ongletF==="ameliorer"?"actif":"")}</div>`+
     corps+bouton("dl:parler:brunhild","Parler à Brunhild"));
   contenu.className="forge";
@@ -5990,7 +6168,7 @@ function annulerPassage(){
 function majPassage(dt){
   const P=passage,L=LIEUX[P.id],S=salles[P.id],plan=L.p/2+.055,fond=SALLE.avant;
   P.t+=dt;const t=P.t,k=porteDouce(t/.5),ouvre=porteDouce((t-.4)/.75),m=porteDouce((t-1.05)/1.35),fini=t>=2.45;
-  if(P.t>.4&&!P.grince){P.grince=true;son("porte",.6)}
+  if(P.t>.25&&!P.grince){P.grince=true;jouerCri("porte-ouvre",J.x,J.z,.9,1)}
   if(P.entree){
     /* z compté depuis la maison : devant la porte, puis de plus en plus à l'intérieur */
     const x=porteMel(porteMel(P.x,0,k),0,m),z=porteMel(porteMel(P.z,plan+2.4,k),plan-1.9,m),cap=porteCap(P.yaw,Math.PI,k),pitch=porteMel(porteMel(P.pitch,-.08,k),-.04,m),dans=fond+z-plan;
@@ -6017,7 +6195,7 @@ function majPassage(dt){
       J.x=v.x;J.z=v.z;J.y=sol(v.x,v.z);J.yaw=L.ry+cap;J.pitch=pitch;J.marche+=m<1?dt*9:0;dessiner(0);
     }
   }
-  if(fini){passage=null;remettrePortes(P.id);lieuAffiche=null;boutonsLieu();if(!P.entree)son("chargeurEntre",.35)}
+  if(fini){passage=null;remettrePortes(P.id);lieuAffiche=null;boutonsLieu();jouerCri("porte-ferme",J.x,J.z,.6,1)}
 }
 function majDedans(dt){
   const liee=c=>Object.values(R.touches).some(t=>t[0]===c),fl=c=>touches[c]&&!liee(c)?1:0;
@@ -6029,7 +6207,7 @@ function majDedans(dt){
   const x=pieds.x+(sy*av-cy*cote)*v,z=pieds.z+(cy*av+sy*cote)*v;
   /* on sort aussi en retournant simplement à la porte, derrière soi en entrant */
   if(z>5.45&&Math.abs(x)<1.2){franchirSortie();return}
-  marcherDedans(x,z);
+  marcherDedans(x,z);boutonsLieu();
   tMsg-=dt;if(tMsg<=0&&$("message").textContent)$("message").textContent="";
 }
 /* on ne traverse ni les meubles ni les murs : on glisse le long */
@@ -6057,21 +6235,22 @@ const taille_ecran=()=>$("jeu").clientWidth/Math.max(1,$("jeu").clientHeight);
 let lieuAffiche="";
 function boutonsLieu(){
   if(passage){for(const b of["bEntrer","bSortir","bService","bParler","bMarchand"])$(b).hidden=true;lieuAffiche=null;return}
-  const porte=dedans?null:lieuProche(),gaspardProche=!dedans&&presMarchand();
+  const porte=dedans?null:lieuProche(),gaspardProche=!dedans&&presMarchand(),comptoir=presComptoir();
   const e_=R.touches.marchand[1],x_=R.touches.sortir[1];
-  const cle=(dedans?"d:"+dedans:porte?"p:"+porte:gaspardProche?"g":"")+"|"+e_+"|"+x_;
+  const cle=(dedans?"d:"+dedans+comptoir:porte?"p:"+porte:gaspardProche?"g":"")+"|"+e_+"|"+x_;
   if(cle===lieuAffiche)return;lieuAffiche=cle;
   $("bEntrer").hidden=!porte;if(porte)$("bEntrer").textContent="Ouvrir la porte : "+LIEUX[porte].titre+(MOBILE?"":" ("+e_+")");
-  $("bSortir").hidden=!dedans;$("bService").hidden=!dedans;if(dedans){$("bService").textContent=LIEUX[dedans].action+(MOBILE?"":" ("+e_+")");$("bSortir").textContent="Sortir"+(MOBILE?"":" ("+x_+")")}
-  $("bParler").hidden=!dedans&&!gaspardProche;if(!$("bParler").hidden)$("bParler").textContent=texteParler(dedans?LIEUX[dedans].pnj:"gaspard");
+  $("bSortir").hidden=!dedans;$("bService").hidden=!comptoir;if(dedans){$("bService").textContent=LIEUX[dedans].action+(MOBILE?"":" ("+e_+")");$("bSortir").textContent="Sortir"+(MOBILE?"":" ("+x_+")")}
+  $("bParler").hidden=!comptoir&&!gaspardProche;if(!$("bParler").hidden)$("bParler").textContent=texteParler(dedans?LIEUX[dedans].pnj:"gaspard");
 }
 const texteParler=pnj=>MOBILE?"Parler":"Parler à "+PNJ[pnj].nom+" (T)";
 /* la personne à portée de voix */
-const voisin=()=>dedans?LIEUX[dedans].pnj:presMarcel()?"marcel":presMarchand()?"gaspard":null;
+const presComptoir=()=>!!dedans&&Math.hypot(pieds.x,pieds.z+3.35)<3.2;
+const voisin=()=>dedans?presComptoir()?LIEUX[dedans].pnj:null:presMarcel()?"marcel":presMarchand()?"gaspard":null;
 /* la touche « marchand » : boutique, porte, ou service */
 function actionLieu(){
   if(passage)return true;
-  if(dedans){presenter(LIEUX[dedans].pnj,LIEUX[dedans].ouvrir);return true}
+  if(dedans){if(presComptoir())presenter(LIEUX[dedans].pnj,LIEUX[dedans].ouvrir);else dire("Avance jusqu'au comptoir.",2);return true}
   const id=lieuProche();if(id){franchirEntree(id);return true}
   return false;
 }
@@ -6215,7 +6394,7 @@ function comprendre(q,pnj,memoire){
     return r(`Il y a ${LISTE_ALLIES.length} créatures à faire venir. ${c.join(" ; ")}.${s.allie&&ALLIES[s.allie]?` Ton compagnon actuel : ${ALLIES[s.allie].nom}.`:""}`,"invocation",pnj==="gaspard"?[["boutique:invoc","Acheter des éclats"]]:[["collection","Mes invocations"]]);
   }
   if(a(/ (vendre|vends|butin|sac|rachet\w*|vaut) /))return r(butinTotal()?`Ton butin vaut ${argent(butinTotal())} aujourd'hui.${pnj==="gaspard"?"":" Va le porter à Gaspard."}`:"Ton sac est vide. Les monstres lâchent du butin, les coffres aussi.","butin",butinTotal()?boutiqueG:[]);
-  if(a(/ (argent|sous|fortune|riche|dollars?|thune|pognon|combien j ai) /))return r(`Tu as ${argent(s.argent)} en poche, et ${argent(butinTotal())} de butin à vendre. Pour gagner plus : les zones avancées, les coffres et le mode difficile.`,"argent");
+  if(a(/ (argent|sous|fortune|riche|dollars?|lunes?|thune|pognon|combien j ai) /))return r(`Tu as ${argent(s.argent)} en poche, et ${argent(butinTotal())} de butin à vendre. Pour gagner plus : les zones avancées, les coffres et le mode difficile.`,"argent");
   if(a(/ (niveau|xp|experience|monter) /))return r(`Tu es niveau ${s.niv}. ${s.niv>=niveauMax()?(s.niv>=100?"On ne peut pas monter plus haut.":"Il faut battre le chef pour continuer à monter."):`Encore ${nombre(xpRequise()-s.xp)} points d'expérience pour le suivant.`}`,"niveau");
   if(a(/ (point|points|competence\w*|stat\w*) /))return r(s.points?`Tu as ${s.points} points à dépenser. La vitalité et la force sont de bons choix.`:"Tu n'as pas de point à dépenser. Tu en gagnes en montant de niveau.","points",[["profil","Ouvrir mon profil"]]);
   if(a(/ (coffre\w*) /))return r("Les coffres dorés donnent du butin. Les coffres violets, les losanges sur la carte, donnent des pièces d'armure.","coffre",[["carte","Voir la carte"]]);
@@ -6918,7 +7097,7 @@ function maj(dt){
   if(Math.floor(J.marche/Math.PI)!==avantPas&&!(J.h>.3))son(zone().sol==="neige"?"pasNeige":zone().sol==="sable"||zone().sol==="cendre"?"pasSable":"pasForet",court?.16:.11,{varie:.15});
   J.delai-=dt;J.flash-=dt;J.invu-=dt;
   if(J.rech>0){J.rech-=dt;if(J.rech<=0)J.balles=arme().charg}
-  if(feu||enfonce("tirer")){if(!monture)tirer()}
+  if(feu||enfonce("tirer"))tirer();
   const sauf=Math.hypot(J.x,J.z)<BASE;
   J.vie=Math.min(vieMax(),J.vie+vieMax()*(s.stats.regen*.00027*difficulte().regen+(sauf?.15:0))*dt);
 
@@ -7073,7 +7252,7 @@ function hauteurArme(m){
   return m.haut;
 }
 function viser(dt){
-  const veut=!auMenu&&!enPause&&J.rech<=0&&(clicDroit||viseeTel||enfonce("viser"))?1:0;
+  const veut=!auMenu&&!enPause&&(J.rech<=0||monture)&&(clicDroit||viseeTel||enfonce("viser"))?1:0;
   J.vise=(J.vise||0)+(veut-(J.vise||0))*Math.min(1,dt*14);
   if(auMenu||J.vise<.002)J.vise=0;
   const v=J.vise,lunette=A_LUNETTE.includes(armeEnMain());
@@ -7117,7 +7296,7 @@ function dessiner(dt){
   arsenal.rotation.set(recul*.6+pose*.22,.075+pose*.35,-pose*.5);
   animerArme();
   viser(dt);
-  arsenal.visible=!auMenu&&!(J.lunette)&&!passage&&!monture;animerMarchand();animerVillageois();
+  arsenal.visible=!auMenu&&!(J.lunette)&&!passage&&(!monture||viseEnSelle());animerMarchand();animerVillageois();
   const choixZone=contenu.className==="zones";
   ambiance(auMenu&&!choixZone);tomberNeige(dt||(auMenu?.016:0));
   if(auMenu&&choixZone){cam.position.set(Math.sin(angleMenu)*12,3.6,Math.cos(angleMenu)*12);cam.lookAt(-Math.sin(angleMenu)*12,1.2,-Math.cos(angleMenu)*12)}
@@ -7139,7 +7318,7 @@ function dessiner(dt){
   for(let i=traces.length-1;i>=0;i--){const t=traces[i];t.t-=dt;if(t.t<=0){scene.remove(t.m);traces.splice(i,1)}}
   dessinerHabitant(gaspard,cam);dessinerHabitant(marcel,cam);
   const vis=$("viseur");
-  const a=arme();vis.classList.toggle("cible",!monture&&!!cibleVisee(a.portee));
+  const a=arme();vis.classList.toggle("cible",!!cibleVisee(a.portee));
   /* au menu principal (et derrière le lanceur), c'est l'écran titre : le loup du logo en 3D */
   if(fondLoup()){TITRE.dessiner(rendu);if(ouverture)ouverture.suivre()}
   else rendu.render(scene,cam);
@@ -7149,7 +7328,7 @@ function dessiner(dt){
   $("hNom").textContent=nomJoueur();$("hNiv").textContent=s.niv;$("hVie").textContent=nombre(Math.max(0,J.vie))+"/"+nombre(vieMax());
   $("bVie").style.width=Math.max(0,J.vie/vieMax()*100)+"%";
   const plein=s.niv>=niveauMax();
-  $("hXp").textContent=plein?(chefAttendu()?"bats le chef !":s.niv>=100?"max":"va dans la zone "+(s.chapitre+1)):Math.floor(s.xp)+"/"+xpRequise();
+  $("hXp").textContent=plein?(chefAttendu()?"bats le chef !":chefAuRepos()&&s.ici===s.chapitre?"chef vaincu":s.niv>=100?"max":"va dans la zone "+(s.chapitre+1)):Math.floor(s.xp)+"/"+xpRequise();
   $("bXp").style.width=(plein?100:s.xp/xpRequise()*100)+"%";
   $("hZone").textContent="Zone "+(s.ici+1)+" · "+zone().court+" · "+difficulte().nom;
   $("bEnd").style.width=J.end/endMax()*100+"%";

@@ -48,3 +48,7 @@ Enregistrements CC0 ou du domaine public, découpés par le projet https://githu
 - Zombies Sound Pack (zombie-24) — artisticdude — CC0 — https://opengameart.org/content/zombies-sound-pack (wight-hurt-1.mp3)
 - Zombies Sound Pack (zombie-5) — artisticdude — CC0 — https://opengameart.org/content/zombies-sound-pack (wight-hurt-2.mp3)
 - Zombies Sound Pack (zombie-6) — artisticdude — CC0 — https://opengameart.org/content/zombies-sound-pack (wight-attack-1.mp3, wight-hurt-4.mp3)
+
+# Les portes
+
+- RPG Audio — Kenney (kenney.nl) — CC0 — door_open_2 (porte-ouvre-1.mp3), door_close_1 (porte-ferme-1.mp3)
