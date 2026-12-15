@@ -1,9 +1,9 @@
 {
-  "version": 92,
-  "taille": 21848403,
-  "sha256": "39cafc82e7c3c334b1fa6184542429182ecd7c632b7757c7498d286ee44fdf23",
+  "version": 93,
+  "taille": 21848845,
+  "sha256": "e8e06073ac65d47487b115d86b58f78c86cabb75a939b16bd627d779dc0ba3d0",
   "nouveautes": [
-    "Tu peux de nouveau coller un code ou une clé (appui long dans le champ)"
+    "Page Armes corrigée sur téléphone : rien ne dépasse, boutons alignés"
   ],
   "lanceur": {
     "taille": 639455,
