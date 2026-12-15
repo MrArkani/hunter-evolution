@@ -354,6 +354,29 @@ function volant(S){
   g.restore();S.ecran();
   if(loup>=0&&loup<1.6){A.concentration(Math.max(0,.9-loup*.5),"#fff",100,-40);crie("SKRAAAK !",150,-170,150,loup,"#ff5a3a");S.secousse=Math.max(0,14-loup*12)}
 }
+/* les maisons du village, dessinées pour le tuto : chacune a sa couleur et son enseigne */
+const MAISONS=[
+ {nom:"Le puits",c:"#9ad0ff",mur:"#7a7a86",toit:"#4a4a58",sous:["Marcel veille ici.","Il raconte le passé."],x:0,z:0},
+ {nom:"L'Échoppe",c:"#f2c14e",mur:"#c9a26a",toit:"#8a3a2a",sous:["Gaspard : armes","et munitions."],x:-22,z:4},
+ {nom:"L'Armurerie",c:"#7fc4ff",mur:"#8a95a8",toit:"#3a4a7a",sous:["Mireille : armures","contre les coups."],x:13,z:20},
+ {nom:"La Forge",c:"#ff8a3a",mur:"#6a5a52",toit:"#4a2a22",sous:["Brunhild répare","tout ce qui casse."],x:-17,z:-13},
+ {nom:"L'Atelier",c:"#ff7ab8",mur:"#c98ab0",toit:"#6a3a7a",sous:["Zélie : change","l'apparence des armes."],x:23,z:-12},
+ {nom:"Le Troc",c:"#7ae0c8",mur:"#6aa898",toit:"#3a6a5a",sous:["Ysolde : échange","tes trouvailles."],x:23,z:11},
+ {nom:"Les Quêtes",c:"#ffb14a",mur:"#b08a5a",toit:"#7a4a2a",sous:["Aldric : missions","contre or et expérience."],x:-13,z:19}];
+const PLAN_V=MAISONS.slice(1).map(m=>[m.x,m.z,m.c]);
+function maisonCarte(g,M,t){
+  if(M.nom==="Le puits"){A.poly("#5a5a66",[[-50,40],[50,40],[44,-2],[-44,-2]],5);A.rond("#1c2a48",0,-2,44,12,4);A.poly("#4a3020",[[-52,-70],[52,-70],[0,-110]],5);A.ligne([[-44,-2],[-44,-70]],8,"#4a3020");A.ligne([[44,-2],[44,-70]],8,"#4a3020");A.ligne([[0,-70],[0,-26]],3,"#d8c8a0");A.rond("#6a4a2a",0,-22,10,8,3);return}
+  A.poly(M.mur,[[-70,50],[70,50],[70,-30],[-70,-30]],5);A.poly(M.toit,[[-86,-28],[86,-28],[56,-84],[-56,-84]],5);
+  A.poly("#2a1a12",[[-14,50],[14,50],[14,6],[-14,6]],4);A.rond("#f2c14e",8,30,2.5,2.5,0);
+  for(const x of[-48,48]){A.poly("#ffd878",[[x-14,-6],[x+14,-6],[x+14,22],[x-14,22]],4);A.ligne([[x,-6],[x,22]],2,"#4a3020")}
+  A.poly(M.c,[[-34,-30],[34,-30],[34,-50],[-34,-50]],4);
+  if(M.nom==="La Forge"){A.poly("#4a3a34",[[36,-70],[54,-70],[54,-100],[36,-100]],4);A.halo(45,-104+Math.sin(t*5)*3,22,"rgba(255,140,60,.8)");A.halo(-48,14,34,"rgba(255,120,40,.55)")}
+  if(M.nom==="L'Armurerie"){A.poly("#cfd6e6",[[-8,-60],[8,-60],[8,-70],[-8,-70]],3)}
+  if(M.nom==="L'Échoppe"){for(let i=0;i<6;i++)A.poly(i%2?"#f6efe0":"#c0392b",[[-78+i*26,-6],[-52+i*26,-6],[-52+i*26,-20+4],[-78+i*26,-16]],0)}
+  if(M.nom==="L'Atelier"){A.rond("#ff9ad0",-48,-48,7,7,2);A.rond("#7ad0ff",-34,-60,7,7,2);A.rond("#fff27a",-60,-60,7,7,2)}
+  if(M.nom==="Le Troc"){A.poly("#8a6a3a",[[52,50],[70,50],[70,30],[52,30]],3);A.poly("#8a6a3a",[[-70,50],[-52,50],[-52,34],[-70,34]],3)}
+  if(M.nom==="Les Quêtes"){A.poly("#f2e6c0",[[-70,50],[-52,50],[-52,24],[-70,24]],3);A.ligne([[-66,32],[-56,32]],2,"#6a4a2a");A.ligne([[-66,40],[-56,40]],2,"#6a4a2a")}
+}
 /* on arrive : la voiture s'arrête devant le village, puis le Passeur s'efface */
 function portes(S){
   const g=A.ctx(),k=S.k,arrive=doux(0,S.d[0]-.2,S.t),x=A.mel(-1150,-300,1-(1-arrive)*(1-arrive)),roule=arrive<1;
@@ -362,16 +385,31 @@ function portes(S){
   if(k<0)S.camera(A.mel(-260,0,arrive),90,.95,"p0");else if(k===0)S.camera(A.mel(60,110,doux(0,4,S.tl)),95,1,"p1");else if(k<fin)S.camera(k%2?110:60,k%2?85:100,A.mel(1.05,1.12,doux(0,4,S.tl)),k%2?"p2":"p1b");else S.camera(A.mel(110,0,doux(0,3,S.tl)),90,A.mel(1.05,.88,doux(0,4,S.tl)),"p3");
   A.village(true,false);
   for(const s of[-1,1]){const px=A.mel(0,0,0)+s*640;A.poly("#3a2a22",[[px-22,330],[px+22,330],[px+18,-90],[px-18,-90]],6);A.halo(px,-110,170,"rgba(255,190,80,.6)");A.rond("#ffd878",px,-110,22,28,6)}
-  const fondu=k===fin?1-doux(2.2,2.6,S.tl):1;
-  if(k===fin&&S.tl>2.1&&S.tl<3){const q=doux(2.1,2.5,S.tl)*(1-doux(2.5,3,S.tl));A.halo(20,250,260*q+10,"rgba(190,170,255,.7)");A.debris(20,300,q,14,"#b8a8f0",200)}
+  const mont=k===fin?doux(.9,4.2,S.tl):0,fondu=k===fin?1-doux(3,4,S.tl):1;
+  if(k===fin){const tx=document.getElementById("iTexte");if(tx)tx.classList.add("loin");if(S.tl>.6&&S.une("lointain")&&typeof sonLointain==="function")sonLointain()}else{const tx=document.getElementById("iTexte");if(tx)tx.classList.remove("loin")}
+  if(k===fin&&S.tl>3.2){const q=doux(3.2,4.2,S.tl)*(1-doux(5,6.2,S.tl)),cy=-120-S.tl*4;
+    A.halo(20,cy,170*q+4,"rgba(10,0,30,.95)");A.halo(20,cy,260*q+4,"rgba(120,70,255,.55)");A.rond("#05010c",20,cy,46*q,46*q,0);
+    g.save();g.globalAlpha=q;g.strokeStyle="#b49bff";g.lineWidth=3;g.beginPath();g.ellipse(20,cy,60*q+4,60*q+4,0,0,TAU);g.stroke();g.restore()}
   g.globalAlpha=1;A.voiture(x,335-(roule?Math.abs(Math.sin(S.t*13))*4:0),.95,x/40,fondu,roule?()=>A.perso("passeur",{x:-10,y:-20,e:.5,id:"vitre2",pose:"volant",regard:.6,sol:-600}):null);
   if(!roule){
     const sorti=doux(S.d[0]-.1,S.d[0]+.9,S.t);
-    g.globalAlpha=fondu;P(S,"passeur",{x:A.mel(-280,20,sorti),y:322,sol:324,e:.86,pose:k===fin?(S.tl<1.6?"salut":"repos"):k%2?"explique":"montre",regard:k===0?.7:0,marche:sorti<1});g.globalAlpha=1;
+    g.globalAlpha=fondu;P(S,"passeur",{x:A.mel(-280,20,sorti),y:322-mont*520,sol:324,e:.86,pose:k===fin?(S.tl<.9?"salut":"montre"):k%2?"explique":"montre",regard:k===0?.7:0,marche:sorti<1});g.globalAlpha=1;
     A.chasseur(A.mel(-40,330,doux(S.d[0]-.1,S.d[0]+1,S.t)),345+(S.t<S.d[0]+1.8?Math.abs(Math.sin(S.t*9))*-8:0),.78,1,0);
   }
   for(let i=0;i<14;i++){const u=(A.alea(i)*2400+S.t*(20+A.alea(i+1)*40))%2400-1200;g.globalAlpha=.1+(k===2?doux(2,3.4,S.tl)*.25:0);A.rond("#b8b0e0",u,300+A.alea(i+2)*90,190,42,0)}g.globalAlpha=1;
   S.ecran();
+
+  if(k>=1&&k<=7){const M=MAISONS[k-1],q=doux(0,.45,S.tl),L=A.demi().l,H=A.demi().h,cx=Math.min(310,L-300),cy=-H*.5;
+    g.save();g.globalAlpha=q;g.translate(cx,cy+(1-q)*-24);g.scale(1.4,1.4);
+    A.poly("#1a1430",[[-210,-100],[210,-100],[210,100],[-210,100]],6);
+    g.strokeStyle=M.c;g.lineWidth=4;g.strokeRect(-205,-95,410,190);
+    g.save();g.translate(-110,20);maisonCarte(g,M,S.t);g.restore();
+    g.textAlign="center";g.textBaseline="middle";g.fillStyle=M.c;g.font='700 30px "Teko",sans-serif';g.fillText(M.nom,110,-72);
+    g.fillStyle="#e8e0ff";g.font='600 17px "Chakra Petch",sans-serif';M.sous.forEach((l,i)=>g.fillText(l,110,-44+i*20));
+    /* le plan du village : un point montre où est la maison */
+    g.fillStyle="#0c0a1c";g.beginPath();g.arc(110,38,52,0,TAU);g.fill();g.strokeStyle="#5a4a8a";g.lineWidth=2;g.stroke();
+    for(const[x,z,c]of PLAN_V){g.fillStyle=c===M.c?M.c:"#5d5578";g.beginPath();g.arc(110+x*1.9,38+z*1.9,c===M.c?6+Math.sin(S.t*6)*1.5:3,0,TAU);g.fill()}
+    g.fillStyle="#f2c14e";g.beginPath();g.arc(110,38,2.5,0,TAU);g.fill();g.restore()}
   if(k===fin-1){const q=doux(.8,1.3,S.tl),L=A.demi().l,H=A.demi().h,cx=Math.min(330,L-250),cy=-H*.56;g.save();g.globalAlpha=q;g.translate(cx,cy+(1-q)*-30);
     A.poly("#1a1430",[[-230,-70],[230,-70],[230,76],[-230,76]],6);g.textAlign="center";g.textBaseline="middle";g.fillStyle="#f2c14e";g.font='700 34px "Teko",sans-serif';g.fillText("PREMIÈRE MISSION",0,-42);
     g.fillStyle="#fff";g.font='600 27px "Chakra Petch",sans-serif';g.fillText("Abattre 3 monstres",0,8);g.fillText("Aller voir Gaspard",0,45);g.restore()}

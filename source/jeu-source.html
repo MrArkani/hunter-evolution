@@ -450,7 +450,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 #intro .bande{position:absolute;left:0;right:0;background:#000;z-index:2}#intro .haut{top:0;height:8%;min-height:30px}
 #intro .bas{bottom:0;min-height:14%;display:flex;align-items:center;justify-content:center;padding:6px max(16px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 #iTexte{font-family:"Lune",Inter,sans-serif;text-transform:none;font-size:clamp(14px,2.9vmin,24px);line-height:1.4;max-width:900px;margin:0;letter-spacing:0}
-#iTexte.narrateur{font-style:italic;color:#e8dcc0}#iTexte b{font-style:normal;margin-right:6px}#iTexte .passeur{color:#c8b6ff}#iTexte .gaspard{color:#8fd672}#iTexte .marcel{color:#f2c14e}#iTexte .brunhild{color:#ff8a5a}#iTexte .mireille{color:#7ec8ff}
+#iTexte.loin{opacity:.55;filter:blur(1.4px);letter-spacing:.08em;text-shadow:0 0 14px #8a6aff;transition:opacity 3s,filter 3s}#iTexte.narrateur{font-style:italic;color:#e8dcc0}#iTexte b{font-style:normal;margin-right:6px}#iTexte .passeur{color:#c8b6ff}#iTexte .gaspard{color:#8fd672}#iTexte .marcel{color:#f2c14e}#iTexte .brunhild{color:#ff8a5a}#iTexte .mireille{color:#7ec8ff}
 #iFlash,#iNoir{position:absolute;inset:0;pointer-events:none;opacity:0}#iFlash{background:#fff4dc}#iNoir{background:#000;opacity:1;z-index:1}
 #iTitre{position:absolute;left:0;right:0;top:13%;z-index:2;opacity:0;transition:opacity .8s;pointer-events:none}#iTitre.visible{opacity:1}
 #iTitre b{font-size:clamp(34px,9vmin,90px);letter-spacing:.08em;color:#f8d477;text-shadow:0 3px 18px #000,0 0 4px #000}
@@ -9879,23 +9879,25 @@ const ARRIVEE=[
   ["passeur","Qui je suis ? Disons que je conduis ceux qui vont là où l'on ne revient pas toujours."],
   ["passeur","Depuis la chute, la forêt a faim."],
   ["passeur","Ne regarde pas dehors. Trop tard."]]},
- {decor:"portes",musique:"menu",avant:2.6,apres:3.4,titre:"Le village",repliques:[
+ {decor:"portes",musique:"menu",avant:2.6,apres:5.2,titre:"Le village",repliques:[
   ["passeur","Voilà le village. Écoute bien, chasseur : je ne le répéterai pas."],
-  ["passeur","Marcel, près du puits, est le plus vieux chasseur d'ici. Il te racontera le passé du pays."],
-  ["passeur","Chez Gaspard, à l'Échoppe, tu trouveras tes armes et tes munitions."],
-  ["passeur","À l'Armurerie, Mireille te vend des armures. À la Forge, Brunhild répare tout ce qui casse."],
-  ["passeur","Zélie, à l'Atelier, change l'apparence de tes armes. Ysolde, au Troc, échange tes trouvailles."],
-  ["passeur","Et Aldric te confie des quêtes contre de l'or et de l'expérience. Prends-en dès que tu peux."],
+  ["passeur","Au centre, le puits. Marcel, le plus vieux chasseur d'ici, y veille. Il te racontera le passé du pays."],
+  ["passeur","Gaspard, voici son Échoppe. À l'intérieur, tu trouveras tes armes et tes munitions."],
+  ["passeur","Mireille tient l'Armurerie. Tu y achèteras des armures pour encaisser les coups."],
+  ["passeur","Brunhild, la Forge. Elle répare tout ce qui casse."],
+  ["passeur","Zélie, l'Atelier. Elle change l'apparence de tes armes."],
+  ["passeur","Ysolde, le Troc. Tu y échanges tes trouvailles contre d'autres objets."],
+  ["passeur","Et Aldric, la maison des quêtes. Il te confie des missions contre de l'or et de l'expérience."],
   ["passeur","Maintenant, voici pourquoi tu es là."],
   ["passeur","Un soir, une météorite est tombée du ciel. Elle a percé la terre, très loin en dessous."],
   ["passeur","Elle a réveillé ce qui dormait là : les monstres, mais pas seulement."],
   ["passeur","Cette pierre n'est pas tombée par hasard : elle a brisé un sceau très ancien."],
   ["passeur","Sous la terre se cache une cité ensevelie, gardée par des créatures qui ne dormaient jamais vraiment."],
-  ["passeur","On dit qu'une ville enfouie attend sous nos pieds, avec un pouvoir mystérieux. Voilà le vrai but : la trouver."],
+  ["passeur","On dit qu'elle renferme un pouvoir mystérieux. Voilà le vrai but : la trouver."],
   ["passeur","Pour chasser, vise et tire, ramasse ce que laissent les bêtes, puis vends-le en ville pour t'équiper."],
   ["passeur","Pour y arriver, il te faudra devenir plus fort, traverser chaque région et vaincre ceux qui gardent le chemin."],
   ["passeur","Ta première mission : abats trois de ces bêtes, puis va voir Gaspard."],
-  ["passeur","On se reverra bientôt, chasseur."]]}
+  ["passeur","On se reverra un jour… crois-moi."]]}
 ];
 const NOMS_HISTOIRE={zelie:"Zélie",ysolde:"Ysolde",passeur:"Le Passeur",narrateur:"",gaspard:"Gaspard",marcel:"Marcel",brunhild:"Brunhild",mireille:"Mireille",aldric:"Aldric"};
 let intro=null;
@@ -9920,6 +9922,16 @@ function commencerHistoire(){
   /* les voix sont décodées avant de commencer, pour qu'elles tombent juste */
   const attente=Promise.all(Object.keys(REPLIQUES).filter(k=>k.startsWith("bruit|")||intro.liste.some(P=>P.repliques.some(([q,t])=>k===cleVoix(q,t)))).map(decoder));
   Promise.race([attente,new Promise(ok=>setTimeout(ok,6000))]).then(()=>{if(intro===actuel)planSuivant()});
+}
+/* une voix qui vient de très loin : un souffle grave qui s'éloigne, avec un écho */
+function sonLointain(){
+  if(!ac||!gEffets||muet||!R.general||ac.state!=="running")return;
+  try{const t0=ac.currentTime,o=ac.createOscillator(),o2=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain(),d=ac.createDelay(1.5),fb=ac.createGain();
+    o.type="sawtooth";o2.type="sine";o.frequency.setValueAtTime(92,t0);o.frequency.exponentialRampToValueAtTime(46,t0+6);o2.frequency.setValueAtTime(184,t0);o2.frequency.exponentialRampToValueAtTime(70,t0+6);
+    lp.type="lowpass";lp.frequency.setValueAtTime(900,t0);lp.frequency.exponentialRampToValueAtTime(120,t0+6);
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.16*R.general,t0+.8);g.gain.exponentialRampToValueAtTime(.001,t0+6.2);
+    d.delayTime.value=.45;fb.gain.value=.55;o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(gEffets);g.connect(d);d.connect(fb);fb.connect(d);d.connect(gEffets);
+    o.start(t0);o2.start(t0);o.stop(t0+6.4);o2.stop(t0+6.4)}catch(e){}
 }
 const dureeReplique=(q,t)=>{const v=REPLIQUES[cleVoix(q,t)];return(v?v[0]:1.2+t.length*.062)+.45};
 function bruitage(nom,volume=1){const actuel=intro;if(!muet&&R.general)jouerClip("bruit|"+nom,volume*R.general).then(s=>{if(!s)return;if(intro===actuel)actuel.bruits.push(s);else s.stop()})}

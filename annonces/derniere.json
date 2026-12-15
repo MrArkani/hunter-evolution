@@ -1,10 +1,10 @@
 {
-  "version": 146,
-  "titre": "🎬 Tuto d'arrivée complété · 🎬 Fuller arrival tutorial · 🎬 Tutorial más completo",
+  "version": 147,
+  "titre": "🎬 Visite du village en images · 🎬 Illustrated village tour · 🎬 Visita ilustrada del pueblo",
   "texte": [
-    "🇫🇷 Le Passeur explique maintenant aussi pourquoi la météorite est tombée, ce qui se cache sous la terre, et les bases de la chasse.",
-    "🇬🇧 The Ferryman now also explains why the meteorite fell, what hides beneath the ground, and the basics of hunting.",
-    "🇪🇸 El Barquero ahora también explica por qué cayó el meteorito, qué se esconde bajo la tierra y lo básico de la caza."
+    "🇫🇷 Dans la cinématique d'arrivée, chaque maison est dessinée et placée sur un petit plan pendant que le Passeur l'explique. À la fin, il s'élève dans le ciel et disparaît dans une lueur sombre.",
+    "🇬🇧 In the arrival cutscene, each house is drawn and located on a small map as the Ferryman explains it. At the end, he rises into the sky and vanishes in a dark glow.",
+    "🇪🇸 En la cinemática de llegada, cada casa se dibuja y se sitúa en un pequeño plano mientras el Barquero la explica. Al final, se eleva al cielo y desaparece en un resplandor oscuro."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",
