@@ -1172,7 +1172,7 @@ const ciel=new THREE.Mesh(new THREE.SphereGeometry(200,24,16),new THREE.ShaderMa
 scene.add(ciel);
 function taille(){const w=$("jeu").clientWidth,h=$("jeu").clientHeight;rendu.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?R.champ+12:R.champ;cam.updateProjectionMatrix()}
 new ResizeObserver(taille).observe($("jeu"));taille();
-const QUALITES=[{nom:"basse",px:.7,ombre:0,herbe:0,brume:.019,loin:120,vue:50,arbres:60},{nom:"moyenne",px:.9,ombre:0,herbe:4500,brume:.0105,loin:180,vue:70,arbres:95},{nom:"haute",px:1,ombre:1024,herbe:11000,brume:.0065,loin:330,vue:110,arbres:170}];
+const QUALITES=[{nom:"basse",px:.7,ombre:0,herbe:0,brume:.019,loin:120,vue:50,arbres:60},{nom:"moyenne",px:.9,ombre:0,herbe:6500,brume:.0105,loin:180,vue:70,arbres:95},{nom:"haute",px:1,ombre:1024,herbe:16000,brume:.0065,loin:330,vue:110,arbres:170}];
 /* un écran de téléphone a des points très serrés : il faut en calculer davantage pour que l'image reste nette */
 if(MOBILE)[1.2,1.6,2].forEach((px,i)=>QUALITES[i].px=px);
 let echelle=1;
@@ -1511,8 +1511,9 @@ const ROCHES=[uni(0xaab2bd,{vertexColors:true}),uni(0xaab2bd,{vertexColors:true}
 const gRocher=roche();gRocher.scale(1,.8,1);const gRocher2=roche(),gRocher3=roche();gRocher3.scale(1.2,.6,.9);const FORMES_ROCHE=[gRocher,gRocher2,gRocher3];for(let f=0;f<3;f++)repartir(rochers.filter((_,k)=>k%3===f),[[FORMES_ROCHE[f],matRocher]]);
 /* l'herbe suit le chasseur : chaque touffe reste au même endroit tant qu'il est à portée.
    Vraies touffes : brins courbes, sombres à la base et clairs à la pointe, qui ondulent au vent ; fleurs des champs par bouquets. */
-const HERBE=46,NB_BRINS=11000,NB_FLEURS=1800,brins=[];
-for(let i=0;i<NB_BRINS;i++)brins.push([fixe(0,HERBE),fixe(0,HERBE),fixe(.65,1.2),fixe(0,6.283),fixe(0,1)]);
+const HERBE=56,NB_BRINS=16000,NB_FLEURS=2200,brins=[];
+/* les 11000 premiers brins gardent les mêmes tirages fixes (le reste de la carte ne bouge pas) */
+for(let i=0;i<NB_BRINS;i++)brins.push(i<11000?[fixe(0,HERBE),fixe(0,HERBE),fixe(.65,1.2),fixe(0,6.283),fixe(0,1)]:[Math.random()*HERBE,Math.random()*HERBE,.65+Math.random()*.55,Math.random()*6.283,Math.random()]);
 const ventU={value:0};
 let herbe,fleurs,fleursC,fleursT;
 {const pts=[],cols=[],n=[],cb=new THREE.Color(),clair=new THREE.Color();
@@ -1552,21 +1553,22 @@ let herbe,fleurs,fleursC,fleursT;
 let herbeX=1e9,herbeZ=1e9,herbeI=NB_BRINS;
 /* le semis se fait par petits paquets d'une image à l'autre : pas d'à-coup quand on avance */
 function semerHerbe(x,z){
-  if(Math.hypot(x-herbeX,z-herbeZ)>=6){herbeX=x;herbeZ=z;herbeI=0}
-  if(herbeI>=NB_BRINS)return;
-  const o=new THREE.Object3D(),x0=herbeX,z0=herbeZ,fin=Math.min(NB_BRINS,herbeI+(herbeI===0&&herbe.count&&!herbe.userData.pret?NB_BRINS:2800));
+  /* l'herbe se met à jour en continu autour du chasseur (par tranches), sans jamais repartir de zéro */
+  if(Math.hypot(x-herbeX,z-herbeZ)>70){herbeX=x;herbeZ=z;herbeI=0;herbe.userData.pret=false}
+  if(herbeI>=NB_BRINS)herbeI=0;
+  const o=new THREE.Object3D(),x0=x,z0=z,fin=Math.min(NB_BRINS,herbeI+(!herbe.userData.pret?NB_BRINS:2600));
   for(let i=herbeI;i<fin;i++){
     const[u,v,t,a]=brins[i],px=u+HERBE*Math.round((x0-u)/HERBE),pz=v+HERBE*Math.round((z0-v)/HERBE),y=relief(px,pz);
-    const vide=y<-.15||y>10||Math.hypot(px,pz)<14||regionPoids(px,pz)[0]<.7||distChemin(px,pz)<1.6;
+    const vide=y<-.15||y>45||Math.hypot(px,pz)<14||regionPoids(px,pz)[0]<.7||distChemin(px,pz)<1.6;
     o.position.set(px,y,pz);o.scale.set(vide?0:t,vide?0:t*(.8+.4*grille_(Math.round(px*3),Math.round(pz*3))),vide?0:t);o.rotation.y=a;o.updateMatrix();herbe.setMatrixAt(i,o.matrix);
     /* les fleurs poussent par bouquets, là où la prairie est riche */
     if(i<NB_FLEURS){
-      const bq=grille_(Math.round(px/6),Math.round(pz/6)),ok=!vide&&bq>.5&&y<6;
+      const bq=grille_(Math.round(px/6),Math.round(pz/6)),ok=!vide&&bq>.5&&y<30;
       const fx=px+Math.cos(a*3)*.35,fz=pz+Math.sin(a*3)*.35,fy=ok?relief(fx,fz):0,k=ok?t*.95:0;
       o.position.set(fx,fy,fz);o.scale.setScalar(k);o.rotation.y=a*2;o.rotation.z=(a%1-.5)*.25;o.updateMatrix();
       fleurs.setMatrixAt(i,o.matrix);fleursC.setMatrixAt(i,o.matrix);fleursT.setMatrixAt(i,o.matrix);o.rotation.z=0}
   }
-  herbeI=fin;herbe.userData.pret=true;
+  herbeI=fin;if(fin>=NB_BRINS){herbeX=x;herbeZ=z}herbe.userData.pret=true;
   herbe.instanceMatrix.needsUpdate=true;for(const f of[fleurs,fleursC,fleursT])f.instanceMatrix.needsUpdate=true;
 }
 
@@ -1783,7 +1785,8 @@ function chargerTuile(i,j){
   for(let n=0;n<nb;n++){
     const p=libre(3.6),t=h(.75,1.4);if(!p)continue;
     if(tropProche(p.x,p.z,t,i+","+j))continue;noterTronc(p.x,p.z,t,i+","+j);
-    const place=[p.x,p.z,p.r>RAYON-4?p.y-.4:p.y,t,true];troncs.push(place);
+    if(p.r>=RAYON-4)continue;
+    const place=[p.x,p.z,p.y,t,true];troncs.push(place);
     if(p.r<RAYON){const o=obstacle(p.x,p.z,.4*t);ajouter_(arbres,{x:p.x,z:p.z,y:p.y,t,obstacle:o,r:.4*t,coups:4,attente:0,p:place},"a",n)}
   }
   if(troncs.length){
@@ -1919,36 +1922,104 @@ function dessinerFond(){
   g.fillStyle="#d8b080";for(const[x,y_]of[[-17,-13],[-22,4],[-13,19],[13,20],[23,11],[23,-12],[-9,-25],[10,-26]])g.fillRect(x+197,y_+197,6,6);
   return imageCarte=c;
 }
-/* dans les terres lointaines, la minicarte se redessine par morceaux */
+/* dans les terres lointaines, la minicarte se redessine par morceaux (un point par mètre) */
 function fondAutour(x,z){
-  const cx=Math.round(x/100)*100,cz=Math.round(z/100)*100;
-  if(!imageAutour||imageAutour.cx!==cx||imageAutour.cz!==cz||imageAutour.ici!==s.ici)imageAutour={cx,cz,ici:s.ici,img:fondCarte(cx,cz,160,160)};
+  const cx=Math.round(x/64)*64,cz=Math.round(z/64)*64;
+  if(!imageAutour||imageAutour.cx!==cx||imageAutour.cz!==cz||imageAutour.ici!==s.ici)imageAutour={cx,cz,ici:s.ici,img:fondCarte(cx,cz,256,128)};
   return imageAutour;
 }
+const NOMS_REGION=["Forêt","Terres glacées","Terres de feu"];
+/* les repères de la carte : lieux du village, camps, grottes et donjons (fermés pour l'instant) */
+function reperes(){
+  const l=[];
+  for(const L of Object.values(LIEUX))l.push({t:L.titre,x:L.x,z:L.z,c:L.couleur,f:"lieu",dz:-6});
+  for(const c of CAMPS)l.push({t:c.n,x:c.x,z:c.z,c:"#ffd874",f:"camp",dz:-24});
+  for(const q of PORTES.flat())l.push({t:q.type==="grotte"?"Grotte":"Donjon",x:q.x,z:q.z,c:q.type==="grotte"?"#c9b79a":"#9fb4d8",f:q.type,dz:-14,ferme:true});
+  return l;
+}
 function ouvrirCarte(vue){
-  const loin=Math.hypot(J.x,J.z)>185;vue=vue||(loin?"monde":"village");
-  const monde=vue==="monde";
-  ouvrir(`<h2>Carte · ${zone().court}</h2><canvas id="grandeCarte" width="800" height="800" style="width:min(64vh,100%);aspect-ratio:1;align-self:center"></canvas>
-    <div class="cartes-choix">${bouton("cm:village","Village",false,monde?"":"go")}${bouton("cm:monde","Monde",false,monde?"go":"")}${Math.hypot(J.x,J.z)>60&&!chroniques.dedans?bouton("cm:rentrer","Rentrer au village"):""}${bouton("fermer","Fermer")}</div>`);
-  const g=$("grandeCarte").getContext("2d"),demi=monde?RAYON+20:185,k=400/demi,X=x=>400+x*k;
+  const loin=Math.hypot(J.x,J.z)>185;vue=vue||(loin?"autour":"village");
+  const monde=vue==="monde",autour=vue==="autour";
+  ouvrir(`<h2>Carte · ${NOMS_REGION[regionDe(J.x,J.z)]}</h2><canvas id="grandeCarte" width="800" height="800" style="width:min(64vh,100%);aspect-ratio:1;align-self:center"></canvas>
+    <div class="cartes-choix">${bouton("cm:autour","Autour de moi",false,autour?"go":"")}${bouton("cm:village","Village",false,vue==="village"?"go":"")}${bouton("cm:monde","Monde",false,monde?"go":"")}${Math.hypot(J.x,J.z)>60&&!chroniques.dedans?bouton("cm:rentrer","Rentrer au village"):""}${bouton("fermer","Fermer")}</div>`);
+  const g=$("grandeCarte").getContext("2d"),demi=monde?RAYON+20:autour?150:185,cx=autour?J.x:0,cz=autour?J.z:0,k=400/demi,X=x=>400+(x-cx)*k,Y=z=>400+(z-cz)*k;
   g.imageSmoothingEnabled=true;
   if(monde){
     if(!imageMonde||imageMonde.ici!==s.ici){imageMonde=fondCarte(0,0,360,RAYON+20);imageMonde.ici=s.ici}
     g.drawImage(imageMonde,0,0,800,800);
+  }else if(autour){
+    const cle=Math.round(J.x/20)+","+Math.round(J.z/20);
+    if(!ouvrirCarte.autour||ouvrirCarte.autour.cle!==cle||ouvrirCarte.autour.ici!==s.ici)ouvrirCarte.autour={cle,ici:s.ici,img:fondCarte(J.x,J.z,360,150)};
+    g.drawImage(ouvrirCarte.autour.img,0,0,800,800);
   }else g.drawImage(dessinerFond(),15,15,370,370,0,0,800,800);
-  g.font="600 19px Inter,sans-serif";g.textAlign="center";g.lineWidth=5;g.strokeStyle="#000b";
-  const nom=(t,x,z,c="#fff")=>{g.strokeText(t,X(x),X(z));g.fillStyle=c;g.fillText(t,X(x),X(z))};
+  g.textAlign="center";g.lineWidth=5;g.strokeStyle="#000b";
+  const dedans=(x,z)=>X(x)>-30&&X(x)<830&&Y(z)>-30&&Y(z)<830;
+  const nom=(t,x,z,c="#fff",taille=19)=>{if(!dedans(x,z))return;g.font="600 "+taille+"px Inter,sans-serif";g.strokeText(t,X(x),Y(z));g.fillStyle=c;g.fillText(t,X(x),Y(z))};
   if(monde){
     g.strokeStyle="#ffffff66";g.lineWidth=2;g.beginPath();g.arc(400,400,COEUR*k,0,6.283);g.stroke();g.strokeStyle="#000b";g.lineWidth=5;
-    nom("Village",0,-COEUR-20,"#f2c14e");for(const c of CAMPS)nom(c.n,c.x,c.z-34,"#ffd874");
+    nom("Terres glacées",0,-RAYON*.68,"#dff1ff",30);nom("Terres de feu",0,RAYON*.68,"#ffb48a",30);nom("Forêt",RAYON*.55,-RAYON*.05,"#d6f5b0",30);nom("Forêt",-RAYON*.55,-RAYON*.05,"#d6f5b0",30);
+    nom("Village",0,-COEUR-20,"#f2c14e");
   }else{
     nom("Village",0,-34,"#f2c14e");nom("Lac",LAC.x,LAC.z);nom("Ruines",RUINES.x,RUINES.z-20);nom("Grotte",GROTTE.x,GROTTE.z-17);nom("Arène du chef",ARENE.x,ARENE.z-22,"#d8b0ff");
     nom("Pic du Guet",PICS[0].x,PICS[0].z-12);nom("Mont du Sud",PICS[1].x,PICS[1].z+20);nom("Colline",PICS[2].x,PICS[2].z+18);nom("Rivière",36,riviere(36)+16,"#bfe4ff");
   }
-  for(const c of coffres){g.fillStyle=c.ouvert>0?"#777":"#ffd040";g.fillRect(X(c.x)-6,X(c.z)-5,12,10);g.strokeRect(X(c.x)-6,X(c.z)-5,12,10)}
-  for(const c of coffresArmure)if(c.attente<=0){g.fillStyle="#c58bff";g.beginPath();g.moveTo(X(c.x),X(c.z)-11);g.lineTo(X(c.x)+9,X(c.z));g.lineTo(X(c.x),X(c.z)+11);g.lineTo(X(c.x)-9,X(c.z));g.closePath();g.stroke();g.fill()}
-  if(alpha){g.fillStyle="#c58bff";g.beginPath();g.arc(X(alpha.x),X(alpha.z),11,0,6.283);g.fill();g.stroke()}
-  g.save();g.translate(X(J.x),X(J.z));g.rotate(Math.PI-J.yaw);g.fillStyle="#6cc6e8";g.beginPath();g.moveTo(0,-17);g.lineTo(11,13);g.lineTo(0,7);g.lineTo(-11,13);g.closePath();g.stroke();g.fill();g.restore();
+  /* repères : un symbole et un nom (🔒 = pas encore ouvert) */
+  for(const r of reperes()){
+    if(!dedans(r.x,r.z)||(r.f==="lieu"&&monde))continue;
+    const x=X(r.x),y=Y(r.z);g.fillStyle=r.c;g.strokeStyle="#000";g.lineWidth=3;
+    if(r.f==="camp"){g.beginPath();g.moveTo(x,y-9);g.lineTo(x+9,y+7);g.lineTo(x-9,y+7);g.closePath();g.fill();g.stroke()}
+    else if(r.f==="grotte"){g.beginPath();g.arc(x,y,8,Math.PI,0);g.lineTo(x+8,y+6);g.lineTo(x-8,y+6);g.closePath();g.fill();g.stroke();g.fillStyle="#111";g.beginPath();g.arc(x,y+2,3.5,Math.PI,0);g.fill()}
+    else if(r.f==="donjon"){g.fillRect(x-8,y-6,16,13);g.strokeRect(x-8,y-6,16,13);g.fillRect(x-8,y-10,4,5);g.fillRect(x-2,y-10,4,5);g.fillRect(x+4,y-10,4,5);g.fillStyle="#222";g.fillRect(x-3,y,6,7)}
+    else{g.fillRect(x-6,y-6,12,12);g.strokeRect(x-6,y-6,12,12)}
+    g.strokeStyle="#000b";g.lineWidth=5;
+    const txt=(r.ferme?"🔒 ":"")+r.t;g.font="600 "+(r.f==="lieu"?15:r.ferme?14:17)+"px Inter,sans-serif";g.strokeText(txt,x,y-15);g.fillStyle=r.c;g.fillText(txt,x,y-15)
+  }
+  if(!monde){g.fillStyle="#2f6b3a99";for(const t of arbres)if(dedans(t.x,t.z)){g.beginPath();g.arc(X(t.x),Y(t.z),3,0,6.283);g.fill()}g.fillStyle="#c8ccd2aa";for(const t of pierres)if(dedans(t.x,t.z)){g.beginPath();g.arc(X(t.x),Y(t.z),2.5,0,6.283);g.fill()}}
+  for(const c of coffres){if(!dedans(c.x,c.z))continue;g.fillStyle=c.ouvert>0?"#777":"#ffd040";g.fillRect(X(c.x)-6,Y(c.z)-5,12,10);g.strokeRect(X(c.x)-6,Y(c.z)-5,12,10)}
+  for(const c of coffresArmure)if(c.attente<=0&&dedans(c.x,c.z)){g.fillStyle="#c58bff";g.beginPath();g.moveTo(X(c.x),Y(c.z)-11);g.lineTo(X(c.x)+9,Y(c.z));g.lineTo(X(c.x),Y(c.z)+11);g.lineTo(X(c.x)-9,Y(c.z));g.closePath();g.stroke();g.fill()}
+  if(alpha){g.fillStyle="#c58bff";g.beginPath();g.arc(X(alpha.x),Y(alpha.z),11,0,6.283);g.fill();g.stroke()}
+  g.save();g.translate(X(J.x),Y(J.z));g.rotate(Math.PI-J.yaw);g.fillStyle="#6cc6e8";g.beginPath();g.moveTo(0,-17);g.lineTo(11,13);g.lineTo(0,7);g.lineTo(-11,13);g.closePath();g.stroke();g.fill();g.restore();
+}
+/* ---------- Animaux volants de décoration : on ne peut ni les toucher ni les tuer ---------- */
+const DECO_TYPES=[
+  /* forêt */ {nom:"oiseau",c:[0x6a4a30,0x3f6fa8,0xe0a030],t:.9,w:9,v:.55,haut:[6,14]},{nom:"hibou",c:[0x8a6a48,0xd8c8a8,0xf0d060],t:1.5,w:4.2,v:.3,haut:[5,10],hibou:true},
+  /* glace */ {nom:"oiseau",c:[0xf2f8ff,0x9fd0f0,0x60b8ff],t:1,w:8,v:.5,haut:[7,15]},{nom:"hibou",c:[0xffffff,0xdfe8f2,0x80c8ff],t:1.7,w:3.8,v:.28,haut:[6,11],hibou:true},
+  /* feu */ {nom:"oiseau",c:[0x3a1410,0xff5a20,0xffc040],t:1.1,w:8,v:.5,haut:[7,15],feu:true},{nom:"hibou",c:[0x2a1010,0xff7a30,0xffd060],t:1.5,w:4,v:.3,haut:[6,11],hibou:true,feu:true}];
+function fabriquerDeco(d){
+  const [corps,aile,oeil]=d.c,g=new THREE.Group(),m1=mat(corps,null,.9),m2=mat(aile,null,.9),mo=d.feu?lueurMat(oeil):mat(oeil,null,.5),lueurCorps=d.feu?lueurMat(aile):null;
+  piece(g,gBoule,d.feu&&!d.hibou?lueurCorps:m1,.17,.14,.34,0,0,0);
+  const tete=piece(g,gBoule,m1,.13,.13,.13,0,.07,.3);
+  if(d.hibou){for(const s_ of[-1,1])piece(g,gBoule,mo,.05,.05,.03,s_*.06,.1,.4);piece(g,gCone,m2,.03,.13,.03,-.07,.21,.28);piece(g,gCone,m2,.03,.13,.03,.07,.21,.28)}
+  else{const bec=piece(g,gCone,mo,.04,.14,.04,0,.05,.43);bec.rotation.x=Math.PI/2}
+  piece(g,gBoite,m2,.18,.02,.3,0,.0,-.38);
+  d.ailes=[];
+  for(const s_ of[-1,1]){const pivot=new THREE.Group();pivot.position.set(s_*.12,.04,0);g.add(pivot);
+    piece(pivot,gBoite,m2,.62,.03,d.hibou?.46:.3,s_*.31,0,0);piece(pivot,gBoite,d.feu?lueurCorps:m1,.34,.03,d.hibou?.36:.22,s_*.78,0,-.02);d.ailes.push([pivot,s_])}
+  if(d.feu){const h=halo(0xff7a20,1.6,true);h.position.set(0,0,0);g.add(h)}
+  g.scale.setScalar(d.t);return g;
+}
+const decoVol=[];
+function placerDeco(a){
+  const ang=Math.random()*6.283,dist=25+Math.random()*60,cx=J.x+Math.cos(ang)*dist,cz=J.z+Math.sin(ang)*dist,reg=regionDe(cx,cz);
+  const type=DECO_TYPES[reg*2+(Math.random()<.35?1:0)];
+  if(a.g)scene.remove(a.g);
+  a.d={...type};a.g=fabriquerDeco(a.d);scene.add(a.g);
+  Object.assign(a,{cx,cz,r:8+Math.random()*16,ph:Math.random()*6.283,sens:Math.random()<.5?1:-1,haut:type.haut[0]+Math.random()*(type.haut[1]-type.haut[0]),reg});
+}
+for(let i=0;i<14;i++){const a={};decoVol.push(a)}
+function majDeco(dt){
+  const cache=dedans||chroniques.dedans||auMenu;
+  for(const a of decoVol){
+    if(!a.g||Math.hypot(a.cx-J.x,a.cz-J.z)>130){placerDeco(a)}
+    a.g.visible=!cache;if(cache)continue;
+    a.ph+=dt*a.d.v*a.sens*(10/a.r+.3);
+    const x=a.cx+Math.cos(a.ph)*a.r,z=a.cz+Math.sin(a.ph)*a.r,y=sol(x,z)+a.haut+Math.sin(a.ph*2.3)*1.6;
+    a.g.position.set(x,y,z);
+    a.g.rotation.y=Math.atan2(-Math.sin(a.ph)*a.sens,Math.cos(a.ph)*a.sens);
+    a.g.rotation.z=-a.sens*.25;
+    const batt=Math.sin(performance.now()/1000*a.d.w+a.ph*3)*(a.d.hibou?.5:.8);
+    for(const[pv,s_]of a.d.ailes)pv.rotation.z=s_*batt;
+  }
 }
 function ouvrirCoffres(dt){
   for(const c of coffres){
@@ -9841,9 +9912,16 @@ function minicarte(){
     mini.beginPath();mini.arc(ARENE.x,ARENE.z,18,0,Math.PI*2);
     mini.fillStyle="#252c3b";mini.fill();mini.strokeStyle="#bca578";mini.stroke();
   }else if(Math.hypot(J.x,J.z)<140)mini.drawImage(dessinerFond(),-200,-200);
-  else{const f=fondAutour(J.x,J.z);mini.drawImage(f.img,f.cx-160,f.cz-160,320,320)}
+  else{const f=fondAutour(J.x,J.z);mini.drawImage(f.img,f.cx-128,f.cz-128,256,256)}
   const rond=(x,z,r,c)=>{mini.fillStyle=c;mini.beginPath();mini.arc(x,z,r/k,0,6.283);mini.fill()};
   for(const L of Object.values(LIEUX))rond(L.porte.x,L.porte.z,6,L.couleur);
+  if(!chroniques.dedans){
+    /* arbres et rochers proches : la carte est plus détaillée loin du village */
+    for(const t of arbres)if(Math.abs(t.x-J.x)<52&&Math.abs(t.z-J.z)<52)rond(t.x,t.z,2.6,"#2f6b3a99");
+    for(const t of pierres)if(Math.abs(t.x-J.x)<52&&Math.abs(t.z-J.z)<52)rond(t.x,t.z,2.4,"#c8ccd2aa");
+    for(const c of CAMPS)rond(c.x,c.z,9,"#ffd874");
+    for(const q of portesActives)rond(q.q.x,q.q.z,8,q.q.type==="grotte"?"#c9b79a":"#9fb4d8");
+  }
   if(chroniques.dedans)rond(ARENE.x,ARENE.z,8,"#ffcf76");
   else for(const c of coffres)if(c.ouvert<=0)rond(c.x,c.z,6,"#ffd040");
   if(!chroniques.dedans)for(const c of coffresArmure)if(c.attente<=0)rond(c.x,c.z,7,"#c58bff");
@@ -9962,7 +10040,7 @@ function dessiner(dt){
   recul=Math.max(0,recul-dt*(recul*9+.1));
   const sy=Math.sin(J.yaw),cy=Math.cos(J.yaw),tang=J.pitch+recul*.12,ct=Math.cos(tang);
   if(auMenu||enPause)J.y=sol(J.x,J.z);
-  semerHerbe(J.x,J.z);
+  semerHerbe(J.x,J.z);majDeco(dt);
   cam.position.set(J.x,(J.y||0)+(J.h||0)+(J.oeil||1.65)+Math.abs(Math.cos(J.marche))*.05*J.amp,J.z);
   cam.lookAt(J.x+sy*ct,cam.position.y+Math.sin(tang),J.z+cy*ct);
   if(monture&&!auMenu)camMonture();
