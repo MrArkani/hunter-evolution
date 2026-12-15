@@ -1,10 +1,10 @@
 {
-  "version": 102,
-  "taille": 22007145,
-  "sha256": "f219c0e89ef8d3c305a075c8b9361aaea9335749b97838e7917f340d09dd6884",
+  "version": 103,
+  "taille": 22024535,
+  "sha256": "aafd7a6479390cbb3b57e7f6032770be39048d2fd1db4c7ea7e16404df723bd0",
   "nouveautes": [
-    "Tous les habitants parlent à voix haute, même pour les réponses qu'ils n'avaient pas enregistrées",
-    "Zélie et Ysolde ont maintenant une voix"
+    "Les personnages parlent de plus de choses : musique, animaux, école, voyage, magie…",
+    "Filtre de sécurité : sexe, drogue, haine et infos personnelles sont refusés, avec un message d'aide en cas de détresse"
   ],
   "lanceur": {
     "taille": 639455,

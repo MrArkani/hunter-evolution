@@ -2044,9 +2044,65 @@
 "`{0}, celle-là, je ne la connais pas. Mais demande-moi mon métier, mon passé, ou ce qui se passe dans la forêt.": "{0}, esa no me la sé. Pero pregúntame por mi oficio, mi pasado o lo que pasa en el bosque.",
 "`Hm. Je ne sais pas quoi te répondre, {0}. Parle-moi d'armes, de monstres, ou de toi.": "Mm. No sé qué responderte, {0}. Háblame de armas, de monstruos o de ti.",
 "`{0}, tu m'as eu. Pose-moi une autre question, je suis là.": "{0}, me has pillado. Hazme otra pregunta, aquí estoy.",
-"Les habitants du village te parlent à voix haute": "Los habitantes del pueblo te hablan en voz alta"
+"Les habitants du village te parlent à voix haute": "Los habitantes del pueblo te hablan en voz alta",
+"La musique ? Au coin du feu, rien ne vaut une chanson. Même quand on chante faux.": "¿La música? Junto al fuego, nada como una canción. Aunque se cante desafinado.",
+"Une bonne mélodie fait oublier les bêtes pendant un moment. Tu joues d'un instrument, toi ?": "Una buena melodía te hace olvidar a las bestias por un rato. ¿Tocas algún instrumento?",
+"Aubin jouait de la flûte autour du feu. Je n'ai jamais osé en rejouer depuis.": "Aubin tocaba la flauta junto al fuego. Desde entonces nunca me he atrevido a volver a tocar.",
+"Je peins en chantant, au grand dam de mes voisins. Mais les couleurs sortent mieux avec de la musique.": "Pinto cantando, para disgusto de mis vecinos. Pero los colores salen mejor con música.",
+"Je siffle quand je compte mes pièces. Elles tintent en rythme, c'est ma musique préférée.": "Silbo cuando cuento mis monedas. Tintinean al ritmo, es mi música favorita.",
+"Les animaux d'ici ont changé depuis la nuit de la chute. Mais les chiens et les chevaux sont restés de bons compagnons.": "Los animales de aquí han cambiado desde la noche de la caída. Pero los perros y los caballos siguen siendo buenos compañeros.",
+"J'aime les bêtes qui ne mordent pas. Il en reste peu par ici, mais il y en a.": "Me gustan las bestias que no muerden. Quedan pocas por aquí, pero las hay.",
+"Un compagnon à quatre pattes, c'est ce qu'il y a de mieux. Regarde du côté des éclats d'invocation, tu y trouveras peut-être le tien.": "Un compañero de cuatro patas es lo mejor. Mira entre los fragmentos de invocación, quizá encuentres el tuyo.",
+"Un jeu vidéo ? Un quoi ? Je ne connais que la chasse, mais ça m'a l'air d'une drôle d'invention.": "¿Un videojuego? ¿Un qué? Solo conozco la caza, pero suena a un invento extraño.",
+"Des jeux ? Ici, le seul jeu, c'est de survivre jusqu'au matin. Et ça, je m'en sors plutôt bien.": "¿Juegos? Aquí el único juego es sobrevivir hasta la mañana. Y a eso se me da bastante bien.",
+"L'école ? Ici, c'est la forêt qui t'apprend tout, et elle n'est pas toujours tendre.": "¿La escuela? Aquí es el bosque quien te lo enseña todo, y no siempre es tierno.",
+"Le travail, c'est bien, mais pense aussi à te reposer. Un chasseur qui bosse trop, ça tire de travers.": "El trabajo está bien, pero acuérdate también de descansar. Un cazador que trabaja demasiado dispara torcido.",
+"Voyager ? Un jour, quand la route sera sûre. En attendant, la carte du monde du jeu, c'est déjà un beau voyage.": "¿Viajar? Algún día, cuando el camino sea seguro. Mientras tanto, el mapa del mundo del juego ya es un buen viaje.",
+"Ailleurs, il paraît qu'il y a des plages et des champs à perte de vue. Moi, je n'ai jamais quitté la forêt.": "Dicen que en otros lugares hay playas y campos hasta donde alcanza la vista. Yo nunca he salido del bosque.",
+"L'amour ? C'est comme une bonne armure : ça protège, mais ça pèse parfois. Allez, parlons d'autre chose !": "¿El amor? Es como una buena armadura: protege, pero a veces pesa. ¡Venga, hablemos de otra cosa!",
+"Ah, les histoires de cœur ! Là-dessus, je suis plus doué avec une arme qu'avec les mots.": "¡Ah, los asuntos del corazón! En eso soy mejor con un arma que con las palabras.",
+"De la magie ? Depuis la nuit de la chute, on ne sait plus trop où elle commence. Les compagnons que tu invoques, ça y ressemble.": "¿Magia? Desde la noche de la caída, ya no se sabe bien dónde empieza. Los compañeros que invocas se le parecen.",
+"Les potions, les sorts… Je n'y crois qu'à moitié. Mais je ne passe jamais la nuit près du puits.": "¿Pociones, hechizos…? Solo creo a medias. Pero nunca paso la noche cerca del pozo.",
+"Ça, on n'en parle pas ici. Parle-moi plutôt de la chasse ou du village.": "De eso aquí no se habla. Háblame mejor de la caza o del pueblo.",
+"Non, pas de ça avec moi. Change de sujet, chasseur.": "No, eso conmigo no. Cambia de tema, cazador.",
+"Je ne parle pas de ces choses-là. Une bonne soupe vaut mieux, crois-moi.": "No hablo de esas cosas. Una buena sopa es mejor, créeme.",
+"Pas de ça ici. Parlons plutôt de la forêt, tu veux bien ?": "Eso aquí no. Hablemos mejor del bosque, ¿quieres?",
+"Ici, on respecte tout le monde. Je ne répondrai pas à ça.": "Aquí se respeta a todo el mundo. No voy a responder a eso.",
+"Pas de mots comme ça au village. Ici, tout le monde a sa place.": "Aquí en el pueblo no se dicen palabras así. Todos tienen su lugar.",
+"Ça m'inquiète, ce que tu dis. Parle-en à quelqu'un en qui tu as confiance, un parent ou un ami, aujourd'hui. En France, le 3114 répond jour et nuit, gratuitement. Je suis là aussi, si tu veux discuter.": "Lo que dices me preocupa. Habla hoy con alguien de confianza, un familiar o un amigo. En Francia, el 3114 atiende día y noche, gratis. Yo también estoy aquí, si quieres charlar.",
+"Tu comptes pour quelqu'un, même si ce n'est pas facile à voir ce soir. Appelle le 3114 si tu es en France, ou parle à un adulte de confiance. Je reste avec toi.": "Importas a alguien, aunque esta noche cueste verlo. Llama al 3114 si estás en Francia, o habla con un adulto de confianza. Me quedo contigo.",
+"Ne donne jamais ton adresse, ton numéro ou un mot de passe, même à un personnage de jeu. Garde ça pour toi.": "Nunca des tu dirección, tu número ni una contraseña, ni siquiera a un personaje del juego. Guárdalo para ti.",
+"Ça, c'est personnel : garde-le pour toi, même ici. On ne sait jamais qui écoute.": "Eso es personal: guárdalo para ti, incluso aquí. Nunca se sabe quién escucha."
 },
 "mots": [
+[
+"musica|cancion|canciones|cantar|bailar|guitarra|flauta",
+"musique"
+],
+[
+"perros?|gatos?|animales|animal|caballos?|conejos?|peces|pescado",
+"chien"
+],
+[
+"videojuegos?|consola|ordenador|playstation|xbox|nintendo",
+"jeu video"
+],
+[
+"escuela|colegio|deberes|profesor\\w*|examen",
+"ecole"
+],
+[
+"viajar|viaje|vacaciones|playa",
+"voyage"
+],
+[
+"amor|boda|beso|novia|novio",
+"amour"
+],
+[
+"magia|mago|bruja|hechizos?|pociones?|fantasmas?",
+"magie"
+],
 [
 "aburrid[oa]|aburro|aburrimiento",
 "ennuie"

@@ -2044,9 +2044,65 @@
 "`{0}, celle-là, je ne la connais pas. Mais demande-moi mon métier, mon passé, ou ce qui se passe dans la forêt.": "{0}, that one I don't know. But ask me about my trade, my past, or what's going on in the forest.",
 "`Hm. Je ne sais pas quoi te répondre, {0}. Parle-moi d'armes, de monstres, ou de toi.": "Hm. I don't know what to answer, {0}. Talk to me about weapons, monsters, or yourself.",
 "`{0}, tu m'as eu. Pose-moi une autre question, je suis là.": "{0}, you got me. Ask me another question, I'm here.",
-"Les habitants du village te parlent à voix haute": "The villagers speak out loud"
+"Les habitants du village te parlent à voix haute": "The villagers speak out loud",
+"La musique ? Au coin du feu, rien ne vaut une chanson. Même quand on chante faux.": "Music? By the fire, nothing beats a song. Even when you sing off-key.",
+"Une bonne mélodie fait oublier les bêtes pendant un moment. Tu joues d'un instrument, toi ?": "A good melody makes you forget the beasts for a while. Do you play an instrument?",
+"Aubin jouait de la flûte autour du feu. Je n'ai jamais osé en rejouer depuis.": "Aubin used to play the flute by the fire. I've never dared to play again since.",
+"Je peins en chantant, au grand dam de mes voisins. Mais les couleurs sortent mieux avec de la musique.": "I paint while singing, much to my neighbors' dismay. But the colors come out better with music.",
+"Je siffle quand je compte mes pièces. Elles tintent en rythme, c'est ma musique préférée.": "I whistle when I count my coins. They jingle in rhythm, it's my favorite music.",
+"Les animaux d'ici ont changé depuis la nuit de la chute. Mais les chiens et les chevaux sont restés de bons compagnons.": "The animals here have changed since the night of the fall. But dogs and horses are still good companions.",
+"J'aime les bêtes qui ne mordent pas. Il en reste peu par ici, mais il y en a.": "I like beasts that don't bite. There are few left around here, but some remain.",
+"Un compagnon à quatre pattes, c'est ce qu'il y a de mieux. Regarde du côté des éclats d'invocation, tu y trouveras peut-être le tien.": "A four-legged companion is the best there is. Look into summoning shards, you might find yours.",
+"Un jeu vidéo ? Un quoi ? Je ne connais que la chasse, mais ça m'a l'air d'une drôle d'invention.": "A video game? A what? I only know hunting, but it sounds like a strange invention.",
+"Des jeux ? Ici, le seul jeu, c'est de survivre jusqu'au matin. Et ça, je m'en sors plutôt bien.": "Games? Around here, the only game is surviving until morning. And I'm doing rather well at it.",
+"L'école ? Ici, c'est la forêt qui t'apprend tout, et elle n'est pas toujours tendre.": "School? Here, the forest teaches you everything, and it isn't always gentle.",
+"Le travail, c'est bien, mais pense aussi à te reposer. Un chasseur qui bosse trop, ça tire de travers.": "Work is good, but remember to rest too. A hunter who works too much shoots crooked.",
+"Voyager ? Un jour, quand la route sera sûre. En attendant, la carte du monde du jeu, c'est déjà un beau voyage.": "Travel? One day, when the road is safe. Meanwhile, the world map of the game is already a nice trip.",
+"Ailleurs, il paraît qu'il y a des plages et des champs à perte de vue. Moi, je n'ai jamais quitté la forêt.": "Elsewhere, they say there are beaches and fields as far as the eye can see. I've never left the forest.",
+"L'amour ? C'est comme une bonne armure : ça protège, mais ça pèse parfois. Allez, parlons d'autre chose !": "Love? It's like good armor: it protects, but it can be heavy at times. Anyway, let's talk about something else!",
+"Ah, les histoires de cœur ! Là-dessus, je suis plus doué avec une arme qu'avec les mots.": "Ah, matters of the heart! I'm better with a weapon than with words on that subject.",
+"De la magie ? Depuis la nuit de la chute, on ne sait plus trop où elle commence. Les compagnons que tu invoques, ça y ressemble.": "Magic? Since the night of the fall, we're not sure where it begins. The companions you summon look a lot like it.",
+"Les potions, les sorts… Je n'y crois qu'à moitié. Mais je ne passe jamais la nuit près du puits.": "Potions, spells... I only half believe in them. But I never spend the night near the well.",
+"Ça, on n'en parle pas ici. Parle-moi plutôt de la chasse ou du village.": "We don't talk about that here. Talk to me about hunting or the village instead.",
+"Non, pas de ça avec moi. Change de sujet, chasseur.": "No, not that with me. Change the subject, hunter.",
+"Je ne parle pas de ces choses-là. Une bonne soupe vaut mieux, crois-moi.": "I don't talk about those things. A good soup is better, believe me.",
+"Pas de ça ici. Parlons plutôt de la forêt, tu veux bien ?": "Not that here. Let's talk about the forest instead, shall we?",
+"Ici, on respecte tout le monde. Je ne répondrai pas à ça.": "Here, we respect everyone. I won't answer that.",
+"Pas de mots comme ça au village. Ici, tout le monde a sa place.": "No words like that in the village. Here, everyone has a place.",
+"Ça m'inquiète, ce que tu dis. Parle-en à quelqu'un en qui tu as confiance, un parent ou un ami, aujourd'hui. En France, le 3114 répond jour et nuit, gratuitement. Je suis là aussi, si tu veux discuter.": "What you're saying worries me. Talk to someone you trust, a parent or a friend, today. In France, 3114 answers day and night, for free. I'm here too, if you want to talk.",
+"Tu comptes pour quelqu'un, même si ce n'est pas facile à voir ce soir. Appelle le 3114 si tu es en France, ou parle à un adulte de confiance. Je reste avec toi.": "You matter to someone, even if it's hard to see tonight. Call 3114 if you're in France, or talk to a trusted adult. I'm staying with you.",
+"Ne donne jamais ton adresse, ton numéro ou un mot de passe, même à un personnage de jeu. Garde ça pour toi.": "Never give out your address, your number or a password, even to a game character. Keep that to yourself.",
+"Ça, c'est personnel : garde-le pour toi, même ici. On ne sait jamais qui écoute.": "That's personal: keep it to yourself, even here. You never know who's listening."
 },
 "mots": [
+[
+"music|song|sing|dance|guitar|flute",
+"musique"
+],
+[
+"dogs?|cats?|animals?|horses?|rabbits?|fish",
+"chien"
+],
+[
+"video games?|console|computer|playstation|xbox|nintendo",
+"jeu video"
+],
+[
+"school|homework|teacher|exam",
+"ecole"
+],
+[
+"travel|holidays?|vacation|beach",
+"voyage"
+],
+[
+"love|marriage|kiss|girlfriend|boyfriend",
+"amour"
+],
+[
+"magic|wizard|witch|spells?|potions?|ghosts?",
+"magie"
+],
 [
 "bored|boring",
 "ennuie"
