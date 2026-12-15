@@ -1,8 +1,10 @@
 {
   "version": 96,
-  "taille": 21901170,
-  "sha256": "d8563552da2537fb6f73a90299afb76cbd864923aea72a2d8e9e9b6020ab2d5e",
+  "taille": 21917759,
+  "sha256": "d120e158b6e071d67c83475d21ba5f96ff5fead127f5cf3c45effdf7d07eda12",
   "nouveautes": [
+    "Crée ton personnage à partir d’une base neutre.",
+    "50 choix par catégorie de style, couleurs des tenues, des chaussures et des gants séparées.",
     "36 nouvelles coiffures personnalisables, soit 50 choix au total.",
     "Essaie ton personnage avant de valider ou annule pour retrouver ton chasseur.",
     "Les capes et les ailes se présentent de dos.",

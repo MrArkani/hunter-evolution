@@ -551,11 +551,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .salle .qui.fondateur h2{background:none;-webkit-text-fill-color:initial;animation:none;filter:drop-shadow(0 2px 0 #000) drop-shadow(0 0 10px #ffffff55)}
 .pastilles{display:flex;flex-wrap:wrap;gap:10px}.salle .pastille{width:40px;height:40px;padding:0;border-radius:50%;border:3px solid #0008}.salle .pastille.anime{width:76px;border-radius:20px;background-size:200% 100%;animation:arc 3s linear infinite}
 .salle .pastille.actif{border-color:#fff;box-shadow:0 0 0 3px var(--accent),0 0 16px var(--accent)}
-.persos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.salle .choix-perso{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border-radius:12px;background:radial-gradient(ellipse at 50% 30%,#2f8a7533,transparent 65%),#0007;border:1px solid #ffffff22;min-width:0}.choix-perso img{width:100%;aspect-ratio:300/440;object-fit:contain}.choix-perso strong{font-size:13px}
-.salle .choix-perso.actif{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset,0 0 18px color-mix(in srgb,var(--accent) 40%,transparent)}
 .salle button.pied{display:block;padding:0;width:100%;cursor:pointer}.pied em{position:absolute;z-index:2;top:8px;right:8px;font-style:normal;font-size:11px;padding:2px 9px;border-radius:9px;background:#000a;border:1px solid var(--accent);color:var(--accent)}
-@media(max-width:600px){.persos{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-height:500px){.salle .pastille{width:30px;height:30px}.salle .pastille.anime{width:58px}}
 /* le choix de la langue */
 .drapeau{width:1.5em;height:1em;vertical-align:-.12em;border-radius:2px;box-shadow:0 0 0 1px #0006}
@@ -671,6 +667,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 @media(max-height:500px){.createur .apercu img{max-height:44vh}}
 .createur .apercu>div{display:flex;gap:6px}.salle .createur .apercu button{flex:1;padding:6px 4px;font-size:12px}
 .options{display:flex;flex-direction:column;gap:8px;min-width:0}.options h3{margin:0!important}
+.cr-sections{display:flex;flex-wrap:wrap;gap:6px}
+.salle .cr-sections button{flex:auto;font-size:13px;padding:8px}
+.salle .cr-sections .actif{background:var(--accent);color:#191713}
 .grille-cr{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:6px}
 .salle .grille-cr button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border-radius:11px;background:#0007;border:1px solid #ffffff22;min-width:0;width:100%}
 .salle .grille-cr button.actif{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset,0 0 14px color-mix(in srgb,var(--accent) 45%,transparent)}
@@ -971,7 +970,9 @@ const ensemble=()=>{const l=equipees();return l.length===4&&l[0][1].m!==undefine
 const bonusFamille=quoi=>{const t=equipees().reduce((t,[,p])=>t+(p.m!==undefined&&FAMILLES[p.m].bonus===quoi?PAR_BONUS[quoi]*.4*forceDe(p):0),0),e=ensemble();return e>=0&&FAMILLES[e].bonus===quoi?t*2:t};
 const texteFamille=p=>p.m===undefined?"":` · famille : ${pc(PAR_BONUS[FAMILLES[p.m].bonus]*.4*forceDe(p))} ${TEXTE_BONUS[FAMILLES[p.m].bonus]}`;
 
-const neuf=()=>({gemmes:[0,0,0,0],camos:{},peau:{},look:null,nom:"",inv:[],equip:{casque:null,torse:null,bras:null,jambes:null},niv:1,xp:0,argent:0,points:0,stats:Object.fromEntries(Object.keys(STATS).map(k=>[k,0])),armes:[0],arme:0,am:ARMES.map(()=>({deg:0,cad:0,rech:0,charg:0,crit:0})),nv:{},acc:{},sac:RESS.map(()=>0),grandSac:0,boss:false,chapitre:0,ici:0,invoc:{},allie:"",eclats:[0,0,0]});
+const MOI=10;
+const lookNeutre=()=>({sexe:0,taille:2,carrure:1,peau:3,coiffe:0,cheveux:3,yeux:0,cyeux:0,sourcil:0,bouche:0,nez:0,barbe:0,tenue:0,bas:0,cbas:11,chaussure:0,gant:-1,chapeau:0,extra:0,dos:0});
+const neuf=()=>({gemmes:[0,0,0,0],camos:{},peau:{},perso:MOI,look:lookNeutre(),nom:"",inv:[],equip:{casque:null,torse:null,bras:null,jambes:null},niv:1,xp:0,argent:0,points:0,stats:Object.fromEntries(Object.keys(STATS).map(k=>[k,0])),armes:[0],arme:0,am:ARMES.map(()=>({deg:0,cad:0,rech:0,charg:0,crit:0})),nv:{},acc:{},sac:RESS.map(()=>0),grandSac:0,boss:false,chapitre:0,ici:0,invoc:{},allie:"",eclats:[0,0,0]});
 let s=neuf();
 let derniereSauvegarde=null;
 function lirePartie(texte){
@@ -991,7 +992,8 @@ for(const cle of [CLE,CLE+".precedente"]){
   if(texte===null)continue;
   const d=lirePartie(texte);
   derniereSauvegarde=texte;
-  s=Object.assign(s,d);
+  // Avant le créateur, le premier chasseur était implicite.
+  s=Object.assign(s,{perso:0,look:null},d);
   /* sauvegarde de l'ancienne version (10 niveaux) : le Loup alpha vaincu ouvre la zone 2 */
   if(d.chapitre===undefined){s.chapitre=d.boss?1:0;s.ici=s.chapitre}
   break;
@@ -3038,13 +3040,13 @@ function peindreVisage(toile,d,nom,femme,barbu,clos,parle){
     for(const s of[-1,1]){const x=s*21,y=2;
       if(clos){c.lineWidth=4;c.beginPath();c.moveTo(x-13,y);c.quadraticCurveTo(x,y+9,x+13,y);c.stroke()}
       else{/* la forme de l'œil : grands, ronds, en amande, malicieux, étoilés ou sérieux */
-        const[large,haut,bas]=[[14,-17,13],[13,-19,15],[17,-11,9],[14,-6,13],[14,-17,13],[15,-8,10]][d.formeYeux||0];
+        const[large,haut,bas]=proportionsYeux(d.formeYeux);
         c.beginPath();c.moveTo(x-large,y-5);c.quadraticCurveTo(x,y+haut,x+large,y-5);c.quadraticCurveTo(x+large-2,y+bas,x,y+bas);c.quadraticCurveTo(x-large+2,y+bas,x-large,y-5);c.fillStyle="#fff";c.fill();c.lineWidth=2;c.stroke();
         c.save();c.clip();c.fillStyle=d.oeil;c.beginPath();c.ellipse(x,y+1,9,12,0,0,7);c.fill();c.fillStyle="#1c1016";c.beginPath();c.ellipse(x,y+2,4.5,6.5,0,0,7);c.fill();
         c.fillStyle="#fff";c.beginPath();if(d.formeYeux===4){for(let i=0;i<10;i++){const r=i%2?2.4:6.5,a=i*Math.PI/5-Math.PI/2;c.lineTo(x-2+Math.cos(a)*r,y-2+Math.sin(a)*r)}}else c.ellipse(x-3.5,y-4,3.4,4,0,0,7);c.fill();c.restore();
-        {const[large,haut]=[[14,-17],[13,-19],[17,-11],[14,-6],[14,-17],[15,-8]][d.formeYeux||0];c.lineWidth=5;c.beginPath();c.moveTo(x-large-1,y-5);c.quadraticCurveTo(x,y+haut-1,x+large+1,y-5);c.stroke()}
+        {const[large,haut]=proportionsYeux(d.formeYeux);c.lineWidth=5;c.beginPath();c.moveTo(x-large-1,y-5);c.quadraticCurveTo(x,y+haut-1,x+large+1,y-5);c.stroke()}
         if(femme)trait(3.5,"#1c1016",x+s*13,y-6,x+s*19,y-10)}
-      if(d.sourcil){const[e,a,b]=[[6,0,0],[10,0,0],[3,0,0],[7,5,-4]][d.sourcil];c.strokeStyle=hex(d.sourcils);c.lineWidth=e;c.beginPath();c.moveTo(x-s*13,-19+a);c.quadraticCurveTo(x,-25,x+s*17,-19+b);c.stroke();c.strokeStyle="#1c1016"}
+      if(d.sourcil){const[f,v]=serie(d.sourcil,4),[e,a,b]=d.sourcil>=4?[3+v*1.6,f-5,5-f]:[[6,0,0],[10,0,0],[3,0,0],[7,5,-4]][d.sourcil];c.strokeStyle=hex(d.sourcils);c.lineWidth=e;c.beginPath();c.moveTo(x-s*13,-19+a);c.quadraticCurveTo(x,f===5?-36:-25,x+s*17,-19+b);c.stroke();c.strokeStyle="#1c1016"}
       else{c.fillStyle=hex(d.sourcils);c.lineWidth=2.6;c.beginPath();c.moveTo(x-s*13,-22);c.quadraticCurveTo(x,-30,x+s*17,-21);c.lineTo(x+s*16,-15);c.quadraticCurveTo(x,-21,x-s*13,-15);c.closePath();c.fill();c.stroke();}
       if(femme)for(let i=0;i<3;i++)trait(1.8,"#e2786a",s*(27+i*6),19,s*(24+i*6),25);
     }
@@ -3054,7 +3056,8 @@ function peindreVisage(toile,d,nom,femme,barbu,clos,parle){
     if(d.taches){c.fillStyle="rgba(150,80,40,.65)";for(const s of[-1,1])for(const[u,v]of[[24,18],[31,22],[37,17],[28,27],[19,23]]){c.beginPath();c.arc(s*u,v,1.8,0,7);c.fill()}}
     if(d.cicatrice){trait(3.5,"#a85a4a",-34,-20,-22,24);trait(2,"#c08664",-36,0,-24,-4);trait(2,"#c08664",-32,14,-20,10)}
     if(d.bouche&&!parle){c.lineWidth=4;c.beginPath();const b=d.bouche;
-      if(b===1||b===4){c.moveTo(-15,34);c.quadraticCurveTo(0,b===4?62:52,15,34);c.closePath();c.fillStyle="#7a1a24";c.fill();c.stroke();c.fillStyle="#fff";c.fillRect(-10,35,20,4)}
+      if(b>=8)boucheAtelier(c,b);
+      else if(b===1||b===4){c.moveTo(-15,34);c.quadraticCurveTo(0,b===4?62:52,15,34);c.closePath();c.fillStyle="#7a1a24";c.fill();c.stroke();c.fillStyle="#fff";c.fillRect(-10,35,20,4)}
       else if(b===2){c.moveTo(-10,40);c.lineTo(10,40);c.stroke()}
       else if(b===3){c.moveTo(-9,44);c.quadraticCurveTo(0,35,9,44);c.stroke()}
       else if(b===5){c.moveTo(-12,38);c.quadraticCurveTo(-5,32,0,37);c.quadraticCurveTo(5,32,12,38);c.quadraticCurveTo(0,52,-12,38);c.fillStyle="#d0304a";c.fill()}
@@ -3243,7 +3246,7 @@ const CHASSEURS=[
  {n:"Freya",femme:1,peau:0xf7caa8,cheveux:0xf0cc6a,habit:0x3a6a9a,habitO:0x264c74,bas:0x33303a,oeil:"#2a8ab0",coiffe:"tresse",fourrure:0xf0ece0},
  {n:"Nova",femme:1,peau:0xf2bfa0,cheveux:0xd04aa8,habit:0x2a2838,habitO:0x17161f,bas:0x1f1d2a,oeil:"#20b0c0",coiffe:"carre",chapeau:"lunettes",tissu:0x40e0d0}
 ];
-const MOI=10;
+
 const monChasseur=()=>s.perso===MOI&&s.look?MOI:CHASSEURS[s.perso]?s.perso|0:0;
 function chasseur3D(n){
   /* n : un des dix chasseurs, MOI (le personnage créé par le joueur) ou directement ses choix */
@@ -3255,6 +3258,7 @@ function chasseur3D(n){
     const hanche=new THREE.Group(),genou=new THREE.Group();hanche.position.set(c*30*L,170,0);hanche.scale.set(1.15,1,1.1);genou.position.set(c*4*L,-82,2);tout.add(hanche);hanche.add(genou);
     const ample=d.basStyle===2?1.28:1,cuisse=d.basStyle===1||d.basStyle===3?d.peau:d.bas;
     os3D(hanche,[0,0,0],[c*4*L,-82,2],(femme?26:29)*ample,(femme?20:22)*ample,d.basStyle===3?d.peau:d.bas);os3D(genou,[0,0,0],[c*4*L,-62,-2],(femme?20:22)*ample,(femme?16:18)*ample,cuisse);
+    if(d.basStyle>=5)coupeJambe(hanche,c,d);
     if(d.basStyle===4)boule3D(hanche,c*27,-52,6,9,17,13,new THREE.Color(d.bas).multiplyScalar(.8).getHex(),{trait:1.6});
     const pied=new THREE.Group();genou.add(pied);pieds.push(pied);
     if(d.chaussure===undefined){os3D(pied,[c*4*L,-42,-2],[c*4*L,-72,-2],22,23,d.botte);boule3D(pied,c*6,-75,10,24,15,34,d.botte)}
@@ -3295,7 +3299,8 @@ function chasseur3D(n){
   const P=masque.attributes.position,U=masque.attributes.uv;for(let i=0;i<P.count;i++)U.setXY(i,(P.getX(i)+50)/100,(P.getY(i)+50)/100);
   tete.add(new THREE.Mesh(masque,new THREE.MeshBasicMaterial({map:tex,transparent:true,toneMapped:false,depthWrite:false})));
   peindreVisage(toile,d,"",femme,false,false,false);tex.needsUpdate=true;
-  if(d.nez===2){const c=new THREE.ConeGeometry(7,20,10);c.rotateX(Math.PI/2);c.translate(0,-14,52);aplat(tete,c,d.peau,{trait:1.6})}
+  if(d.nez>=4){const [f,v]=serie(d.nez,4);boule3D(tete,0,-13-f*.4,48,4+v*2,5+f,6+(f%4)*2,d.peau,{trait:1.8})}
+  else if(d.nez===2){const c=new THREE.ConeGeometry(7,20,10);c.rotateX(Math.PI/2);c.translate(0,-14,52);aplat(tete,c,d.peau,{trait:1.6})}
   else{const t=d.nez===1?[10,9,10]:d.nez===3?[4,11,7]:[femme?5:7,femme?7:9,femme?7:9];boule3D(tete,0,-14,femme?45:48,...t,d.peau,{trait:1.8})}
   const frange=()=>relief3D(tete,trace([[-53,30],[-68,-66,0,-60],[70,-64,53,30],[40,6,44,-18],[14,-22,-6,-44],[-10,-20,-44,-10],[-42,12,-53,30]]),36,9,d.cheveux,28,{trait:2.4});
   const dos=bas=>relief3D(tete,[[-52,4],[-70,-57],[-56,bas],[-26,bas+24],[0,bas+10],[26,bas+24],[56,bas],[70,-57],[52,4]],-52,14,d.cheveux,-6);
@@ -3314,7 +3319,8 @@ function chasseur3D(n){
   else if(d.coiffe==="tresse"){frange();for(let k=0;k<6;k++)boule3D(tete,52+k*3.2,-8-k*25,6+Math.min(k,3)*13,18-k*1.6,17-k,17-k*1.6,d.cheveux,{trait:2.6});boule3D(tete,70,-154,45,10,8,9,0xf2c14e,{trait:2})}
   else if(d.coiffe==="carre"){frange();dos(-64);for(const c of[-1,1])boule3D(tete,c*47,-22,8,15,40,26,d.cheveux,{trait:2.4})}
   else if(!chauve)coiffureLibre(tete,d,frange,dos);
-  if(d.barbeStyle===2){relief3D(tete,[[-44,-22],[-40,-52],[-18,-66],[0,-70],[18,-66],[40,-52],[44,-22],[34,-48],[0,-56],[-34,-48]],34,10,d.cheveux,22)}
+  if(d.barbeStyle>=6)barbeAtelier(tete,d);
+  else if(d.barbeStyle===2){relief3D(tete,[[-44,-22],[-40,-52],[-18,-66],[0,-70],[18,-66],[40,-52],[44,-22],[34,-48],[0,-56],[-34,-48]],34,10,d.cheveux,22)}
   else if(d.barbeStyle===3)relief3D(tete,[[0,-25],[-18,-23],[-34,-38],[-14,-34],[0,-31],[14,-34],[34,-38],[18,-23]],46,5,d.cheveux,9,{trait:2});
   else if(d.barbeStyle===4){relief3D(tete,[[-12,-46],[-14,-60],[0,-74],[14,-60],[12,-46],[0,-50]],42,8,d.cheveux,6);relief3D(tete,[[0,-25],[-16,-24],[-22,-32],[0,-30],[22,-32],[16,-24]],46,4,d.cheveux,6,{trait:1.8})}
   else if(d.barbeStyle===5)relief3D(tete,[[-46,-18],[-52,-60],[-30,-100],[0,-128],[30,-100],[52,-60],[46,-18],[28,-46],[0,-50],[-28,-46]],32,18,d.cheveux,24);
@@ -3440,9 +3446,196 @@ const BARBES=["Aucune","Pleine","Collier","Moustache","Bouc","Très longue"];
 const CHAPEAUX=[["","Aucun"],["chasseur","Chapeau de chasseur"],["bandeau","Bandeau"],["lunettes","Lunettes sur le front"],["casquette","Casquette"],["bonnet","Bonnet"],["couronne","Couronne"],["beret","Béret"],["sorcier","Chapeau de sorcier"],["cornes","Cornes"],["casque","Casque"],["chat","Oreilles de chat"],["aureole","Auréole"]];
 const EXTRAS=["Aucun","Lunettes","Lunettes noires","Cache-œil","Boucles d'oreilles","Écharpe","Cicatrice","Peinture de guerre","Taches de rousseur","Masque"];
 const DOS=["Rien","Cape","Sac à dos","Ailes","Carquois","Épée"];
+/* Garder les indices existants. Les séries suivantes combinent une coupe et une finition géométrique. */
+function serieAtelier(base,familles,n=5){
+  const liste=base.slice();
+  for(const famille of familles)for(let i=1;i<=n&&liste.length<50;i++)liste.push(famille+" · "+i);
+  return liste;
+}
+const ATELIER={
+  tenue:serieAtelier(STYLES_T,["Poncho","Kimono","Uniforme","Parka","Cuirasse","Gilet","Toge","Boléro"]),
+  chaussure:serieAtelier(STYLES_P,["Rangers","Mocassins","Patins","Sabots","Spartiates","Cuissardes","Crampons","Bottines ailées"]),
+  gant:serieAtelier(STYLES_M,["Manchettes","Boxe","Duel","Pilote","Moufles","Runes","Écailles","Dentelle"]),
+  bas:serieAtelier(["Pantalon","Short","Pantalon large","Jupe","Cargo"],["Jogging","Genouillères","Corsaire","Plissé","Poches","Jambières","Rayures","Évasé","Harnais"]),
+  chapeau:serieAtelier(CHAPEAUX.map(c=>c[1]),["Haut-de-forme","Canotier","Capeline","Turban","Diadème","Plumet","Oreilles","Étoiles"]),
+  extra:serieAtelier(EXTRAS,["Monocle","Visière","Pendeloques","Pierres","Moustaches","Lunettes de sport","Marques","Demi-masque"]),
+  dos:serieAtelier(DOS,["Cape royale","Sac de voyage","Plumes","Papillon","Bannière","Cristal","Soleil","Châle","Éventail"]),
+  barbe:serieAtelier(BARBES,["Bouc tressé","Guidon","Favoris","Fourche","Barbe ronde","Impériale","Pointes","Patte","Chevrons"]),
+  yeux:serieAtelier(["Grands","Ronds","En amande","Malicieux","Étoilés","Sérieux"],["Aigle","Félin","Rêveur","Perle","Lune","Aube","Nuit","Émeraude","Azur"]),
+  sourcil:serieAtelier(["Doux","Épais","Fins","Froncés"],["Arqué","Tendu","Droit","Oblique","Sévère","Surpris","Calme","Incliné","Fin","Relevé"]),
+  nez:serieAtelier(["Petit","Rond","Pointu","Fin"],["Bouton","Allongé","Droit","Court","Large","Grec","Aquilin","Retroussé","Ovale","Bas"]),
+  bouche:serieAtelier(["Sourire","Grand sourire","Neutre","Moue","Rire","Rouge à lèvres","Langue","En coin"],["Joie","Pincée","Doute","Sifflement","Surprise","Malice","Tristesse","Sourire discret","Défi"])
+};
+const serie=(id,debut)=>[Math.floor((id-debut)/5),(id-debut)%5];
+const symetrie=fn=>{fn(-1);fn(1)};
+function coupeTorse(corps,d,L,jupe,ceinture,col,boutons){
+  const {s,c,c2,c3}=d.tenue,[f,v]=serie(s,10);
+  const ligne=(x,y,u,w,r,k)=>os3D(corps,[x*L,y,36],[u*L,w,34],r,r,k);
+  switch(f){
+    case 0:jupe(191,306,78,c2);break;
+    case 1:jupe(83,192,60,c);ligne(-28,305,34,205,7,c3);ligne(28,305,0,259,7,c2);break;
+    case 2:symetrie(a=>boule3D(corps,49*a*L,303,7,26,10,26,c3));for(let i=0;i<3;i++)ligne(-27,218+25*i,27,218+25*i,3,c3);break;
+    case 3:jupe(114,182,52,c2);symetrie(a=>os3D(corps,[a*42,292,18],[a*18,313,22],14,14,0xffedcc));break;
+    case 4:symetrie(a=>boule3D(corps,52*a*L,285,1,29,25,32,c2));relief3D(corps,[[-37,286],[37,286],[29,222],[0,193],[-29,222]],31,6,c3,14);break;
+    case 5:symetrie(a=>os3D(corps,[a*29,296,22],[a*24,193,23],15,13,c2));boutons(4,c3);break;
+    case 6:jupe(48,198,66,c);ligne(-43,298,31,190,12,c2);break;
+    case 7:symetrie(a=>boule3D(corps,a*47*L,282,3,33,32,31,c2));col(c3);break;
+  }
+  ceinture(c2);
+  if(v===0)boule3D(corps,0,282,46,12,16,6,c3);
+  if(v===1)symetrie(a=>ligne(a*34,300,0,249,5,c3));
+  if(v===2)symetrie(a=>boule3D(corps,a*24,204,41,17,14,9,c3));
+  if(v===3)for(let i=0;i<3;i++)ligne(-34,185+i*13,34,185+i*13,4,c3);
+  if(v===4)symetrie(a=>os3D(corps,[a*52*L,292,0],[a*84*L,322,0],19,2,c3));
+}
+function coupePied(pied,d,x,X,tige,bout,semelle){
+  const {s,c,c2,c3}=d.chaussure,[f,v]=serie(s,10),y=[-28,-63,-41,-68,-57,-4,-54,-34][f];
+  tige(y,20+(f===5?4:0),c);bout(c,f===3?21:15,f===1?40:34);semelle(c2);
+  const barre=(a,b,r,k=c3)=>os3D(pied,a,b,r,r,k);
+  switch(f){
+    case 0:for(let i=0;i<3;i++)barre([x-12,-32-i*10,20],[x+12,-32-i*10,20],3);break;
+    case 1:boule3D(pied,X,-63,32,22,6,13,c2);break;
+    case 2:barre([X,-99,-18],[X,-99,47],4);for(const z of [0,30])barre([X,-88,z],[X,-99,z],3);break;
+    case 3:boule3D(pied,X,-92,12,27,10,37,c3);break;
+    case 4:for(let i=0;i<3;i++)barre([x,-14-i*15,0],[x,-18-i*15,0],23,i===1?c:c2);break;
+    case 5:barre([x,-3,0],[x,-11,0],28,c2);break;
+    case 6:for(const z of [-8,12,32])symetrie(a=>boule3D(pied,X+a*12,-93,z,5,8,5,c2));break;
+    case 7:for(let i=0;i<3;i++)os3D(pied,[X+Math.sign(X)*19,-55,0],[X*6,-15-i*12,-18-i*7],7,1,c3);break;
+  }
+  if(v===0)boule3D(pied,X,-70,43,11,9,6,c3);
+  if(v===1)symetrie(a=>barre([X+a*14,-63,13],[X-a*13,-63,34],3));
+  if(v===2)barre([X,-75,34],[X,-47,56],6);
+  if(v===3)symetrie(a=>boule3D(pied,X+a*15,-56,24,10,14,6,c3));
+  if(v===4)for(let i=0;i<3;i++)boule3D(pied,X-12+i*12,-62,32,5,8,7,c3);
+}
+function coupeMain(poing,d,main,bande,main_){
+  const {s,c,c2,c3}=d.gant,[f,v]=serie(s,10),[x,y,z]=main;
+  const perle=(a,b,r,h,k)=>boule3D(poing,x+a,y+b,z+17,r,h,5,k,{trait:1});
+  main_(c,f===1?20:f===4?17:14);
+  switch(f){
+    case 0:bande(.32,.85,17,c2);break;
+    case 1:bande(.59,.83,19,c3);perle(-14,-4,9,11,c);break;
+    case 2:bande(.54,.65,23,c2);bande(.65,.94,14,c);break;
+    case 3:for(let i=0;i<3;i++)bande(.43+i*.16,.5+i*.16,16,c2);break;
+    case 4:perle(13,0,7,10,c);bande(.65,.83,20,0xffedd0);break;
+    case 5:bande(.2,.8,15,c2);bande(.22,.3,18,c3);break;
+    case 6:for(let i=0;i<4;i++)bande(.24+i*.15,.31+i*.15,21-i*2,i%2?c2:c);break;
+    case 7:symetrie(a=>perle(a*16,9,8,7,c2));bande(.56,.8,16,c3);break;
+  }
+  if(v===0)perle(0,0,8,8,c3);
+  if(v===1)symetrie(a=>perle(a*6,0,3,11,c3));
+  if(v===2)for(let i=-1;i<=1;i++)perle(i*8,-7,4,6,c3);
+  if(v===3){perle(0,0,12,3,c3);perle(0,0,3,12,c3)}
+  if(v===4)anneau(poing,x,y,z+22,10,3,c3);
+}
+function coupeJambe(g,a,d){
+  const [f,v]=serie(d.basStyle,5),c=d.bas,k=d.habitO,t=d.ruban;
+  const sangle=(y,r,col)=>os3D(g,[0,y,0],[0,y-6,0],r,r,col);
+  switch(f){
+    case 0:os3D(g,[0,-6,0],[a*4,-52,0],30,32,c);break;
+    case 1:boule3D(g,0,-80,20,22,22,11,k);break;
+    case 2:sangle(-52,29,k);break;
+    case 3:for(let i=-2;i<=2;i++)os3D(g,[i*8,0,22],[i*12,-67,22],5,9,c);break;
+    case 4:boule3D(g,a*25,-39,7,14,23,17,k);break;
+    case 5:os3D(g,[0,-30,0],[0,-78,0],29,27,k);break;
+    case 6:for(let i=0;i<3;i++)sangle(-29-i*17,29,k);break;
+    case 7:os3D(g,[0,-6,0],[0,-64,0],24,37,c);break;
+    case 8:symetrie(b=>os3D(g,[b*19,-10,24],[-b*18,-70,24],4,4,k));break;
+  }
+  if(v===0)sangle(-12,33,t);
+  if(v===1)boule3D(g,0,-43,32,13,16,7,t);
+  if(v===2)os3D(g,[a*15,-5,28],[a*15,-73,28],5,5,t);
+  if(v===3)for(let i=0;i<3;i++)boule3D(g,0,-19-i*18,34,6,6,5,t);
+  if(v===4)symetrie(b=>os3D(g,[b*18,-50,30],[0,-69,33],4,4,t));
+}
+function coiffeAtelier(g,id,c){
+  const [f,v]=serie(id,13),or=0xf2c14e,h=70+v*8;
+  const rond=(x,y,z,r,b,p,k=c)=>boule3D(g,x,y,z,r,b,p,k);
+  if(f<3){
+    const r=[68,81,96][f]+v*2,w=[43,55,48][f],y=f===0?h+28:f===1?73:86;
+    const geo=tour3D([[0,40],[r,40-v*2],[r,46],[w,48],[w+(f===2?-24:v*2),y],[0,y+2]],28);
+    aplat(g,geo,c);
+    rond(0,51,0,w+3,8,w+3,or);
+  }else if(f===3){
+    for(let i=0;i<3;i++)rond(0,44+i*12,0,66-i*5,18,61-i*5);
+  }else if(f===4){
+    rond(0,40,0,58,9,55);
+    symetrie(a=>os3D(g,[a*50,39,13],[a*24,h,14],10,1,or));
+  }else if(f===5){
+    rond(0,50,0,61,23,55);
+    for(let i=0;i<=v;i++)os3D(g,[0,60,0],[i*16-v*8,115,-20],12,2,or);
+  }else if(f===6)symetrie(a=>rond(a*(33+v*6),75,0,15,37+v*4,13));
+  else for(let i=0;i<v+3;i++)anneau(g,47*Math.cos(i*6.28/(v+3)),90,47*Math.sin(i*6.28/(v+3)),13,3,or);
+  if(v===0)rond(0,51,54,10,14,7,or);
+  if(v===1)symetrie(a=>rond(a*41,55,40,13,12,10,or));
+  if(v===2)os3D(g,[33,51,40],[82,106,16],10,1,or);
+  if(v===3)for(let i=-2;i<=2;i++)rond(i*18,53,55-i*i*3,6,9,5,or);
+  if(v===4)symetrie(a=>os3D(g,[a*57,45,2],[a*62,-20,4],10,4,or));
+}
+function ornement(g,d){
+  const [f,v]=serie(d.extra,10),r=9+v*2,k=d.tissu;
+  const gemme=(x,y,z,w,h)=>boule3D(g,x,y,z,w,h,4,k,{trait:1});
+  if(f===0){anneau(g,-21,0,53,r,3,k);os3D(g,[-21-r,0,53],[-44,-26-v*5,39],2,2,k)}
+  if(f===1)boule3D(g,0,1,47,45,r,12,k);
+  if(f===2)symetrie(a=>{anneau(g,a*54,-32,7,r,2,k);gemme(a*54,-36-r,7,r*.5,r)});
+  if(f===3)for(let i=-v;i<=v;i++)gemme(i*9,19+Math.abs(i)*2,47-i*i,4,7);
+  if(f===4)symetrie(a=>{for(let i=0;i<=v;i++)os3D(g,[a*21,-12-i*4,43],[a*57,-4-i*8,32],1,1,k)});
+  if(f===5){symetrie(a=>{anneau(g,a*21,0,52,r,4,k);gemme(a*21,0,51,r-3,r-4)});os3D(g,[-12,0,52],[12,0,52],2,2,k)}
+  if(f===6)symetrie(a=>{for(let i=0;i<=v;i++)gemme(a*(16+5*i),-19,45-i*2,2,7)});
+  if(f===7){boule3D(g,0,-28,40,32+v*3,18,16,0x292739);for(let i=-v;i<=v;i++)gemme(i*8,-29,56-i*i,2,10)}
+}
+function dosAtelier(g,d){
+  const [f,v]=serie(d.dos,6),c=d.habit,k=d.ruban,w=56+v*10,h=86+v*21;
+  const panDos=(pts,z,col)=>relief3D(g,pts,z,6,col,0,{trait:2});
+  switch(f){
+    case 0:panDos([[-44,303],[-w,h],[0,h+25],[w,h],[44,303]],-60,c);break;
+    case 1:boule3D(g,0,240,-61,47,47+v*6,27,c);os3D(g,[-w,284,-68],[w,284,-68],16,16,k);break;
+    case 2:symetrie(a=>{for(let i=0;i<4+v;i++)os3D(g,[a*23,256,-60],[a*(154-i*13),366-i*30,-66],19,3,c)});break;
+    case 3:symetrie(a=>{boule3D(g,a*w,298,-55,w,60,10,c);boule3D(g,a*55,198,-55,55,w*.65,9,k)});break;
+    case 4:os3D(g,[0,162,-62],[0,435,-62],6,6,k);panDos([[0,430],[w+45,420],[w,375],[w+45,345],[0,345]],-69,c);break;
+    case 5:panDos([[0,305+v*15],[w,245],[0,h],[-w,245]],-60,c);break;
+    case 6:anneau(g,0,272,-61,w,9,k);for(let i=0;i<8;i++)os3D(g,[0,272,-61],[(w+32)*Math.cos(i*.785),272+(w+32)*Math.sin(i*.785),-61],9,2,c);break;
+    case 7:panDos([[-w,285],[-43,308],[43,308],[w,285],[0,h]],-60,c);break;
+    case 8:for(let i=-3-v;i<=3+v;i++)os3D(g,[0,194,-60],[149*Math.sin(i*.32),194+149*Math.cos(i*.32),-60],5,19,c);break;
+  }
+  const z=f===1?-92:-77;
+  if(v===0)anneau(g,0,248,z,19,4,k);
+  if(v===1)symetrie(a=>os3D(g,[a*26,270,z],[-a*26,216,z],5,5,k));
+  if(v===2)panDos([[0,280],[17,247],[0,212],[-17,247]],z,k);
+  if(v===3)for(let i=-1;i<=1;i++)boule3D(g,0,246+i*24,z,10,10,6,k);
+  if(v===4)symetrie(a=>os3D(g,[a*22,285,z],[a*22,193,z],6,6,k));
+}
+function barbeAtelier(g,d){
+  const [f,v]=serie(d.barbeStyle,6),c=d.cheveux,w=8+2*v,h=56+v*8;
+  const poil=(a,b,r,t)=>os3D(g,a,b,r,t,c);
+  if(f===0)for(let i=0;i<3+v;i++)boule3D(g,i%2?3:-3,-48-i*11,35,12-i,10,10,c);
+  if(f===1||f===5||f===8)symetrie(a=>{
+    poil([0,-26,48],[a*(21+w),-33,43],5,w*.55);
+    poil([a*(21+w),-33,43],[a*43,f===1?-24+v*4:f===5?-48-v*4:-35,35],w*.55,1);
+  });
+  if(f===2||f===7)symetrie(a=>poil([a*45,-6,17],[a*(f===2?39:19),-h+20,29],9,w*.75));
+  if(f===3||f===6)symetrie(a=>poil([a*23,-44,32],[a*16,-h-9,26],15,2));
+  if(f===6)poil([0,-47,34],[0,-h-22,27],13,1);
+  if(f===4)boule3D(g,0,-54,28,21+w,12+v*5,16,c);
+}
+function proportionsYeux(i=0){
+  if(i<6)return [[14,-17,13],[13,-19,15],[17,-11,9],[14,-6,13],[14,-17,13],[15,-8,10]][i];
+  const [f,v]=serie(i,6);
+  return [11+v,-7-2*f,f===6?11:7+(f*3)%10];
+}
+function boucheAtelier(c,id){
+  const [f,v]=serie(id,8),r=8+v*2;
+  if(f===3||f===4)c.ellipse(0,39,r*.52,f===3?4:9,0,0,7);
+  else{
+    c.moveTo(-r,38);
+    c.quadraticCurveTo(0,[54,36,32,0,0,48,27,45,47][f],r,[38,38,43,0,0,30,39,38,42][f]);
+  }
+  c.stroke();
+}
+
 const RUBRIQUES=[
   ["corps","🧍","Corps"],["visage","👀","Visage"],["coiffe","💇","Coiffure"],["tenue","👕","Tenues"],["bas","👖","Jambes"],["chaussure","👢","Chaussures"],["gant","🧤","Mains"],["chapeau","🎩","Chapeaux"],["extra","👓","Détails"],["dos","🎒","Dos"]];
-const lookNeutre=()=>({sexe:0,taille:2,carrure:1,peau:3,coiffe:0,cheveux:3,yeux:0,cyeux:0,sourcil:0,bouche:0,nez:0,barbe:0,tenue:0,bas:0,cbas:11,chaussure:0,gant:-1,chapeau:0,extra:0,dos:0});
+
 /* les choix (des numéros) deviennent les mesures et les couleurs du modèle */
 function definirPerso(choix){
   const k={...lookNeutre(),...choix},T=AMBIANCES[k.tenue%5],P=AMBIANCES[k.chaussure%5],M=k.gant>=0?AMBIANCES[k.gant%5]:null;
@@ -3452,7 +3645,7 @@ function definirPerso(choix){
     tenue:{s:Math.floor(k.tenue/5),c:T[1],c2:T[2],c3:T[3]},habit:T[1],habitO:T[2],bas:TEINTES_T[k.cbas],basStyle:k.bas,
     chaussure:{s:Math.floor(k.chaussure/5),c:P[1],c2:P[2],c3:P[3]},botte:P[2],
     gant:M?{s:Math.floor(k.gant/5),c:M[1],c2:M[2],c3:M[3]}:null,
-    chapeau:CHAPEAUX[k.chapeau][0]||null,tissu:T[3],extra:k.extra,dos:k.dos,
+    chapeau:(k.chapeau>=CHAPEAUX.length?k.chapeau:CHAPEAUX[k.chapeau][0])||null,tissu:T[3],extra:k.extra,dos:k.dos,
     lunettes:k.extra,cicatrice:k.extra===6,peinture:k.extra===7?"#d0302a":null,taches:k.extra===8};
   d.manchesCourtes=d.tenue.s===0||d.tenue.s===8;
   return d;
@@ -3465,6 +3658,7 @@ function dessinerTenue(corps,d,L,femme){
   const col=coul=>relief3D(corps,[[-24,310],[0,282],[24,310],[0,300]],30*epais,5,coul,4,{trait:2});
   const boutons=(n,coul)=>{for(let i=0;i<n;i++)boule3D(corps,0,200+i*26,(31+i*1.6)*epais,4,4,3,coul,{trait:0})};
   const jupe=(bas,haut,large,coul)=>{const g=tour3D([[0,bas+4],[large*L,bas],[large*L*.86,(bas+haut)/2],[38*L+3,haut],[0,haut+2]],30);g.scale(1,1,.72);aplat(corps,g,coul)};
+  if(style>=10)return coupeTorse(corps,d,L,jupe,ceinture,col,boutons);
   if(style===0){jupe(128,178,48,c);ceinture(c2);col(c3)}
   else if(style===1){col(0xf2e6c8);boutons(4,c3);ceinture(c2)}
   else if(style===2){pan(corps,[[38*L,188],[38*L,228],[46*L,262],[50*L,286]],.6,.68,c2);relief3D(corps,[[-16,304],[0,270],[16,304],[14,190],[-14,190]],27,4,0xf2e6c8,3,{trait:1.6});ceinture(0x3a2416)}
@@ -3479,6 +3673,7 @@ function dessinerTenue(corps,d,L,femme){
 function dessinerChaussure(pied,c,L,d){
   const{s:style,c:coul,c2,c3}=d.chaussure,x=c*4*L,X=c*6;
   const semelle=(k,y=-86)=>boule3D(pied,X,y,11,25,6,36,k,{trait:1.6}),tige=(haut,r,k)=>os3D(pied,[x,haut,-2],[x,-72,-2],r,r+1,k),bout=(k,ry=15,rz=34)=>boule3D(pied,X,-75,10,24,ry,rz,k);
+  if(style>=10)return coupePied(pied,d,x,X,tige,bout,semelle);
   if(style===0){tige(-42,22,coul);bout(coul);semelle(c2)}
   else if(style===1){tige(-8,23,coul);bout(coul);semelle(c2);os3D(pied,[x,-10,-2],[x,-22,-2],26,26,c2);boule3D(pied,x,-16,23,6,6,3,c3,{trait:0})}
   else if(style===2){tige(-64,19,c3);bout(coul,14,36);semelle(0xf4f2ee);for(let i=0;i<3;i++)os3D(pied,[x-9,-66,20+i*8],[x+9,-66,20+i*8],2,2,0xf4f2ee)}
@@ -3493,6 +3688,7 @@ function dessinerChaussure(pied,c,L,d){
 function dessinerGant(poing,coude,main,d){
   const{s:style,c,c2,c3}=d.gant,[x,y,z]=main,vers=k=>coude.map((v,i)=>v+(main[i]-v)*k),bande=(a,b,r,k)=>os3D(poing,vers(a),vers(b),r,r,k);
   const main_=(k,r=13.5)=>boule3D(poing,x,y,z+4,r,r+1,r,k);
+  if(style>=10)return coupeMain(poing,d,main,bande,main_);
   if(style===0){for(let i=0;i<4;i++)boule3D(poing,x-8+i*5.4,y-6,z+15,2.6,3.6,2,c,{trait:0})}
   else if(style===1){main_(c);bande(.78,.92,14,c2)}
   else if(style===2){main_(c,12.8);for(let i=0;i<4;i++)boule3D(poing,x-8+i*5.4,y-9,z+12,3,5,3,d.peau,{trait:.8});bande(.82,.92,13.6,c2)}
@@ -3507,6 +3703,7 @@ function dessinerGant(poing,coude,main,d){
 function dessinerCoiffure(tete,d){
   const t=d.tissu,or=0xf2c14e,g=new THREE.Group();tete.add(g);
   const dome=(k,y=26)=>calotte(g,59,66,58,.4,-.22,k);
+  if(typeof d.chapeau==="number")return coiffeAtelier(g,d.chapeau,t);
   if(d.chapeau==="casquette"){dome(t);boule3D(g,0,38,52,34,5,30,t,{trait:2});boule3D(g,0,66,-4,6,4,6,or,{trait:1})}
   else if(d.chapeau==="bonnet"){dome(t);const b=new THREE.TorusGeometry(1,.1,8,40);b.rotateX(Math.PI/2-.22);b.scale(55,60,55);b.translate(0,34,-4);aplat(g,b,0xe8e4da,{trait:1.4});boule3D(g,0,78,-14,14,14,14,0xf4f2ee)}
   else if(d.chapeau==="couronne"){const c=new THREE.CylinderGeometry(40,36,20,20,1,true);c.translate(0,64,-2);aplat(g,c,or);for(let i=0;i<8;i++){const a=i*.785,p=new THREE.ConeGeometry(8,20,6);p.translate(Math.sin(a)*39,82,Math.cos(a)*39-2);aplat(g,p,or,{trait:1.4});boule3D(g,Math.sin(a)*38,64,Math.cos(a)*38-2,5,6,5,i%2?0xc8402f:0x4ae0c0,{trait:1})}}
@@ -3519,6 +3716,7 @@ function dessinerCoiffure(tete,d){
 }
 function dessinerAccessoire(tete,corps,d){
   const e=d.extra,noir=0x22202a;
+  if(e>=10)return ornement(tete,d);
   if(e===1||e===2){for(const c of[-1,1]){anneau(tete,c*21,-1,50,17,2.6,noir);if(e===2)boule3D(tete,c*21,-1,48,16,15,4,0x101018,{trait:0});os3D(tete,[c*37,2,48],[c*52,2,8],2,2,noir)}os3D(tete,[-5,2,52],[5,2,52],2,2,noir)}
   else if(e===3){boule3D(tete,-21,0,49,17,15,5,noir);os3D(tete,[-36,6,44],[-52,18,0],2.5,2.5,noir);os3D(tete,[-8,10,50],[40,44,30],2.5,2.5,noir)}
   else if(e===4)for(const c of[-1,1]){boule3D(tete,c*52,-22,4,6,9,6,0xf2c14e,{trait:1.6});boule3D(tete,c*52,-36,6,5,7,5,d.tissu,{trait:1.2})}
@@ -3526,6 +3724,7 @@ function dessinerAccessoire(tete,corps,d){
   else if(e===9){boule3D(tete,0,-30,36,35,22,18,noir);for(const c of[-1,1])os3D(tete,[c*32,-26,40],[c*50,-2,0],2,2,noir)}
 }
 function dessinerDos(corps,d){
+  if(d.dos>=6)return dosAtelier(corps,d);
   if(d.dos===1)relief3D(corps,[[-46,306],[-86,150],[-60,90],[-20,120],[20,90],[62,140],[86,150],[46,306]],-48,8,d.habitO,-20);
   else if(d.dos===2){boule3D(corps,0,238,-48,38,52,26,0x8a5a34);boule3D(corps,0,214,-70,27,24,12,0x6a4428);for(const c of[-1,1])os3D(corps,[c*24,304,4],[c*30,220,32],4,4,0x6a4428);os3D(corps,[-34,292,-52],[34,292,-52],11,11,d.tissu)}
   else if(d.dos===3)for(const c of[-1,1])relief3D(corps,[[c*18,270],[c*84,372],[c*150,356],[c*126,314],[c*138,290],[c*104,268],[c*112,238],[c*66,232],[c*58,208]],-52,5,0xf0ece4,0,{trait:2.4});
@@ -3533,6 +3732,7 @@ function dessinerDos(corps,d){
   else if(d.dos===5){os3D(corps,[-40,150,-50],[30,300,-50],9,9,0xc8d0d8);os3D(corps,[30,300,-50],[48,338,-50],6,6,0x6a4428);os3D(corps,[14,306,-50],[50,288,-50],5,5,0xf2c14e)}
 }
 /* l'écran du créateur */
+let crSection="";
 let crRubrique="corps",crAngle=.5,crFile=0;
 let crEssai=null;
 const vignettesLook=new Map();
@@ -3552,16 +3752,24 @@ function photoLook(look,cadre,w,h){
 /* les petites images des choix arrivent une par une, sans bloquer l'écran */
 function remplirVignettes(){
   const tour=++crFile,reste=[...contenu.querySelectorAll("img[data-vig]:not([src])")];
+  // Remplir en priorité les lignes déjà visibles après un choix en bas de grille.
+  const haut=$("salleCorps").getBoundingClientRect().top;
+  const debut=reste.findIndex(img=>img.getBoundingClientRect().bottom>haut);
+  if(debut>0)reste.push(...reste.splice(0,debut));
   const suite=()=>{
     const img=reste.shift();if(!img||tour!==crFile||!img.isConnected)return;
     const[champ,val,cadre]=img.dataset.vig.split("|"),look={...crEssai,[champ]:+val};
     if(cadre==="tete"&&champ!=="chapeau")look.chapeau=0;
     /* pour les yeux, la bouche, le nez : crâne nu, le visage se voit en grand */
     if(champ==="yeux"||champ==="sourcil"||champ==="bouche"||champ==="nez")look.coiffe=look.barbe=look.extra=0;
-    const cle=champ+val+"|"+(champ==="chaussure"||champ==="gant"?look.sexe+"."+look.peau:JSON.stringify(look));
+    if(champ==="barbe"||champ==="coiffe")look.extra=0;
+    if(champ==="chapeau")look.coiffe=0;
+    if(champ==="bas"){look.tenue%=5;look.dos=0}
+    if(champ==="tenue")look.dos=0;
+    const cle=champ+val+"|"+JSON.stringify(look);
     try{
       if(!vignettesLook.has(cle)){
-        vignettesLook.set(cle,photoLook(look,cadre,128,128));
+        vignettesLook.set(cle,photoLook(look,champ==="extra"&&+val===5?"corps":cadre,128,128));
         if(vignettesLook.size>160)vignettesLook.delete(vignettesLook.keys().next().value);
       }
       img.src=vignettesLook.get(cle);
@@ -3572,34 +3780,53 @@ function remplirVignettes(){
 }
 function createur(){
   const k=crEssai;
-  const choix=(champ,noms,cadre,debut=0)=>`<div class="grille-cr">${noms.map((n,i)=>`<button type="button" data-a="cr:set:${champ}:${i+debut}" class="${k[champ]===i+debut?"actif":""}">${cadre?`<img data-vig="${champ}|${i+debut}|${cadre}" alt="">`:""}<small>${n}</small></button>`).join("")}</div>`;
+  const choix=(champ,noms,cadre,debut=0,indice=i=>i+debut)=>`<div class="grille-cr">${noms.map((n,i)=>`<button type="button" data-a="cr:set:${champ}:${indice(i)}" class="${k[champ]===indice(i)?"actif":""}">${cadre?`<img data-vig="${champ}|${indice(i)}|${cadre}" alt="">`:""}<small>${n}</small></button>`).join("")}</div>`;
   const teintes=(champ,liste)=>`<div class="teintes">${liste.map((c,i)=>`<button type="button" data-a="cr:set:${champ}:${i}" class="${k[champ]===i?"actif":""}" style="background-color:${typeof c==="string"?c:hex(c)}" aria-label="${champ} ${i+1}"></button>`).join("")}</div>`;
-  const cinquante=styles=>styles.flatMap(st=>AMBIANCES.map(a=>`${st} · ${a[0]}`));
+  // Un ancien indice vaut toujours 5 × modèle + palette, y compris pour les nouveaux modèles.
+  const habiller=(champ,cadre)=>{
+    const couleur=Math.max(0,k[champ])%5,modele=Math.floor(Math.max(0,k[champ])/5);
+    const palette=AMBIANCES.map(([nom,c],i)=>`<button type="button" data-a="cr:set:${champ}:${modele*5+i}" class="${i===couleur&&k[champ]>=0?"actif":""}" style="background-color:${hex(c)}" aria-label="${nom}" title="${nom}"></button>`).join("");
+    return `<div class="teintes">${palette}</div>`+choix(champ,ATELIER[champ],cadre,0,i=>i*5+couleur);
+  };
+  const sections=(liste)=>`<div class="cr-sections">${liste.map(([id,n])=>bouton("cr:section:"+id,n,false,id===crSection?"actif":"")).join("")}</div>`;
   const titre=t=>`<h3>${t}</h3>`;
   const h={
     corps:()=>titre("Sexe")+choix("sexe",["Neutre","Homme","Femme"],"corps")+titre("Taille")+choix("taille",["Très petit","Petit","Moyen","Grand","Très grand"])+titre("Carrure")+choix("carrure",["Mince","Normale","Costaude","Massive"])+titre("Peau")+teintes("peau",PEAUX),
-    visage:()=>titre("Forme des yeux")+choix("yeux",["Grands","Ronds","En amande","Malicieux","Étoilés","Sérieux"],"tete")+titre("Couleur des yeux")+teintes("cyeux",TEINTES_Y)+titre("Sourcils")+choix("sourcil",["Doux","Épais","Fins","Froncés"],"tete")+titre("Bouche")+choix("bouche",["Sourire","Grand sourire","Neutre","Moue","Rire","Rouge à lèvres","Langue","En coin"],"tete")+titre("Nez")+choix("nez",["Petit","Rond","Pointu","Fin"],"tete"),
-    coiffe:()=>titre("Coiffure")+choix("coiffe",COIFFES.map(c=>c[1]),"tete")+titre("Couleur des cheveux")+teintes("cheveux",TEINTES_C)+titre("Barbe")+choix("barbe",BARBES,"tete"),
-    tenue:()=>choix("tenue",cinquante(STYLES_T),"corps"),
-    bas:()=>titre("Forme")+choix("bas",["Pantalon","Short","Pantalon large","Jupe","Cargo"],"corps")+titre("Couleur")+teintes("cbas",TEINTES_T),
-    chaussure:()=>choix("chaussure",cinquante(STYLES_P),"pieds"),
-    gant:()=>choix("gant",["Mains nues"],"main",-1)+choix("gant",cinquante(STYLES_M),"main"),
-    chapeau:()=>choix("chapeau",CHAPEAUX.map(c=>c[1]),"tete"),
-    extra:()=>choix("extra",EXTRAS,"tete"),
-    dos:()=>choix("dos",DOS,"dos")
+    visage:()=>sections([["yeux","Forme des yeux"],["sourcil","Sourcils"],["bouche","Bouche"],["nez","Nez"]])+
+      (crSection==="yeux"?teintes("cyeux",TEINTES_Y):"")+choix(crSection,ATELIER[crSection],"tete"),
+    coiffe:()=>sections([["coiffe","Coiffure"],["barbe","Barbe"]])+teintes("cheveux",TEINTES_C)+
+      choix(crSection,crSection==="barbe"?ATELIER.barbe:COIFFES.map(c=>c[1]),"tete"),
+    tenue:()=>habiller("tenue","corps"),
+    bas:()=>teintes("cbas",TEINTES_T)+choix("bas",ATELIER.bas,"corps"),
+    chaussure:()=>habiller("chaussure","pieds"),
+    gant:()=>choix("gant",["Mains nues"],"main",-1)+habiller("gant","main"),
+    chapeau:()=>choix("chapeau",ATELIER.chapeau,"tete"),
+    extra:()=>choix("extra",ATELIER.extra,"tete"),
+    dos:()=>choix("dos",ATELIER.dos,"dos")
   }[crRubrique]();
   const tete=`<div class="qui"><h2>${"Mon personnage"}</h2><p>${"Tout se change à volonté, gratuitement."}</p></div>${bouton("cr:annuler","Annuler")}${bouton("cr:fini","✔ Terminé",false,"go")}`;
+  const ancienNav=contenu.querySelector(".salle-milieu nav");
+  const ancienX=ancienNav?.scrollLeft||0,ancienY=ancienNav?.scrollTop||0;
   const rail=onglets_("cr:rubrique",RUBRIQUES,crRubrique);
   let apercu="";try{apercu=photoLook(crEssai,"apercu",300,440)}catch(e){console.warn("aperçu",e)}
-  salle({o:"cr-"+crRubrique,cls:"profil"},tete,rail,`<div class="createur"><div class="apercu"><img src="${apercu}" alt=""><div>${bouton("cr:tourner:-1","⟲")}${bouton("cr:tourner:1","⟳")}</div><div>${bouton("cr:hasard","🎲 Au hasard")}${bouton("cr:neutre","Neutre")}</div></div><div class="options">${h}</div></div>`);
+  salle({o:"cr-"+crRubrique+crSection,cls:"profil"},tete,rail,`<div class="createur"><div class="apercu"><img src="${apercu}" alt=""><div>${bouton("cr:tourner:-1","⟲")}${bouton("cr:tourner:1","⟳")}</div><div>${bouton("cr:hasard","🎲 Au hasard")}${bouton("cr:neutre","Neutre")}</div></div><div class="options">${h}</div></div>`);
+  const nav=contenu.querySelector(".salle-milieu nav");
+  if(nav&&ancienNav){
+    nav.scrollLeft=ancienX;
+    nav.scrollTop=ancienY;
+    nav.querySelector(".actif")?.scrollIntoView({block:"nearest",inline:"nearest"});
+  }
   remplirVignettes();
 }
 function actionCreateur(quoi,k,val){
-  if(quoi==="ouvrir"){crEssai={...lookNeutre(),...s.look};crRubrique="corps";crAngle=.5}
+  if(quoi==="ouvrir"){crEssai={...lookNeutre(),...(monChasseur()===MOI?s.look:null)};crRubrique="corps";crSection="";crAngle=.5}
   else if(!crEssai)return;
   else if(quoi==="rubrique"){
     if(k==="dos"||crRubrique==="dos")crAngle=k==="dos"?Math.PI+.5:.5;
-    crRubrique=k;
+    crRubrique=k;crSection=k==="visage"?"yeux":k==="coiffe"?"coiffe":"";
+  }
+  else if(quoi==="section"){
+    crSection=k;
   }
   else if(quoi==="set"){crEssai[k]=+val}
   else if(quoi==="tourner"){
@@ -3611,7 +3838,7 @@ function actionCreateur(quoi,k,val){
   }
   else if(quoi==="neutre"){crEssai=lookNeutre()}
   else if(quoi==="hasard"){const h=n=>Math.random()*n|0;
-    crEssai={sexe:h(3),taille:h(5),carrure:h(4),peau:h(11),coiffe:h(COIFFES.length),cheveux:h(TEINTES_C.length),yeux:h(6),cyeux:h(TEINTES_Y.length),sourcil:h(4),bouche:h(8),nez:h(4),barbe:0,tenue:h(50),bas:h(5),cbas:h(16),chaussure:h(50),gant:h(51)-1,chapeau:Math.random()<.5?h(CHAPEAUX.length):0,extra:Math.random()<.4?h(EXTRAS.length):0,dos:Math.random()<.3?h(DOS.length):0}}
+    crEssai={sexe:h(3),taille:h(5),carrure:h(4),peau:h(11),coiffe:h(COIFFES.length),cheveux:h(TEINTES_C.length),yeux:h(50),cyeux:h(TEINTES_Y.length),sourcil:h(50),bouche:h(50),nez:h(50),barbe:Math.random()<.25?h(50):0,tenue:h(250),bas:h(50),cbas:h(16),chaussure:h(250),gant:h(251)-1,chapeau:Math.random()<.5?h(50):0,extra:Math.random()<.4?h(50):0,dos:Math.random()<.3?h(50):0}}
   if(quoi!=="fini"&&quoi!=="annuler")return createur();
   ++crFile;
   if(quoi==="fini"){
@@ -4471,12 +4698,12 @@ function personnage(){
       ligne("Titre",propre(s.chroniques?.titre||"Aucun"),bouton("journal:profil","Journal"))+ligne("Nom",propre(nomJoueur()),bouton("renommer","Changer"))+
       `<h3>Sac de butin ${remplissage()}/${capacite()}</h3><p>${RESS.map((r,i)=>s.sac[i]?r[0]+" × "+s.sac[i]:"").filter(Boolean).join(" · ")||"Vide"}</p>`;
   }else if(ongletP==="perso"){
-    const carte=i=>`<button type="button" data-a="perso:${i}" class="choix-perso${monChasseur()===i?" actif":""}">${photoPerso(i)?`<img src="${photoPerso(i)}" alt="">`:""}<strong>${CHASSEURS[i].n}</strong></button>`;
+
     const couleurs=fondateur?COULEURS_FONDATEUR.map((c,i)=>`<button type="button" data-a="coulf:${i}" class="pastille anime${(s.couleurF||0)===i?" actif":""}" style="background-image:${c}" aria-label="${"Couleur"} ${i+1}"></button>`)
       :COULEURS_NOM.map((c,i)=>`<button type="button" data-a="coul:${i}" class="pastille${(s.couleur||0)===i?" actif":""}" style="background-color:${c}" aria-label="${"Couleur"} ${i+1}"></button>`);
-    h=`<button type="button" class="creer-perso${monChasseur()===MOI?" actif":""}" data-a="cr:ouvrir">${s.look&&photoPerso(MOI)?`<img src="${photoPerso(MOI)}" alt="">`:"<i>✨</i>"}<span><strong>${"Créer mon personnage"}</strong><small>${"Sexe, visage, coiffure, 50 tenues, 50 chaussures…"}</small></span></button>
+    h=`<button type="button" class="creer-perso${monChasseur()===MOI?" actif":""}" data-a="cr:ouvrir">${monChasseur()===MOI&&photoPerso(MOI)?`<img src="${photoPerso(MOI)}" alt="">`:"<i>✨</i>"}<span><strong>${monChasseur()===MOI?"Personnaliser mon personnage":"Créer mon personnage"}</strong><small>${"Sexe, visage, coiffure, 50 tenues, 50 chaussures…"}</small></span></button>
       <h3>${"Couleur de ton nom"}</h3><div class="pastilles">${couleurs.join("")}</div>${fondateur?`<p>${"Couleurs animées réservées aux fondateurs."}</p>`:""}
-      <h3>${"Garçons"}</h3><div class="persos">${[0,1,2,3,4].map(carte).join("")}</div><h3>${"Filles"}</h3><div class="persos">${[5,6,7,8,9].map(carte).join("")}</div>`;
+      `;
   }else if(ongletP==="armes"){
     h=`<div class="arsenal">`+s.armes.slice().sort((x,y)=>x-y).map(i=>{const v=valeursArme(i);return`<div class="possedee${s.arme===i?" actif":""}">${vignette(i)}<strong>${ARMES[i].nom}</strong>
       <small>${nombre(v.deg)} dégâts · chargeur ${v.charg}</small><div class="niveaux"><span>${"Niveau "}${nivArme(i)}/${NIVEAU_ARME}</span>${pips(nivArme(i),NIVEAU_ARME)}<span>${Object.entries(ACCESSOIRES).filter(([k])=>accMonte(i,k)).map(([,a])=>a.icone+" "+a.nom).join(" · ")}</span></div>${s.arme===i?bouton("","✔ Équipée",true):bouton("pe:"+i,"Équiper",false,"go")}</div>`}).join("")+`</div>`;
@@ -4951,7 +5178,7 @@ contenu.addEventListener("click",e=>{
   else if(a==="defaut"){const mode=R.mode;R=defauts();R.mode=mode;attente=null;sauverReglages();reglerVolumes();majLibelles();taille();reglages();return}
   else if(a==="o"){onglet=v;boutique()}
   else if(a==="vit"){vueArme=+v;boutique()}
-  else if(a==="perso"){s.perso=+v;if(monture){scene.remove(monture.cav);monture.cav=cavalier();scene.add(monture.cav);monture.arme=monture.cav.userData.arme}personnage()}
+
   else if(a==="coul"){s.couleur=+v;personnage()}
   else if(a==="cr"){const[,quoi,k,val]=b.dataset.a.split(":");actionCreateur(quoi,k,val)}
   else if(a==="coulf"){s.couleurF=+v;personnage()}
