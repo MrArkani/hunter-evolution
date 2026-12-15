@@ -1,0 +1,28 @@
+name: Récupérer les 18 prises du Passeur
+on:
+  push:
+    branches: [prises-passeur]
+    paths: [.github/workflows/prises.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  recuperer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49668383778
+          pattern: lot*
+          path: prises
+      - run: |
+          git config user.name "voix-bot"
+          git config user.email "voix-bot@users.noreply.github.com"
+          for i in {0..5}; do
+            test -f "prises/lot$i/lot$i.json"
+            git add "prises/lot$i/lot$i.json"
+          done
+          git commit -m 'Rassembler les voix du Passeur'
+          git push origin HEAD:prises-passeur
