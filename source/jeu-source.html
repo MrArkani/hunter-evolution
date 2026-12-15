@@ -9164,8 +9164,8 @@ function majDedans(dt){
   /* on ne sort que sur E (ou le bouton) : marcher jusqu'à la porte arrête simplement le joueur */
   const px=pieds.x,pz=pieds.z;marcherDedans(x,z);boutonsLieu();
   pasDedans+=Math.hypot(pieds.x-px,pieds.z-pz);if(pasDedans>(court?1.1:.7)){pasDedans=0;jouerPas(court,.9,"Bo"+"is")}
-  /* mission remplie : Gaspard paie dès qu'on arrive à son comptoir */
-  if(dedans==="boutique"&&presComptoir()&&!presentation&&s.mission&&s.mission.n>=MISSION_BUT)missionRendue();
+  /* mission remplie : Aldric paie dès qu'on arrive à son comptoir */
+  if(dedans==="quetes"&&presComptoir()&&!presentation&&s.mission&&s.mission.n>=MISSION_BUT)missionRendue();
   tMsg-=dt;if(tMsg<=0&&$("message").textContent)$("message").textContent="";
 }
 /* on ne traverse ni les meubles ni les murs : on glisse le long */
@@ -9881,7 +9881,7 @@ const ARRIVEE=[
   ["passeur","Ne regarde pas dehors. Trop tard."]]},
  {decor:"portes",musique:"menu",avant:2.6,apres:5.2,titre:"Le village",repliques:[
   ["passeur","Voilà le village. Écoute bien, chasseur : je ne le répéterai pas."],
-  ["passeur","Au centre, le puits. Marcel, le plus vieux chasseur d'ici, y veille. Il te racontera le passé du pays."],
+  ["passeur","Au centre, la fontaine de lune. Marcel, le plus vieux chasseur d'ici, veille sur la place. Il te racontera le passé du pays."],
   ["passeur","Gaspard, voici son Échoppe. À l'intérieur, tu trouveras tes armes et tes munitions."],
   ["passeur","Mireille tient l'Armurerie. Tu y achèteras des armures pour encaisser les coups."],
   ["passeur","Brunhild, la Forge. Elle répare tout ce qui casse."],
@@ -9896,8 +9896,8 @@ const ARRIVEE=[
   ["passeur","On dit qu'elle renferme un pouvoir mystérieux. Voilà le vrai but : la trouver."],
   ["passeur","Pour chasser, vise et tire, ramasse ce que laissent les bêtes, puis vends-le en ville pour t'équiper."],
   ["passeur","Pour y arriver, il te faudra devenir plus fort, traverser chaque région et vaincre ceux qui gardent le chemin."],
-  ["passeur","Ta première mission : abats trois de ces bêtes, puis va voir Gaspard."],
-  ["passeur","On se reverra un jour… crois-moi."]]}
+  ["passeur","Ta première mission : abats trois de ces bêtes, puis va voir Aldric, à la maison des quêtes."],
+  ["passeur","On se reverra très bientôt."]]}
 ];
 const NOMS_HISTOIRE={zelie:"Zélie",ysolde:"Ysolde",passeur:"Le Passeur",narrateur:"",gaspard:"Gaspard",marcel:"Marcel",brunhild:"Brunhild",mireille:"Mireille",aldric:"Aldric"};
 let intro=null;
@@ -9910,10 +9910,32 @@ function ouvrirIntro(){
   intro.el.innerHTML=`<img src="${logoJeu}" alt="Hunter Evolution"><p>Monte le son</p><button type="button" class="go" data-i="voir">▶ Voir l'histoire</button><button type="button" class="passer" data-i="fin">Passer</button>${boutonLangue()}`;
   intro.el.onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;initAudio();if(b.dataset.i==="voir")commencerHistoire();else finirIntro()};
 }
+/* les vraies maisons et ton vrai chasseur, photographiés dans le jeu pour la cinématique */
+function photosArrivee(){
+  const P={};
+  try{
+    const lieux={fontaine:{x:0,z:0,r:3,d:11,h:3.4,v:1.2}};
+    for(const id in LIEUX){const L=LIEUX[id];lieux[id]={x:L.x,z:L.z,r:L.p/2,d:L.p/2+10.5,h:3.4,v:2.3,ry:L.ry}}
+    const c=document.createElement("canvas"),ancien=rendu.getSize(new THREE.Vector2()),tc=new THREE.PerspectiveCamera(46,4/3,.1,300);
+    for(const id in lieux){
+      const l=lieux[id],ry=l.ry===undefined?Math.atan2(0,1)+0:l.ry,dx=Math.sin(ry),dz=Math.cos(ry),gx=dx*.35+(id==="fontaine"?0:0),gz=dz;
+      /* on se place devant la porte, un peu de côté pour voir la façade et un flanc */
+      const a=ry+(id==="armurerie"?-.5:.45);tc.position.set(l.x+Math.sin(a)*l.d,Math.max(sol(l.x,l.z),0)+l.h,l.z+Math.cos(a)*l.d);tc.lookAt(l.x,sol(l.x,l.z)+l.v,l.z);
+      rendu.setViewport(0,0,ancien.x,ancien.y);
+      const sv=cam.aspect;tc.aspect=ancien.x/ancien.y;tc.updateProjectionMatrix();rendu.render(scene,tc);
+      const w=480,h=360,q=document.createElement("canvas");q.width=w;q.height=h;const g=q.getContext("2d");
+      const k=Math.min(rendu.domElement.width/w,rendu.domElement.height/h),sw=w*k,sh=h*k;
+      g.drawImage(rendu.domElement,(rendu.domElement.width-sw)/2,(rendu.domElement.height-sh)/2,sw,sh,0,0,w,h);P[id]=q;
+    }
+  }catch(e){console.warn("photos maisons",e)}
+  try{const im=new Image();im.src=photoLook(monChasseur(),"dos",300,470);P.moi=im}catch(e){console.warn("photo chasseur",e)}
+  return P;
+}
 function commencerHistoire(){
   if(!intro||intro.plan>=0||intro.charge)return;
   intro.charge=true;initAudio();
   for(const m of monstres.slice())retirer(m);
+  if(intro.arrivee)intro.photos=photosArrivee();
   intro.el.className="";
   intro.el.innerHTML=`<canvas id="iToile"></canvas><div class="bande haut"></div><div id="iFlash"></div><div id="iNoir"></div><div id="iTitre"></div><div id="iSac" hidden></div><div class="bande bas"><p id="iTexte" aria-live="polite"></p></div><button type="button" class="passer" data-i="fin">Passer ⏭</button>`;
   intro.toile=$("iToile");
@@ -10003,16 +10025,16 @@ const partir=()=>{if(s.arrive||test)fermer();else ouvrirArrivee()};
 const MISSION_BUT=3,MISSION_PRIME=150;
 function majMission(){
   const m=s.mission,e=$("mission");e.hidden=!m;
-  if(m)e.textContent=m.n<MISSION_BUT?`Mission : abats des monstres ${m.n}/${MISSION_BUT}`:"Mission : va voir Gaspard";
+  if(m)e.textContent=m.n<MISSION_BUT?`Mission : abats des monstres ${m.n}/${MISSION_BUT}`:"Mission : va voir Aldric (maison des quêtes)";
 }
 function missionVictoire(){
   const m=s.mission;if(!m||m.n>=MISSION_BUT)return;
-  if(++m.n===MISSION_BUT){dire("Mission accomplie ! Va voir Gaspard au village",4);son("niveau",.3,{varie:0})}
+  if(++m.n===MISSION_BUT){dire("Mission accomplie ! Va voir Aldric, à la maison des quêtes",4);son("niveau",.3,{varie:0})}
   majMission();sauver();
 }
 function missionRendue(){
   s.mission=null;s.argent+=MISSION_PRIME;sauver();majMission();son("vente",.3);
-  saluer("gaspard",`Trois bêtes, déjà ? Voilà ${argent(MISSION_PRIME)}, tu les as bien gagnés.`);
+  saluer("aldric",`Trois bêtes, déjà ? Voilà ${argent(MISSION_PRIME)}, tu les as bien gagnés.`);
 }
 /* une image du dessin animé */
 function dessinerIntro(){

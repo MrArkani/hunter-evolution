@@ -303,6 +303,12 @@ function depart(S){
 
 /* ---------- l'arrivée : le Passeur et sa voiture ---------- */
 const crie=(txt,x,y,t,k,c,a)=>A.cri(txt,x,y,t,k,c,a);
+/* le chasseur de la partie : la photo de ton vrai personnage (vu de dos), ou le dessin si elle manque */
+function moi(x,y,e,leve=1,bras=0){
+  const im=typeof intro==="object"&&intro&&intro.photos&&intro.photos.moi,g=A.ctx();
+  if(im&&im.complete&&im.naturalWidth){const h=470*e,w=h*im.naturalWidth/im.naturalHeight;g.drawImage(im,x-w/2,y-h+10*e,w,h)}
+  else A.chasseur(x,y,e,leve,bras);
+}
 /* la forêt qui défile : trois plans, le plus proche va le plus vite */
 function foret(S,v){
   const g=A.ctx();A.ciel("#03040f","#0e1236","#2a2450");A.etoiles(80);A.lune(330,-290,78);
@@ -318,7 +324,7 @@ function route(S){
   foret(S,1);
   A.voiture(x,300-saut,1.05,S.t*14,1,()=>{
     g.save();g.translate(-10,0);A.perso("passeur",{x:0,y:-20,e:.5,id:"vitre",pose:"volant",regard:k===0?-.8:.5,bouche:S.q==="passeur"?S.voix:0,sol:-600});g.restore();
-    A.chasseur(-200,-22,.5,1,0)});
+    moi(-200,-22,.5,1,0)});
   if(k>=1){const q=doux(2,3,S.tl);for(let i=0;i<5;i++){g.globalAlpha=q*(Math.sin(S.t*3+i*2)>-.7?1:0);A.lueurs(-560+i*270+Math.sin(i*5)*60,110+A.alea(i)*70,"#ff3a2a",6,15,.3);g.globalAlpha=1}}
   S.ecran();A.vitesse("rgba(190,200,255,.18)",18);
 }
@@ -350,22 +356,22 @@ function volant(S){
   g.save();g.translate(-330,235);g.rotate(Math.sin(S.t*1.7)*.12+(loup>=0?-.5*doux(0,.2,loup)*(1-doux(.8,1.6,loup)):0));g.beginPath();g.ellipse(0,0,150,96,0,0,TAU);g.lineWidth=30;g.strokeStyle="#1c1118";g.stroke();g.lineWidth=18;g.strokeStyle="#6a4a30";g.stroke();g.lineWidth=13;g.strokeStyle="#3a2a20";g.beginPath();g.moveTo(-145,0);g.lineTo(145,0);g.moveTo(0,0);g.lineTo(0,94);g.stroke();A.rond("#c8b060",0,0,24,19,5);g.restore();
   for(const q of[-1,1])A.rond("#d9d4c6",-330+q*128,190,22,18,5);
   /* toi, côté passager, de dos */
-  g.save();g.beginPath();g.rect(-900,-700,1800,1060);g.clip();A.chasseur(390+(loup>=0?doux(0,.2,loup)*60:0),680,1.2,1,loup>=0?.7:0);g.restore();
+  g.save();g.beginPath();g.rect(-900,-700,1800,1060);g.clip();moi(390+(loup>=0?doux(0,.2,loup)*60:0),680,1.2,1,loup>=0?.7:0);g.restore();
   g.restore();S.ecran();
   if(loup>=0&&loup<1.6){A.concentration(Math.max(0,.9-loup*.5),"#fff",100,-40);crie("SKRAAAK !",150,-170,150,loup,"#ff5a3a");S.secousse=Math.max(0,14-loup*12)}
 }
 /* les maisons du village, dessinées pour le tuto : chacune a sa couleur et son enseigne */
 const MAISONS=[
- {nom:"Le puits",c:"#9ad0ff",mur:"#7a7a86",toit:"#4a4a58",sous:["Marcel veille ici.","Il raconte le passé."],x:0,z:0},
- {nom:"L'Échoppe",c:"#f2c14e",mur:"#c9a26a",toit:"#8a3a2a",sous:["Gaspard : armes","et munitions."],x:-22,z:4},
- {nom:"L'Armurerie",c:"#7fc4ff",mur:"#8a95a8",toit:"#3a4a7a",sous:["Mireille : armures","contre les coups."],x:13,z:20},
- {nom:"La Forge",c:"#ff8a3a",mur:"#6a5a52",toit:"#4a2a22",sous:["Brunhild répare","tout ce qui casse."],x:-17,z:-13},
- {nom:"L'Atelier",c:"#ff7ab8",mur:"#c98ab0",toit:"#6a3a7a",sous:["Zélie : change","l'apparence des armes."],x:23,z:-12},
- {nom:"Le Troc",c:"#7ae0c8",mur:"#6aa898",toit:"#3a6a5a",sous:["Ysolde : échange","tes trouvailles."],x:23,z:11},
- {nom:"Les Quêtes",c:"#ffb14a",mur:"#b08a5a",toit:"#7a4a2a",sous:["Aldric : missions","contre or et expérience."],x:-13,z:19}];
+ {id:"fontaine",nom:"La fontaine",c:"#9ad0ff",mur:"#7a7a86",toit:"#4a4a58",sous:["Marcel veille","sur la place."],x:0,z:0},
+ {id:"boutique",nom:"L'Échoppe",c:"#f2c14e",mur:"#c9a26a",toit:"#8a3a2a",sous:["Gaspard : armes","et munitions."],x:-22,z:4},
+ {id:"armurerie",nom:"L'Armurerie",c:"#7fc4ff",mur:"#8a95a8",toit:"#3a4a7a",sous:["Mireille : armures","contre les coups."],x:13,z:20},
+ {id:"forge",nom:"La Forge",c:"#ff8a3a",mur:"#6a5a52",toit:"#4a2a22",sous:["Brunhild répare","tout ce qui casse."],x:-17,z:-13},
+ {id:"atelier",nom:"L'Atelier",c:"#ff7ab8",mur:"#c98ab0",toit:"#6a3a7a",sous:["Zélie : change","l'apparence des armes."],x:23,z:-12},
+ {id:"troc",nom:"Le Troc",c:"#7ae0c8",mur:"#6aa898",toit:"#3a6a5a",sous:["Ysolde : échange","tes trouvailles."],x:23,z:11},
+ {id:"quetes",nom:"Les Quêtes",c:"#ffb14a",mur:"#b08a5a",toit:"#7a4a2a",sous:["Aldric : missions","contre or et expérience."],x:-13,z:19}];
 const PLAN_V=MAISONS.slice(1).map(m=>[m.x,m.z,m.c]);
 function maisonCarte(g,M,t){
-  if(M.nom==="Le puits"){A.poly("#5a5a66",[[-50,40],[50,40],[44,-2],[-44,-2]],5);A.rond("#1c2a48",0,-2,44,12,4);A.poly("#4a3020",[[-52,-70],[52,-70],[0,-110]],5);A.ligne([[-44,-2],[-44,-70]],8,"#4a3020");A.ligne([[44,-2],[44,-70]],8,"#4a3020");A.ligne([[0,-70],[0,-26]],3,"#d8c8a0");A.rond("#6a4a2a",0,-22,10,8,3);return}
+  if(M.nom==="La fontaine"){A.poly("#5a5a66",[[-50,40],[50,40],[44,-2],[-44,-2]],5);A.rond("#1c2a48",0,-2,44,12,4);A.poly("#4a3020",[[-52,-70],[52,-70],[0,-110]],5);A.ligne([[-44,-2],[-44,-70]],8,"#4a3020");A.ligne([[44,-2],[44,-70]],8,"#4a3020");A.ligne([[0,-70],[0,-26]],3,"#d8c8a0");A.rond("#6a4a2a",0,-22,10,8,3);return}
   A.poly(M.mur,[[-70,50],[70,50],[70,-30],[-70,-30]],5);A.poly(M.toit,[[-86,-28],[86,-28],[56,-84],[-56,-84]],5);
   A.poly("#2a1a12",[[-14,50],[14,50],[14,6],[-14,6]],4);A.rond("#f2c14e",8,30,2.5,2.5,0);
   for(const x of[-48,48]){A.poly("#ffd878",[[x-14,-6],[x+14,-6],[x+14,22],[x-14,22]],4);A.ligne([[x,-6],[x,22]],2,"#4a3020")}
@@ -382,19 +388,23 @@ function portes(S){
   const g=A.ctx(),k=S.k,arrive=doux(0,S.d[0]-.2,S.t),x=A.mel(-1150,-300,1-(1-arrive)*(1-arrive)),roule=arrive<1;
   if(S.une("m"))S.bruit("moteur",.5);if(S.t>S.d[0]-.4&&S.une("p"))S.bruit("impact",.12);
   const fin=S.P.repliques.length-1;
-  if(k<0)S.camera(A.mel(-260,0,arrive),90,.95,"p0");else if(k===0)S.camera(A.mel(60,110,doux(0,4,S.tl)),95,1,"p1");else if(k<fin)S.camera(k%2?110:60,k%2?85:100,A.mel(1.05,1.12,doux(0,4,S.tl)),k%2?"p2":"p1b");else S.camera(A.mel(110,0,doux(0,3,S.tl)),90,A.mel(1.05,.88,doux(0,4,S.tl)),"p3");
+  if(k<0)S.camera(A.mel(-260,0,arrive),90,.95,"p0");else if(k===0)S.camera(A.mel(60,110,doux(0,4,S.tl)),95,1,"p1");else if(k<fin)S.camera(k%2?110:60,k%2?85:100,A.mel(1.05,1.12,doux(0,4,S.tl)),k%2?"p2":"p1b");
+  else if(k===fin)S.camera(A.mel(60,20,doux(.4,3.5,S.tl)),A.mel(90,-330,doux(.6,3.8,S.tl)),A.mel(1.05,.8,doux(.6,3.8,S.tl)),"pfin");else S.camera(A.mel(110,0,doux(0,3,S.tl)),90,A.mel(1.05,.88,doux(0,4,S.tl)),"p3");
   A.village(true,false);
   for(const s of[-1,1]){const px=A.mel(0,0,0)+s*640;A.poly("#3a2a22",[[px-22,330],[px+22,330],[px+18,-90],[px-18,-90]],6);A.halo(px,-110,170,"rgba(255,190,80,.6)");A.rond("#ffd878",px,-110,22,28,6)}
-  const mont=k===fin?doux(.9,4.2,S.tl):0,fondu=k===fin?1-doux(3,4,S.tl):1;
+  const mont=k===fin?doux(1.6,5,S.tl):0,fondu=k===fin?1-doux(.9,1,mont):1;
   if(k===fin){const tx=document.getElementById("iTexte");if(tx)tx.classList.add("loin");if(S.tl>.6&&S.une("lointain")&&typeof sonLointain==="function")sonLointain()}else{const tx=document.getElementById("iTexte");if(tx)tx.classList.remove("loin")}
-  if(k===fin&&S.tl>3.2){const q=doux(3.2,4.2,S.tl)*(1-doux(5,6.2,S.tl)),cy=-120-S.tl*4;
-    A.halo(20,cy,170*q+4,"rgba(10,0,30,.95)");A.halo(20,cy,260*q+4,"rgba(120,70,255,.55)");A.rond("#05010c",20,cy,46*q,46*q,0);
-    g.save();g.globalAlpha=q;g.strokeStyle="#b49bff";g.lineWidth=3;g.beginPath();g.ellipse(20,cy,60*q+4,60*q+4,0,0,TAU);g.stroke();g.restore()}
+  if(k===fin&&S.tl>.9){const q=doux(.9,2.6,S.tl)*(1-doux(5.1,6.3,S.tl)),cy=-430,boum=doux(4.6,5.1,S.tl)*(1-doux(5.1,5.8,S.tl));
+    g.save();g.globalCompositeOperation="source-over";
+    for(let i=0;i<3;i++){g.save();g.globalAlpha=q*(.5-i*.12);g.strokeStyle=i?"#6a4aff":"#b49bff";g.lineWidth=5-i;g.beginPath();g.ellipse(20,cy,(64+i*18+Math.sin(S.t*3+i)*4)*q+2,(64+i*18)*q+2,S.t*.6*(i%2?1:-1),0,TAU);g.stroke();g.restore()}
+    A.halo(20,cy,300*q+4,"rgba(110,60,255,.6)");A.rond("#04010a",20,cy,56*q,56*q,0);
+    if(boum>0)A.halo(20,cy,500*boum+10,"rgba(220,200,255,.9)");
+    g.restore()}
   g.globalAlpha=1;A.voiture(x,335-(roule?Math.abs(Math.sin(S.t*13))*4:0),.95,x/40,fondu,roule?()=>A.perso("passeur",{x:-10,y:-20,e:.5,id:"vitre2",pose:"volant",regard:.6,sol:-600}):null);
   if(!roule){
     const sorti=doux(S.d[0]-.1,S.d[0]+.9,S.t);
-    g.globalAlpha=fondu;P(S,"passeur",{x:A.mel(-280,20,sorti),y:322-mont*520,sol:324,e:.86,pose:k===fin?(S.tl<.9?"salut":"montre"):k%2?"explique":"montre",regard:k===0?.7:0,marche:sorti<1});g.globalAlpha=1;
-    A.chasseur(A.mel(-40,330,doux(S.d[0]-.1,S.d[0]+1,S.t)),345+(S.t<S.d[0]+1.8?Math.abs(Math.sin(S.t*9))*-8:0),.78,1,0);
+    g.globalAlpha=fondu;P(S,"passeur",{x:A.mel(-280,20,sorti),y:322-mont*750,sol:324,e:.86*(1-.45*mont),pose:k===fin?(S.tl<.9?"salut":"montre"):k%2?"explique":"montre",regard:k===0?.7:0,marche:sorti<1});g.globalAlpha=1;
+    moi(A.mel(-40,330,doux(S.d[0]-.1,S.d[0]+1,S.t)),345+(S.t<S.d[0]+1.8?Math.abs(Math.sin(S.t*9))*-8:0),.78,1,0);
   }
   for(let i=0;i<14;i++){const u=(A.alea(i)*2400+S.t*(20+A.alea(i+1)*40))%2400-1200;g.globalAlpha=.1+(k===2?doux(2,3.4,S.tl)*.25:0);A.rond("#b8b0e0",u,300+A.alea(i+2)*90,190,42,0)}g.globalAlpha=1;
   S.ecran();
@@ -403,7 +413,9 @@ function portes(S){
     g.save();g.globalAlpha=q;g.translate(cx,cy+(1-q)*-24);g.scale(1.4,1.4);
     A.poly("#1a1430",[[-210,-100],[210,-100],[210,100],[-210,100]],6);
     g.strokeStyle=M.c;g.lineWidth=4;g.strokeRect(-205,-95,410,190);
-    g.save();g.translate(-110,20);maisonCarte(g,M,S.t);g.restore();
+    const ph=typeof intro==="object"&&intro&&intro.photos&&intro.photos[M.id];
+    if(ph){g.save();g.beginPath();g.rect(-198,-88,176,176);g.clip();g.drawImage(ph,-198-(240-176)/2*0-0,-88,235,176);g.restore();g.strokeStyle=M.c;g.lineWidth=2;g.strokeRect(-198,-88,176,176)}
+    else{g.save();g.translate(-110,20);maisonCarte(g,M,S.t);g.restore()}
     g.textAlign="center";g.textBaseline="middle";g.fillStyle=M.c;g.font='700 30px "Teko",sans-serif';g.fillText(M.nom,110,-72);
     g.fillStyle="#e8e0ff";g.font='600 17px "Chakra Petch",sans-serif';M.sous.forEach((l,i)=>g.fillText(l,110,-44+i*20));
     /* le plan du village : un point montre où est la maison */

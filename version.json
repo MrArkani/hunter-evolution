@@ -1,9 +1,9 @@
 {
-  "version": 147,
-  "taille": 22206499,
-  "sha256": "732e3f3b204e8970a1e0a80ed5a1cda8ed3392c076d6a452953a906b15eb0c1c",
+  "version": 148,
+  "taille": 22210867,
+  "sha256": "2977b51b0fc45183d72478c6d6aa06c2eb0cc212330afb528608dd509ee11cb0",
   "nouveautes": [
-    "tuto maisons dessinées, fin dans le ciel"
+    "tuto : vraies maisons, chasseur, Aldric, fin orbe"
   ],
   "lanceur": {
     "taille": 639455,
