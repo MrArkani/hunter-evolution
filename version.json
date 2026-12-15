@@ -1,9 +1,9 @@
 {
-  "version": 82,
+  "version": 83,
   "taille": 21602672,
-  "sha256": "420ba0821b7feddd810b59cb6763cd0b1fdb16b1b8d767e163ad82b60d45c058",
+  "sha256": "eba444cec099a6fdcc49255bf41582928878c59fb87699629dfaf409cfd887da",
   "nouveautes": [
-    "Le lien du Discord de MrArkani remarche"
+    "Le bouton Discord mène au serveur Hunter Evolution"
   ],
   "lanceur": {
     "taille": 639455,
