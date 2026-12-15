@@ -1,10 +1,10 @@
 {
-  "version": 137,
-  "titre": "🪟 Fenêtres plus naturelles · 🪟 More natural windows · 🪟 Ventanas más naturales",
+  "version": 138,
+  "titre": "🪟 Fenêtres en vraie 3D · 🪟 Windows in true 3D · 🪟 Ventanas en 3D real",
   "texte": [
-    "🇫🇷 Les fenêtres gardent maintenant toujours un cadrage naturel : plus de zoom ni de dézoom bizarre, que tu sois loin, près, dehors ou dedans. La vue bouge légèrement quand tu te déplaces.",
-    "🇬🇧 Windows now always keep a natural framing: no more odd zoom in or out, whether you are far, close, outside or inside. The view shifts slightly as you move.",
-    "🇪🇸 Las ventanas mantienen ahora siempre un encuadre natural: se acabó el zoom raro, estés lejos, cerca, fuera o dentro. La vista se desplaza ligeramente al moverte."
+    "🇫🇷 Les fenêtres retrouvent leur vraie 3D. Celles à côté des portes, vues de loin, gardent maintenant le même cadrage au-delà d'une certaine distance : plus de zoom bizarre.",
+    "🇬🇧 Windows are back to true 3D. The ones beside the doors, seen from afar, now keep the same framing beyond a certain distance: no more odd zoom.",
+    "🇪🇸 Las ventanas vuelven al 3D real. Las que están junto a las puertas, vistas de lejos, mantienen ahora el mismo encuadre a partir de cierta distancia: se acabó el zoom raro."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

@@ -1,9 +1,9 @@
 {
-  "version": 137,
-  "taille": 22179248,
-  "sha256": "7519b7d2b4b68d5b3ac6c49864466211820f85216d96d89f0c82e3716f8fb4f1",
+  "version": 138,
+  "taille": 22180048,
+  "sha256": "94aff57fedac4636952d1f1ed3c5014c0db91f8611b366997403ef06e38924c8",
   "nouveautes": [
-    "Fenêtres au cadrage constant"
+    "Fenêtres 3D rétablies, cadrage fixe de loin"
   ],
   "lanceur": {
     "taille": 639455,
