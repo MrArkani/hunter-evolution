@@ -673,7 +673,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .gemmes{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px}
 .une-gemme{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 10px;border-radius:14px;text-align:center;border:1px solid color-mix(in srgb,var(--c) 60%,transparent);background:radial-gradient(circle at 50% 20%,color-mix(in srgb,var(--c) 34%,transparent),transparent 62%),#0007}
 .une-gemme button{align-self:stretch;padding:8px}.une-gemme .cours{color:#9dff8a;font-size:13px}.une-gemme .cours.bas{color:#ff8a76}.gemme{filter:drop-shadow(0 0 10px var(--c));flex:none}
-#bRecolte{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2020L15%209M12%206l6%206c3-1%204-4%204-6l-4-4c-2%200-5%201-6%204z%22/%3E%3C/svg%3E")}
+#bRecolte{touch-action:none;user-select:none;--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2020L15%209M12%206l6%206c3-1%204-4%204-6l-4-4c-2%200-5%201-6%204z%22/%3E%3C/svg%3E")}
 /* l'atelier de Zélie */
 .salle.toile{--bord:#d84a86;--accent:#ff9ac4;--fond-salle:radial-gradient(ellipse at 50% -10%,#5a1c48,transparent 62%),linear-gradient(#1e1030,#0e0a16)}
 .camos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:7px}
@@ -777,6 +777,11 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .zoomPlan{right:7px;bottom:7px;display:flex;gap:5px;padding:4px}
 #contenu.atlas .zoomPlan button{width:36px;font-size:19px;padding:4px}
 .nordPlan{top:7px;right:7px;pointer-events:none}#echellePlan{bottom:7px;left:7px;pointer-events:none}
+#roseVents,#ciblePlan{position:absolute;pointer-events:none;left:50%;text-shadow:0 1px 3px black}
+#roseVents{top:calc(6px + env(safe-area-inset-top,0px));width:min(40vw,420px);height:40px;transform:translateX(-50%);border-radius:16px;background:linear-gradient(90deg,transparent,#081416cc 14% 86%,transparent);filter:drop-shadow(0 1px 2px #000)}
+#ciblePlan{transform:translate(-50%,-50%);font:bold clamp(11px,1.3vw,15px) sans-serif;padding:5px 9px;border-radius:20px;white-space:nowrap;max-width:24vw;overflow:hidden;text-overflow:ellipsis;background:#081416dc;box-shadow:0 2px 6px #0007;border:1px solid currentColor}
+.tel #roseVents{height:31px;width:min(42vw,340px)}
+#jeu:is(.dedans,.au-menu,.presente) :is(#roseVents,#ciblePlan),#jeu:has(#panneau:not([hidden])) :is(#roseVents,#ciblePlan){display:none}
 #capPlan{position:absolute;top:80%;left:50%;transform:translateX(-50%);white-space:nowrap;font:bold 12px sans-serif;color:white;background:#071516ee;border-radius:8px;padding:2px 6px;pointer-events:none}
 @media(max-height:500px){#contenu.atlas aside{gap:6px;padding:7px}#contenu.atlas button{font-size:12px;padding:5px}#editeurPlan,#listePlan{gap:4px;padding-top:4px}}
 @media(max-width:620px) and (orientation:portrait){#contenu.atlas{flex-direction:column}.planCadre{width:min(48vh,100%);flex:none}#contenu.atlas aside{width:100%;flex:1}}
@@ -840,6 +845,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
   <div class="e-bas"><span class="pilule or"><b id="hArgent">0 &#xE000;</b></span><span class="pilule sac"><u></u><b id="hSac"></b><em><i id="bSac"></i></em></span></div>
   <div id="hZone"></div><div id="mission" hidden></div><div id="quete" hidden></div><div id="suivi51"></div>
 </div>
+<canvas id="roseVents" width="800" height="84" hidden aria-label="Boussole"></canvas>
+<div id="ciblePlan" hidden></div>
 <div id="droite"><div id="ips" class="boite" hidden></div><div class="boussole"><canvas id="carte" width="260" height="260" aria-label="Minicarte"></canvas><span id="capPlan" hidden></span><button id="bBoussole" type="button" aria-label="Carte fixe ou qui tourne">🧭</button></div><button id="bCarte" type="button">Carte</button><button id="bQuetes" type="button">Quêtes (K)</button><div class="paire"><button id="bChat" type="button">Chat</button><button id="bPause" type="button">Pause</button></div><button id="bQualite" type="button" hidden>Qualité</button><button id="bReglages" type="button">Réglages</button></div>
 <div id="message"></div><div id="ramasse" aria-live="polite"></div>
 <style>
@@ -848,6 +855,13 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .tel #bPotion{left:calc(env(safe-area-inset-left,0px) + 146px);bottom:calc(env(safe-area-inset-bottom,0px) + 28px);min-width:52px;padding:6px}
 .flacon{position:relative;display:inline-block;width:25px;height:24px;border-radius:48% 48% 43% 43%;margin-top:8px;border:2px solid #ffebc1;background:radial-gradient(circle at 27% 32%,white 0 7%,transparent 10%),linear-gradient(#ffdae333 28%,#ff8299 29%,#ed164c 52%,#8c0634);box-shadow:0 0 10px #fe285b70}
 .flacon:before{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%);width:10px;height:8px;background:linear-gradient(#d09c52 36%,#ffe4b2 37% 65%,#8f5b52 65%);border-radius:2px}
+.salle.outils{--bord:#af8052;--accent:#ffd194;--fond-salle:radial-gradient(ellipse at 60% 0%,#503527,#14181e 88%)}
+.outillage{display:grid;grid-template-columns:repeat(auto-fit,minmax(134px,1fr));gap:10px;padding:8px}
+.outilCarte{display:grid;text-align:center;gap:6px;padding:10px;color:#ffefd6;border:1px solid #ffffff36;border-radius:12px;background:radial-gradient(ellipse at top,#36404a,#141820 82%)}
+.outilCarte.porte{border-color:#ffba53;box-shadow:inset 0 0 22px #ffc26126}
+.outilCarte svg{height:clamp(62px,13vh,124px);margin:auto;filter:drop-shadow(3px 4px 3px #0009)}
+.outilCarte small{color:#eac18a;letter-spacing:1px;text-transform:uppercase;font-size:10px}
+.outilCarte span{font-size:13px}.outilCarte progress{width:100%;height:7px;accent-color:#e8ae60}.outilCarte button.go{font-size:13px;padding:8px 3px}
 .salle.herboriste{--bord:#558e74;--accent:#a9efbb;--fond-salle:radial-gradient(ellipse at 60% 0%,#254f40,#091912 88%)}
 .recetteVie{max-width:510px;margin:auto;padding:clamp(10px,2vh,20px);background:#091912aa;border:1px solid #7cc69955;border-radius:16px}
 .recetteVie>div{display:flex;align-items:center;gap:14px}.recetteVie b{margin-left:auto;font-variant-numeric:tabular-nums}.recetteVie p,.recetteVie small{display:block;color:#d4e5cf;font-size:14px;margin:9px 0}
@@ -1101,7 +1115,7 @@ const PV_ZONE=[1,12,26,48,80,130,210,330,520,800],PV_CHEF=[1,7,14,25,42,68,110,1
 const CLE="hunter-evolution-v1";
 /* Réglages : chaque touche est [emplacement physique, nom affiché] ; les noms par défaut sont ceux d'un clavier AZERTY */
 const ACTIONS={potion:"Boire une potion",avant:"Avancer",arriere:"Reculer",gauche:"Aller à gauche",droite:"Aller à droite",courir:"Courir",sauter:"Sauter",monter:"Monter / descendre de sa créature",descendre:"Perdre de l'altitude (en vol)",tirer:"Tirer",viser:"Viser",recharger:"Recharger",ranger:"Ranger l'arme (mains nues)",couteau:"Sortir ou ranger le couteau",couteauSuiv:"Couteau suivant",marchand:"Ouvrir la porte, marchand",sortir:"Sortir de la maison",perso:"Profil et inventaire",carte:"Carte",menu:"Ouvrir les réglages"};
-const defauts=()=>({troisieme:false,touches:{potion:["KeyY","Y"],avant:["KeyW","Z"],arriere:["KeyS","S"],gauche:["KeyA","Q"],droite:["KeyD","D"],courir:["ShiftLeft","Maj"],sauter:["Space","Espace"],monter:["KeyG","G"],descendre:["KeyB","B"],tirer:["KeyF","F"],viser:["KeyV","V"],recharger:["KeyR","R"],ranger:["KeyH","H"],couteau:["KeyJ","J"],couteauSuiv:["KeyK","K"],marchand:["KeyE","E"],sortir:["KeyX","X"],perso:["KeyI","I"],carte:["KeyC","C"],menu:["Semicolon","M"]},mode:"normal",sens:1,inverser:false,volume:.8,musique:.6,general:.8,voix:true,champ:65,ips:false,vision:"standard",baseVue:"standard",filtreVue:70,teintes:null});
+const defauts=()=>({troisieme:false,reculVue:0,touches:{potion:["KeyY","Y"],avant:["KeyW","Z"],arriere:["KeyS","S"],gauche:["KeyA","Q"],droite:["KeyD","D"],courir:["ShiftLeft","Maj"],sauter:["Space","Espace"],monter:["KeyG","G"],descendre:["KeyB","B"],tirer:["KeyF","F"],viser:["KeyV","V"],recharger:["KeyR","R"],ranger:["KeyH","H"],couteau:["KeyJ","J"],couteauSuiv:["KeyK","K"],marchand:["KeyE","E"],sortir:["KeyX","X"],perso:["KeyI","I"],carte:["KeyC","C"],menu:["Semicolon","M"]},mode:"normal",sens:1,inverser:false,volume:.8,musique:.6,general:.8,voix:true,champ:65,ips:false,vision:"standard",baseVue:"standard",filtreVue:70,teintes:null});
 const CLE_R="hunter-reglages";
 let R=defauts();
 try{const d=JSON.parse(localStorage.getItem(CLE_R));if(d&&d.touches){R={...R,...d,touches:{...R.touches,...d.touches}};
@@ -1228,7 +1242,8 @@ const texteFamille=p=>p.m===undefined?"":` · famille : ${pc(PAR_BONUS[FAMILLES[
 
 const MOI=10;
 const lookNeutre=()=>({sexe:0,taille:2,carrure:1,peau:3,coiffe:0,cheveux:3,yeux:0,cyeux:0,sourcil:0,bouche:0,nez:0,barbe:0,tenue:0,bas:0,cbas:11,chaussure:0,gant:-1,chapeau:0,extra:0,dos:0});
-const neuf=()=>({potions:0,tues:0,gemmes:[0,0,0,0],camos:{},peau:{},perso:MOI,look:lookNeutre(),nom:"",inv:[],equip:{casque:null,torse:null,bras:null,jambes:null},niv:1,xp:0,argent:0,points:0,stats:Object.fromEntries(Object.keys(STATS).map(k=>[k,0])),armes:[0],arme:0,am:ARMES.map(()=>({deg:0,cad:0,rech:0,charg:0,crit:0})),nv:{},acc:{},sac:RESS.map(()=>0),grandSac:0,boss:false,chapitre:0,ici:0,invoc:{},allie:"",eclats:[0,0,0],couteaux:[],couteau:-1,main:0});
+const kitOutil=()=>({actif:0,stock:[20]});
+const neuf=()=>({outils:{arbre:kitOutil(),pierre:kitOutil()},potions:0,tues:0,gemmes:[0,0,0,0],camos:{},peau:{},perso:MOI,look:lookNeutre(),nom:"",inv:[],equip:{casque:null,torse:null,bras:null,jambes:null},niv:1,xp:0,argent:0,points:0,stats:Object.fromEntries(Object.keys(STATS).map(k=>[k,0])),armes:[0],arme:0,am:ARMES.map(()=>({deg:0,cad:0,rech:0,charg:0,crit:0})),nv:{},acc:{},sac:RESS.map(()=>0),grandSac:0,boss:false,chapitre:0,ici:0,invoc:{},allie:"",eclats:[0,0,0],couteaux:[],couteau:-1,main:0});
 let s=neuf();
 let derniereSauvegarde=null;
 function lirePartie(texte){
@@ -1244,6 +1259,7 @@ function lirePartie(texte){
   if(d.finBeta&&d.chefRetour&&d.essaiBoss===d.chapitre+1&&d.niv===10*d.essaiBoss&&d.niv<100){
     d.boss=true;d.chapitre++;d.niv++;d.points=(d.points||0)+3;d.xp=0;
   }
+  if(!d.outils)d.outils=base.outils;
   delete d.finBeta;delete d.chefRetour;
   return d;
 }
@@ -2058,7 +2074,7 @@ function maison(x,z,l,p,h,mur,toit){
   {const hl=l/2+.12-.35,hp=p/2+.12-.35,pas=.6,pt=(lx,lz)=>bloquer(x+Math.cos(ry)*lx+Math.sin(ry)*lz,z-Math.sin(ry)*lx+Math.cos(ry)*lz,.35);
    for(let u=-hl;u<=hl+.01;u+=pas){pt(u,-hp);pt(u,hp)}for(let u=-hp+pas;u<hp-.01;u+=pas){pt(-hl,u);pt(hl,u)}}
 }
-maison(10,-26,5,4.4,3,0xe8e0ff,0x4a7ac0);
+
 {const bois=mat(0x8a5a36),pierre=mat(0xb0b6be);
  /* (le puits a été retiré : la place est libre) */
  /* clôtures autour du village, ouvertes aux chemins, et lanternes */
@@ -4163,6 +4179,7 @@ const HABITANTS={
   brunhild:{peau:0xeeb48c,cheveux:0xd5521f,sourcils:0x9d3512,habit:0x8a2f2a,habitO:0x5e1c1b,bas:0x4a3426,botte:0x2f2018,oeil:"#2f8a4a",large:1.04,haut:1.03,femme:true},
   zelie:{peau:0xf4c4a2,cheveux:0xd84a38,sourcils:0x9a3428,habit:0x2a7a86,habitO:0x1c5660,bas:0x34405a,botte:0x5a3424,oeil:"#2a6ad0",large:.9,haut:.96,femme:true},
   aldric:{peau:0xdba67e,cheveux:0x6a3a22,sourcils:0x4a2a18,habit:0xb8651f,habitO:0x7a3e12,bas:0x3a2a20,botte:0x2a1c14,oeil:"#3a6a3a",large:1.12,haut:1.02},
+  basile:{peau:0xba774e,cheveux:0x432516,sourcils:0x402213,habit:0xc6782a,habitO:0x834522,bas:0x294158,botte:0x34211a,oeil:"#6d9855",large:1.04,haut:1.02},
   liora:{peau:0xc98666,cheveux:0x532836,sourcils:0x4a2030,habit:0x287153,habitO:0x154032,bas:0x243b30,botte:0x482621,oeil:"#77bb59",large:.93,haut:.98,femme:true},
   ysolde:{peau:0xc98e68,cheveux:0xf0ece4,sourcils:0xb8b0a0,habit:0x5a2e78,habitO:0x3e1f56,bas:0x3e1f56,botte:0x2a1a22,oeil:"#1f8a70",large:.94,haut:1,femme:true},
   mireille:{peau:0xf7cbab,cheveux:0xb9b6cc,sourcils:0x8c88a6,habit:0x3a68a8,habitO:0x284a7c,bas:0x284a7c,botte:0x2a2230,oeil:"#6a48b0",large:.9,haut:.96,femme:true}
@@ -4260,6 +4277,12 @@ function personnage3D(nom,pose,tenir){
     boule3D(corps,30,150,30,18,15,10,0x5a3418,{trait:2});boule3D(corps,30,160,40,5,5,4,0xf2c14e,{trait:1.4});
     for(let i=0;i<3;i++)os3D(corps,[-26+i*22,310-i*4,-56],[-30+i*22,190,-60],8,8,i%2?0xf2e6c8:0xe8d0a0);
     boule3D(corps,-14,266,38,9,9,5,0xf2c14e,{trait:1.6});
+  }else if(nom==="basile"){
+    boule3D(corps,0,221,26,47,63,18,0x463023);
+    for(const k of [-1,1]){
+      os3D(corps,[k*32,300,27],[k*22,258,42],7,7,0x543728);
+      boule3D(corps,k*22,258,45,5,5,3,0xffc867);
+    }
   }else if(nom==="liora"){
     const jupe=tour3D([[0,26],[85,26],[62,102],[38,177],[0,177]],32);jupe.scale(1,1,.69);aplat(corps,jupe,d.habit);
     pan(corps,[[86,30],[63,102],[39,172]],.42,.7,0xf2dfa8);
@@ -4359,6 +4382,12 @@ function personnage3D(nom,pose,tenir){
     const visiere=tour3D([[0,-4],[66,-4],[80,2],[0,6]],36);visiere.scale(1,1,1.05);aplat(casquette,visiere,0x7a3e12);
     aplat(casquette,tour3D([[54,0],[52,24],[40,44],[20,52],[0,54]]),0xb8651f);
     relief3D(casquette,[[28,12],[42,40],[58,60],[76,64],[64,46],[50,24],[44,8]],-4,6,0x4aa86a,0,{trait:2.4});
+  }else if(nom==="basile"){
+    calotte(tete,60,69,60,.48,-.45,0x264256);
+    boule3D(tete,0,43,43,19,19,12,0xd78b28);
+    boule3D(tete,0,43,52,13,13,7,0xffebb2);
+    boule3D(tete,0,-42,27,42,30,26,d.cheveux);
+    for(const k of [-1,1])boule3D(tete,k*14,-21,48,18,7,9,d.cheveux);
   }else if(nom==="liora"){
     calotte(tete,57,65,56,.48,-.45,d.cheveux);
     boule3D(tete,0,53,-28,39,34,34,d.cheveux);
@@ -5180,7 +5209,7 @@ function ouvrirCoffresArmure(dt){
 }
 
 /* ---------- La récolte à la hache ---------- */
-const reposRecolte=190;let coupRecolte=0,hache=null,cibleHache=null;
+const reposRecolte=190,dureeCoup=.72;let maintien=null;let coupRecolte=0,hache=null,cibleHache=null;
 const devantMoi=(c,marge)=>{const dx=c.x-J.x,dz=c.z-J.z,d=Math.hypot(dx,dz);return d<marge&&(d<.9||(dx*Math.sin(J.yaw)+dz*Math.cos(J.yaw))/d>.45)?d:99};
 function recolteProche(){
   if(dedans||chroniques.dedans||J.h>.6||J.nage||monture)return null;
@@ -5191,17 +5220,41 @@ function recolteProche(){
   voir(pierres,"pierre",c=>c.r+1.6);
   return mieux;
 }
-const NOMS_RECOLTE={arbre:"Couper l'arbre",pierre:"Casser le rocher",plante:"Cueillir"};
-function recolter(){
-  const t=recolteProche();if(!t||coupRecolte>0)return !!t;
-  const{c,genre}=t;coupRecolte=genre==="plante"?.35:.5;cibleHache=t;
-  if(genre==="plante"){
+
+function commencerRecolte(mode){
+  const t=recolteProche();if(!t||enPause||passage)return false;
+  const {c,genre}=t;
+  if(genre==="plante"&&mode==="clic")return false;
+  if(genre!=="plante"){
+    if(s.outils[genre].actif<0){dire("Outil cassé · Chez Basile au nord-est du village",3);return true}
+    maintien={...t,mode};
+    if(!coupRecolte)leverOutil();
+    return true;
+  }
+  if(!coupRecolte){
+    coupRecolte=.35;
     quetes.evenement(c.ressource===10?"champignon":"fleur");son("cueillir",.35,{varie:.15});gerbe(c.x,c.y+.4,c.z,0xbfff9a,8,1.6,.18);c.attente=reposRecolte;c.g.visible=false;
     donnerRecolte(c.ressource,1,c);return true;
   }
+  return true;
+}
+function leverOutil(){
+  const {genre,c}=maintien,i=s.outils[genre].actif;
+  if(i<0||recolteProche()?.c!==c){maintien=null;return}
+  cibleHache={c,genre,i,impact:false};coupRecolte=dureeCoup;
+}
+function impactOutil({genre,c,i}){
+  const o=s.outils[genre];
+  if(recolteProche()?.c!==c||o.actif!==i||!o.stock[i]){maintien=null;return}
+  o.stock[i]--;
+  if(!o.stock[i]){
+    o.actif=o.stock.findIndex(n=>n>0);
+    if(o.actif<0)maintien=null;
+  }
+  sauver();
   c.coups--;
   const arbre=genre==="arbre",ix=c.x+(J.x-c.x)*.3,iz=c.z+(J.z-c.z)*.3;
-  setTimeout(()=>{son(arbre?"hache":"pioche",.5,{varie:.1});gerbe(ix,c.y+(arbre?1.2:.8),iz,arbre?0xd8a060:0xcfd6de,10,2.6,.16)},200);
+  son(arbre?"hache":"pioche",.5,{varie:.1});gerbe(ix,c.y+(arbre?1.2:.8),iz,arbre?0xd8a060:0xcfd6de,14,2.9,.16);
   if(c.coups>0){dire((arbre?"Arbre":"Rocher")+" · "+"●".repeat(4-c.coups)+"○".repeat(c.coups),1);return true}
   /* le dernier coup : l'arbre tombe, le rocher éclate */
   c.coups=4;c.attente=reposRecolte;montrerRecolte(c,false);
@@ -5235,23 +5288,74 @@ function abattreArbre(c){
 }
 function majRecolte(dt){
   coupRecolte=Math.max(0,coupRecolte-dt);
+  if(cibleHache&&!cibleHache.impact&&coupRecolte<=dureeCoup*.44){
+    cibleHache.impact=true;impactOutil(cibleHache);
+    if(s.outils[cibleHache.genre].actif<0)dire("Outil cassé · Chez Basile au nord-est du village",3);
+  }
+  if(!coupRecolte){cibleHache=null;if(maintien)leverOutil()}
   for(let i=chutes.length-1;i>=0;i--){const c=chutes[i];c.v+=dt*2.6;c.a=Math.min(1.52,c.a+c.v*dt);c.g.quaternion.setFromAxisAngle(c.axe,c.a);if(c.a>=1.52){c.t+=dt;if(c.t>.5){gerbe(c.g.position.x,c.g.position.y+.6,c.g.position.z,0x6cbf45,26,3.5,.35);scene.remove(c.g);chutes.splice(i,1)}}}
   for(const liste of[arbres,pierres,plantes])for(const c of liste)if(c.attente>0){c.attente-=dt;if(c.attente<=0){c.attente=0;if(c.g)c.g.visible=true;else if(Math.hypot(J.x-c.x,J.z-c.z)>14)montrerRecolte(c,true);else c.attente=8}}
 }
-/* la hache apparaît dans la main le temps du coup */
-function animerHache(){
-  const outil=cibleHache&&cibleHache.genre!=="plante"&&coupRecolte>0;
-  if(outil&&!hache){
-    hache=new THREE.Group();const m=new THREE.Group();hache.add(m);
-    piece(m,gCyl,mat(0x8a5a30),.022,.62,.022,0,0,0);piece(m,gBoite,metal(0x9aa4b0,.3,.85),.045,.14,.19,0,.27,-.08);piece(m,gBoite,metal(0xe4ecf4,.2,.9),.02,.19,.05,0,.27,-.19);piece(m,gBoite,mat(0x4a2a1a),.06,.1,.05,0,-.26,0);
-    cam.add(hache);
-  }
-  if(!hache)return false;
-  hache.visible=!!outil;
-  if(outil){const k=1-coupRecolte/.5,a=k<.3?k/.3*.7:.7-Math.min(1,(k-.3)/.25)*2.1;hache.position.set(.26-Math.max(0,k-.3)*.25,-.24,-.62);hache.rotation.set(a,.15,-.35)}
-  return outil;
+function modeleOutil(g,i){
+  const F=fabriqueDecor(),p=new THREE.Group(),[, , ,c,m]=gammes[i],taille=.84+.026*i;
+  const pts=contours[g][i].split(" ").map(pair=>{const [x,y]=pair.split(",");return [x*.019,-y*.019]});
+  F.M(p,plat(pts,.055),metal(parseInt(c.slice(1),16),.32,.45),0,.53,-.027);
+  F.cyl(p,mat(parseInt(m.slice(1),16),txBois),.036,1.3,0,0,0);
+  F.cyl(p,F.cuir,.041,.44,0,-.41,0);
+  for(const y of [-.61,-.22,.53])F.cyl(p,F.or,.049,y>0?.23:.04,0,y,0);
+  p.scale.setScalar(taille);
+  return p;
 }
-
+function creerRecolteur(){
+  const m=chasseur3D(monChasseur(),true),g=new THREE.Group(),d=m.teintes,bras=[],pivot=new THREE.Group();
+  g.add(m.tout,pivot);
+  for(const cote of [-1,1]){
+    const haut=new THREE.Group(),avant=new THREE.Group(),main=construireMain(d,cote,true,55);
+    os3D(haut,[0,0,0],[0,62,0],19,15,d.habit);
+    os3D(avant,[0,0,0],[0,56,0],15,11,d.manchesCourtes?d.peau:d.habit);
+    g.add(haut,avant,main);bras.push({cote,haut,avant,main});
+  }
+  return {m,g,pivot,bras,look:s.look,perso:s.perso};
+}
+const outils3D=new Map();
+function animerHache(externe){
+  if(hache)hache.g.visible=false;
+  if(!cibleHache||!coupRecolte||J.nage||passage||dedans||auMenu)return false;
+  if(!hache||hache.look!==s.look||hache.perso!==s.perso){
+    if(hache)hache.g.parent?.remove(hache.g);
+    hache=creerRecolteur();
+  }
+  const {m,g,pivot,bras}=hache,{genre,i}=cibleHache,id=genre+i;
+  if(!outils3D.has(id))outils3D.set(id,modeleOutil(genre,i));
+  const outil=outils3D.get(id);
+  if(outil.parent!==pivot){pivot.clear();pivot.add(outil);outil.rotation.y=Math.PI/2}
+  const parent=externe?scene:cam;
+  if(g.parent!==parent)parent.add(g);
+  if(externe)avatarVue.visible=false;
+  g.visible=true;m.tout.visible=externe;
+  g.rotation.y=externe?J.yaw:Math.PI;
+  if(externe)g.position.set(J.x,(J.y||0)+(J.h||0),J.z);else g.position.set(0,-1.56,.02);
+  // Lever, accélération vers le point de contact, rebond, retour.
+  const t=1-coupRecolte/dureeCoup,leve=doux(0,.33,t),retour=doux(.72,1,t);
+  const frappe=doux(.33,.56,t)-retour,elan=leve-retour-frappe;
+  const choc=doux(.56,.64,t)-doux(.64,.74,t),mine=genre==="pierre";
+  pivot.position.set(-.36-.12*elan+.14*frappe,1.39+.34*elan-(mine&&externe?.46:.17)*frappe+.06*choc,.59-.18*elan+(externe?.23:.04)*frappe);
+  pivot.rotation.set(.82-1.08*elan+(mine?1.06:.84)*frappe-.22*choc, .08+.05*frappe,-.28-.4*elan+.28*frappe,"YXZ");
+  m.tout.rotation.set(.085*frappe,-.2*elan+.14*frappe,0);m.tete.rotation.x=.15+.12*frappe;
+  const up=new THREE.Vector3(0,1,0),e=m.tout.scale.x;
+  function segment(obj,a,b,longueur){
+    const v=b.clone().sub(a);obj.position.copy(a);obj.scale.set(e,v.length()/longueur,e);
+    obj.quaternion.setFromUnitVectors(up,v.normalize());
+  }
+  for(const {cote,haut,avant,main} of bras){
+    const poigne=new THREE.Vector3(0,(cote>0?-.51:-.12-.13*frappe)*outil.scale.x,0).applyQuaternion(pivot.quaternion).add(pivot.position);
+    const epaule=new THREE.Vector3(cote*.245,1.44,.13*frappe),coude=epaule.clone().lerp(poigne,.47);
+    coude.x+=cote*(.16+.08*elan);coude.y-=.22-.14*frappe;
+    segment(haut,epaule,coude,62);segment(avant,coude,poigne,59);
+    main.scale.setScalar(e);main.position.copy(poigne);main.quaternion.copy(avant.quaternion);
+  }
+  return true;
+}
 /* ---------- Butin, progression ---------- */
 function tirage(){
   const bonus=1+s.stats.butin*.03;
@@ -5769,7 +5873,7 @@ function bouche(pnj){
 }
 function taire(){voixActive=null;voixJeton++;if(voixSource){try{voixSource.stop()}catch(e){}voixSource=null}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 /* Une réplique sans enregistrement est dite par la voix de l'appareil (Windows, iPhone, Android), grave ou aiguë selon le personnage */
-const VOIX_PNJ={liora:{h:0,p:1.04,v:.93},gaspard:{h:1,p:.8,v:.95},marcel:{h:1,p:.65,v:.85},brunhild:{h:0,p:.9,v:.95},mireille:{h:0,p:1.05,v:1},zelie:{h:0,p:1.25,v:1.05},ysolde:{h:0,p:1.1,v:.98},passeur:{h:1,p:.5,v:.85},aldric:{h:1,p:.78,v:.92}};
+const VOIX_PNJ={basile:{h:1,p:.88,v:.95},liora:{h:0,p:1.04,v:.93},gaspard:{h:1,p:.8,v:.95},marcel:{h:1,p:.65,v:.85},brunhild:{h:0,p:.9,v:.95},mireille:{h:0,p:1.05,v:1},zelie:{h:0,p:1.25,v:1.05},ysolde:{h:0,p:1.1,v:.98},passeur:{h:1,p:.5,v:.85},aldric:{h:1,p:.78,v:.92}};
 const VOIX_FEMME=/hortense|amelie|am[ée]lie|marie|julie|denise|eloise|[ée]lodie|audrey|aur[ée]lie|chantal|sylvie|virginie|zira|helena|elvira|paulina|monica|sabina|lucia|laura|samantha|susan|karen|female|femme|google fran|google espa|google uk english female|google us english/i;
 let voixSys=[];
 const chargerVoix=()=>{try{voixSys=speechSynthesis.getVoices()}catch(e){}};
@@ -6147,6 +6251,7 @@ function personnage(){
       <div class="tuiles">${[["❤️","Points de vie",nombre(vieMax())],["🛡️","Protection",pc(protection())],["💥","Dégâts",nombre(a.deg)],["🎯","Coups critiques",Math.round(a.crit*100)+" %"],["👟","Vitesse",pc((1+s.stats.vitesse*.015)*(1+bonusArmure("vit"))-1)],["🪨","Résistance",pc(Math.min(.75,s.stats.resist*.015))]].map(([ico,n,v])=>`<div class="tuile"><i>${ico}</i><b>${v}</b><small>${n}</small></div>`).join("")}</div>
       <div class="duo"><button type="button" class="carte-mini" data-a="p:armes">${vignette(s.arme)}<small>Arme équipée</small><strong>${ARMES[s.arme].nom}</strong></button>
       ${compagnon_?`<button type="button" class="carte-mini" data-a="vc:${compagnon_.id}" style="--r:${RANGS[compagnon_.rang].css}">${imageAllie(compagnon_.id)}<small>Compagnon</small><strong>${compagnon_.nom}</strong></button>`:`<button type="button" class="carte-mini" data-a="p:creatures"><i>?</i><small>Compagnon</small><strong>Aucun</strong></button>`}</div></div></div>`+
+      ligne("Outils",etatOutil("arbre")+" · "+etatOutil("pierre"),"")+
       ligne(elixirs[fioleActive()].nom,nbSoins()+" / "+SOIN.max,s.herbier?bouton("livreLiora:0","Herbier"):"")+
       ligne("Titre",propre(s.chroniques?.titre||"Aucun"),bouton("journal:profil","Journal"))+ligne("Nom",propre(nomJoueur()),bouton("renommer","Changer"))+
       `<h3>Sac de butin ${chargeChasse()}/${capacite()}</h3><p>${RESS.map((r,i)=>s.sac[i]?r[0]+" × "+s.sac[i]:"").filter(Boolean).join(" · ")||"Vide"}</p>`;
@@ -6235,7 +6340,7 @@ function reglages(){
       option("Inverser l'axe vertical",MOBILE?"Glisser vers le haut : regarder en bas":"Souris vers le haut : regarder en bas",`<input type="checkbox" class="interrupteur" id="inverser" ${R.inverser?"checked":""} aria-label="Inverser l'axe vertical">`);
   }else if(ongletR==="vision"){corps=panneauVue(curseur)
   }else if(ongletR==="image"){
-    corps=option("Caméra","Vue à pied",`<span class="segments">${["Première personne","Troisième personne"].map((nom,i)=>`<button type="button" class="${!!R.troisieme===!!i?"actif":""}" aria-pressed="${!!R.troisieme===!!i}" data-a="camera:${i}">${nom}</button>`).join("")}</span>`)+
+    corps=option("Caméra",R.troisieme&&!MOBILE?"Molette · Régler la distance":"Vue à pied",`<span class="segments">${["Première personne","Troisième personne"].map((nom,i)=>`<button type="button" class="${!!R.troisieme===!!i?"actif":""}" aria-pressed="${!!R.troisieme===!!i}" data-a="camera:${i}">${nom}</button>`).join("")}</span>`)+
       option("Qualité graphique","Basse si le jeu saccade",`<span class="segments">${[["auto","Auto"],["0","Basse"],["1","Moyenne"],["2","Haute"]].map(([v,n])=>`<button type="button" data-a="q:${v}" class="${choixQ===v?"actif":""}" aria-pressed="${choixQ===v}">${n}</button>`).join("")}</span>`)+
       curseur("champ","Champ de vision","Plus grand : tu vois plus large",55,90,1,R.champ,R.champ+"°")+
       option("Compteur d'images par seconde","Au-dessus de 50, le jeu est fluide",`<input type="checkbox" class="interrupteur" id="voirIps" ${R.ips?"checked":""} aria-label="Compteur d'images par seconde">`)+
@@ -6413,6 +6518,7 @@ const MARCHANDS=[
   {id:"mireille",lieu:"Armurerie",metier:"armurière",desc:"Elle vend les armures : quatre pièces pour te protéger, de rareté croissante.",lignes:[["Vend","Douze armures différentes chaque jour (il en existe 224)"],["Pièces","Casque, torse, bras et jambes"],["Astuce","Les coffres violets donnent aussi des armures"]]},
   {id:"brunhild",lieu:"Forge",metier:"forgeronne",desc:"Elle remet les armures à neuf et les rend plus solides.",lignes:[["Répare","Les armures cassées, contre quelques lunes"],["Améliore","Chaque pièce d'armure, niveau après niveau"]]},
   {id:"zelie",lieu:"L'Atelier",metier:"peintre d'armes",desc:"Elle peint tes armes : cinq camouflages pour chacune.",lignes:[["Peint","Forêt, Désert, Tigre de braise, Galaxie et Or royal"],["Essai","Tu vois la peinture sur ton arme avant de l'acheter"],["Note","La peinture ne change que l'allure, pas la puissance"]]},
+  {id:"basile",lieu:"Outils",metier:"Taillandier",desc:"Au nord-est du village.",lignes:[["Hache","Arbres"],["Pioche","Rochers"],["Durabilité","20 – 10 000"]]},
   {id:"liora",lieu:"Potions",metier:"Herboriste",desc:"Deux fleurs et un champignon pour une fiole.",lignes:[["Potion de vie","Rend 35 % des PV max. Attends 12 s entre deux potions."],["Ceinture","5"]]},
   {id:"ysolde",lieu:"Le Troc",metier:"troqueuse",desc:"Elle rachète tout ce que la forêt donne et change tes lunes en pierres précieuses.",lignes:[["Rachète","Bois, pierres, fleurs, champignons, minerai, cristal et butin"],["Vend","Émeraude, saphir, rubis et diamant"],["Cours","Le prix des pierres change chaque nuit"]]},
   {id:"aldric",lieu:"Quêtes",metier:"chef des quêtes",desc:"Il distribue les quêtes : on les accepte et on les abandonne chez lui.",lignes:[["Quêtes","Niveaux 0 à 30 pour l'instant, d'autres arrivent bientôt"],["Gains","Des lunes, de l'expérience et parfois un éclat d'invocation"],["Suivi","La touche K montre tes quêtes en cours"]]}
@@ -6600,6 +6706,8 @@ contenu.addEventListener("click",e=>{
   if(a==="pause"){pause();return}
   if(a==="camera"){R.troisieme=v==="1";sauverReglages();reglages();return}
   if(a==="musiqueSuivante"){initAudio();musiqueSuivante();return}
+  if(a==="gamme"){boutiqueOutils(v);return}
+  if(a==="achatOutil"){acheterOutil(v,+b.dataset.a.split(":")[2]);return}
   if(a==="infuser"){infuser(+(v||0));return}
   if(a==="missionLiora"){missionHerbes(+v);return}
   if(a==="livreLiora"){lireHerbier(+v);return}
@@ -6738,7 +6846,7 @@ contenu.addEventListener("click",e=>{
 
 /* ---------- Commandes ---------- */
 const touches={};let feu=false,stickX=0,stickY=0,verrou=false;
-function lacher(){viseeTel=false;$("bViser").classList.remove("actif");for(const k in touches)touches[k]=false;feu=false;clicDroit=false;stickX=stickY=0;$("stick").firstElementChild.style.transform=""}
+function lacher(){maintien=cibleHache=null;coupRecolte=0;viseeTel=false;$("bViser").classList.remove("actif");for(const k in touches)touches[k]=false;feu=false;clicDroit=false;stickX=stickY=0;$("stick").firstElementChild.style.transform=""}
 const enfonce=k=>touches[R.touches[k][0]];
 const est=(e,k)=>e.code===R.touches[k][0];
 let viseeTel=false;
@@ -6772,7 +6880,7 @@ addEventListener("keydown",e=>{
   if(e.code==="Enter"&&!enPause){e.preventDefault();if(!e.repeat)ouvrirAmis();return}
   if(e.target&&e.target.id==="champCode"){if(e.key==="Enter"){e.preventDefault();if(!e.repeat)utiliserCode(e.target.value)}else if(e.key==="Escape"){e.preventDefault();if(auMenu)accueil();else pause()}return}
   if(e.target&&e.target.id==="champDial"){if(e.key==="Enter"){e.preventDefault();if(!e.repeat)dire_(e.target.value)}else if(e.key==="Escape"){e.preventDefault();fermer()}return}
-  if(enPause&&["dialogue","salle couture","salle enclume","salle troc","salle herboriste","salle toile","discord","rencontre"].includes(contenu.className)){if(e.code==="Escape"){e.preventDefault();if(presentation)suitePresentation(true);else if(auMenu)accueil();else fermer()}return}
+  if(enPause&&["dialogue","salle couture","salle enclume","salle troc","salle herboriste","salle outils","salle toile","discord","rencontre"].includes(contenu.className)){if(e.code==="Escape"){e.preventDefault();if(presentation)suitePresentation(true);else if(auMenu)accueil();else fermer()}return}
   if(e.code==="KeyT"&&!enPause&&!auMenu&&!e.repeat&&!Object.values(R.touches).some(t=>t[0]==="KeyT")&&voisin()){e.preventDefault();parler(voisin());return}
   if(passage&&!enPause&&!auMenu){e.preventDefault();return}
   if(dedans&&!enPause){
@@ -6811,7 +6919,7 @@ addEventListener("keydown",e=>{
   if(est(e,"couteauSuiv")&&!e.repeat)couteauSuivant();
   if(est(e,"sauter")&&!e.repeat)sauter();
 });
-addEventListener("keyup",e=>touches[e.code]=false);
+addEventListener("keyup",e=>{touches[e.code]=false;if(est(e,"marchand")&&maintien?.mode==="touche")maintien=null});
 addEventListener("blur",lacher);
 document.addEventListener("visibilitychange",()=>{if(ac){if(document.hidden)ac.suspend();else ac.resume()}if(document.hidden){taire();if(!enPause)pause()}});
 const toile=rendu.domElement;let glisse=null;
@@ -6835,12 +6943,13 @@ addEventListener("pointermove",e=>{
 /* un bouton de souris donné à une action se comporte comme sa touche ; sinon gauche = tirer, droit = viser */
 toile.addEventListener("mousedown",e=>{
   if(enPause||MOBILE)return;
+  if(!e.button&&!clicDroit&&!J.lunette&&commencerRecolte("clic")){feu=false;return}
   if(e.button)e.preventDefault();
   const code="Mouse"+e.button;
   if(Object.values(R.touches).some(t=>t[0]===code))dispatchEvent(new KeyboardEvent("keydown",{code,key:code,cancelable:true}));
   else if(e.button===2)clicDroit=true;else if(e.button===0)feu=true;
 });
-addEventListener("mouseup",e=>{touches["Mouse"+e.button]=false;if(e.button>2)e.preventDefault();if(e.button===2)clicDroit=false;else if(e.button===0)feu=false});
+addEventListener("mouseup",e=>{if(maintien&&(maintien.mode==="clic"&&!e.button||maintien.mode==="touche"&&R.touches.marchand[0]==="Mouse"+e.button))maintien=null;touches["Mouse"+e.button]=false;if(e.button>2)e.preventDefault();if(e.button===2)clicDroit=false;else if(e.button===0)feu=false});
 /* dans les réglages, le prochain bouton de souris devient la nouvelle commande */
 let clicPris=false;
 addEventListener("mousedown",e=>{
@@ -7709,7 +7818,7 @@ function majMonture(dt,sauf){
 /* la vue recule derrière la monture pour qu'on voie les deux */
 function camMonture(){
   const m=monture,k=Math.max(0,Math.min(1,m.k*1.6)),q=k*k*(3-2*k),sy=Math.sin(J.yaw),cy=Math.cos(J.yaw),tang=Math.max(-.9,Math.min(.75,J.pitch)),ct=Math.cos(tang),st=Math.sin(tang);
-  const px=J.x,py=(J.y||0)+(J.h||0)+(m.selle||1.6)+1.05,pz=J.z,d=5.2+m.ech*1.1;
+  const px=J.x,py=(J.y||0)+(J.h||0)+(m.selle||1.6)+1.05,pz=J.z,d=5.2+m.ech*1.1+distanceVue;
   const x=px-sy*ct*d,z=pz-cy*ct*d,y=Math.max(sol(x,z)+.6,py-st*d+1.9);
   /* en visant, on repasse à la première personne : ni tête ni bête devant le viseur */
   const vise=viseEnSelle();m.cav.visible=m.cav.visible&&!vise;m.c.g.visible=!vise;
@@ -8961,6 +9070,69 @@ function doses(cout){
   return Object.entries(cout).map(([id,q])=>`<div class="herbeDose ${s.sac[id]>=q?"ok":""}">${iconeRess(+id)}<span>${RESS[id][0]} · ${RESS[id][3]}</span><b>${s.sac[id]} / ${q}</b></div>`).join("");
 }
 const effetFiole=p=>p.pv+" % PV · "+p.delai+" s "+ "de recharge"+(p.abri?" · "+p.abri+" s "+"de protection":"");
+// Le même contour sert au modèle 3D et à la vignette du catalogue.
+const gammes=[
+ ["Noisetier",20,5,"#b19b7c","#715037"],
+ ["Frêne",50,10,"#ced8dc","#965324"],
+ ["Cuivre",100,18,"#ec9858","#592e25"],
+ ["Bronze",200,32,"#e7bd60","#694631"],
+ ["Fer",400,55,"#a4b9ce","#334457"],
+ ["Acier",800,90,"#deecfb","#515572"],
+ ["Jade",1500,145,"#50d5a9","#26554c"],
+ ["Obsidienne",3000,240,"#a197ce","#393052"],
+ ["Aurore",6000,400,"#68d6fa","#385c95"],
+ ["Soleil",10000,600,"#ffc45c","#802f25"]
+];
+const contours={
+ arbre:[
+ "-7,-4 15,-7 16,7 -7,4","-9,-5 17,-6 14,12 8,6 -9,4",
+ "-8,-7 5,-4 16,-10 19,7 6,5 -8,6","-10,-4 18,-9 16,4 10,15 7,5 -10,4",
+ "-14,-9 0,-4 14,-9 14,9 0,4 -14,9","-10,-4 6,-5 16,-13 20,0 13,16 11,7 -10,4",
+ "-14,1 -6,-6 7,-6 18,-12 15,0 19,10 8,8 3,4",
+ "-17,-10 -5,-4 0,-10 6,-4 17,-10 14,5 8,14 6,5 -6,5 -8,14 -14,5",
+ "-18,-12 -8,-4 0,-7 8,-4 18,-12 21,0 15,14 8,6 0,3 -8,6 -15,14 -21,0",
+ "-21,-14 -9,-7 -6,-10 0,-5 6,-10 9,-7 21,-14 18,-3 22,3 11,17 8,6 0,4 -8,6 -11,17 -22,3 -18,-3"
+ ],
+ pierre:[
+ "-14,6 -6,-3 9,-3 10,3 -5,2","-17,7 -9,-2 0,-4 9,-2 17,7 0,1",
+ "-16,11 -10,0 1,-4 12,-4 16,5 1,2 -9,5","-19,4 -6,-5 7,-5 19,4 6,1 -6,1",
+ "-19,12 -13,-1 -3,-4 4,-4 15,0 14,9 3,2 -7,3",
+ "-21,9 -12,-3 -5,-3 0,-9 5,-3 12,-3 21,9 8,2 -8,2",
+ "-21,14 -15,0 -4,-6 5,-6 16,-2 21,10 9,3 -8,3",
+ "-22,9 -14,-5 -7,-2 0,-8 7,-2 14,-5 22,9 11,2 14,9 4,3 -4,3 -14,9 -11,2",
+ "-23,15 -17,-1 -8,-6 0,-4 8,-6 17,-1 23,15 12,4 0,1 -12,4",
+ "-24,16 -19,-2 -11,-7 -6,-4 0,-12 6,-4 11,-7 19,-2 24,16 14,3 16,12 6,3 -6,3 -16,12 -14,3"
+ ]};
+const nomOutil=g=>g==="arbre"?"Hache":"Pioche";
+function etatOutil(g){
+  const o=s.outils[g],i=o.actif;
+  return nomOutil(g)+" · "+(i<0?"Basile":gammes[i][0]+" · "+o.stock[i]+"/"+gammes[i][1]);
+}
+function acheterOutil(g,i){
+  if(dedans!=="outils"||!presComptoir()||!enPause||!["arbre","pierre"].includes(g)||!Number.isInteger(i)||!gammes[i])return;
+  const o=s.outils[g],[,max,prix]=gammes[i];
+  if(!o.stock[i]){
+    if(s.argent<prix)return;
+    s.argent-=prix;o.stock[i]=max;
+  }
+  o.actif=i;sauver();son("niveau",.22);boutiqueOutils(g);
+}
+function boutiqueOutils(g="arbre"){
+  if(dedans!=="outils"||!presComptoir())return;
+  const rail=railArtisan("gamme",[["arbre","🪓","Haches"],["pierre","⛏","Pioches"],["suite","🔒","À venir"]],g,"basile","Parler à Basile");
+  const corps=g==="suite"?'<p>🔒 '+["Faucille","Serpe"].join(" · ")+'</p>':gammes.map(([nom,max,prix,c,m],i)=>{
+    const o=s.outils[g],n=o.stock[i]||0,actif=o.actif===i;
+    return `<article class="outilCarte ${actif?"porte":""}">
+      <svg viewBox="-36 -22 72 92" aria-hidden="true"><g transform="rotate(27 0 25) scale(${.82+i*.02})">
+      <path d="M0 -5V60" stroke="${m}" stroke-width="5"/><path d="M0 39V61" stroke="#38251f" stroke-width="6"/>
+      <polygon points="${contours[g][i]}" fill="${c}" stroke="#fff9" stroke-width=".8"/>
+      <path d="M-3 -5H3V6H-3Z M-3 36H3V39H-3Z M-3 58H3V61H-3Z" fill="#edb85e"/></g></svg>
+      <small>${i+1} · ${"Commun"}</small><strong>${nom}</strong>
+      <span>${n?n+" / ":""}${max} ${"coups"}</span><progress max="${max}" value="${n||max}"></progress>
+      ${bouton("achatOutil:"+g+":"+i,actif?"Équipé":n?"Équiper":"Acheter"+" · "+argent(prix),actif||(!n&&s.argent<prix),"go")}</article>`;
+  }).join("");
+  salle({o:g,cls:"outils"},teteArtisan("basile","Chez Basile","Chaque coup use ton outil. Une fois cassé, il faut le remplacer."),rail,'<div class="outillage">'+corps+'</div>');
+}
 function herboristerie(i=0){
   if(dedans!=="herboriste"||!presComptoir())return;
   if(!s.herbier){s.herbier=true;sauver();delete tetes.lecteur;offrirHerbier();return}
@@ -9095,6 +9267,7 @@ function decorLiora(sc,decor,F,anim,bois,boisS,bougie){
 }
 
 const LIEUX={
+  outils:{x:10,z:-26,p:6,pnj:"basile",titre:"Outils",couleur:"#ffc871",ouvrir:boutiqueOutils,action:"Acheter des outils"},
   herboriste:{x:-9,z:-25,p:6,pnj:"liora",titre:"Potions",couleur:"#92efb4",ouvrir:herboristerie,action:"Préparer une potion"},
   forge:{x:-17,z:-13,p:6,pnj:"brunhild",titre:"Forge",couleur:"#ff8a3a",ouvrir:()=>forge(),action:"Réparer"},
   armurerie:{x:13,z:20,p:6,pnj:"mireille",titre:"Armurerie",couleur:"#7fc4ff",ouvrir:()=>armurerie(),action:"Voir les armures"},
@@ -9277,7 +9450,7 @@ function bouclierLoup(F,parent,x,y,z,r){
 }
 function fabriquerSalle(id){
   const sc=new THREE.Scene();sc.background=new THREE.Color(0x0c0908);
-  const feu=id==="forge",negoce=id==="boutique",troc=id==="troc",art=id==="atelier",qu=id==="quetes",herbeId=id==="herboriste",F=fabriqueDecor(),{M,groupe,boite,cyl,boule}=F,anim=[],decor=new THREE.Group();
+  const feu=id==="forge",negoce=id==="boutique",troc=id==="troc",art=id==="atelier",qu=id==="quetes",outilId=id==="outils",herbeId=id==="herboriste",F=fabriqueDecor(),{M,groupe,boite,cyl,boule}=F,anim=[],decor=new THREE.Group();
   const phong=(c,tx,o={})=>new THREE.MeshPhongMaterial(Object.assign({color:lin(c),map:tx||null,shininess:0,specular:0x000000},o));
   const W=SALLE.w,H=SALLE.h,Z0=SALLE.fond,Z1=SALLE.avant,L=Z1-Z0,ZM=(Z0+Z1)/2;
   const bois=phong(0xffffff,feu?txBois:peindre(256,2,1,(g,t)=>{g.fillStyle="#6a3c22";g.fillRect(0,0,t,t);for(let i=0;i<220;i++){g.strokeStyle=i%2?"#5a3018":"#7c4a2a";g.lineWidth=hasard(1,4);const y=Math.random()*t;g.beginPath();g.moveTo(0,y);g.lineTo(t,y+hasard(-6,6));g.stroke()}})),boisS=mat(0x3e2616),pierre=mat(0x6a6660);
@@ -9349,7 +9522,7 @@ function fabriquerSalle(id){
   /* le comptoir */
   boite(decor,bois,7,1,.8,0,.5,-2.5);boite(decor,boisS,7.3,.12,1,0,1.06,-2.5);
   for(let i=-3;i<=3;i++)if(i%2)boite(decor,boisS,.1,.92,.06,i*1.13,.5,-2.09);
-  if(!herbeId)for(const x of[-2.26,0,2.26])bouclierLoup(F,decor,x,.52,-2.06,.4);
+  if(!outilId&&!herbeId)for(const x of[-2.26,0,2.26])bouclierLoup(F,decor,x,.52,-2.06,.4);
   /* de chaque côté du comptoir, une petite barrière de bois : on voit bien qu'on n'entre pas dans l'arrière-boutique */
   for(const sg of[-1,1]){
     const x0=3.5,x1=W-.12,ln=x1-x0,cx=sg*(x0+x1)/2,ma=feu?F.fer:boisS,mp=feu?F.fer:bois;
@@ -9433,6 +9606,24 @@ function fabriquerSalle(id){
     /* un tapis de cuir devant le comptoir et des chaînes au plafond */
     boite(decor,mat(0x6a3a22),3.4,.025,1.9,0,.02,-.7);boite(decor,mat(0x8a5030),3,.03,1.5,0,.022,-.7);
     for(const[x,z]of[[-2.6,-3.6],[2.7,-3.4],[-3.4,2.6]])for(let i=0;i<9;i++)M(decor,new THREE.TorusGeometry(.07,.016,6,12).rotateY(i%2?rote:0),F.fer,x,H-.4-i*.11,z);
+  }else if(outilId){
+    for(const k of [-1,1]){
+      fenetre(k*(W-.02),2.4,-.2,-k*rote);
+      const x=k*3.55,z=Z0+.48;
+      boite(decor,boisS,4.6,3,.18,x,2.38,z);
+      for(const y of [1,2.1,3.8])boite(decor,bois,4.8,.12,.58,x,y,z+.2);
+      for(let i=0;i<5;i++){
+        const a=x+i*.87-1.74,outil=modeleOutil(k<0?"arbre":"pierre",i*2+(k>0?1:0));
+        outil.position.set(a,2.94,z+.25);outil.rotation.z=k*.22;decor.add(outil);
+        F.minerai(decor,a,1.07,z+.21,[0xd3a556,0x6ab5df,0x80e0ba][i%3],1.6);
+      }
+      F.tonneau(decor,k*6,4.8);F.caisse(decor,k*5.8,0,-4.7,1.15,.2);
+      bougie(k*2.5,1.12,-2.55);
+    }
+    F.hache(decor,-.38,2.92,Z0+.42,0,.64,1.85);
+    F.pioche(decor,.38,2.92,Z0+.53,0,-.64,1.85);
+    boite(decor,mat(0x93542b),3.7,.025,2.1,0,.02,-.6);
+    boite(decor,mat(0x263e52),3.46,.03,1.86,0,.023,-.6);
   }else if(herbeId){
     for(const s of [-1,1])fenetre(s*(W-.02),2.4,-.2,-s*rote);
     decorLiora(sc,decor,F,anim,bois,boisS,bougie);
@@ -9463,7 +9654,7 @@ function fabriquerSalle(id){
     F.caisse(decor,-5.9,0,-4.4,.7,.3);F.caisse(decor,5.9,0,-4.4,.7,-.3);
   }
   /* sur les mannequins : des armures de la boutique du jour */
-  const manne=negoce||troc||art||qu||herbeId?[]:feu?[[5.6,3.3,-1.2]]:[[-5.7,-2.4,.9],[5.7,-2.4,-.9],[-5.8,-.1,1.35],[5.8,-.1,-1.35],[-5.8,2.2,1.6],[5.8,2.2,-1.6],[-4.9,4.6,2.4],[4.9,4.6,-2.4]];
+  const manne=negoce||troc||art||qu||outilId||herbeId?[]:feu?[[5.6,3.3,-1.2]]:[[-5.7,-2.4,.9],[5.7,-2.4,-.9],[-5.8,-.1,1.35],[5.8,-.1,-1.35],[-5.8,2.2,1.6],[5.8,2.2,-1.6],[-4.9,4.6,2.4],[4.9,4.6,-2.4]];
   const mannequins=manne.map(([x,z,ry])=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;sc.add(g);
     cyl(decor,feu?pierre:bois,.56,.18,x,.09,z);M(decor,new THREE.TorusGeometry(.56,.025,8,36).rotateX(rote),F.or,x,.18,z);
     if(!feu){const h=halo(0x8ab8ff,1.5,true);h.position.set(x,.3,z);h.material.opacity=.35;sc.add(h)}
@@ -9479,7 +9670,7 @@ function fabriquerSalle(id){
      const haut=mn[1]>.5,meuble=mn[1]<.06&&mx[1]-mn[1]>.6&&Math.max(mx[0]-mn[0],mx[2]-mn[2])>.5;
      if(g[0]>.04&&g[0]<.4&&(haut||meuble)){const d=g[0]*g[2];for(const q of L)q.o.position[g[1]?"z":"x"]+=d}}}
   const decor2=new THREE.Group();
-  const perso=herbeId?habitant("liora","hanches"):qu?habitant("aldric","hanches"):art?habitant("zelie","hanches"):troc?habitant("ysolde","hanches"):negoce?habitant("gaspard","hanches"):feu?habitant("brunhild","repos",{d:"marteau"}):habitant("mireille","hanches");
+  const perso=outilId?habitant("basile","hanches"):herbeId?habitant("liora","hanches"):qu?habitant("aldric","hanches"):art?habitant("zelie","hanches"):troc?habitant("ysolde","hanches"):negoce?habitant("gaspard","hanches"):feu?habitant("brunhild","repos",{d:"marteau"}):habitant("mireille","hanches");
   /* le marchand est à la même hauteur que le chasseur : ni estrade ni agrandissement */
   perso.position.set(0,0,-3.35);perso.scale.setScalar(.98);sc.add(perso);
   souder(decor2,sc);
@@ -9745,7 +9936,7 @@ function amenagerNegoce({sc,decor,F,anim,flamme,bougie,fenetre,phong,bois,boisS,
 /* ---------- L'extérieur des maisons où l'on entre : le même style que leur intérieur ---------- */
 const feuxVillage=[];
 function facade(id){
-  const L=LIEUX[id],feu=id==="forge",negoce=id==="boutique",troc=id==="troc",art=id==="atelier",qu=id==="quetes",herbeId=id==="herboriste",F=fabriqueDecor(),{M,groupe,boite,cyl,boule}=F,W=4,D=L.p/2,H=4,HT=2.7,ry=L.ry;
+  const L=LIEUX[id],feu=id==="forge",negoce=id==="boutique",troc=id==="troc",art=id==="atelier",qu=id==="quetes",outilId=id==="outils",herbeId=id==="herboriste",F=fabriqueDecor(),{M,groupe,boite,cyl,boule}=F,W=4,D=L.p/2,H=4,HT=2.7,ry=L.ry;
   const g=new THREE.Group();g.position.set(L.x,0,L.z);g.rotation.y=ry;scene.add(g);
   const d=new THREE.Group();d.position.copy(g.position);d.rotation.y=ry;
   const monde=(x,z)=>[L.x+Math.cos(ry)*x+Math.sin(ry)*z,L.z-Math.sin(ry)*x+Math.cos(ry)*z];
@@ -9800,12 +9991,38 @@ function facade(id){
     boite(d,boisS,.16,2.0,.06,s*(W+.07),2.4,0);boite(d,boisS,.16,.06,2.2,s*(W+.07),2.4,0);boite(d,feu?rocher:F.or,.3,.12,2.75,s*(W+.15),1.24,0);
     vitre("c"+s,s*(W+.05),2.4,0,s*Math.PI/2,2.2,2.0,0,0,0,1,"c",s)}
   /* les armes et les blasons de la façade */
-  if(!negoce&&!troc&&!art&&!qu&&!herbeId){F.rondache(d,0,H+1.15,D+.1,0,.62,blason(teinte,"#f0d890","loup"));
+  if(!negoce&&!troc&&!art&&!qu&&!outilId&&!herbeId){F.rondache(d,0,H+1.15,D+.1,0,.62,blason(teinte,"#f0d890","loup"));
   for(const s of[-1,1]){F.epee(d,s*.12,H+1.15,D+.04,0,s*.8,1.5);F.trophee(d,s*2.75,3.2,D+.14,0,blason(feu?"#24406a":"#8a2030","#f0d890",feu?(s>0?"croix":"chevron"):"loup"),.78,feu);}}
   const flamme=(x,y,z,t,h)=>{for(let i=0;i<3;i++){const s=halo(i%2?0xff8020:0xffd060,t,true);g.add(s);feuxVillage.push(T=>{const p=(T*1.7+i/3+x*.7)%1;s.position.set(x+Math.sin(T*9+i*2)*t*.08,y+p*h,z);s.scale.setScalar(t*(1-p*.75))})}};
   const torche=x=>{boite(d,F.fer,.12,.3,.06,x,2.05,D+.06);cyl(d,F.manche,.035,.4,x,2.17,D+.2).rotation.x=.5;cyl(d,F.fer,.07,.1,x,2.36,D+.31);flamme(x,2.46,D+.31,.36,.28)};
   const drapeau=(x,y,z,h)=>{const[X,Z]=monde(x,z);banniere(scene,X,y,Z,ry,teinte,h)};
-  if(herbeId){
+  if(outilId){
+    F.hache(d,-.14,H+.64,D+.37,0,.68,1.42);F.pioche(d,.14,H+.64,D+.5,0,-.68,1.42);
+    for(const k of [-1,1]){
+      F.caisse(d,k*2.88,0,D+.62,1.16,.06*k);
+      if(k>0)F.minerai(d,k*2.88,1.16,D+.62,0x88beef,1.9);
+      else F.hache(d,-2.88,1.7,D+.62,0,-.4);
+      bloquer(...monde(k*2.88,D+.62),.8);
+    }
+  }else if(outilId){
+    for(const k of [-1,1]){
+      fenetre(k*(W-.02),2.4,-.2,-k*rote);
+      const x=k*3.55,z=Z0+.48;
+      boite(decor,boisS,4.6,3,.18,x,2.38,z);
+      for(const y of [1,2.1,3.8])boite(decor,bois,4.8,.12,.58,x,y,z+.2);
+      for(let i=0;i<5;i++){
+        const a=x+i*.87-1.74,outil=modeleOutil(k<0?"arbre":"pierre",i*2+(k>0?1:0));
+        outil.position.set(a,2.94,z+.25);outil.rotation.z=k*.22;decor.add(outil);
+        F.minerai(decor,a,1.07,z+.21,[0xd3a556,0x6ab5df,0x80e0ba][i%3],1.6);
+      }
+      F.tonneau(decor,k*6,4.8);F.caisse(decor,k*5.8,0,-4.7,1.15,.2);
+      bougie(k*2.5,1.12,-2.55);
+    }
+    F.hache(decor,-.38,2.92,Z0+.42,0,.64,1.85);
+    F.pioche(decor,.38,2.92,Z0+.53,0,-.64,1.85);
+    boite(decor,mat(0x93542b),3.7,.025,2.1,0,.02,-.6);
+    boite(decor,mat(0x263e52),3.46,.03,1.86,0,.023,-.6);
+  }else if(herbeId){
     fioleLiora(F,d,0,H+.39,D+.32,2.9,0xff355e);
     for(const k of [-1,1]){
       boite(d,boisS,1.52,.62,.86,k*2.88,.31,D+.62);
@@ -10015,6 +10232,7 @@ function dessinerSalle(S,x,z,yaw,pitch,joueur=false){
 }
 function dessinerDedans(dt){
   if(!dedans)return; /* on vient de sortir en marchant */
+  avancerCamera(dt);
 
   const S=salles[dedans],ct=Math.cos(J.pitch);
   if(S.cam.aspect!==cam.aspect||S.cam.fov!==cam.fov){S.cam.aspect=cam.aspect;S.cam.fov=cam.fov;S.cam.updateProjectionMatrix()}
@@ -10031,10 +10249,10 @@ function boutonsLieu(){
   if(passage){for(const b of["bEntrer","bSortir","bService","bParler","bCoffre","bRecolte"])$(b).hidden=true;lieuAffiche=null;return}
   const porte=dedans?null:lieuProche(),comptoir=presComptoir(),coffre=porte?null:coffreProche(),recolte=porte||coffre?null:recolteProche();
   const e_=R.touches.marchand[1],x_=R.touches.sortir[1];
-  const fp=dedans?fenetreProche():null,cle=(dedans?"d:"+dedans+comptoir+presPorteDedans()+(fp?"f"+fp.cible:""):porte?"p:"+porte:coffre?"c:"+coffre.armure:recolte?"r:"+recolte.genre:"")+"|"+e_+"|"+x_;
+  const fp=dedans?fenetreProche():null,cle=(dedans?"d:"+dedans+comptoir+presPorteDedans()+(fp?"f"+fp.cible:""):porte?"p:"+porte:coffre?"c:"+coffre.armure:recolte?"r:"+recolte.genre+(recolte.genre==="plante"?recolte.c.ressource:etatOutil(recolte.genre)):"")+"|"+e_+"|"+x_;
   if(cle===lieuAffiche)return;lieuAffiche=cle;
   $("bCoffre").hidden=!coffre;if(coffre)$("bCoffre").textContent=(coffre.armure?"Ouvrir le coffre d'armure":"Ouvrir le coffre")+(MOBILE?"":" ("+e_+")");
-  $("bRecolte").hidden=!recolte;if(recolte)$("bRecolte").textContent=(recolte.genre==="plante"?RESS[recolte.c.ressource][0]+" · "+RESS[recolte.c.ressource][3]:NOMS_RECOLTE[recolte.genre])+(MOBILE?"":" ("+e_+")");
+  $("bRecolte").hidden=!recolte;if(recolte)$("bRecolte").textContent=(recolte.genre==="plante"?RESS[recolte.c.ressource][0]+" · "+RESS[recolte.c.ressource][3]:etatOutil(recolte.genre))+(MOBILE?"":" ("+e_+")");
   $("bEntrer").hidden=!porte&&!fp;if(fp)$("bEntrer").textContent=(fp.cible?"Fermer la fenêtre":"Ouvrir la fenêtre")+(MOBILE?"":" ("+e_+")");if(porte)$("bEntrer").textContent="Ouvrir la porte : "+LIEUX[porte].titre+(MOBILE?"":" ("+e_+")");
   $("bSortir").hidden=!dedans||!presPorteDedans();$("bService").hidden=!comptoir;if(dedans){$("bService").textContent=LIEUX[dedans].action+(MOBILE?"":" ("+e_+")");$("bSortir").textContent="Sortir"+(MOBILE?"":" ("+(comptoir?x_:e_)+")")}
   $("bParler").hidden=!comptoir;if(comptoir)$("bParler").textContent=texteParler(LIEUX[dedans].pnj);
@@ -10141,11 +10359,18 @@ function actionLieu(){
   if(dedans){if(presComptoir())presenter(LIEUX[dedans].pnj,LIEUX[dedans].ouvrir);else if(presPorteDedans())franchirSortie();else{const f=fenetreProche();if(f)basculerFenetre(f)}return true}
   const id=lieuProche();if(id){franchirEntree(id);return true}
   if(porteProche()){messagePorte(porteProche());return true}
-  return ouvrirCoffre()||recolter();
+  return ouvrirCoffre()||commencerRecolte("touche");
 }
 $("bEntrer").onclick=e=>{e.target.blur();if(dedans){const f=fenetreProche();if(f)basculerFenetre(f);return}const id=lieuProche();if(id)franchirEntree(id)};
 $("bCoffre").onclick=e=>{e.target.blur();ouvrirCoffre()};
-$("bRecolte").onclick=e=>{e.target.blur();recolter()};
+$("bRecolte").onpointerdown=e=>{
+  if(e.button)return;
+  e.preventDefault();e.stopPropagation();
+  if(e.isTrusted)e.target.setPointerCapture(e.pointerId);
+  commencerRecolte("tactile");
+};
+for(const ev of ["pointerup","pointercancel","lostpointercapture"])$("bRecolte").addEventListener(ev,()=>{if(maintien?.mode==="tactile")maintien=null});
+$("bRecolte").onclick=e=>{if(!e.detail){commencerRecolte("tactile");maintien=null}};
 $("bSortir").onclick=e=>{e.target.blur();franchirSortie()};
 $("bService").onclick=e=>{e.target.blur();presenter(LIEUX[dedans].pnj,LIEUX[dedans].ouvrir)};
 $("bParler").onclick=e=>{e.target.blur();parler(voisin()||"gaspard")};
@@ -10153,6 +10378,8 @@ $("bParler").onclick=e=>{e.target.blur();parler(voisin()||"gaspard")};
 /* ---------- Parler aux personnages : une intelligence intégrée au jeu, sans connexion ----------
    Elle repère le sujet de la phrase (mots-clés sans accents) et répond avec l'état réel de la partie. */
 const PNJ={
+  basile:{nom:"Basile",metier:"Taillandier",salut:"Basile : « Salut, chasseur ! »",accueil:"Regarde mes outils. Les manches en noisetier sont les plus légers.",
+    soi:"Je suis Basile. Je fabrique des outils pour les bûcherons et les mineurs.",bouf:"Par ma barbe",puces:["Quel outil ?","Comment récolter ?","Réparer ?"],bouton:["outils","Acheter des outils"]},
   liora:{nom:"Liora",metier:"Herboriste",salut:"Liora : « Entre, la décoction est prête ! »",accueil:"Pose tes fleurs et tes champignons sur le comptoir. Je prépare tes potions de vie.",
     soi:"Je suis Liora. J’ai appris à reconnaître les plantes en parcourant les bois avec ma mère.",bouf:"Par mes racines",puces:["Quelle recette ?","Comment boire ?","Combien de fioles ?"],bouton:["potions","Préparer une potion"]},
   gaspard:{nom:"Gaspard",metier:"marchand",salut:"Gaspard : « Salut, chasseur ! »",accueil:"Salut, chasseur ! Je rachète ton butin et je vends des armes. Qu'est-ce que tu veux savoir ?",
@@ -10204,6 +10431,7 @@ const nomme=(q,paires)=>{let meilleur=null,l=0;for(const[id,nom]of paires){const
 /* ---------- Ce que chacun dit en te voyant, et ses histoires ----------
    Les voix de ces textes sont enregistrées : relancer source/voix/generer.py après un changement. */
 const SALUTS={
+  basile:["Bienvenue dans mon atelier !","Besoin d’une pioche ?"],
   liora:["Entre, ça sent la menthe ici !","Tes fioles sont vides ? Approche."],
   zelie:["Oh, te revoilà ! Montre-moi ton arme.","Attention, la peinture est fraîche !","J'ai un nouveau mélange, tu vas adorer."],
   ysolde:["Te voilà ! J'ai senti l'odeur du bois frais.","Pose ton sac sur le comptoir, je vais peser ça.","Les pierres chantent aujourd'hui. Bon signe."],
@@ -10364,6 +10592,10 @@ function bavarder(q,pnj){
 function comprendre(q,pnj,memoire){
   const P=PNJ[pnj],a=(re)=>re.test(" "+q+" "),r=(texte,sujet,actions)=>({texte,sujet,actions});
   if(a(/ (potion\w*|liora|herboriste) /)&&pnj!=="liora")return r("Liora prépare les potions dans la maison au nord-ouest du village.");
+  if(pnj==="basile"){
+    if(a(/ (outil|hache|pioche|recolter) /))return r("Une hache pour le bois, une pioche pour la roche. Maintiens le bouton de récolte pour enchaîner les coups.");
+    if(a(/ (reparer|casse|prix) /))return r("Pas de réparation. Les premiers modèles coûtent cinq lunes.");
+  }
   if(pnj==="liora"){
     if(a(/ (recette|ingredient\w*|champignon\w*|fleur\w*|potion\w*) /))return r("Deux fleurs et un champignon pour une fiole.");
     if(a(/ (boire|soin\w*|combat|boss) /))return r((MOBILE?"Touche la fiole pour te soigner, même en combat.":"Boire en combat"+" · "+toucheSoin())+" · "+"Rend 35 % des PV max. Attends 12 s entre deux potions.");
@@ -10464,6 +10696,7 @@ function comprendre(q,pnj,memoire){
 const fils={};let interlocuteur="gaspard",memoire="";
 /* ---------- La première rencontre : chacun se présente, une seule fois par partie ---------- */
 const PRESENTATIONS={
+  basile:["Moi, c’est Basile ! Je fabrique tes outils de récolte.","Une hache pour le bois, une pioche pour la roche. Maintiens le bouton de récolte pour enchaîner les coups.","Tes premiers outils tiennent vingt coups. Quand ils cassent, reviens me voir pour les remplacer."],
   liora:["Je m’appelle Liora. Je soigne les chasseurs du village.","Apporte-moi deux fleurs et un champignon. Je t’en ferai une potion de vie.","Ta ceinture tient cinq fioles. Tu peux boire en pleine bataille, même face à un boss."],
   zelie:["Salut ! Moi c'est Zélie, peintre d'armes.","J'ai cinq camouflages : Forêt, Désert, Tigre de braise, Galaxie et Or royal.","Chaque peinture s'achète pour une arme. Ensuite, tu la mets et tu l'enlèves quand tu veux."],
   aldric:["Salut, chasseur ! Moi c'est Aldric, le chef des quêtes.","Je te propose des missions : couper du bois, cueillir, chasser, explorer. Chacune paie en lunes et en expérience.","Pour l'instant, j'ai des quêtes pour les niveaux 0 à 30. D'autres arriveront bientôt !"],
@@ -10537,6 +10770,7 @@ function dialogue(a,v){
   else if(a==="suite")dire_("Et après ?");
   else if(a==="puce")dire_(PNJ[interlocuteur].puces[+v]);
   else if(a==="atelier")boutiqueAtelier();
+  else if(a==="outils")boutiqueOutils();
   else if(a==="potions")herboristerie();
   else if(a==="troc")boutiqueTroc();
   else if(a==="quetes")quetes.marchand();
@@ -11252,7 +11486,7 @@ function majPouvoirs(dt,sauf){
 let mauxAffiches="";
 function afficherMaux(dt){
   tAlerte-=dt;if(tAlerte<=0&&$("alerte").textContent)$("alerte").textContent="";
-  for(const k in voiles)voiles[k].classList.toggle("actif",atteint(k));
+  for(const k in voiles)voiles[k].classList.toggle("actif",atteint(k)||k==="brulure"&&!!J.lave);
   const texte=Object.keys(maux).map(k=>`<span style="color:${MAUX[k].couleur}">${MAUX[k].nom} · ${Math.ceil(maux[k].t)} s</span>`).join("");
   if(texte!==mauxAffiches){mauxAffiches=texte;$("maux").innerHTML=texte}
 }
@@ -11297,7 +11531,9 @@ function maj(dt){
     J.x+=(sy*av-cy*cote)*v;J.z+=(cy*av+sy*cote)*v;const d=Math.hypot(J.x,J.z);if(d>RAYON){J.x*=RAYON/d;J.z*=RAYON/d}
   }else deplacer(J,(sy*av-cy*cote)*v,(cy*av+sy*cote)*v,monture?.9:.5);
   // Isoler le déplacement volontaire des poussées, de la glissade et de la caméra.
-  const trajet=(J.x-departX)*(sy*av-cy*cote)+(J.z-departZ)*(cy*av+sy*cote);
+  const dxNage=J.x-departX,dzNage=J.z-departZ;
+  const trajet=dxNage*(sy*av-cy*cote)+dzNage*(cy*av+sy*cote);
+  const avanceNage=dxNage*sy+dzNage*cy;
   /* trop raide : on glisse jusqu'en bas */
   if(!enVol()&&!(J.h>.3)&&!dedans&&!chroniques.dedans&&!surPont(J.x,J.z)){
     const[gx,gz]=pente(J.x,J.z),G=Math.hypot(gx,gz);
@@ -11325,15 +11561,24 @@ function maj(dt){
   J.y=(J.y||0)+(niveauSol-(J.y||0))*Math.min(1,dt*(nage?5:14));
   /* le saut : on monte puis la pesanteur ramène au sol */
   if(!enVol()&&!(maux.cube&&maux.cube.boite)&&!atteint("apesanteur")&&(J.h>0||J.vh>0)){J.vh-=15*dt;J.h=Math.max(0,(J.h||0)+J.vh*dt);if(!J.h){J.vh=0;atterrir();jouerPas(false,1.4)}}
-  if(dansEau&&EAUX[s.ici][2]){J.vie-=vieMax()*.05*dt;degatsFlash=Math.max(degatsFlash,.3)}
+  const lave=!chroniques.dedans&&!dedans&&!enVol()&&(J.h||0)<=.3&&!surPont(J.x,J.z)&&sol(J.x,J.z)<EAU&&EAUX[REGIONS[regionDe(J.x,J.z)]][2];
+  if(lave){
+    J.vie-=vieMax()*.2*dt;degatsFlash=Math.max(degatsFlash,.5);
+    if(!J.lave)dire("Lave · −20 % des PV max par seconde",2);
+  }
+  J.lave=!!lave;
   if(!chroniques.dedans&&!(J.h>3)){ouvrirCoffres(dt);ouvrirCoffresArmure(dt)}
   majPortes();
-  majRecolte(dt);quetes.maj(dt,nageActive);
+  // La brasse reste animée dans toutes les directions. Pour les quêtes, la
+  // commande et le déplacement réel doivent tous deux comporter une avance.
+  // Une petite dérive verticale du joystick pendant un balayage ne suffit pas.
+  const nageAvant=nageActive&&!lave&&!atteint("brulure")&&av>Math.abs(cote)*.5&&avanceNage>Math.max(.25*dt,.4*Math.hypot(dxNage,dzNage));
+  majRecolte(dt);quetes.maj(dt,nageAvant);
   const avantPas=Math.floor(J.marche/Math.PI);J.marche+=l*dt*10;
   if(!nage&&Math.floor(J.marche/Math.PI)!==avantPas&&!(J.h>.3))jouerPas(court);
   J.delai-=dt;J.flash-=dt;J.invu-=dt;
   if(J.rech>0){J.rech-=dt;if(J.rech<=0)J.balles=arme().charg}
-  if((feu||enfonce("tirer"))&&!J.nage){if(modeMain())frapperCAC();else tirer()}
+  if(!cibleHache&&(feu||enfonce("tirer"))&&!J.nage){if(modeMain())frapperCAC();else tirer()}
   const sauf=Math.hypot(J.x,J.z)<BASE;
   J.vie=Math.min(vieMax(),J.vie+vieMax()*(s.stats.regen*.00027*difficulte().regen+(sauf?.15:0))*dt);
 
@@ -11412,6 +11657,40 @@ function maj(dt){
   if(J.vie<=0)mourir();
 }
 const mini=$("carte").getContext("2d");
+const ruban=$("roseVents"),rose=ruban.getContext("2d"),ciblePlan=$("ciblePlan"),projectionPlan=new THREE.Vector3();
+const angleCourt=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function guiderVue(){
+  const cache=auMenu||enPause||dedans||passage||chroniques.dedans||cimetiere.actif||intro;
+  ruban.hidden=!!cache;
+  const p=!cache&&balises().find(b=>b.id===s.guidage);
+  ciblePlan.hidden=!p;
+  if(cache)return;
+  // Les z décroissent vers le nord. Un tour de la caméra parcourt 40 graduations.
+  const cap=angleCourt(Math.PI-J.yaw),pas=Math.PI/20;
+  const noms=LANGUE==="en"?["N","NE","E","SE","S","SW","W","NW"]:["N","NE","E","SE","S","SO","O","NO"];
+  rose.setTransform(2,0,0,2,400,0);rose.clearRect(-200,0,400,42);rose.textAlign="center";
+  for(let i=-20;i<20;i++){
+    const x=angleCourt(i*pas-cap)*120;
+    if(Math.abs(x)>200)continue;
+    rose.fillStyle=i===0?"#ffd585":"#fff7dd";
+    if(i%5===0){rose.font=i%10===0?"bold 17px sans-serif":"bold 13px sans-serif";rose.fillText(noms[(i+40)/5%8],x,19)}
+    rose.fillRect(x-1,24,i%5===0?2:1,i%5===0?7:4);
+  }
+  rose.fillStyle="#ffd585";rose.fillText("▲",0,41);
+  if(!p)return;
+  const [icone,,couleur]=typesRepere[p.type],d=distanceCarte(p);
+  const a=angleCourt(Math.atan2(p.x-J.x,J.z-p.z)-cap);
+  rose.fillStyle=couleur;rose.font="bold 14px sans-serif";
+  rose.fillText(icone,Math.max(-186,Math.min(186,a*120)),38);
+  projectionPlan.set(p.x,Math.max(EAU,sol(p.x,p.z))+2.7,p.z).project(cam);
+  const hors=Math.abs(a)>Math.PI/2||projectionPlan.z>1||projectionPlan.z< -1||Math.abs(projectionPlan.x)>.72;
+  const x=d<=2?50:hors?(a<0?14:86):50+projectionPlan.x*50;
+  const y=d<=2?37:hors?44:Math.max(28,Math.min(68,50-projectionPlan.y*50-6));
+  ciblePlan.style.left=x+"%";ciblePlan.style.top=y+"%";ciblePlan.style.color=couleur;
+  const fleche=d<=2?"✓":hors?(a<0?"◀":"▶"):"▼";
+  const texte=icone+" "+fleche+" "+d+" m · "+p.nom;
+  if(ciblePlan.textContent!==texte)ciblePlan.textContent=texte;
+}
 function minicarte(){
   const k=125/48;
   mini.setTransform(1,0,0,1,0,0);mini.fillStyle="#132521";mini.fillRect(0,0,260,260);
@@ -11586,17 +11865,31 @@ function majSacHud(){
   sac.parentNode.classList.toggle("plein",n>=max);
 }
 /* Le décalage d'épaule se réduit à l'approche du décor. */
+// Le recul choisi est conservé même si un obstacle raccourcit le bras de caméra.
+const reculChoisi=()=>R.troisieme?Math.min(7,Math.max(0,Number(R.reculVue)||0)):0;
+let distanceVue=reculChoisi();
+addEventListener("wheel",e=>{
+  if(!R.troisieme||!e.deltaY||e.ctrlKey||e.metaKey||enPause||auMenu||intro||passage||presentation||cimetiere.actif||J.lunette||J.vise>.25||(monture&&viseEnSelle()))return;
+  e.preventDefault();
+  const pas=e.deltaMode?Math.sign(e.deltaY)*.7:Math.max(-1,Math.min(1,e.deltaY/100))*.7;
+  R.reculVue=Math.min(7,Math.max(0,reculChoisi()+pas));
+  sauverReglages();
+},{passive:false});
+function avancerCamera(dt){
+  distanceVue=R.troisieme?lisse(distanceVue,reculChoisi(),1-Math.exp(-12*dt)):0;
+}
 let avatarVue=null,lookVue=null,persoVue=null;
 function vueEpaule(camera,monde,x,y,z,interieur,actif){
   if(avatarVue)avatarVue.visible=false;
   if(!R.troisieme||!actif||passage||auMenu||presentation)return false;
   const direction=camera.getWorldDirection(new THREE.Vector3()),origine=camera.position.clone();
   const droite=new THREE.Vector3(-Math.cos(J.yaw),0,Math.sin(J.yaw));
-  const recul=direction.clone().multiplyScalar(interieur?-2.25:-3.65).addScaledVector(droite,interieur?.47:.74);
-  recul.y+=interieur?.38:.73;
+  const recul=direction.clone().multiplyScalar(interieur?-2.25-distanceVue*.5:-3.65-distanceVue).addScaledVector(droite,interieur?.47:.74);
+  recul.y+=interieur?.38:.73+distanceVue*.14;
+  const etapes=Math.ceil(recul.length()/.19);
   let q=0;
-  for(let pas=1;pas<=20;pas++){
-    const t=pas/20,X=origine.x+t*recul.x,Z=origine.z+t*recul.z,Y=origine.y+t*recul.y;
+  for(let pas=1;pas<=etapes;pas++){
+    const t=pas/etapes,X=origine.x+t*recul.x,Z=origine.z+t*recul.z,Y=origine.y+t*recul.y;
     if(interieur?!libreDedans(X,Z,.16)||Y>3.1||Y<.3:
       Y<sol(X,Z)+.28||voisins(X,Z).some(o=>o.r>0&&Math.hypot(X-o.x,Z-o.z)<o.r+.18))break;
     q=t;
@@ -11673,9 +11966,10 @@ function dessinerNage(){
   m.tout.visible=R.troisieme;
   if(R.troisieme){
     const dir=cam.getWorldDirection(new THREE.Vector3()),cible=new THREE.Vector3(J.x,EAU+.24,J.z);
-    const recul=dir.clone().multiplyScalar(-3.9);recul.y=Math.max(.56,recul.y+1.25);
-    for(let i=1;i<=16;i++){
-      const p=cible.clone().addScaledVector(recul,i/16);
+    const recul=dir.clone().multiplyScalar(-3.9-distanceVue);recul.y=Math.max(.56,recul.y+1.25+distanceVue*.14);
+    const etapes=Math.ceil(recul.length()/.22);
+    for(let i=1;i<=etapes;i++){
+      const p=cible.clone().addScaledVector(recul,i/etapes);
       if(p.y<sol(p.x,p.z)+.24||voisins(p.x,p.z).some(o=>o.r>0&&Math.hypot(p.x-o.x,p.z-o.z)<o.r+.18))break;
       cam.position.copy(p);
     }
@@ -11684,6 +11978,7 @@ function dessinerNage(){
   }else cam.position.y=EAU+.32+.035*respiration;
 }
 function dessiner(dt){
+  avancerCamera(dt);
   surveillerSouris();
   const bouge=J.marche!==J.avant?1:0;J.avant=J.marche;
   J.amp=(J.amp||0)+(bouge-(J.amp||0))*Math.min(1,dt*10);
@@ -11711,8 +12006,8 @@ function dessiner(dt){
   arsenal.rotation.set(recul*.6+pose*.22,.075+pose*.35,-pose*.5);
   animerArme();
   viser(dt);
-  const bucheron=animerHache();
-  const externe=vueEpaule(cam,scene,J.x,(J.y||0)+(J.h||0),J.z,false,!monture&&!J.nage&&!bucheron&&!J.lunette&&!(J.vise>.25));
+  const externe=vueEpaule(cam,scene,J.x,(J.y||0)+(J.h||0),J.z,false,!monture&&!J.nage&&!J.lunette&&!(J.vise>.25));
+  const bucheron=animerHache(externe);
   dessinerNage();
   arsenal.visible=!externe&&!bucheron&&!auMenu&&!(J.lunette)&&!passage&&!J.nage&&(!monture||viseEnSelle());animerVillageois();
   const choixZone=contenu.className==="zones";
@@ -11741,6 +12036,7 @@ function dessiner(dt){
   /* au menu principal (et derrière le lanceur), c'est l'écran titre : le loup du logo en 3D */
   if(fondLoup()){TITRE.dessiner(rendu);if(ouverture)ouverture.suivre()}
   else{majVitres();placerMeteo(dt);rendu.render(scene,cam)}
+  guiderVue();
   const majInfos=dt===0||performance.now()-dernierHud>100;
   if(majInfos){dernierHud=performance.now();
   majMission();

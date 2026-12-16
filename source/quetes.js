@@ -260,7 +260,7 @@ const quetes=(()=>{
   function cacher(){fx.visible=an.visible=halos.visible=false;for(const m of coques.values())m.visible=false}
   /* ---- à chaque image ---- */
   let verif=0;
-  function maj(dt,nageActive=false){
+  function maj(dt,nageAvant=false){
     if(auMenu||chroniques.dedans||dedans||passage){cacher();return}
     const e=E();
     for(const m of coques.values())m.visible=true;
@@ -269,7 +269,7 @@ const quetes=(()=>{
     if(blocs.length)placerHalos();
     if(!e.act.length){if(coques.size||halos.visible||fx.visible){proches=[];placer()}return}
     // Chaque contrat conserve ses fractions de seconde entre deux longueurs.
-    if(nageActive&&J.nage&&!enPause){
+    if(nageAvant&&J.nage&&!enPause){
       for(const id of e.act){
         const o=par[id];
         if(o?.ev!=="nage"||prete(o))continue;
@@ -327,7 +327,7 @@ const quetes=(()=>{
       lignes.push(t3(["Approche à moins de 7 m de chaque entrée de grotte ou de donjon. Inutile d’entrer. Chaque entrée compte une seule fois.","Get within 7 m of each cave or dungeon entrance. No need to enter. Each counts once.","Acércate a menos de 7 m de cada entrada de cueva o mazmorra. No hace falta entrar. Cada una cuenta una vez."]));
       const vus=E().vus[o.id]||{};
       lignes.push(PORTES.map((portes,i)=>NOMS_REGION[i]+" "+portes.filter(p=>vus[PORTES_TOUTES.indexOf(p)]).length+"/"+portes.length+(!test&&s.niv<NIVEAU_REGION[i]?" 🔒 "+dit("niveau",{n:NIVEAU_REGION[i]}):"")).join(" · "));
-    }else if(o.ev==="nage")lignes.push(t3(["Nage en eau profonde dans le lac au nord-ouest du village. Le temps s’arrête quand tu flottes sur place.","Swim in deep water in the lake northwest of the village. Floating still pauses the timer.","Nada en aguas profundas en el lago al noroeste de la aldea. El tiempo se detiene si no te mueves."]));
+    }else if(o.ev==="nage")lignes.push(t3(["Nage en eau profonde dans le lac au nord-ouest du village. Avance droit ou en diagonale. Les mouvements latéraux seuls ne comptent pas. Le chrono s’arrête dans la lave ou si tu brûles.","Swim in deep water in the lake northwest of the village. Swim forward or diagonally. Floating, sideways movement, lava and burning do not count.","Nada en aguas profundas en el lago al noroeste de la aldea. Avanza de frente o en diagonal. Flotar, moverte de lado, la lava y las quemaduras no cuentan."]));
     else if(o.ev==="tue"||o.ev==="tueR"){
       lignes.push([t3(["Forêt autour du village","Forest around the village","Bosque alrededor de la aldea"]),t3(["Au nord, près du camp des Terres glacées.","To the north near the ice camp.","Al norte, cerca del campamento helado."]),t3(["Au sud, aux alentours du camp des Terres de feu.","To the south around the fire camp.","Al sur, cerca del campamento de fuego."])][r]);
       if(o.id==="chien8")lignes.push(t3(["Cherche les quadrupèdes sombres à crête orange. Les loups de la forêt ne comptent pas.","Look for dark hounds with orange crests. Forest wolves do not count.","Busca perros oscuros con cresta naranja. Los lobos del bosque no cuentan."]));

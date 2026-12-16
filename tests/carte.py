@@ -25,6 +25,30 @@ with sync_playwright() as pw:
   page.locator('#nomPoint').fill('Ma cachette')
   cli('atlas:type-2');cli('atlas:suivre')
   assert page.evaluate('s.guidage===1&&lirePartie(localStorage.getItem(CLE)).balises[0].nom==="Ma cachette"')
+  page.evaluate("""()=>{
+    fermer(true);const p=balises()[0];
+    J.yaw=Math.atan2(p.x-J.x,p.z-J.z);dessiner(.016);
+    const c=$("ciblePlan");
+    if(c.hidden||$("roseVents").hidden||!c.textContent.includes("Ma cachette")||Math.abs(parseFloat(c.style.left)-50)>1)throw Error("guidage");
+  }""")
+  page.screenshot(path='/tmp/guidage'+str(w)+'.png')
+  page.evaluate("""()=>{
+    J.yaw+=2.6;dessiner(.016);if(!$("ciblePlan").textContent.includes("▶"))throw Error("hors champ");
+    s.guidage=null;guiderVue();if(!$("ciblePlan").hidden)throw Error("arrêt");
+    const roue=n=>dispatchEvent(new WheelEvent("wheel",{deltaY:n,cancelable:true}));
+    R.troisieme=false;roue(100);if(R.reculVue)throw Error("première personne");
+    R.troisieme=true;
+    const vue=()=>{
+      cam.position.set(0,1.65,7);cam.lookAt(0,1.65,6);J.yaw=Math.PI;
+      vueEpaule(cam,scene,0,0,7,false,true);return cam.position.z;
+    };
+    const avant=vue();roue(100);avancerCamera(.5);
+    if(vue()<avant+.6||JSON.parse(localStorage.getItem(CLE_R)).reculVue!==.7)throw Error("recul");
+    for(let i=0;i<15;i++)roue(100);
+    if(reculChoisi()!==7)throw Error("limite");
+    roue(-100);if(reculChoisi()!==6.3)throw Error("rapprochement");
+    s.guidage=1;ouvrirCarte();roue(100);if(reculChoisi()!==6.3)throw Error("carte");
+  }""")
   cli('atlas:plus');cli('atlas:plantes');cli('atlas:moins');cli('cm:monde')
   page.screenshot(path='/tmp/monde'+str(w)+'.png')
   page.mouse.move(x,y);page.mouse.down();page.mouse.move(x-50,y+30,steps=4);page.mouse.up()
