@@ -1,14 +1,10 @@
 {
-  "version": 155,
-  "taille": 22893247,
-  "sha256": "c4f44967ac31ba87a6414c750b3e58201e59ee7bfd5fe0db65dff9dbc0d084b4",
+  "version": 156,
+  "taille": 22893204,
+  "sha256": "1164609b883c052724413612126a13a1a1453a93c0374c4120c65697f9bc9012",
   "nouveautes": [
-    "Mode-Avion dans le lanceur et 20 morceaux en jeu. Change de morceau dans Réglages → Son.",
-    "Après le cimetière, le fantôme te dépose en douceur au village",
-    "Liora ouvre son herboristerie au nord-ouest du village",
-    "Deux fleurs et un champignon donnent une potion de vie",
-    "Bois une potion en combat avec Y ou la fiole tactile",
-    "Vente : 13 icônes de butin et prix actualisés dès la saisie des quantités"
+    "Boss vaincu, niveau suivant accordé même en fin de bêta",
+    "Rattrapage des victoires enregistrées au chargement de la partie"
   ],
   "lanceur": {
     "taille": 9862407,

@@ -1,0 +1,8 @@
+{
+ "titre":"🏆 Victoires en arène · Arena victories · Victorias en la arena",
+ "texte":[
+  "🇫🇷 Vaincre un boss te fait passer au niveau suivant, même en fin de bêta. Les victoires déjà enregistrées sont prises en compte au chargement. Le niveau maximum reste 100.",
+  "🇬🇧 Defeating a boss now grants the next level even at the beta boundary. Saved victories are credited on load. The level cap remains 100.",
+  "🇪🇸 Derrotar a un jefe te da el siguiente nivel incluso al final de la beta. Las victorias guardadas se reconocen al cargar la partida. El nivel máximo sigue siendo 100."
+ ]
+}

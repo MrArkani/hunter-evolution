@@ -80,9 +80,21 @@ with sync_playwright() as pw:
     if(alpha.pv!==pv-10||alpha.ecu)throw Error("bouclier brisé");
     frapperMonstre(alpha,pv);fermer(true);maj(.016);
     if(s.niv!==11||chroniques.dedans||butins.length<12)throw Error("sortie");
-    s=neuf();limite=1;gagnerXp(1e8);maj(.016);
-    frapperMonstre(alpha,1e9);fermer(true);maj(.016);
-    if(!s.finBeta||s.chapitre||s.niv!==10||chroniques.dedans)throw Error("limite bêta");
+    for(let n=1;n<=10;n++){
+      s=neuf();limite=n;s.chapitre=n-1;s.ici=n-1;s.niv=n*10;
+      const points=s.points;
+      maj(.016);
+      if(!chroniques.duel||alpha.type!==ZONES[n-1].chef)throw Error("duel "+n);
+      frapperMonstre(alpha,1e9);fermer(true);maj(.016);
+      const d=lirePartie(localStorage.getItem(CLE));
+      if(d.chapitre!==n||d.niv!==Math.min(100,n*10+1)||d.points!==points+(n<10?3:0)||chroniques.dedans)throw Error("victoire "+n);
+      if(n===10)break;
+      const ancienne={...neuf(),niv:n*10,chapitre:n-1,essaiBoss:n,finBeta:true,chefRetour:1};
+      const migration=lirePartie(JSON.stringify(ancienne));
+      const relue=lirePartie(JSON.stringify(migration));
+      if(relue.niv!==d.niv||relue.chapitre!==n||relue.points!==d.points)throw Error("migration "+n);
+      if(lirePartie(JSON.stringify({...ancienne,finBeta:false})).niv!==n*10)throw Error("défaite");
+    }
   }""")
   assert not erreurs, erreurs
   print(w,'OK',flush=True)

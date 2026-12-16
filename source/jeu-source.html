@@ -943,7 +943,7 @@ const MAINS_NUES={nom:"Mains nues",deg:8,cad:.5,portee:2.2};
 /* ce que le chasseur tient : 0 son arme, 1 ses mains, 2 son couteau */
 const modeMain=()=>s.main===2&&!COUTEAUX[s.couteau]?1:s.main||0;
 const couteauEnMain=()=>modeMain()===2?COUTEAUX[s.couteau]:null;
-const couteauxEnVente=()=>COUTEAUX.map((c,i)=>i).filter(i=>test||s.couteaux.includes(i)||COUTEAUX[i].zone<=s.chapitre+1);
+const couteauxEnVente=()=>COUTEAUX.map((c,i)=>i).filter(i=>test||s.couteaux.includes(i)||COUTEAUX[i].zone<=Math.min(limite,s.chapitre+1));
 const AMELIOS={deg:["Dégâts","+15 %"],cad:["Cadence de tir","+10 %"],rech:["Rechargement","12 % plus rapide"],charg:["Chargeur","+25 %"],crit:["Coup critique","+6 % de chances"]};
 /* chaque arme monte jusqu'au niveau 10 ; à certains paliers on peut lui installer un accessoire */
 const NIVEAU_ARME=10;
@@ -1192,6 +1192,11 @@ function lirePartie(texte){
     if(k in d)d[k]=d[k].concat(base[k].slice(d[k].length));
   }
   for(const k of ["stats","equip","invoc"])d[k]={...base[k],...d[k]};
+  // Anciennes victoires en fin de bêta : le duel était gagné mais le chapitre restait bloqué.
+  if(d.finBeta&&d.chefRetour&&d.essaiBoss===d.chapitre+1&&d.niv===10*d.essaiBoss&&d.niv<100){
+    d.boss=true;d.chapitre++;d.niv++;d.points=(d.points||0)+3;d.xp=0;
+  }
+  delete d.finBeta;delete d.chefRetour;
   return d;
 }
 for(const cle of [CLE,CLE+".precedente"]){
@@ -4869,9 +4874,7 @@ function ajouter(type,x,z,t=TYPES[type]){
   monstres.push(m);return m;
 }
 /* le chef apparaît dans la zone la plus avancée, au niveau 10, 20, 30… */
-/* à la fin de la partie ouverte, la zone suivante reste fermée : le chef vaincu se repose au lieu de revenir aussitôt */
-const REPOS_CHEF=10*60000,chefAuRepos=()=>Date.now()<(s.chefRetour||0);
-const chefAttendu=()=>test?!battus.has(s.ici):s.chapitre<limite&&s.chapitre<10&&s.niv>=niveauMax()&&!chefAuRepos();
+const chefAttendu=()=>test?!battus.has(s.ici):s.chapitre<limite&&s.chapitre<10&&s.niv>=niveauMax();
 /* au début de l'aventure, la forêt est plus calme : peu de bêtes, qui te repèrent de moins loin et ne te tombent pas dessus toutes ensemble */
 const douceur=()=>s.niv>=10?1:Math.min(1,.35+.0722*(s.niv-1));
 const nombreBetes=()=>Math.max(6,Math.round(difficulte().nombre*douceur()));
@@ -5084,18 +5087,13 @@ function tuer(m){
     for(let i=0;i<4;i++)lacherButin(4,m.x+hasard(-3,3),m.z+hasard(-3,3));
     abattre(m);
     if(test){battus.add(s.ici);dire(m.t.nom+" est vaincu (mode test)",4);return}
-    if(limite<10&&s.chapitre+1>=limite){
-      s.chefRetour=Date.now()+REPOS_CHEF;const deja=s.finBeta;s.finBeta=true;
-      gagnerXp(0);sauver();
-      if(deja){dire(m.t.nom+" est vaincu ! Il reviendra dans 10 minutes.",4);return}
-      ouvrir(`<h2>${m.t.nom} est vaincu</h2><p>Bravo, tu as terminé la partie ouverte pendant la bêta. La suite arrive bientôt.</p><button class="go" data-a="fermer">Continuer à chasser</button>`);
-      return;
-    }
     if(s.niv<100)s.xp=xpRequise();
     s.boss=true;s.chapitre=Math.min(10,s.chapitre+1);
     /* l'expérience en réserve compte tout de suite : le niveau suivant est débloqué */
     gagnerXp(0);sauver();
-    if(s.chapitre>=10){
+    if(s.chapitre>=limite&&s.chapitre<10){
+      ouvrir(`<h2>${m.t.nom} est vaincu</h2><p>Bravo, tu as terminé la partie ouverte pendant la bêta. La suite arrive bientôt.</p><button class="go" data-a="fermer">Continuer à chasser</button>`);
+    }else if(s.chapitre>=10){
       ouvrir(`<h2>Tu as vaincu le Dragon mutant</h2><p>Les dix zones sont libérées. Tu es le plus grand chasseur du monde.</p><button class="go" data-a="fermer">Continuer à chasser</button>`);
     }else{
       const suite=ZONES[s.chapitre];
@@ -5797,7 +5795,7 @@ function medaillon(qui,faire){
   if(tetes[qui]===undefined)try{const g=faire();tetes[qui]=photoObjet(g,320,520)}catch(e){console.warn("medaillon",qui,e);tetes[qui]=""}
   return`<div class="medaillon ${qui}">${tetes[qui]?`<img src="${tetes[qui]}" alt="">`:""}</div>`;
 }
-const armesEnVente=()=>ARMES.map((a,i)=>i).filter(i=>s.armes.includes(i)||(ARMES[i].zone||1)<=s.chapitre+1);
+const armesEnVente=()=>ARMES.map((a,i)=>i).filter(i=>s.armes.includes(i)||(ARMES[i].zone||1)<=Math.min(limite,s.chapitre+1));
 function barres(i){
   const v=valeursArme(i),ref=valeursArme(s.arme),listes=[...new Set([...armesEnVente(),i])].map(valeursArme);
   return[["Dégâts","deg"],["Tirs par seconde","cad"],["Chargeur","charg"],["Portée","portee"]].map(([n,k])=>{
@@ -9853,7 +9851,7 @@ function conseil(){
   if(s.eclats.some(n=>n))c.push("Tu as des éclats d'invocation dans ton sac : ouvre-les, un compagnon change tout.");
   else if(!s.allie&&s.argent>=prixEclat(0))c.push("Tu n'as pas de compagnon. Un éclat rare chez Gaspard ne coûte pas si cher.");
   if(Object.values(s.equip).filter(p=>p).length<4)c.push("Il te manque des pièces d'armure. Cherche les coffres violets, ou va voir Mireille.");
-  const a=ARMES.findIndex((a,i)=>!s.armes.includes(i)&&(a.zone||1)<=s.chapitre+1&&a.prix<=s.argent&&i>s.arme);
+  const a=ARMES.findIndex((a,i)=>!s.armes.includes(i)&&(a.zone||1)<=Math.min(limite,s.chapitre+1)&&a.prix<=s.argent&&i>s.arme);
   if(a>=0)c.push(`Tu peux t'offrir : ${ARMES[a].nom}. Va voir Gaspard.`);
   const g=["Recule en tirant : la plupart des bêtes frappent seulement de près.","Change de place quand une bête prépare son attaque, et saute pour te dégager.","Les chefs tapent fort : arrive avec une armure réparée et un compagnon.","Vise la tête quand tu peux, et recharge avant d'entrer dans la mêlée.","Regarde la minicarte : les points rouges, ce sont les monstres ; les losanges violets, des coffres d'armure."];
   return c.length?c.slice(0,2).join(" "):g[Math.random()*g.length|0];
@@ -11280,7 +11278,7 @@ function dessiner(dt){
   const qui=monChasseur();if(qui!==portraitHud){portraitHud=qui;const u=photoPerso(qui);if(u)$("hPortrait").src=u}$("hVie").textContent=nombre(Math.max(0,J.vie))+"/"+nombre(vieMax());
   $("bVie").style.width=Math.max(0,J.vie/vieMax()*100)+"%";
   const plein=s.niv>=niveauMax();
-  $("hXp").textContent=plein?(chefAttendu()?(chroniques.duel?"bats le chef !":"Pause → Boss"):chefAuRepos()?"chef vaincu":s.niv>=100?"max":"va dans la zone "+(s.chapitre+1)):Math.floor(s.xp)+"/"+xpRequise();
+  $("hXp").textContent=plein?(chefAttendu()?(chroniques.duel?"bats le chef !":"Pause → Boss"):s.chapitre>=limite&&s.niv<100?"Fin de la bêta":s.niv>=100?"max":"va dans la zone "+(s.chapitre+1)):Math.floor(s.xp)+"/"+xpRequise();
   $("bXp").style.width=(plein?100:s.xp/xpRequise()*100)+"%";
   $("hZone").textContent=chroniques.duel?"Arène · "+niveauMax():"Zone "+(s.ici+1)+" · "+zone().court+" · "+difficulte().nom+(METEO.nuit&&!chroniques.dedans?" ☾":"");
   $("bEnd").style.width=J.end/endMax()*100+"%";
