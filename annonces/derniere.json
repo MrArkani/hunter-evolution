@@ -1,8 +1,8 @@
 {
-  "version": 167,
+  "version": 168,
   "titre": "🐺 Nouvelle mise à jour !",
   "texte": [
-    "🔸 Retour du cimetière corrigé. Tu reprends le contrôle dès que le fantôme te dépose au village, avec tes munitions conservées."
+    "🔸 Accès aux ponts adoucis et meilleure adhérence dans les montées sur les chemins et les rampes des plateaux."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

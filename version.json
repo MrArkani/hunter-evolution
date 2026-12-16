@@ -1,9 +1,9 @@
 {
-  "version": 167,
-  "taille": 22972532,
-  "sha256": "8149ac1cb3035c97825d37572f5c2e501cb9368e62577f01def65c144e713bc6",
+  "version": 168,
+  "taille": 22973047,
+  "sha256": "284b98a633db70b315853af952a223af420eb1744c18056576978dcae9765e9d",
   "nouveautes": [
-    "Retour du cimetière corrigé. Tu reprends le contrôle dès que le fantôme te dépose au village, avec tes munitions conservées."
+    "Accès aux ponts adoucis et meilleure adhérence dans les montées sur les chemins et les rampes des plateaux."
   ],
   "lanceur": {
     "taille": 25539484,

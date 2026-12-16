@@ -1613,7 +1613,7 @@ function relief(x,z){
   }
   for(const[c,r]of PLATS){const d=Math.hypot(x-c.x,z-c.z);if(d<r+16)y*=doux(r,r+16,d)}
   /* à l'entrée des ponts, la berge est à la hauteur des planches */
-  for(const p of PONTS){const k=(1-doux(3,11,Math.abs(x-p.x)))*(1-doux(13,24,Math.abs(z-p.z)));if(k>0)y=y*(1-k)+.22*k}
+  for(const p of PONTS){const k=(1-doux(4,17,Math.abs(x-p.x)))*(1-doux(13,31,Math.abs(z-p.z)));if(k>0)y=y*(1-k)+.27*k}
   const dr=Math.abs(z-riviere(x));if(dr<9){const k=1-doux(3,9,dr);y=y*(1-k)-2.7*k}
   const dl=Math.hypot(x-LAC.x,z-LAC.z);if(dl<LAC.r+10){const k=1-doux(LAC.r-12,LAC.r+10,dl);y=y*(1-k)-3.4*k}
   return y;
@@ -1622,7 +1622,7 @@ function relief(x,z){
 const profond=(x,z)=>sol(x,z)<EAU-1.05;
 const surPont=(x,z)=>PONTS.some(p=>Math.abs(x-p.x)<2.3&&Math.abs(z-p.z)<10.5);
 /* la hauteur sur laquelle on marche */
-const sol=(x,z)=>surPont(x,z)?Math.max(.25,relief(x,z)):relief(x,z);
+const sol=(x,z)=>surPont(x,z)?.27:relief(x,z);
 /* les chemins partent du village vers chaque lieu */
 const CHEMINS=[[[0,6],[0,PONTS[1].z-10],[0,PONTS[1].z+10],[-20,100],[-62,112],[-72,118]],[[4,4],[36,28],[72,PONTS[2].z-10],[72,PONTS[2].z+10],[62,124]],
   [[-4,4],[-34,24],[-58,PONTS[0].z-10],[-58,PONTS[0].z+10],[-72,118]],[[-6,-2],[-34,-16],[-58,-30]],[[0,-8],[2,-40],[-4,-76],[0,-112]],[[-4,-76],[-40,-96],[-74,-102]],[[4,-10],[40,-40],[72,-52],[92,-66]],[[12,0],[50,8],[76,16],[100,20]],
@@ -11519,11 +11519,24 @@ let dernierRefus=0;
 /* les pentes : trop raide pour grimper (on est freiné), encore plus raide : on glisse vers le bas */
 const PENTE_MAX=.55,PENTE_GLISSE=.8;
 function pente(x,z){const e=.7;return[(sol(x+e,z)-sol(x-e,z))/(2*e),(sol(x,z+e)-sol(x,z-e))/(2*e)]}
+/* Même règle pour la marche et la glissade. Seules les voies aménagées
+   bénéficient de cette adhérence, sans permettre de franchir une falaise. */
+function voiePraticable(x,z,g){
+  if(g>1.05||sol(x,z)<EAU)return false;
+  if(distChemin(x,z)<=2.35)return true;
+  for(const m of MESAS){
+    const dx=x-m.x,dz=z-m.z;
+    if(dx*dx+dz*dz>m.R2)continue;
+    const u=dx*m.cx+dz*m.cz-m.r;
+    if(u>=-3&&u<=m.L+3&&Math.abs(dz*m.cx-dx*m.cz)<m.w-.5)return true;
+  }
+  return false;
+}
 /* retire du pas la part qui monte une pente trop raide : on peut longer la colline, pas la grimper */
 function brider(o,dx,dz){
   const run=Math.hypot(dx,dz);if(run<1e-6)return[dx,dz];
   if(sol(o.x+dx,o.z+dz)-sol(o.x,o.z)<run*PENTE_MAX)return[dx,dz];
-  const[gx,gz]=pente(o.x,o.z),G=Math.hypot(gx,gz);if(G<PENTE_MAX)return[dx,dz];
+  const[gx,gz]=pente(o.x,o.z),G=Math.hypot(gx,gz);if(G<PENTE_MAX||voiePraticable(o.x,o.z,G))return[dx,dz];
   const ux=gx/G,uz=gz/G,u=dx*ux+dz*uz;
   return u>0?[dx-u*ux,dz-u*uz]:[dx,dz];
 }
@@ -11853,7 +11866,7 @@ function maj(dt){
   /* trop raide : on glisse jusqu'en bas */
   if(!enVol()&&!(J.h>.3)&&!dedans&&!chroniques.dedans&&!surPont(J.x,J.z)){
     const[gx,gz]=pente(J.x,J.z),G=Math.hypot(gx,gz);
-    if(G>PENTE_GLISSE){
+    if(G>PENTE_GLISSE&&!voiePraticable(J.x,J.z,G)){
       const f=Math.min(1,.4+(G-PENTE_GLISSE)/.6),vg=(2.5+6.5*f)*dt;deplacer(J,-gx/G*vg,-gz/G*vg,.5);
       J.glisse=(J.glisse||0)-dt;
       if(J.glisse<=0){J.glisse=.12;gerbe(J.x,sol(J.x,J.z)+.15,J.z,0xcdbb92,3,1.4,.12)}
