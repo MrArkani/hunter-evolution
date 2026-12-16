@@ -19,8 +19,9 @@ for famille, fichier, g in [("Chakra Petch", "chakra-petch", 600), ("Inter", "in
     polices += f'@font-face{{font-family:"{famille}";font-weight:{g};src:url(data:font/woff2;base64,{d})}}\n'
 fond = "data:image/jpeg;base64," + base64.b64encode((src / "titre" / "fond.jpg").read_bytes()).decode()
 lanceur = lanceur.replace("../mobile/logo-v52.jpg", logo).replace("../mobile/favicon.png", favicon)
-mp3 = (src / "Mode-Avion.mp3").read_bytes()
-lanceur = lanceur.replace("Mode-Avion.mp3", "data:audio/mpeg;base64," + base64.b64encode(mp3).decode())
+for nom in ("Mode-Avion.mp3","Entre-nous-deux.mp3","Pas-des-mots.mp3","J-y-resiste-pas.mp3"):
+    mp3 = (src / nom).read_bytes()
+    lanceur = lanceur.replace(nom, "data:audio/mpeg;base64," + base64.b64encode(mp3).decode())
 lanceur = lanceur.replace("FACES", polices).replace("url(FOND)", f"url({fond})").replace("NOXIRA", "data:image/jpeg;base64," + base64.b64encode((src / "partenaires" / "noxira.jpg").read_bytes()).decode()).encode("utf-8")
 (racine / "lanceur.html").write_bytes(lanceur)
 # « --lanceur » : ne republie que le lanceur, sans toucher au jeu

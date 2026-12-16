@@ -1,13 +1,15 @@
 {
-  "version": 156,
-  "taille": 22893204,
-  "sha256": "1164609b883c052724413612126a13a1a1453a93c0374c4120c65697f9bc9012",
+  "version": 157,
+  "taille": 22908116,
+  "sha256": "8b6f643e1800a55cda315805c7cccf4807d7aaff100259ccecf3317fd04b5b06",
   "nouveautes": [
-    "Boss vaincu, niveau suivant accordé même en fin de bêta",
-    "Rattrapage des victoires enregistrées au chargement de la partie"
+    "Liora offre un herbier illustré et dix quêtes de cueillette",
+    "Dix plantes et dix potions à découvrir",
+    "Caméra à la première ou troisième personne dans Réglages → Image",
+    "Le lanceur mélange quatre morceaux de mrarkani et affiche son lien Spotify"
   ],
   "lanceur": {
-    "taille": 9862407,
-    "sha256": "451dc6e92f194957f666bdd22945b6f6347baa906ade06e774f6f3f5a9ce1136"
+    "taille": 25539484,
+    "sha256": "3e002345f8661e5d4805c138de75510c8de919e0a8c6e68490ec07d8cdb70137"
   }
 }

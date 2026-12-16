@@ -326,6 +326,13 @@ const quetes=(()=>{
     const e=E(),pos=garder&&contenu.querySelector(".feuillets")?contenu.querySelector(".feuillets").scrollTop:0;
     const enCours=Q.filter(active);
     let h=`<p>${t3(UI.aideInfo)}</p>${bouton("quete:aide",t3(e.aide?UI.aideOn:UI.aideOff),false,e.aide?"go":"")}<small>${t3(UI.kInfo)}</small>`;
+    if(s.missionLiora){
+      const mission=elixirs[rangLiora()+1];
+      if(mission){
+        const liste=Object.entries(mission.demande).map(([k,q])=>RESS[k][0]+" · "+s.sac[k]+"/"+q).join("<br>");
+        h+=`<article><div><strong>🌿 Liora · ${rangLiora()+1}/10 ${enStock(mission.demande)?"✓":""}</strong><small>${liste}</small></div>${bouton("livreLiora:0",t3(["Herbier","Herbarium","Herbario"]))}</article>`;
+      }
+    }
     h+=`<h3>${t3(UI.en_cours)} (${enCours.length}/${MAX_ACTIVES})</h3>`+(enCours.length?enCours.map(o=>fiche(o,false)).join(""):`<p>${t3(UI.aucune)}</p>`);
     ouvrir(`<header><h2>${t3(UI.titre)}</h2>${bouton("fermer",t3(UI.retour))}</header><div class="feuillets" id="quetesFiche">${h}</div>`);
     contenu.className="journal";

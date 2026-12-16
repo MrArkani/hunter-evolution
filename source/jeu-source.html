@@ -736,6 +736,26 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .menu nav{overflow-y:auto}
 @media(max-width:700px){.vue-reperes{grid-template-columns:repeat(2,minmax(0,1fr))}.vue-profils{grid-template-columns:repeat(2,minmax(0,1fr))}.vue-tons{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-height:500px){.vue{gap:6px}.vue-profils button{min-height:41px}.vue-titre strong{font-size:16px}}
+.herbeDose .iconeRess{width:32px;height:32px;flex:none}
+.donLivre,.pagesLiora{display:flex;align-items:center;justify-content:space-evenly;gap:8px;text-align:center}
+.donLivre .medaillon{width:clamp(72px,14vw,126px);height:auto;aspect-ratio:1;margin:auto;--bord:#be9761}
+.reliure{display:grid;place-items:center;aspect-ratio:3/4;width:clamp(98px,20vw,162px);background:linear-gradient(95deg,#14352d,#336453 16%,#13352a);border:4px double #dbb26e;border-left:10px ridge #916144;border-radius:4px 11px 11px 4px;box-shadow:4px 5px #ead6a6,7px 8px #553320,0 12px 30px #0009;color:#ffe4a0;font:bold clamp(18px,3vw,26px) Georgia;animation:donLivre 2.2s ease-in-out both}
+.reliure i{font-size:1.55em}.motLivre{font:italic 18px/1.45 Georgia;text-align:center;color:#fff4ce}
+@keyframes donLivre{0%{transform:translate(-110%,-10%) scale(.36) rotate(-17deg)}55%{transform:translate(96%,8%) scale(.52) rotate(12deg)}100%{transform:perspective(460px) rotateY(-12deg)}}
+#contenu.herbierLiora{width:min(780px,100%);height:min(610px,100%);gap:7px}
+.folio{display:grid;grid-template-columns:38% 62%;min-height:0;flex:1;background:#eed7a3;color:#412a16;border:7px solid #553622;border-radius:13px;box-shadow:0 6px #b19a6c,0 10px #382316,0 16px 42px #0009;margin-bottom:8px}
+.folio nav,.folio article{overflow:auto;padding:clamp(9px,2vh,20px)}
+.folio nav{background:linear-gradient(90deg,#faeac8,#edd7a8 89%,#b39362)}
+.folio nav strong{display:block;color:#744624;text-transform:uppercase;letter-spacing:.1em;font-size:12px;padding:8px 4px;border-bottom:1px solid #95663777}
+.folio nav button{width:100%;background:transparent;color:#422e1e;border:none;text-align:left;padding:6px;box-shadow:none;font:600 clamp(13px,1.8vw,16px) Georgia}
+.folio nav button.pageActive{background:#275743;color:#fff1c8}
+.folio article{background:linear-gradient(90deg,#c59f69,#f6e5bb 9%,#fff0cc);text-align:center;animation:feuille .35s ease-out;transform-origin:left}
+.folio article .iconeRess{width:100%;height:clamp(58px,19vh,156px);display:block;margin:6px auto;filter:drop-shadow(0 5px 4px #6b402d44)}
+.folio article h3,.folio article p{color:#402914;margin:6px 0;font:clamp(14px,2.4vh,20px)/1.32 Georgia}
+.folio article h3{font-weight:bold;font-size:clamp(19px,3.8vh,30px)}.folio article small,.folio article b{color:#26523a}
+.pagesLiora button{flex:1;padding:7px}.suiviLiora{text-align:center;color:#b9ffbf}
+@keyframes feuille{from{transform:perspective(700px) rotateY(-38deg)}}
+@media(prefers-reduced-motion:reduce){.reliure,.folio article{animation:none}}
 </style>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none"><defs>
 <filter id="filtreDaltonien" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
@@ -966,7 +986,11 @@ const RESS=[
  ["Peau de monstre",5,50,"Commun",0xb9a58a],["Crocs",10,25,"Peu commun",0x8fd672],["Griffes",15,15,"Rare",0x5bb8ff],
  ["Os rares",50,7,"Épique",0xc58bff],["Cristal énergétique",150,2.5,"Légendaire",0xf2c14e],["ADN mutant",300,.45,"Mythique",0xff6fae],["Essence légendaire",10000,.05,"Divin",0xffffff],
  /* la récolte : la forêt les donne, seule Ysolde les achète */
- ["Bois",8,0,"Récolte",0xc98a4a],["Pierre",10,0,"Récolte",0xaab2bd],["Fleur",14,0,"Récolte",0xff8ac0],["Champignon",25,0,"Récolte",0xff6a5a],["Minerai de fer",60,0,"Peu commun",0xd8874a],["Cristal brut",220,0,"Rare",0x7ae0ff]
+ ["Bois",8,0,"Récolte",0xc98a4a],["Pierre",10,0,"Récolte",0xaab2bd],["Fleur",14,0,"Commun",0xff8ac0],["Champignon",25,0,"Commun",0xff6a5a],["Minerai de fer",60,0,"Peu commun",0xd8874a],["Cristal brut",220,0,"Rare",0x7ae0ff],
+ ["Menthe sauvage",15,0,"Commun",0x76f2ae],["Camomille",18,0,"Commun",0xfff5cc],["Sauge rouge",20,0,"Commun",0xff796d],
+ ["Iris de brume",40,0,"Rare",0x67d9ff],["Bleuet givré",48,0,"Rare",0x688aff],["Verveine céleste",60,0,"Rare",0x45ffea],
+ ["Orchidée lunaire",95,0,"Épique",0xcb84ff],["Lys du crépuscule",120,0,"Épique",0xff58cb],
+ ["Étoile solaire",210,0,"Légendaire",0xffd24b],["Rose du phénix",250,0,"Légendaire",0xff892e]
 ];
 /* les sept premières viennent des monstres : Gaspard ne rachète que celles-là */
 const DE_CHASSE=7;
@@ -1053,7 +1077,7 @@ const PV_ZONE=[1,12,26,48,80,130,210,330,520,800],PV_CHEF=[1,7,14,25,42,68,110,1
 const CLE="hunter-evolution-v1";
 /* Réglages : chaque touche est [emplacement physique, nom affiché] ; les noms par défaut sont ceux d'un clavier AZERTY */
 const ACTIONS={potion:"Boire une potion",avant:"Avancer",arriere:"Reculer",gauche:"Aller à gauche",droite:"Aller à droite",courir:"Courir",sauter:"Sauter",monter:"Monter / descendre de sa créature",descendre:"Perdre de l'altitude (en vol)",tirer:"Tirer",viser:"Viser",recharger:"Recharger",ranger:"Ranger l'arme (mains nues)",couteau:"Sortir ou ranger le couteau",couteauSuiv:"Couteau suivant",marchand:"Ouvrir la porte, marchand",sortir:"Sortir de la maison",perso:"Profil et inventaire",carte:"Carte",menu:"Ouvrir les réglages"};
-const defauts=()=>({touches:{potion:["KeyY","Y"],avant:["KeyW","Z"],arriere:["KeyS","S"],gauche:["KeyA","Q"],droite:["KeyD","D"],courir:["ShiftLeft","Maj"],sauter:["Space","Espace"],monter:["KeyG","G"],descendre:["KeyB","B"],tirer:["KeyF","F"],viser:["KeyV","V"],recharger:["KeyR","R"],ranger:["KeyH","H"],couteau:["KeyJ","J"],couteauSuiv:["KeyK","K"],marchand:["KeyE","E"],sortir:["KeyX","X"],perso:["KeyI","I"],carte:["KeyC","C"],menu:["Semicolon","M"]},mode:"normal",sens:1,inverser:false,volume:.8,musique:.6,general:.8,voix:true,champ:65,ips:false,vision:"standard",baseVue:"standard",filtreVue:70,teintes:null});
+const defauts=()=>({troisieme:false,touches:{potion:["KeyY","Y"],avant:["KeyW","Z"],arriere:["KeyS","S"],gauche:["KeyA","Q"],droite:["KeyD","D"],courir:["ShiftLeft","Maj"],sauter:["Space","Espace"],monter:["KeyG","G"],descendre:["KeyB","B"],tirer:["KeyF","F"],viser:["KeyV","V"],recharger:["KeyR","R"],ranger:["KeyH","H"],couteau:["KeyJ","J"],couteauSuiv:["KeyK","K"],marchand:["KeyE","E"],sortir:["KeyX","X"],perso:["KeyI","I"],carte:["KeyC","C"],menu:["Semicolon","M"]},mode:"normal",sens:1,inverser:false,volume:.8,musique:.6,general:.8,voix:true,champ:65,ips:false,vision:"standard",baseVue:"standard",filtreVue:70,teintes:null});
 const CLE_R="hunter-reglages";
 let R=defauts();
 try{const d=JSON.parse(localStorage.getItem(CLE_R));if(d&&d.touches){R={...R,...d,touches:{...R.touches,...d.touches}};
@@ -1309,6 +1333,11 @@ function iconeRess(i){
       if(i===11)h+=forme("M9 35 26 28 33 38 21 45Z M37 18 47 14 55 27 43 31Z M40 43 51 36 55 46 43 51Z","#f6974a");break;
     case 9:h=forme("M30 58 Q16 56 8 39 Q25 39 30 50 L34 27 36 44 Q47 34 58 36 Q49 54 30 58Z","#7ed675")+repete(6,k=>rond(31+14*Math.cos(k*Math.PI/3),24+14*Math.sin(k*Math.PI/3),10,"#ff80ac"))+rond(31,24,10,"#ca4660")+rond(31,24,7,or);break;
     case 10:h=forme("M24 28Q24 46 18 53 Q34 65 46 53 Q37 42 39 28Z",ivoire)+forme("M4 32Q8 5 32 5Q55 6 60 32Q38 42 4 32Z","#f74e43")+rond(20,21,5,ivoire)+rond(36,12,4,ivoire)+rond(46,25,6,ivoire);break;
+    default:{
+      const c="#"+RESS[i][4].toString(16),n=4+i%4;
+      h=forme("M30 60Q9 55 6 36Q22 34 30 49L31 23H35L34 44Q43 30 59 34Q55 53 30 60Z","#76bf78")+
+        repete(n,k=>`<ellipse cx="32" cy="14" rx="8" ry="12" transform="rotate(${k*360/n} 32 25)" fill="${c}" stroke="#273344"/>`)+rond(32,25,7,or);
+    }
   }
   return `<svg class="iconeRess" aria-hidden="true" viewBox="0 0 64 64" stroke-linejoin="round" stroke-linecap="round" stroke-width="${i===5?5:2}">${h}</svg>`;
 }
@@ -1930,12 +1959,43 @@ function dessinPlante(champignon,i){
       for(let a=0;a<3;a++)piece(g,gCone,tige,.05,.24,.05,Math.cos(a*2.1)*.12,.1,Math.sin(a*2.1)*.12)}
     return g;
 }
+// Cycle de 50 pousses supplémentaires. Les deux légendaires ont chacune une place.
+function especeHerbe(i){
+  const n=((i*17)%50+50)%50;
+  return n<27?13+n%3:n<42?16+n%3:n<48?19+n%2:21+n%2;
+}
+function dessinHerbe(id){
+  const g=new THREE.Group(),h=.52+(id-13)*.045,c=RESS[id][4],n=4+id%4;
+  const feuille=mat(0x489e56),petale=mat(c);
+  piece(g,gCyl,feuille,.022,h,.022,0,h/2,0);
+  for(let k=0;k<4;k++){
+    const signe=k%2?1:-1;
+    piece(g,gBoule,feuille,.15,.045,.065,signe*.11,h*(.2+.13*k),0).rotation.z=signe*.42;
+  }
+  for(let k=0;k<n;k++){
+    const a=2*Math.PI*k/n,r=.11;
+    const o=piece(g,gBoule,petale,.14,.06,.073,r*Math.cos(a),h,r*Math.sin(a));
+    o.rotation.order="YXZ";o.rotation.y=-a;o.rotation.z=.18+id%3*.28;
+  }
+  piece(g,gBoule,mat(0xffdf7c),.09,.09,.09,0,h+.04,0);
+  if(id>=19)piece(g,gCone,mat(c),.05,.095,.05,0,h+.32,0);
+  g.rotation.y=id*1.7;return g;
+}
 function semerPlantes(){
   for(let i=0;i<260;i++){
     const champignon=i%3===0,p=emplacement(BASE-4,COEUR-8,1.6,9);if(!p)continue;
     const g=dessinPlante(champignon,i);
     g.position.set(p[0],p[2],p[1]);scene.add(g);plantes.push({x:p[0],z:p[1],y:p[2],g,ressource:champignon?10:9,attente:0});
   }
+  const avantHerbes=graine;let places=0;
+  for(let essai=0;essai<420&&places<200;essai++){
+    const p=emplacement(BASE,COEUR-8,1.6,9);
+    if(!p||voisins(p[0],p[1]).some(o=>Math.hypot(p[0]-o.x,p[1]-o.z)<o.r+.65)||plantes.some(c=>Math.hypot(c.x-p[0],c.z-p[1])<1.6))continue;
+    const ressource=especeHerbe(places++),g=dessinHerbe(ressource);
+    g.position.set(p[0],p[2],p[1]);scene.add(g);
+    plantes.push({x:p[0],z:p[1],y:p[2],g,ressource,attente:0});
+  }
+  graine=avantHerbes;
 }
 semerPlantes();
 
@@ -2154,10 +2214,11 @@ function* chargerTuile_(i,j){
   }
   for(let f=0;f<3;f++)for(let r=0;r<3;r++){const l=blocs.filter((q,k)=>k%3===f&&regionDe(q[0],q[1])===r);if(l.length)T.groupes.push(repartir(l,[[FORMES_ROCHE[f],ROCHES[r]]],1e5))}
   /* quelques plantes à cueillir, visibles seulement de près */
-  for(let n=0;n<3;n++){
+  for(let n=0;n<5;n++){
     const p=libre(1.6,9),champignon=n===0;if(!p||p.r>=RAYON)continue;
-    const g=dessinPlante(champignon,Math.abs(i*7+j*3+n)),w=new THREE.Group();g.position.set(p.x,p.y,p.z);w.add(g);scene.add(w);T.objets.push(w);
-    ajouter_(plantes,{x:p.x,z:p.z,y:p.y,g,ressource:champignon?10:9,attente:0},"f",n);
+    const ressource=n>=3?especeHerbe(i*31+j*43+n):champignon?10:9;
+    const g=n>=3?dessinHerbe(ressource):dessinPlante(champignon,Math.abs(i*7+j*3+n)),w=new THREE.Group();g.position.set(p.x,p.y,p.z);w.add(g);scene.add(w);T.objets.push(w);
+    ajouter_(plantes,{x:p.x,z:p.z,y:p.y,g,ressource,attente:0},"f",n);
   }
   /* ce qui a été récolté n'a pas encore repoussé */
   const maintenant=performance.now();
@@ -5044,6 +5105,7 @@ function fabriquerButin(i){
   else if(i===9){for(const[x,z,t,k]of[[-.11,0,.3,0xff6fa5],[.02,.04,.4,0xffd83a],[.13,-.03,.33,0xb48cff]]){p(gCyl,mat(0x3f8a3a),.012,t,.012,x,t/2-.16,z);for(let a=0;a<5;a++)p(gBoule,mat(k),.045,.022,.045,x+Math.cos(a*1.26)*.05,t-.16,z+Math.sin(a*1.26)*.05);p(gBoule,mat(0xfff2b0),.03,.03,.03,x,t-.145,z)}}
   else if(i===10){for(const[x,t]of[[-.08,1],[.11,.7]]){p(gCyl,os,.05*t,.22*t,.05*t,x,.11*t-.16,0);p(gBoule,mat(0xd8453a),.13*t,.09*t,.13*t,x,.23*t-.16,0);for(let a=0;a<4;a++)p(gBoule,os,.022*t,.012*t,.022*t,x+Math.cos(a*1.6)*.07*t,.3*t-.16,Math.sin(a*1.6)*.07*t)}}
   else if(i===11){const r=mat(0x5a5048);p(gCristal,r,.2,.16,.18,0,-.03,0,.3,.5,0);for(const[x,y,z]of[[-.09,.04,.1],[.1,.02,.08],[.02,.1,.04],[.06,-.09,.13]])p(gCristal,clair,.05,.05,.05,x,y,z,.5,x*8,0)}
+  else if(i>=13){const plante=dessinHerbe(i);plante.scale.setScalar(.55);plante.position.y=-.2;g.add(plante)}
   else if(i===12){const v=lueurMat(c);p(gCristal,v,.09,.26,.09,0,.04,0,0,0,.15);p(gCristal,v,.06,.17,.06,.13,-.04,.02,0,0,-.5);p(gCristal,v,.05,.14,.05,-.12,-.05,0,0,0,.6);p(gCristal,mat(0x6a6660),.2,.08,.16,0,-.14,0)}
   else{p(gBoule,lueurMat(0xffffff),.13,.13,.13,0,0,0);for(const a of[0,Math.PI/3,-Math.PI/3])p(gAnneau,metal(0xf2c14e,.2,1),.26,.26,1.5,0,0,0,Math.PI/2+a);p(gCristal,lueurMat(0xbfe9ff),.05,.16,.05,0,.32,0)}
   /* un anneau au sol à la couleur de la rareté, et un fin rayon pour les belles trouvailles */
@@ -5915,7 +5977,7 @@ function personnage(){
       <div class="tuiles">${[["❤️","Points de vie",nombre(vieMax())],["🛡️","Protection",pc(protection())],["💥","Dégâts",nombre(a.deg)],["🎯","Coups critiques",Math.round(a.crit*100)+" %"],["👟","Vitesse",pc((1+s.stats.vitesse*.015)*(1+bonusArmure("vit"))-1)],["🪨","Résistance",pc(Math.min(.75,s.stats.resist*.015))]].map(([ico,n,v])=>`<div class="tuile"><i>${ico}</i><b>${v}</b><small>${n}</small></div>`).join("")}</div>
       <div class="duo"><button type="button" class="carte-mini" data-a="p:armes">${vignette(s.arme)}<small>Arme équipée</small><strong>${ARMES[s.arme].nom}</strong></button>
       ${compagnon_?`<button type="button" class="carte-mini" data-a="vc:${compagnon_.id}" style="--r:${RANGS[compagnon_.rang].css}">${imageAllie(compagnon_.id)}<small>Compagnon</small><strong>${compagnon_.nom}</strong></button>`:`<button type="button" class="carte-mini" data-a="p:creatures"><i>?</i><small>Compagnon</small><strong>Aucun</strong></button>`}</div></div></div>`+
-      ligne("Potion de vie",nbSoins()+" / "+SOIN.max,"")+
+      ligne(elixirs[fioleActive()].nom,nbSoins()+" / "+SOIN.max,s.herbier?bouton("livreLiora:0","Herbier"):"")+
       ligne("Titre",propre(s.chroniques?.titre||"Aucun"),bouton("journal:profil","Journal"))+ligne("Nom",propre(nomJoueur()),bouton("renommer","Changer"))+
       `<h3>Sac de butin ${chargeChasse()}/${capacite()}</h3><p>${RESS.map((r,i)=>s.sac[i]?r[0]+" × "+s.sac[i]:"").filter(Boolean).join(" · ")||"Vide"}</p>`;
   }else if(ongletP==="perso"){
@@ -6003,7 +6065,8 @@ function reglages(){
       option("Inverser l'axe vertical",MOBILE?"Glisser vers le haut : regarder en bas":"Souris vers le haut : regarder en bas",`<input type="checkbox" class="interrupteur" id="inverser" ${R.inverser?"checked":""} aria-label="Inverser l'axe vertical">`);
   }else if(ongletR==="vision"){corps=panneauVue(curseur)
   }else if(ongletR==="image"){
-    corps=option("Qualité graphique","Basse si le jeu saccade",`<span class="segments">${[["auto","Auto"],["0","Basse"],["1","Moyenne"],["2","Haute"]].map(([v,n])=>`<button type="button" data-a="q:${v}" class="${choixQ===v?"actif":""}" aria-pressed="${choixQ===v}">${n}</button>`).join("")}</span>`)+
+    corps=option("Caméra","Vue à pied",`<span class="segments">${["Première personne","Troisième personne"].map((nom,i)=>`<button type="button" class="${!!R.troisieme===!!i?"actif":""}" aria-pressed="${!!R.troisieme===!!i}" data-a="camera:${i}">${nom}</button>`).join("")}</span>`)+
+      option("Qualité graphique","Basse si le jeu saccade",`<span class="segments">${[["auto","Auto"],["0","Basse"],["1","Moyenne"],["2","Haute"]].map(([v,n])=>`<button type="button" data-a="q:${v}" class="${choixQ===v?"actif":""}" aria-pressed="${choixQ===v}">${n}</button>`).join("")}</span>`)+
       curseur("champ","Champ de vision","Plus grand : tu vois plus large",55,90,1,R.champ,R.champ+"°")+
       option("Compteur d'images par seconde","Au-dessus de 50, le jeu est fluide",`<input type="checkbox" class="interrupteur" id="voirIps" ${R.ips?"checked":""} aria-label="Compteur d'images par seconde">`)+
       option("Carte graphique utilisée",`${CARTE}<br>${avisCarte()}`,"");
@@ -6248,7 +6311,7 @@ function boutonArene(){
   return !test&&chefAttendu()&&!chroniques.dedans&&!dedans?bouton("duel","Affronter le boss",false,"go"):"";
 }
 function pause(){
-  ouvrir(`<h2>Pause</h2>${boutonArene()}${bouton("fermer","Reprendre",false,"go")}${bouton("profil","Profil et inventaire")}${bouton("journal:pause","Journal de chasse")}${bouton("quete:ouvrir","Quêtes")}${bouton("carte","Carte")}${bouton("collection","Invocations")}${bouton("grimoire","Grimoire")}${bouton("soc:ouvrir",texteAmis())}${bouton("code","Code cadeau")}${bouton("reglages","Réglages")}${bouton("principal","Menu principal")}`);
+  ouvrir(`<h2>Pause</h2>${boutonArene()}${bouton("fermer","Reprendre",false,"go")}${s.herbier?bouton("livreLiora:0","Herbier"):""}${rangLiora()&&nbSoins()?bouton("ceintureLiora",elixirs[fioleActive()].nom+" · "+"Ceinture"):""}${bouton("profil","Profil et inventaire")}${bouton("journal:pause","Journal de chasse")}${bouton("quete:ouvrir","Quêtes")}${bouton("carte","Carte")}${bouton("collection","Invocations")}${bouton("grimoire","Grimoire")}${bouton("soc:ouvrir",texteAmis())}${bouton("code","Code cadeau")}${bouton("reglages","Réglages")}${bouton("principal","Menu principal")}`);
   contenu.className="pause";
 }
 let confirmeEffacer=false;
@@ -6363,9 +6426,18 @@ contenu.addEventListener("click",e=>{
     garde.value=v.endsWith("t")?garde.max:0;
     ajusterVente(garde);sauver();return;
   }
+  if(a==="pause"){pause();return}
+  if(a==="camera"){R.troisieme=v==="1";sauverReglages();reglages();return}
   if(a==="musiqueSuivante"){initAudio();musiqueSuivante();return}
-  if(a==="infuser"){infuser();return}
-  if(a==="recette"){herboristerie();return}
+  if(a==="infuser"){infuser(+(v||0));return}
+  if(a==="missionLiora"){missionHerbes(+v);return}
+  if(a==="livreLiora"){lireHerbier(+v);return}
+  if(a==="ceintureLiora"){ceintureLiora();return}
+  if(a==="equiperFiole"){
+    if(stockFiole(+v)){s.fiole=+v;sauver();majSoins();if(chezLiora())herboristerie(+v);else pause()}
+    return;
+  }
+  if(a==="recette"){if(v==="livre")lireHerbier();else herboristerie(v==="quete"?v:+v);return}
   if(a==="duel"){fermer();chroniques.defier();return}
   if(a==="journal"){chroniques.clic(v);return}
   if(a==="quete"){quetes.clic(b.dataset.a.slice(6));return}
@@ -8656,43 +8728,135 @@ function reparer(ou,x){
 
 /* ---------- Les bâtiments où l'on entre ---------- */
 /* La ceinture de soin est séparée du sac de récolte. */
-const SOIN={fleur:9,champignon:10,max:5,delai:12,fraction:.35};
-const nbSoins=()=>Math.min(SOIN.max,Math.max(0,Math.floor(s.potions)||0));
-const aDeQuoiInfuser=()=>s.sac[SOIN.fleur]>=2&&s.sac[SOIN.champignon]>=1&&nbSoins()<SOIN.max;
+const SOIN={max:5};
+const elixirs=[
+ ["Potion de vie",35,12,0,{9:2,10:1}],
+ ["Rosée vive",30,7,0,{13:2,9:1},{13:4,9:3}],
+ ["Baume des prés",45,12,0,{14:2,10:1},{14:5,13:3}],
+ ["Sang de sauge",40,10,1,{15:2,14:1},{15:6,10:3}],
+ ["Voile de brume",35,12,2,{16:1,13:2},{16:4,15:4}],
+ ["Cœur de givre",55,11,1,{17:2,10:1},{17:5,16:3}],
+ ["Souffle céleste",48,8,1,{18:2,13:1},{18:5,17:3}],
+ ["Larme de lune",65,12,2,{19:1,14:2},{19:3,18:4}],
+ ["Élixir du couchant",55,10,3,{20:1,16:1},{20:4,19:2}],
+ ["Sève solaire",85,10,2,{21:1,15:2},{21:2,20:3}],
+ ["Élixir du phénix",100,12,4,{22:1,19:1},{22:2,21:1,19:2}]
+].map(([nom,pv,delai,abri,cout,demande])=>({nom,pv,delai,abri,cout,demande}));
+const rangLiora=()=>Math.min(elixirs.length-1,Math.max(0,s.rangLiora|0));
+const stockFiole=i=>Math.max(0,(i?s.fioles?.[i]:s.potions)|0);
+const nbSoins=()=>elixirs.reduce((n,_,i)=>n+stockFiole(i),0);
+const fioleActive=()=>stockFiole(s.fiole||0)?s.fiole||0:Math.max(0,elixirs.findIndex((_,i)=>stockFiole(i)));
+function rangerFiole(i,n){if(i)(s.fioles??={})[i]=n;else s.potions=n}
 const toucheSoin=()=>MOBILE?"♥":R.touches.potion[1];
 let rechargeSoin=0;
 function majSoins(){
-  const b=$("bPotion"),n=nbSoins(),sec=Math.ceil(rechargeSoin);
+  const b=$("bPotion"),n=nbSoins(),sec=Math.ceil(rechargeSoin),i=fioleActive();
   b.hidden=!n;b.disabled=sec>0;
-  const texte=sec?sec+" s · "+n:toucheSoin()+" · "+n;
+  const texte=sec?sec+" s · "+n:toucheSoin()+" · "+stockFiole(i);
+  if(b.dataset.fiole!==String(i)){b.dataset.fiole=i;b.style.filter=i?"hue-rotate("+i*35+"deg)":""}
   if($("dose").textContent!==texte)$("dose").textContent=texte;
-  const titre="Potion de vie"+" · "+n+"/"+SOIN.max;
+  const titre=elixirs[i].nom+" · "+stockFiole(i)+"/"+n;
   if(b.title!==titre){b.title=titre;b.setAttribute("aria-label",titre)}
 }
 function boireSoin(){
   if(auMenu||enPause||intro||dedans||passage||cimetiere.actif||J.vie<=0||rechargeSoin>0)return;
   if(!nbSoins()){dire("Plus de potions. Va voir Liora au village.");return}
-  const max=vieMax();
+  const max=vieMax(),i=fioleActive(),p=elixirs[i];
   if(J.vie>=max){dire("Ta vie est déjà au maximum.");return}
-  const gain=Math.min(max-J.vie,Math.ceil(max*SOIN.fraction));
-  J.vie+=gain;s.potions=nbSoins()-1;rechargeSoin=SOIN.delai;
-  sauver();majSoins();son("niveau",.21,{ton:1.35});dire("♥ +"+nombre(gain)+" PV",1.5);
+  const gain=Math.min(max-J.vie,Math.ceil(max*p.pv/100));
+  J.vie+=gain;if(p.abri)J.invu=Math.max(J.invu,p.abri);
+  rangerFiole(i,stockFiole(i)-1);rechargeSoin=p.delai;
+  sauver();majSoins();son("niveau",.21,{ton:1.35});dire(p.nom+" · ♥ +"+nombre(gain)+" PV",1.5);
 }
-function infuser(){
-  if(dedans!=="herboriste"||!presComptoir()||!enPause||!aDeQuoiInfuser())return;
-  s.sac[SOIN.fleur]-=2;s.sac[SOIN.champignon]--;s.potions=nbSoins()+1;
-  sauver();majSoins();son("niveau",.24);herboristerie();
+const chezLiora=()=>dedans==="herboriste"&&presComptoir()&&enPause;
+const enStock=cout=>Object.entries(cout).every(([i,q])=>s.sac[i]>=q);
+function prelever(cout){for(const [i,q] of Object.entries(cout))s.sac[i]-=q;majSacHud()}
+function infuser(i){
+  if(!chezLiora()||!elixirs[i]||i>rangLiora()||nbSoins()>=SOIN.max||!enStock(elixirs[i].cout))return;
+  prelever(elixirs[i].cout);rangerFiole(i,stockFiole(i)+1);
+  sauver();majSoins();son("niveau",.24);herboristerie(i);
 }
-function herboristerie(){
-  const n=nbSoins(),f=s.sac[SOIN.fleur],c=s.sac[SOIN.champignon];
-  const rail=railArtisan("recette",[["vie","♥","Potion de vie",n+"/"+SOIN.max]],"vie","liora","Parler à Liora");
-  const ingredient=(nom,q,besoin)=>`<div class="herbeDose ${q>=besoin?"ok":""}"><span>${nom}</span><b>${nombre(q)} / ${besoin}</b></div>`;
-  const h=`<article class="recetteVie"><div><i class="flacon"></i><strong>${"Potion de vie"}</strong><b>${n} / ${SOIN.max}</b></div>
-    <p>${"Rend 35 % des PV max. Attends 12 s entre deux potions."}</p>
-    ${ingredient(RESS[SOIN.fleur][0],f,2)}${ingredient(RESS[SOIN.champignon][0],c,1)}
-    ${bouton("infuser",n>=SOIN.max?"Ceinture pleine":aDeQuoiInfuser()?"Préparer une potion":"Ingrédients manquants",!aDeQuoiInfuser(),"go large")}
-    <small>${MOBILE?"Touche la fiole pour te soigner, même en combat.":"Boire en combat"} ${MOBILE?"":"· "+toucheSoin()}</small></article>`;
-  salle({o:"vie",cls:"herboriste"},teteArtisan("liora","Chez Liora","Deux fleurs et un champignon pour une fiole."),rail,h);
+function missionHerbes(i){
+  if(!chezLiora()||i!==rangLiora()+1||!elixirs[i])return;
+  if(!s.missionLiora)s.missionLiora=true;
+  else{
+    if(!enStock(elixirs[i].demande))return;
+    prelever(elixirs[i].demande);s.rangLiora=i;s.missionLiora=false;
+    son("niveau",.35);dire("Recette découverte"+" · "+elixirs[i].nom);
+  }
+  sauver();herboristerie(s.missionLiora?"quete":i);
+}
+function doses(cout){
+  return Object.entries(cout).map(([id,q])=>`<div class="herbeDose ${s.sac[id]>=q?"ok":""}">${iconeRess(+id)}<span>${RESS[id][0]} · ${RESS[id][3]}</span><b>${s.sac[id]} / ${q}</b></div>`).join("");
+}
+const effetFiole=p=>p.pv+" % PV · "+p.delai+" s "+ "de recharge"+(p.abri?" · "+p.abri+" s "+"de protection":"");
+function herboristerie(i=0){
+  if(dedans!=="herboriste"||!presComptoir())return;
+  if(!s.herbier){s.herbier=true;sauver();delete tetes.lecteur;offrirHerbier();return}
+  const r=rangLiora(),prochaine=elixirs[r+1],liste=[];
+  if(prochaine)liste.push(["quete","🌿","Quête",enStock(prochaine.demande)?"✓":r+1]);
+  liste.push(["livre","📖","Herbier"]);
+  for(let k=0;k<=r;k++)liste.push([k,"♥",elixirs[k].nom,stockFiole(k)||""]);
+  const rail=railArtisan("recette",liste,i,"liora","Parler à Liora");
+  let h;
+  if(i==="quete"&&prochaine){
+    h=`<strong>${"Le secret de Liora"} · ${r+1}/10</strong><p>${"Rapporte-moi ces plantes et je t’apprendrai une nouvelle recette."}</p>
+      ${doses(prochaine.demande)}
+      ${bouton("missionLiora:"+(r+1),s.missionLiora?"Remettre les ingrédients":"Accepter la quête",s.missionLiora&&!enStock(prochaine.demande),"go")}
+      <small>${"Les cercles verts sur la mini-carte indiquent les plantes manquantes à proximité."}</small>`;
+  }else{
+    if(!elixirs[i]||i>r)i=0;
+    const p=elixirs[i],plein=nbSoins()>=SOIN.max,ok=enStock(p.cout);
+    h=`<div><i class="flacon" style="filter:hue-rotate(${i*35}deg)"></i><strong>${p.nom}</strong><b>${stockFiole(i)} / ${SOIN.max}</b></div>
+      <p>${effetFiole(p)} · ${"Ceinture"} ${nbSoins()}/5</p>${doses(p.cout)}
+      ${bouton(i?"infuser:"+i:"infuser",plein?"Ceinture pleine":ok?"Préparer une potion":"Ingrédients manquants",plein||!ok,"go large")}
+      ${stockFiole(i)?bouton("equiperFiole:"+i,i===fioleActive()?"Équipée":"Équiper",i===fioleActive()):""}
+      <small>${MOBILE?"Touche la fiole pour te soigner, même en combat.":"Boire en combat"+" · "+toucheSoin()}</small>`;
+  }
+  salle({o:"liora"+i,cls:"herboriste"},teteArtisan("liora","Chez Liora","Recettes découvertes"+" · "+r+"/10"),rail,`<article class="recetteVie">${h}</article>`);
+}
+const herbierLiora=[
+ [9,"Fleur","Pétales ronds dans les clairières. Base du soin de 35 % des PV avec un champignon."],
+ [10,"Champignon","Chapeau rouge à pois blancs. Sa chair lie les infusions et complète le soin de base."],
+ [13,"Menthe sauvage","Feuilles vert tendre. Son parfum frais permet un soin léger, réutilisable après 7 s."],
+ [14,"Camomille","Corolles ivoire. Elle apaise les blessures et restaure 45 % des PV en décoction."],
+ [15,"Sauge rouge","Bouquets écarlates. Sa sève soigne et protège des coups pendant 1 s."],
+ [16,"Iris de brume","Pétales bleu clair. Son voile soigne 35 % des PV et protège des coups pendant 2 s."],
+ [17,"Bleuet givré","Fleurs bleu profond. Son infusion froide restaure 55 % des PV et protège pendant 1 s."],
+ [18,"Verveine céleste","Étoiles turquoise. Son extrait soigne 48 % des PV et se recharge en 8 s."],
+ [19,"Orchidée lunaire","Une lueur violette flotte sur ses pétales. Elle régénère 65 % des PV et protège pendant 2 s."],
+ [20,"Lys du crépuscule","Ses fleurs roses portent un éclat suspendu. Son essence soigne et protège des coups pendant 3 s."],
+ [21,"Étoile solaire","Haute fleur à l’éclat doré. Sa sève restaure 85 % des PV et protège pendant 2 s."],
+ [22,"Rose du phénix","Un éclat orange couronne sa tige. Elle permet un soin complet et protège pendant 4 s. À boire avant de tomber."]
+];
+function offrirHerbier(){
+  ouvrir(`<div class="donLivre"><div>${medaillon("liora",()=>habitant("liora","hanches"))}<b>Liora</b></div>
+    <div class="reliure"><i>❧</i>${"Herbier"}<i>✦</i></div>
+    <div>${medaillon("lecteur",()=>chasseur3D(monChasseur()).tout)}<b>${propre(nomJoueur())}</b></div></div>
+    <div class="motLivre">« ${"Cet herbier est à toi. Apprends à reconnaître chaque plante et rapporte-moi tes trouvailles."} »</div>
+    ${bouton("livreLiora:0","Ouvrir l’herbier",false,"go")}${bouton("recette:quete","Voir la quête")}`);
+  son("niveau",.28);
+}
+function lireHerbier(n=0){
+  if(!s.herbier||!herbierLiora[n])return;
+  const [id,nom,description]=herbierLiora[n],r=RESS[id][3];
+  const feuilles=herbierLiora.map(([k,t],j)=>(j===0||RESS[k][3]!==RESS[herbierLiora[j-1][0]][3]?`<strong>${RESS[k][3]}</strong>`:"")+
+    bouton("livreLiora:"+j,t,false,j===n?"pageActive":"")).join("");
+  const usages=elixirs.slice(0,rangLiora()+1).filter(p=>p.cout[id]).map(p=>p.nom).join(" · ");
+  const mission=s.missionLiora?elixirs[rangLiora()+1]:null;
+  const avant=$("indexLiora")?.scrollTop||0;
+  ouvrir(`<div class="folio"><nav id="indexLiora">${feuilles}</nav>
+    <article><b>${r} · ${n+1}/12</b>${iconeRess(id)}<h3>${nom}</h3>
+    <p>${description}</p><small>${"En sac"} · ${s.sac[id]}</small>
+    ${usages?`<p>⚗ ${usages}</p>`:""}</article></div>
+    ${mission?`<div class="suiviLiora">🌿 ${Object.entries(mission.demande).map(([k,q])=>RESS[k][0]+" "+s.sac[k]+"/"+q).join(" · ")}</div>`:""}
+    <div class="pagesLiora">${bouton("livreLiora:"+(n-1),"◀",!n)}${bouton(chezLiora()?"recette:quete":"pause","Retour")}${bouton("livreLiora:"+(n+1),"▶",n===11)}</div>`);
+  contenu.className="herbierLiora";
+  $("indexLiora").scrollTop=avant;
+  $("indexLiora").querySelector(".pageActive").scrollIntoView({block:"nearest"});
+}
+function ceintureLiora(){
+  ouvrir(`<h2>${"Ceinture"} · ${nbSoins()}/5</h2>`+elixirs.map((p,i)=>stockFiole(i)?bouton("equiperFiole:"+i,p.nom+" × "+stockFiole(i)+" · "+effetFiole(p),false,i===fioleActive()?"go":""):"").join("")+bouton("pause","Retour"));
 }
 function fioleLiora(F,parent,x,y,z,e,c){
   const g=F.groupe(parent,x,y,z,0,0,e),verre=mat(c);
@@ -9667,11 +9831,13 @@ function marcherDedans(x,z){
   if(coince||libreDedans(x,pieds.z))pieds.x=x;
   if(coince||libreDedans(pieds.x,z))pieds.z=z;
 }
-function dessinerSalle(S,x,z,yaw,pitch){
+function dessinerSalle(S,x,z,yaw,pitch,joueur=false){
   const t=performance.now()/1000;
   if(S.cam.aspect!==cam.aspect||S.cam.fov!==cam.fov){S.cam.aspect=cam.aspect;S.cam.fov=cam.fov;S.cam.updateProjectionMatrix()}
   S.cam.position.set(x,1.72,z);const ct=Math.cos(pitch);
   S.cam.lookAt(x+Math.sin(yaw)*ct,1.72+Math.sin(pitch),z+Math.cos(yaw)*ct);
+  if(joueur)vueEpaule(S.cam,S.sc,x,0,z,true,true);
+  else if(avatarVue?.parent===S.sc)avatarVue.visible=false;
   dessinerHabitant(S.perso,S.cam);
   S.anim.forEach(f=>f(t));
   rendu.render(S.sc,S.cam);
@@ -9683,7 +9849,7 @@ function dessinerDedans(dt){
   if(S.cam.aspect!==cam.aspect||S.cam.fov!==cam.fov){S.cam.aspect=cam.aspect;S.cam.fov=cam.fov;S.cam.updateProjectionMatrix()}
   S.cam.position.set(pieds.x,1.72,pieds.z);S.cam.lookAt(pieds.x+Math.sin(J.yaw)*ct,1.72+Math.sin(J.pitch),pieds.z+Math.cos(J.yaw)*ct);
   majFenetres(S,dedans);
-  dessinerSalle(S,pieds.x,pieds.z,J.yaw,J.pitch);
+  dessinerSalle(S,pieds.x,pieds.z,J.yaw,J.pitch,true);
 }
 const taille_ecran=()=>$("jeu").clientWidth/Math.max(1,$("jeu").clientHeight);
 /* les boutons en bas de l'écran : entrer, sortir, parler */
@@ -9697,7 +9863,7 @@ function boutonsLieu(){
   const fp=dedans?fenetreProche():null,cle=(dedans?"d:"+dedans+comptoir+presPorteDedans()+(fp?"f"+fp.cible:""):porte?"p:"+porte:coffre?"c:"+coffre.armure:recolte?"r:"+recolte.genre:"")+"|"+e_+"|"+x_;
   if(cle===lieuAffiche)return;lieuAffiche=cle;
   $("bCoffre").hidden=!coffre;if(coffre)$("bCoffre").textContent=(coffre.armure?"Ouvrir le coffre d'armure":"Ouvrir le coffre")+(MOBILE?"":" ("+e_+")");
-  $("bRecolte").hidden=!recolte;if(recolte)$("bRecolte").textContent=NOMS_RECOLTE[recolte.genre]+(MOBILE?"":" ("+e_+")");
+  $("bRecolte").hidden=!recolte;if(recolte)$("bRecolte").textContent=(recolte.genre==="plante"?RESS[recolte.c.ressource][0]+" · "+RESS[recolte.c.ressource][3]:NOMS_RECOLTE[recolte.genre])+(MOBILE?"":" ("+e_+")");
   $("bEntrer").hidden=!porte&&!fp;if(fp)$("bEntrer").textContent=(fp.cible?"Fermer la fenêtre":"Ouvrir la fenêtre")+(MOBILE?"":" ("+e_+")");if(porte)$("bEntrer").textContent="Ouvrir la porte : "+LIEUX[porte].titre+(MOBILE?"":" ("+e_+")");
   $("bSortir").hidden=!dedans||!presPorteDedans();$("bService").hidden=!comptoir;if(dedans){$("bService").textContent=LIEUX[dedans].action+(MOBILE?"":" ("+e_+")");$("bSortir").textContent="Sortir"+(MOBILE?"":" ("+(comptoir?x_:e_)+")")}
   $("bParler").hidden=!comptoir;if(comptoir)$("bParler").textContent=texteParler(LIEUX[dedans].pnj);
@@ -11075,6 +11241,13 @@ function minicarte(){
   }else if(Math.hypot(J.x,J.z)<140)mini.drawImage(dessinerFond(),-200,-200);
   else{const f=fondAutour(J.x,J.z);if(f)mini.drawImage(f.img,f.cx-128,f.cz-128,256,256)}
   const rond=(x,z,r,c)=>{mini.fillStyle=c;mini.beginPath();mini.arc(x,z,r/k,0,6.283);mini.fill()};
+  if(!chroniques.dedans&&s.missionLiora){
+    const cible=elixirs[rangLiora()+1]?.demande;
+    for(const c of plantes){
+      if(c.attente||!(s.sac[c.ressource]<cible?.[c.ressource])||Math.hypot(c.x-J.x,c.z-J.z)>48)continue;
+      rond(c.x,c.z,6,"#102d23");rond(c.x,c.z,4,"#9affac");rond(c.x,c.z,2,"#102d23");
+    }
+  }
   const repere=(x,z,r,role,c)=>{
     if(!paletteVue){rond(x,z,r,c);return}
     if(Math.abs(x-J.x)>60||Math.abs(z-J.z)>60)return;
@@ -11215,6 +11388,38 @@ function majSacHud(){
   $("bSac").style.width=Math.min(100,n/max*100)+"%";
   sac.parentNode.classList.toggle("plein",n>=max);
 }
+/* Le décalage d'épaule se réduit à l'approche du décor. */
+let avatarVue=null,lookVue=null,persoVue=null;
+function vueEpaule(camera,monde,x,y,z,interieur,actif){
+  if(avatarVue)avatarVue.visible=false;
+  if(!R.troisieme||!actif||passage||auMenu||presentation)return false;
+  const direction=camera.getWorldDirection(new THREE.Vector3()),origine=camera.position.clone();
+  const droite=new THREE.Vector3(-Math.cos(J.yaw),0,Math.sin(J.yaw));
+  const recul=direction.clone().multiplyScalar(interieur?-2.25:-3.65).addScaledVector(droite,interieur?.47:.74);
+  recul.y+=interieur?.38:.73;
+  let q=0;
+  for(let pas=1;pas<=20;pas++){
+    const t=pas/20,X=origine.x+t*recul.x,Z=origine.z+t*recul.z,Y=origine.y+t*recul.y;
+    if(interieur?!libreDedans(X,Z,.16)||Y>3.1||Y<.3:
+      Y<sol(X,Z)+.28||voisins(X,Z).some(o=>o.r>0&&Math.hypot(X-o.x,Z-o.z)<o.r+.18))break;
+    q=t;
+  }
+  if(q*recul.length()<.86)return false;
+  if(!avatarVue||lookVue!==s.look||persoVue!==s.perso||avatarVue.userData.arme!==armeEnMain()){
+    if(avatarVue)avatarVue.parent?.remove(avatarVue);
+    avatarVue=chasseurArme(monChasseur(),armeEnMain());lookVue=s.look;persoVue=s.perso;
+  }
+  if(avatarVue.parent!==monde)monde.add(avatarVue);
+  avatarVue.visible=true;avatarVue.position.set(x,y,z);avatarVue.rotation.y=J.yaw;
+  avatarVue.userData.fusil.visible=!interieur;
+  avatarVue.userData.jambes.forEach((j,i)=>{
+    const pas=Math.sin(J.marche+i*Math.PI)*(J.amp||0);
+    j.rotation.x=.52*pas;j.userData.genou.rotation.x=Math.max(0,-pas)*.65;
+  });
+  camera.position.addScaledVector(recul,q);
+  camera.lookAt(origine.addScaledVector(direction,interieur?5:18));
+  return true;
+}
 function dessiner(dt){
   surveillerSouris();
   const bouge=J.marche!==J.avant?1:0;J.avant=J.marche;
@@ -11244,7 +11449,8 @@ function dessiner(dt){
   animerArme();
   viser(dt);
   const bucheron=animerHache();
-  arsenal.visible=!bucheron&&!auMenu&&!(J.lunette)&&!passage&&!J.nage&&(!monture||viseEnSelle());animerVillageois();
+  const externe=vueEpaule(cam,scene,J.x,(J.y||0)+(J.h||0),J.z,false,!monture&&!J.nage&&!bucheron&&!J.lunette&&!(J.vise>.25));
+  arsenal.visible=!externe&&!bucheron&&!auMenu&&!(J.lunette)&&!passage&&!J.nage&&(!monture||viseEnSelle());animerVillageois();
   const choixZone=contenu.className==="zones";
   ambiance(auMenu&&!choixZone);tomberNeige(dt||(auMenu?.016:0));
   if(auMenu&&choixZone){cam.position.set(Math.sin(angleMenu)*12,3.6,Math.cos(angleMenu)*12);cam.lookAt(-Math.sin(angleMenu)*12,1.2,-Math.cos(angleMenu)*12)}

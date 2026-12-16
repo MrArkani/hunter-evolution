@@ -52,3 +52,27 @@ test('installation, réparation, hors ligne et refus de rétrogradation', async 
   await lancer('mettreAJour()');
   assert.equal(lancer('etat.phase'),'erreur');
 });
+
+test('installation en ligne et ouverture du profil Spotify', async t=>{
+  const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'liora-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  fs.mkdirSync(path.join(root,'base'));
+  fs.copyFileSync('lanceur.html',path.join(root,'base','lanceur.html'));
+  const app={getPath:()=>root,commandLine:{appendSwitch(){}},requestSingleInstanceLock:()=>false,quit(){}};
+  const ouverts=[],shell={openExternal:url=>ouverts.push(url)};
+  const contexte=vm.createContext({
+    require:n=>n==='electron'?{app,shell}:require(n),__dirname:root,Buffer,URL,AbortSignal,
+    fetch:async url=>new Response(fs.readFileSync(url.includes('version.json')?'version.json':'jeu.html'))
+  });
+  const lancer=code=>vm.runInContext(code,contexte);
+  lancer(fs.readFileSync('lanceur/main.js','utf8'));
+  lancer('preparer()');
+  assert.ok(fs.existsSync(path.join(root,'jeu','lanceur.html')));
+  await lancer('mettreAJour()');
+  assert.equal(lancer('etat.phase'),'pret');
+  assert.deepEqual(fs.readFileSync(path.join(root,'jeu','jeu.html')),fs.readFileSync('jeu.html'));
+  const url=fs.readFileSync('lanceur.html','utf8').match(/href="(https:\/\/open\.spotify\.com[^"]+)"/)[1];
+  lancer('ouvrirDehors({url:'+JSON.stringify(url)+'})');
+  lancer('ouvrirDehors({url:"https://open.spotify.com.invalid/"})');
+  assert.deepEqual(ouverts,[url]);
+});

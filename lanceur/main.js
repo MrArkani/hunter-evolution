@@ -23,8 +23,8 @@ async function viserDernierePublication() {
 app.commandLine.appendSwitch('force_high_performance_gpu');
 app.commandLine.appendSwitch('ignore-gpu-blocklist');
 // Les seules pages qui s'ouvrent dans le navigateur de l'ordinateur. La marque « HunterLiens » le dit à la page.
-app.userAgentFallback += ' HunterLiens';
-const SITES = ['www.twitch.tv', 'discord.gg'];
+app.userAgentFallback += ' HunterLiens HunterSpotify';
+const SITES = ['www.twitch.tv', 'discord.gg', 'open.spotify.com'];
 function ouvrirDehors({ url }) {
   try {
     const u = new URL(url);
@@ -58,7 +58,7 @@ function preparer() {
     return livre;
   }
   // Réparer uniquement la page du lanceur sans rétrograder le jeu.
-  if (livre && !valide('lanceur.html', local?.lanceur)) {
+  if (!valide('lanceur.html', local?.lanceur)) {
     ecrire('lanceur.html', fs.readFileSync(path.join(embarque(), 'lanceur.html')));
   }
   return local;

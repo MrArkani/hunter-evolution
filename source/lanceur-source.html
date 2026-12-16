@@ -39,9 +39,25 @@ body{box-sizing:border-box;padding-top:40px}#son{top:52px}#profil{top:92px}
 .annonce{display:flex;align-items:center;gap:10px;padding:0 30px;white-space:nowrap;font:600 13px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase}
 .annonce i{width:30px;height:30px;background:url(NOXIRA) center/cover}
 .annonce small{font:inherit;color:#6ea2ff}.annonce b{font:700 24px/1 Teko,sans-serif}.annonce em{font-style:normal;color:#dbe4ee;letter-spacing:.06em}
+#credit{position:fixed;top:52px;right:366px;z-index:2;display:flex;align-items:center;gap:9px;color:#f5f6ef;text-decoration:none;background:#070e12e8;border:1px solid #ffffff36;border-radius:20px;padding:6px 12px;font:600 13px "Chakra Petch",sans-serif}
+#credit b{color:#51e58a}#credit:hover,#credit:focus-visible{border-color:#51e58a}#credit svg{width:19px;height:19px}
+#lienArtiste{position:fixed;top:90px;right:18px;z-index:6;color:white;background:#091710;border:1px solid #49c674;border-radius:10px;padding:12px}
+#lienArtiste input{width:300px}#lienArtiste button{cursor:pointer}
+#playlist,#suivante{position:fixed;top:52px;color:#ffe8b5;background:#0d1218f5;border:1px solid #ffffff36;border-radius:8px;cursor:pointer;font:600 13px "Chakra Petch",sans-serif}
+#playlist{right:185px;z-index:5;width:170px;overflow:hidden}#playlist summary{padding:8px 11px}#suivante{right:140px;width:37px;height:34px;z-index:2}
+#playlist button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid #ffffff20;color:#fff;cursor:pointer;font:inherit;padding:10px}
+#playlist button[aria-current=true]{color:#6af0aa}#playlist button:hover,#suivante:hover,#playlist summary:hover{background:#324333}
 </style></head><body>
-<audio id="modeAvion" loop src="Mode-Avion.mp3"></audio>
+<audio id="musique" preload="auto"></audio>
+<details id="playlist"><summary><span id="titrePiste"></span></summary>
+<button data-src="Mode-Avion.mp3">Mode Avion</button>
+<button data-src="Entre-nous-deux.mp3">Entre nous deux</button>
+<button data-src="Pas-des-mots.mp3">Pas des mots</button>
+<button data-src="J-y-resiste-pas.mp3">J'y résiste pas</button>
+</details><button id="suivante" title="Morceau suivant" aria-label="Morceau suivant">⏭</button>
 <iframe id="scene" src="jeu.html#lanceur" tabindex="-1" aria-hidden="true"></iframe><div id="voile"></div>
+<a id="credit" target="_blank" rel="noopener noreferrer" href="https://open.spotify.com/intl-fr/artist/0lQeHGrGKsoosmlElvqSkD?si=18c050a036d244e3" title="Écouter mrarkani sur Spotify"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1ed760"/><path d="M5 8Q12 5.5 19 9M6 12Q12 10 18 13M7 16Q12 14.5 17 17" stroke="black" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg><b>Spotify</b> mrarkani</a>
+<div hidden id="lienArtiste"><label>Profil Spotify de mrarkani <input readonly id="urlArtiste"></label> <button id="copierArtiste">Copier</button> <button id="fermerArtiste">✕</button></div>
 <button id="son" type="button" aria-pressed="false">Son : oui</button>
 <button id="partenaire" type="button" aria-label="Partenaire Noxira : rejoindre son Discord"><span class="fil" aria-hidden="true"><span class="annonce"><i></i><small>Partenaire</small><b>Noxira</b><em>Rejoindre le Discord ›</em></span><span class="annonce"><i></i><small>Partenaire</small><b>Noxira</b><em>Rejoindre le Discord ›</em></span><span class="annonce"><i></i><small>Partenaire</small><b>Noxira</b><em>Rejoindre le Discord ›</em></span><span class="annonce"><i></i><small>Partenaire</small><b>Noxira</b><em>Rejoindre le Discord ›</em></span><span class="annonce"><i></i><small>Partenaire</small><b>Noxira</b><em>Rejoindre le Discord ›</em></span><span class="annonce"><i></i><small>Partenaire</small><b>Noxira</b><em>Rejoindre le Discord ›</em></span><span class="annonce"><i></i><small>Partenaire</small><b>Noxira</b><em>Rejoindre le Discord ›</em></span><span class="annonce"><i></i><small>Partenaire</small><b>Noxira</b><em>Rejoindre le Discord ›</em></span></span></button>
 <header><h1><img src="../mobile/logo-v52.jpg" alt="Hunter Evolution"></h1><p class="signature">Un jeu créé par <strong>MrArkani</strong></p></header>
@@ -54,7 +70,36 @@ body{box-sizing:border-box;padding-top:40px}#son{top:52px}#profil{top:92px}
 <script>
 const $=id=>document.getElementById(id);
 let muet=false;try{muet=localStorage.getItem("hunter-lanceur-muet")==="1"}catch(e){}
-const piste=$("modeAvion");
+const piste=$("musique"),titres=Array.from($("playlist").querySelectorAll("button"));
+let ordre=[],courant=-1;
+function melanger(exclu){
+  ordre=titres.map((_,i)=>i);
+  for(let i=ordre.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [ordre[i],ordre[j]]=[ordre[j],ordre[i]];
+  }
+  if(ordre[0]===exclu){
+    const j=1+Math.floor(Math.random()*(ordre.length-1));
+    [ordre[0],ordre[j]]=[ordre[j],ordre[0]];
+  }
+}
+function choisir(i){
+  if(!$("scene"))return;
+  courant=i;ordre=ordre.filter(n=>n!==i);
+  piste.src=titres[i].dataset.src;
+  $("titrePiste").textContent=titres[i].textContent;
+  titres.forEach((b,k)=>b.setAttribute("aria-current",String(k===i)));
+  $("playlist").open=false;direSon();
+}
+function suivant(){if(!ordre.length)melanger(courant);choisir(ordre[0])}
+titres.forEach((b,i)=>b.onclick=()=>choisir(i));
+piste.onended=suivant;
+$("suivante").onclick=suivant;
+document.addEventListener("click",e=>{if(!$("playlist").contains(e.target))$("playlist").open=false});
+let precedent=-1;
+try{precedent=Number(localStorage.getItem("hunter-premier-titre")??-1)}catch(e){}
+melanger(precedent);
+try{localStorage.setItem("hunter-premier-titre",String(ordre[0]))}catch(e){}
 piste.volume=.35;
 function direSon(){
   $("son").textContent=muet?"Son : non":"Son : oui";
@@ -65,7 +110,7 @@ function direSon(){
   else piste.play().catch(()=>{if(!muet&&piste.paused)$("son").textContent="Activer le son"});
 }
 document.addEventListener("visibilitychange",direSon);
-direSon();
+suivant();
 $("son").onclick=()=>{muet=!muet&&!piste.paused;try{localStorage.setItem("hunter-lanceur-muet",muet?"1":"0")}catch(e){}direSon()};
 $("scene").onload=()=>{direSon();setTimeout(()=>$("scene")?.classList.add("pret"),1200)};
 {const d=document.createElement("div");d.className="braises";d.setAttribute("aria-hidden","true");
@@ -81,6 +126,14 @@ addEventListener("message",e=>{
   $("jouer").textContent=a.editeur||a.ouvert||a.invite?"Jouer":"Bêta fermée";
 });
 /* application récente : la page s'ouvre dans le navigateur ; ancienne : on appelle Discord par son adresse « discord:// » */
+$("credit").onclick=e=>{
+  if(!/Electron/.test(navigator.userAgent)||/HunterSpotify/.test(navigator.userAgent))return;
+  e.preventDefault();
+  $("lienArtiste").hidden=false;$("urlArtiste").value=$("credit").href;$("urlArtiste").select();
+  const f=document.createElement("iframe");f.hidden=true;f.src="spotify:artist:0lQeHGrGKsoosmlElvqSkD";document.body.append(f);setTimeout(()=>f.remove(),5000);
+};
+$("copierArtiste").onclick=()=>{$("urlArtiste").select();if(document.execCommand("copy"))$("copierArtiste").textContent="Copié ✓"};
+$("fermerArtiste").onclick=()=>$("lienArtiste").hidden=true;
 $("partenaire").onclick=()=>{
   if(/HunterLiens/.test(navigator.userAgent)){window.open("https://discord.gg/RFZ6G7mJaP","_blank","noopener");return}
   const f=document.createElement("iframe");f.hidden=true;f.src="discord://-/invite/RFZ6G7mJaP";document.body.append(f);setTimeout(()=>f.remove(),5000);

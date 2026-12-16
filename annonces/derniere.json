@@ -1,10 +1,10 @@
 {
-  "version": 156,
-  "titre": "🏆 Victoires en arène · Arena victories · Victorias en la arena",
+  "version": 157,
+  "titre": "🌿 L’herbier de Liora · Liora’s herbarium · El herbario de Liora",
   "texte": [
-    "🇫🇷 Vaincre un boss te fait passer au niveau suivant, même en fin de bêta. Les victoires déjà enregistrées sont prises en compte au chargement. Le niveau maximum reste 100.",
-    "🇬🇧 Defeating a boss now grants the next level even at the beta boundary. Saved victories are credited on load. The level cap remains 100.",
-    "🇪🇸 Derrotar a un jefe te da el siguiente nivel incluso al final de la beta. Las victorias guardadas se reconocen al cargar la partida. El nivel máximo sigue siendo 100."
+    "🇫🇷 Chez Liora, reçois ton herbier et découvre dix potions au fil de dix quêtes. Les cercles verts indiquent les plantes recherchées. Choisis ta caméra dans Réglages → Image. Le lanceur joue quatre titres de mrarkani en ordre aléatoire et affiche son profil Spotify.",
+    "🇬🇧 Visit Liora for a herbarium and ten quests to unlock ten potions. Green rings mark the plants you need. Choose your camera in the graphics settings. The launcher shuffles four tracks by mrarkani and links to Spotify.",
+    "🇪🇸 Visita a Liora para recibir tu herbario y descubrir diez pociones en diez misiones. Los círculos verdes indican las plantas que necesitas. Elige la cámara en los ajustes de imagen. El lanzador reproduce cuatro temas de mrarkani en orden aleatorio e incluye su enlace a Spotify."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",
