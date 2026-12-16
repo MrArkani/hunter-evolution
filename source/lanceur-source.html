@@ -40,6 +40,7 @@ body{box-sizing:border-box;padding-top:40px}#son{top:52px}#profil{top:92px}
 .annonce i{width:30px;height:30px;background:url(NOXIRA) center/cover}
 .annonce small{font:inherit;color:#6ea2ff}.annonce b{font:700 24px/1 Teko,sans-serif}.annonce em{font-style:normal;color:#dbe4ee;letter-spacing:.06em}
 </style></head><body>
+<audio id="modeAvion" loop src="Mode-Avion.mp3"></audio>
 <iframe id="scene" src="jeu.html#lanceur" tabindex="-1" aria-hidden="true"></iframe><div id="voile"></div>
 <button id="son" type="button" aria-pressed="false">Son : oui</button>
 <button id="partenaire" type="button" aria-label="Partenaire Noxira : rejoindre son Discord"><span class="fil" aria-hidden="true"><span class="annonce"><i></i><small>Partenaire</small><b>Noxira</b><em>Rejoindre le Discord ›</em></span><span class="annonce"><i></i><small>Partenaire</small><b>Noxira</b><em>Rejoindre le Discord ›</em></span><span class="annonce"><i></i><small>Partenaire</small><b>Noxira</b><em>Rejoindre le Discord ›</em></span><span class="annonce"><i></i><small>Partenaire</small><b>Noxira</b><em>Rejoindre le Discord ›</em></span><span class="annonce"><i></i><small>Partenaire</small><b>Noxira</b><em>Rejoindre le Discord ›</em></span><span class="annonce"><i></i><small>Partenaire</small><b>Noxira</b><em>Rejoindre le Discord ›</em></span><span class="annonce"><i></i><small>Partenaire</small><b>Noxira</b><em>Rejoindre le Discord ›</em></span><span class="annonce"><i></i><small>Partenaire</small><b>Noxira</b><em>Rejoindre le Discord ›</em></span></span></button>
@@ -53,13 +54,24 @@ body{box-sizing:border-box;padding-top:40px}#son{top:52px}#profil{top:92px}
 <script>
 const $=id=>document.getElementById(id);
 let muet=false;try{muet=localStorage.getItem("hunter-lanceur-muet")==="1"}catch(e){}
-function direSon(){$("son").textContent=muet?"Son : non":"Son : oui";$("son").setAttribute("aria-pressed",muet);const f=$("scene");if(f&&f.contentWindow)f.contentWindow.postMessage({muet},"*")}
-$("son").onclick=()=>{muet=!muet;try{localStorage.setItem("hunter-lanceur-muet",muet?"1":"0")}catch(e){}direSon()};
-$("scene").onload=()=>{direSon();setTimeout(()=>$("scene").classList.add("pret"),1200)};
+const piste=$("modeAvion");
+piste.volume=.35;
+function direSon(){
+  $("son").textContent=muet?"Son : non":"Son : oui";
+  $("son").setAttribute("aria-pressed",muet);
+  const f=$("scene");
+  if(f&&f.contentWindow)f.contentWindow.postMessage({muet:true},"*");
+  if(muet||!f||document.hidden)piste.pause();
+  else piste.play().catch(()=>{if(!muet&&piste.paused)$("son").textContent="Activer le son"});
+}
+document.addEventListener("visibilitychange",direSon);
+direSon();
+$("son").onclick=()=>{muet=!muet&&!piste.paused;try{localStorage.setItem("hunter-lanceur-muet",muet?"1":"0")}catch(e){}direSon()};
+$("scene").onload=()=>{direSon();setTimeout(()=>$("scene")?.classList.add("pret"),1200)};
 {const d=document.createElement("div");d.className="braises";d.setAttribute("aria-hidden","true");
 for(let i=0;i<26;i++){const b=document.createElement("i");b.style.cssText=`left:${35+Math.random()*65}%;animation-duration:${5+Math.random()*6}s;animation-delay:-${Math.random()*11}s;--d:${Math.random()*120-60}px`;d.append(b)}
 document.body.insertBefore(d,document.querySelector("header"))}
-$("jouer").onclick=()=>{$("jouer").disabled=true;$("scene").remove();window.lanceur.jouer()};
+$("jouer").onclick=()=>{$("jouer").disabled=true;piste.pause();$("scene").remove();window.lanceur.jouer()};
 addEventListener("message",e=>{
   const a=e.data&&e.data.acces,f=$("scene");if(!a||!f||e.source!==f.contentWindow)return;
   $("profil").querySelector("span").textContent=(a.nom||"Nouveau chasseur")+(a.id?" · ID "+a.id:"");

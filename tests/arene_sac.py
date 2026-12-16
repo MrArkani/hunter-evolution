@@ -29,13 +29,13 @@ with sync_playwright() as pw:
     if(gardeSac(7)!==100000)throw Error("réserve");
     onglet="vendre";boutique();
     cli("triSac:0z");
-    contenu.querySelector(".triSac input").value=8;cli("triSac:0");
+    const saisir=(i,q)=>{const c=contenu.querySelector('[data-index="'+i+'"] input');c.value=q;c.dispatchEvent(new Event("input",{bubbles:true}))};
+    saisir(0,8);
     cli("tout");
     if(s.sac[0]!==8||s.argent!==12*prixRess(0)||s.sac[7]!==100000)throw Error("vente");
     boutiqueTroc();
-    contenu.querySelector('[data-index="8"] input').value=100000;
-    contenu.querySelector('[data-index="9"] input').value=3;
-    cli("tvgem");
+    saisir(8,100000);
+    saisir(9,3);
     if(gardeSac(8)!==100000||gardeSac(9)!==3||s.gemmes[3])throw Error("validation groupée");
     cli("triSac:9z");cli("tvgem");
     if(s.sac[8]!==100000||s.sac[9]||s.sac[0]!==8||!s.gemmes[3])throw Error("troc");
@@ -56,8 +56,16 @@ with sync_playwright() as pw:
   page.evaluate("""()=>{
     boucle(mortTest+29000);
     if(!cimetiere.actif||$("decompte").textContent!=="1 s")throw Error("attente");
-    boucle(mortTest+30001);
-    if(cimetiere.actif||enPause||J.vie!==vieMax()||J.x!==0||J.z!==3)throw Error("retour");
+    boucle(mortTest+31000);
+    if(!cimetiere.actif||!enPause||J.y<25)throw Error("ciel");
+  }""")
+  for instant in [31,34,37]:
+    page.evaluate('t=>boucle(mortTest+t*1000)',instant)
+    page.screenshot(path='/tmp/ciel'+str(w)+'-'+str(instant)+'.png')
+  page.evaluate("""()=>{
+    if(!cimetiere.actif||Math.abs(J.y-sol(0,6))>.01)throw Error("atterrissage");
+    boucle(mortTest+38001);
+    if(cimetiere.actif||enPause||J.vie!==vieMax()||J.x!==0||J.z!==6)throw Error("retour");
     maj(.016);
     if(chroniques.dedans||s.niv!==10)throw Error("boucle");
     pause();cli("duel");

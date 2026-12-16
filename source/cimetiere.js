@@ -82,7 +82,61 @@ const cimetiere=(()=>{
     const lueurs=[];
     for(let i=0;i<80;i++)lueurs.push(hasard()*16-8,hasard()*5,hasard()*12-7);
     lucioles.add(new THREE.Points(new THREE.BufferGeometry().setAttribute("position",new THREE.Float32BufferAttribute(lueurs,3)),new THREE.PointsMaterial({color:0xaeffff,size:.046})));
-    return (t,fin)=>{
+    // Le même esprit passe du cimetière au village. La caméra suit le
+    // chasseur et garde la fontaine en arrière-plan jusqu'au dépôt.
+    let corps=null;
+    const guide=new THREE.Group(),etincelles=new THREE.Group();
+    const traits=[-1,1].map(()=>piece(guide,gMembre,voile,.07,1,.07,0,0,0));
+    const poussiere=new THREE.Points(lucioles.children[0].geometry,new THREE.PointsMaterial({color:0xbfffff,size:.055,transparent:true,depthWrite:false}));
+    etincelles.add(poussiere);guide.add(etincelles);
+    const axe=new THREE.Vector3(0,-1,0),vecteur=new THREE.Vector3();
+    function descendre(ms){
+      if(!corps){
+        corps=chasseur3D(monChasseur());
+        scene.add(guide);guide.add(corps.tout,esprit,reflet);
+        $("sejour").replaceChildren();
+        semerHerbe(0,6);semerLoin(0,6);ambianceRegion();
+      }
+      const t=ms/1000,u=doux(0,6.6,t),vol=1-u,depart=doux(6.6,8,t);
+      J.x=vol*(1.9*Math.sin(u*6));J.z=6+vol*3;J.y=sol(0,6)+vol*32;
+      guide.position.set(J.x,J.y,J.z);
+      const plie=.38*vol+.22*Math.sin(Math.PI*doux(6.3,7.15,t));
+      corps.jambes.forEach((h,i)=>{
+        h.rotation.x=-plie*(1+.2*Math.sin(2*t+i*3));h.userData.genou.rotation.x=plie*1.6;
+      });
+      corps.tout.rotation.y=.16*Math.sin(t)*vol;
+      corps.tout.position.y=-plie*.14*(1-vol);
+      esprit.position.set(1.7*depart,2.54+.06*Math.sin(3*t)+depart*1.65,-.43);
+      esprit.rotation.y=.12*Math.sin(t);esprit.scale.setScalar(.79);
+      reflet.position.set(0,2.4,.85);reflet.intensity=2*(1-depart);
+      const prise=1-doux(6.5,7.1,t);
+      mains.forEach((m,i)=>{
+        const signe=i?1:-1;
+        m.position.set(signe*(.65-.22*prise),.22-1.42*prise,.24+.31*prise);
+        m.rotation.z=signe*(.6-.42*prise);
+        const bras=traits[i];bras.visible=prise>.01;
+        bras.position.set(signe*.34,2.45,-.28);
+        vecteur.copy(m.position).multiplyScalar(.79).applyQuaternion(esprit.quaternion).add(esprit.position).sub(bras.position);
+        bras.scale.y=vecteur.length();bras.quaternion.setFromUnitVectors(axe,vecteur.normalize());
+      });
+      voile.opacity=.8*(1-depart);esprit.visible=depart<.9;
+      etincelles.position.y=(t*1.8)%1;etincelles.rotation.y=t*.32;
+      etincelles.scale.set(.32,.86,.32);poussiere.material.opacity=.8*(1-depart);
+      vue.aspect=cam.aspect;vue.updateProjectionMatrix();
+      vue.position.set(J.x+2.6*Math.cos(.64*t),J.y+2.15+vol*5.2,J.z+5.9+vol*.9);
+      vue.lookAt(J.x,J.y+1.52,J.z);
+      majMonde(vue.position.x,vue.position.z);ciel.position.copy(vue.position);
+      const visible=cam.visible;cam.visible=false;
+      rendu.render(scene,vue);cam.visible=visible;
+      $("sejour").style.setProperty("--fondu",Math.max(1-doux(0,.65,t),doux(7.55,8,t)));
+    }
+    function terminer(){
+      if(!corps)return;
+      scene.remove(guide);guide.remove(corps.tout);liberer(corps.tout);corps=null;
+      ile.add(esprit,reflet);esprit.visible=true;esprit.scale.setScalar(1);voile.opacity=.76;
+      mains.forEach((m,i)=>m.position.set(i?.64:-.64,.22,.21));
+    }
+    function attendre(t,fin){
       const u=Math.min(1,Math.max(0,(t-.65)/2)),k=u*u*(3-2*u);
       esprit.position.set(Math.sin(t*.58)*.6,-1.7+3.45*k+.18*Math.sin(t*2),1+.8*Math.cos(t*.55));
       esprit.rotation.y=Math.sin(t*.7)*.32;
@@ -98,7 +152,8 @@ const cimetiere=(()=>{
       vue.position.set(Math.sin(t*.25)*1.25,2.5+2.6*(1-k),origine+9.4+3*(1-k)+fin*3);
       vue.lookAt(0,1.9,origine+.6);
       rendu.render(sc,vue);
-    };
+    }
+    return {attendre,descendre,terminer};
   }
   function commencer(){
     if(!decor)decor=construire();
@@ -110,8 +165,10 @@ const cimetiere=(()=>{
   function dessiner(t){
     const passe=Math.max(0,t-debut),reste=Math.max(0,duree-passe);
     if(!reste){
+      if(passe<duree+8000){decor.descendre(passe-duree);return}
+      decor.terminer();
       debut=null;$("jeu").classList.remove("defunt");$("sejour").replaceChildren();
-      Object.assign(J,{x:0,z:3,y:sol(0,3),yaw:Math.PI,pitch:-.08,vie:vieMax(),end:endMax(),balles:arme().charg,rech:0,invu:3,nage:false});
+      Object.assign(J,{x:0,z:6,y:sol(0,6),yaw:Math.PI,pitch:-.08,vie:vieMax(),end:endMax(),balles:arme().charg,rech:0,invu:3,nage:false});
       $("jeu").classList.remove("nage");if(compagnon)faireVenir(compagnon);
       degatsFlash=0;lacher();majSacHud();enPause=!panneau.hidden;
       dire(chefAttendu()?"Retour au village · Pause → Affronter le boss":"Retour au village",4);return;
@@ -119,7 +176,7 @@ const cimetiere=(()=>{
     $("decompte").textContent=Math.ceil(reste/1000)+" s";
     $("sablier").style.transform="scaleX("+reste/duree+")";
     $("sejour").style.setProperty("--fondu",Math.max(0,1-Math.min(passe,reste)/900));
-    decor(passe/1000,Math.max(0,1-reste/1200));
+    decor.attendre(passe/1000,Math.max(0,1-reste/1200));
   }
   return {commencer,dessiner,get actif(){return debut!==null}};
 })();

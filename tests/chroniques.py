@@ -106,8 +106,8 @@ with sync_playwright() as pw:
                 voyager(i);entree51();vaincre51();
                 check(s.chapitre===10&&c.compte.cryptes===i+2,"crypte "+i);
               }
-              voyager(0);entree51();mourir();cimetiere.dessiner(performance.now()+30001);
-              check(!chroniques.dedans&&J.x===0&&J.z===3,"défaite");
+              voyager(0);entree51();mourir();cimetiere.dessiner(performance.now()+38001);
+              check(!chroniques.dedans&&J.x===0&&J.z===6,"défaite");
               voyager(3);entree51();chroniques.clic("pause");click51("page1");click51("sortir");
               check(!chroniques.dedans&&!monstres.some(m=>m.special),"abandon");
               voyager(4);entree51();voyager(5);

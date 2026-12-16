@@ -1,14 +1,17 @@
 {
   "version": 155,
-  "taille": 22882154,
-  "sha256": "6027017d3b6c4a98c90b2e355b540758b0833f10c9d75939b213e5431a52e071",
+  "taille": 22893247,
+  "sha256": "c4f44967ac31ba87a6414c750b3e58201e59ee7bfd5fe0db65dff9dbc0d084b4",
   "nouveautes": [
+    "Mode-Avion dans le lanceur et 20 morceaux en jeu. Change de morceau dans Réglages → Son.",
+    "Après le cimetière, le fantôme te dépose en douceur au village",
     "Liora ouvre son herboristerie au nord-ouest du village",
     "Deux fleurs et un champignon donnent une potion de vie",
-    "Bois une potion en combat avec Y ou la fiole tactile, même en crypte et en arène"
+    "Bois une potion en combat avec Y ou la fiole tactile",
+    "Vente : 13 icônes de butin et prix actualisés dès la saisie des quantités"
   ],
   "lanceur": {
-    "taille": 639455,
-    "sha256": "fb47d399622cce236bcfb74df94b1521991b9784f897757ff8411ff77c79e23c"
+    "taille": 9862407,
+    "sha256": "451dc6e92f194957f666bdd22945b6f6347baa906ade06e774f6f3f5a9ce1136"
   }
 }

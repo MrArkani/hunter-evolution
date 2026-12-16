@@ -1,5 +1,9 @@
 {
 "textes": {
+ "Bande originale": "Soundtrack",
+ "Morceau suivant": "Next track",
+ "Tout garder": "Keep all",
+ "Ne rien garder": "Keep none",
  "Potions": "Potions",
  "Boire une potion": "Drink a potion",
  "Potion de vie": "Health potion",

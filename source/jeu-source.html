@@ -524,7 +524,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .salle .large{padding:11px;font-size:15px}.salle .tout{position:sticky;bottom:0;box-shadow:0 -6px 18px #000a}
 .comptoir{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .butin{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:10px 8px;border-radius:12px;border:1px solid color-mix(in srgb,var(--r) 60%,transparent);background:radial-gradient(circle at 50% 18%,color-mix(in srgb,var(--r) 30%,transparent),transparent 60%),#0007}
-.butin>i{width:30px;height:30px;margin:2px 0 6px;transform:rotate(45deg);border-radius:7px;background:linear-gradient(135deg,#fff,var(--r) 45%,#0006);box-shadow:0 0 16px color-mix(in srgb,var(--r) 60%,transparent)}
+.iconeRess{display:block;width:48px;height:48px;margin:0 auto 4px;filter:drop-shadow(0 3px 3px #0008)}
+.comptoir:has(.triSac){grid-template-columns:repeat(auto-fill,minmax(min(100%,185px),1fr))}
+.butin>button{margin-top:auto;overflow-wrap:anywhere}
 .butin strong{font-size:13px}.butin em{font-style:normal;font-size:11px;color:var(--r)}.butin b{font-size:20px}.butin small{font-size:11px;color:var(--doux)}.butin button{align-self:stretch;margin-top:5px;padding:7px}
 .rien{margin:auto;text-align:center}.rien i{font-style:normal;font-size:56px;opacity:.7}
 .heros{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:12px}
@@ -740,10 +742,22 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 <feColorMatrix id="matriceVue" type="matrix"/></filter></defs></svg>
 <div id="demarrage"><img src="../mobile/logo-v52.jpg" alt="Chargement de Hunter Evolution"></div>
 <style>
-.triSac{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:4px;padding:5px 0;font-size:12px}
-.triSac label{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:center}
-.triSac input{width:78px;background:#111b20;color:white;border:1px solid #879391;border-radius:6px;padding:5px;font-size:16px}
-#contenu .triSac button{width:auto;min-width:32px;margin:0;padding:6px 8px;font-size:12px}
+@media(max-height:500px){
+  .comptoir .butin:has(.triSac){display:grid;grid-template-columns:46px 1fr;grid-template-rows:auto auto auto auto auto;gap:2px 6px;padding:6px}
+  .butin .iconeRess{grid-row:1/4;width:44px;height:44px}
+  .butin:has(.triSac) em{display:none}
+  .butin:has(.triSac) b{font-size:15px}
+  .butin .triSac,.butin>button{grid-column:1/-1}
+  .butin .triSac{padding:1px 0}
+  .butin>button{margin:0;padding:6px}
+}
+.triSac{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:5px;padding:5px 0;font-size:12px}
+.triSac label{display:grid;gap:4px;min-width:0}
+.triSac input{box-sizing:border-box;width:100%;min-width:0;background:#111b20;color:white;border:1px solid #879391;border-radius:6px;padding:6px 1px;font-size:16px;text-align:center;appearance:textfield;-moz-appearance:textfield}
+.triSac input::-webkit-inner-spin-button,.triSac input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.triSac input[data-quantite="vente"]{color:#ffdc91;border-color:#bc945c}
+.triSac input:invalid{border-color:#ff8071}
+#contenu .triSac button{width:auto;min-width:0;margin:0;padding:5px 1px;font-size:11px;white-space:normal;line-height:1.15;min-height:32px}
 #duelHud{position:absolute;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);pointer-events:none;z-index:4;width:min(34%,380px);text-align:center;background:#100e18ed;border:1px solid #c79748;border-radius:8px;padding:5px 8px;font:bold clamp(10px,1.3vw,15px) system-ui;color:#fff4d8}
 #duelHud i{display:block;height:6px;margin:4px 0;background:#ffffff25}
 #duelHud b{display:block;height:100%;background:var(--rep4,#e75b56)}
@@ -1261,16 +1275,74 @@ function vendreSurplus(debut,fin,gemmes=false){
   }
   if(!gemmes)s.argent+=total;
 }
+/* Silhouettes des 13 ressources, dans l'ordre de RESS. */
+function iconeRess(i){
+  const forme=(d,c,trait="#211925")=>`<path d="${d}" fill="${c}" stroke="${trait}"/>`;
+  const rond=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+  const repete=(n,fn)=>Array.from({length:n},(_,k)=>fn(k)).join("");
+  const ivoire="#fff2ca",or="#ffc65a";
+  const cristal=(x,y,a,k,c)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})">${forme("M0 0 -11 -25 0 -42 11 -25Z",c)}${forme("M0 -40 -9 -25 0 -22Z","#fff9","none")}${forme("M0 -22 10 -25 0 -2Z","#270c4855","none")}</g>`;
+  let h;
+  switch(i){
+    case 0:
+      h=forme("M9 10 20 5 Q32 17 44 5 L56 12 Q39 31 56 48 L43 58 Q32 47 20 58 L7 49 Q25 31 9 10Z","#efb875")+
+        forme("M15 12 20 10 Q33 22 44 10 L50 13 Q36 31 50 47 L43 52 Q31 42 21 52 L14 48 Q29 31 15 12Z","#995033","none")+
+        forme("M27 21 32 28 39 21 35 33 32 42 28 31Z","#713623","none");break;
+    case 1:
+      h=repete(2,k=>`<g transform="translate(${k?60:4} 0) scale(${k?-1:1} 1)">${forme("M2 14Q12 6 24 11 Q16 35 26 54 Q4 42 2 14Z",ivoire)}${forme("M3 16Q12 12 22 16L25 8Q13 3 2 10Z","#cd884f")}${forme("M5 18Q8 38 22 48 Q12 34 12 17Z","#c99a61","none")}</g>`);break;
+    case 2:
+      h=repete(3,k=>`<g transform="translate(${k*15+1} ${k===1?0:6})">${forme("M3 44Q6 16 28 5Q15 20 16 47L9 52Z","#9ce5ff")}${forme("M4 42Q11 19 24 10L10 44Z","#edffff","none")}${forme("M3 40 16 43 16 50 8 53 2 48Z","#5a779e")}</g>`);break;
+    case 3:h=forme("M9 39Q-2 26 12 24Q22 25 21 32L39 15Q37 2 49 5Q54 6 53 13Q66 17 57 26Q52 30 47 25L27 44Q33 57 20 59Q14 59 14 51Q1 52 4 43Z",ivoire)+forme("M23 37 40 21 43 23 25 40Z","#d2aa84","none");break;
+    case 4:case 12:
+      h=[-1,1,0].map(k=>cristal(32+4*k,56,k*35,k?.88:1.28,i===4?or:"#6cfaff")).join("");break;
+    case 5:
+      h=repete(6,k=>forme("M"+(20+Math.cos(k)*6)+" "+(10+k*9)+"h25","none","#ffc4f4"))+
+        forme("M15 6 C15 24 49 36 49 58","none","#ff65c1")+forme("M49 6C49 24 15 36 15 58","none","#9eeaff");break;
+    case 6:h=forme("M31 59C4 54 7 28 21 18Q20 29 26 27Q38 14 32 3Q52 13 47 31L54 23Q63 52 31 59Z","#bb8aff")+forme("M31 55Q17 49 30 34L34 23Q50 47 31 55Z","#fff9da","none");break;
+    case 7:h=repete(3,k=>`<g transform="translate(${[1,21,11][k]} ${[20,24,3][k]})">${forme("M4 18 21 4Q38 0 39 18L20 34Z","#93502d")}${rond(12,26,11,"#42271f")}${rond(12,26,9,"#fbd08a")}${rond(12,26,6,"#aa5c36")}${rond(12,26,4,"#ffc774")}</g>`);break;
+    case 8:case 11:h=forme("M4 41 13 19 36 8 53 23 60 45 38 56 13 52Z","#737c94")+forme("M14 20 36 10 51 23 27 30Z","#e0e9fa","none")+forme("M27 30 51 24 58 44 39 54Z","#485265","none");
+      if(i===11)h+=forme("M9 35 26 28 33 38 21 45Z M37 18 47 14 55 27 43 31Z M40 43 51 36 55 46 43 51Z","#f6974a");break;
+    case 9:h=forme("M30 58 Q16 56 8 39 Q25 39 30 50 L34 27 36 44 Q47 34 58 36 Q49 54 30 58Z","#7ed675")+repete(6,k=>rond(31+14*Math.cos(k*Math.PI/3),24+14*Math.sin(k*Math.PI/3),10,"#ff80ac"))+rond(31,24,10,"#ca4660")+rond(31,24,7,or);break;
+    case 10:h=forme("M24 28Q24 46 18 53 Q34 65 46 53 Q37 42 39 28Z",ivoire)+forme("M4 32Q8 5 32 5Q55 6 60 32Q38 42 4 32Z","#f74e43")+rond(20,21,5,ivoire)+rond(36,12,4,ivoire)+rond(46,25,6,ivoire);break;
+  }
+  return `<svg class="iconeRess" aria-hidden="true" viewBox="0 0 64 64" stroke-linejoin="round" stroke-linecap="round" stroke-width="${i===5?5:2}">${h}</svg>`;
+}
 function triSac(i,vue){
   const n=s.sac[i],a="triSac:"+i;
-  return `<div class="triSac" data-index="${i}" data-vue="${vue}"><label>${"Garder"}<input type="number" inputmode="numeric" min="0" max="${n}" value="${gardeSac(i)}"></label>${bouton(a,"OK")}${bouton(a+"t","Tout")}${bouton(a+"z","0")}<span>${"À vendre"} · ${nombre(aVendre(i))}</span></div>`;
+  const champ=(nom,type,q)=>`<label>${nom}<input type="number" required inputmode="numeric" min="0" max="${n}" data-quantite="${type}" value="${q}"></label>`;
+  return `<div class="triSac" data-index="${i}" data-vue="${vue}">${champ("Garder","garde",gardeSac(i))}${champ("À vendre","vente",aVendre(i))}
+    ${bouton(a+"t","Tout garder")}${bouton(a+"z","Ne rien garder")}</div>`;
+}
+function ajusterVente(champ){
+  const ligne=champ.closest(".triSac"),i=+ligne.dataset.index,n=s.sac[i];
+  const [garde,vente]=ligne.querySelectorAll("input");
+  const valide=champ.value!==""&&champ.validity.valid;
+  const autre=champ===garde?vente:garde;
+  autre.value=valide?n-champ.valueAsNumber:"";
+  if(valide){
+    if(!Array.isArray(s.reserves))s.reserves=RESS.map(()=>0);
+    s.reserves[i]=garde.valueAsNumber;
+  }
+  const action=v=>contenu.querySelector('[data-a="'+v+'"]');
+  const b=action(ligne.dataset.vue+":"+i);
+  if(!b)return;
+  b.textContent="Vendre"+" · "+argent(valide?vente.valueAsNumber*prixRess(i):0);
+  b.disabled=!valide||!vente.valueAsNumber;
+  const troc=ligne.dataset.vue==="tv",total=valeurSac(troc?RESS.length:DE_CHASSE);
+  const invalide=!!contenu.querySelector(".triSac input:invalid");
+  const tout=action(troc?"tvtout":"tout");
+  tout.disabled=invalide||!total;
+  if(troc){
+    contenu.querySelector(".paiement b").textContent=invalide?"—":argent(total);
+    action("tvgem").disabled=invalide||total<achatGemme(0);
+  }else tout.textContent="Vendre le butin de chasse pour "+(invalide?"—":argent(total));
 }
 function inventaireSac(){
   const i=sacActuel(),cases=[];for(let r=DE_CHASSE-1;r>=0;r--)for(let n=0;n<s.sac[r];n++)cases.push(r);
   const places=Math.max(capacite(),cases.length);
   return`<div class="sac-tete">${dessinSac(i,82)}<div><h3>${SACS[i].nom}</h3><small>${chargeChasse()}/${capacite()} ${"places"} · ${"sac"} ${i+1}/${SACS.length}</small><div class="xp"><div><i style="width:${Math.min(100,chargeChasse()/capacite()*100)}%"></i></div></div></div></div>
     <div class="cases">${Array.from({length:places},(_,n)=>{const r=cases[n];return r===undefined?"<u></u>":`<u class="p" style="--r:#${RESS[r][4].toString(16).padStart(6,"0")}" title="${RESS[r][0]}"><i></i></u>`}).join("")}</div>
-    <h3>${"Réserves et vente"}</h3><div class="comptoir">${RESS.map((r,n)=>n>=DE_CHASSE||s.sac[n]?`<div class="butin" style="--r:#${r[4].toString(16).padStart(6,"0")}"><strong>${r[0]}</strong><b>${nombre(s.sac[n])}${n>=DE_CHASSE?" / "+nombre(plafondsRecolte[i]):""}</b>${s.sac[n]?triSac(n,"profil"):""}</div>`:"").join("")}</div>`;
+    <h3>${"Réserves et vente"}</h3><div class="comptoir">${RESS.map((r,n)=>n>=DE_CHASSE||s.sac[n]?`<div class="butin" style="--r:#${r[4].toString(16).padStart(6,"0")}">${iconeRess(n)}<strong>${r[0]}</strong><b>${nombre(s.sac[n])}${n>=DE_CHASSE?" / "+nombre(plafondsRecolte[i]):""}</b>${s.sac[n]?triSac(n,"profil"):""}</div>`:"").join("")}</div>`;
 }
 const remplissage=()=>s.sac.reduce((a,b)=>a+b,0);
 const xpRequise=()=>40+s.niv*30;
@@ -5309,35 +5381,103 @@ function percussion(quand,nom,volume){
   if(nom!=="balai"){const e=ac.createGain();e.gain.value=.35;g.connect(e).connect(echoMus)}
   s.start(quand);
 }
-/* ré mineur : quatre accords d'une mesure, et un thème à la harpe */
-const ACCORDS=[[50,53,57],[46,50,53],[41,45,48],[48,52,55]];
-const THEME=[74,0,0,0,77,0,76,0,74,0,0,0,69,0,0,0, 70,0,0,0,74,0,0,0,77,0,0,0,0,0,0,0, 72,0,0,0,77,0,0,0,81,0,79,0,77,0,0,0, 76,0,0,0,0,0,74,0,72,0,0,0,73,0,0,0];
-function jouerMusique(){
-  if(!ac||ac.state!=="running")return;
-  reglerAmbiance();
-  const bpm=ambianceSon==="boss"?120:ambianceSon==="combat"?104:72,pas=60/bpm/4;
-  if(prochain<ac.currentTime)prochain=ac.currentTime+.05;
-  const coupe=muet||!R.general||!R.musique;
-  while(prochain<ac.currentTime+.3){
-    const t=prochain,i=temps16%64,temps=i%16,acc=ACCORDS[Math.floor(i/16)],fort=ambianceSon==="combat"||ambianceSon==="boss";
-    if(!coupe){
-      if(temps===0){for(const n of acc)nappe(n+12,t,pas*19,.028,fort?900:1300);nappe(acc[0]-12,t,pas*18,.06,500)}
-      if((ambianceSon==="menu"||(ambianceSon==="calme"&&Math.floor(temps16/64)%2===1))&&THEME[i])pincer(THEME[i],t,.3);
-      if(!fort&&temps%4===0)pincer(acc[(temps>>2)%3]+(temps===12?24:12),t+pas*2,.13);
-      if(ambianceSon==="menu"&&temps===0)percussion(t,"grosse",.3);
-      if(fort){
-        if(temps===0||temps===6||temps===8||(ambianceSon==="boss"&&temps===14))percussion(t,"grosse",.55);
-        if(temps===4||temps===12||temps===15)percussion(t,"tom",.32);
-        if(temps%2===0){percussion(t,"balai",temps%4?.16:.09);nappe(acc[0]-(temps%8===6?0:12),t,pas*1.6,.075,800)}
-        if(ambianceSon==="boss"&&temps%8===0)nappe(acc[2]+24,t,pas*7,.035,2000);
-      }
+/* Titre, tonique, mode, tempo, doubles croches par mesure, harmonie,
+   motifs A et B en degrés de la gamme (0 = silence), timbre. */
+const partitions=[
+ ["Les toits d’Aldric",48,0,86,12,"14516345","135653","853243",0],
+ ["Rivière de brume",50,2,72,16,"14651471","50324530","85603212",1],
+ ["Le bois des veilleurs",45,1,93,16,"16374561","10355043","67805732",2],
+ ["Étoiles filantes",51,0,78,12,"16452351","835023","560975",3],
+ ["La tour de givre",47,1,65,16,"14623751","80503021","34530765",1],
+ ["Les pas du renard",50,2,112,12,"17413741","135032","646075",2],
+ ["Le jardin de Liora",53,0,84,16,"13456251","32103565","90807532",0],
+ ["Sous les remparts",46,1,100,16,"16541761","15003543","67057805",3],
+ ["Valse des lucioles",49,0,97,12,"15263451","358753","465320",1],
+ ["Lune écarlate",48,1,76,16,"13764151","50567805","43203121",3],
+ ["Les sources du nord",52,2,70,12,"14731421","231056","875032",0],
+ ["Course des ombres",45,1,116,16,"17163451","10321503","56750783",2],
+ ["Au marché des lunes",50,0,102,16,"14362541","30535680","97506342",0],
+ ["L’écho des cryptes",49,1,68,12,"16437151","105043","608751",3],
+ ["Le vol du dragon",47,2,106,16,"14751341","15608543","20345798",1],
+ ["Neige sur les pins",53,0,67,16,"16251451","80560532","34013503",3],
+ ["La route du cuivre",48,2,95,12,"17461451","315035","786432",2],
+ ["Cendres du ciel",52,1,82,16,"16734561","30120356","80756843",1],
+ ["Le phare oublié",46,0,75,12,"13642551","530245","908653",0],
+ ["Dernière sentinelle",50,1,108,16,"14561731","10531565","80357632",2]
+];
+const modesSon=[[0,2,4,5,7,9,11],[0,2,3,5,7,8,10],[0,2,3,5,7,9,10]];
+let fileSon=[],pisteSon=-1;
+function musiqueSuivante(){
+  if(!fileSon.length){
+    fileSon=partitions.map((_,i)=>i);
+    for(let i=fileSon.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [fileSon[i],fileSon[j]]=[fileSon[j],fileSon[i]];
     }
-    prochain+=pas;temps16++;
+    const fin=fileSon.length-1;
+    if(fileSon[fin]===pisteSon)[fileSon[0],fileSon[fin]]=[fileSon[fin],fileSon[0]];
+  }
+  pisteSon=fileSon.pop();temps16=0;
+  const titre=$("titreMusique");
+  if(titre)titre.textContent=partitions[pisteSon][0];
+}
+function soliste(midi,t,pas,timbre,vol){
+  if(!timbre){pincer(midi,t,.25*vol);return}
+  const longueur=[0,3.8,1.9,5][timbre]*pas;
+  const o=ac.createOscillator(),g=ac.createGain();
+  o.type=timbre===2?"triangle":"sine";
+  o.frequency.value=440*2**((midi-69)/12);
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(.085*vol,t+(timbre===1?.085:.012));
+  g.gain.exponentialRampToValueAtTime(.0001,t+longueur);
+  o.connect(g);g.connect(gMusique);g.connect(echoMus);
+  o.start(t);o.stop(t+longueur);
+}
+function jouerMesure(partition,index,t,pas,fort){
+  const [,ton,mode,,taille,accords,a,b,timbre]=partition;
+  const m=Math.floor(index/taille),i=index%taille,section=m>>3;
+  const degre=n=>ton+modesSon[mode][n%7]+12*Math.floor(n/7);
+  const racine=m===31?0:+accords[(m+(section===2?3:0))%8]-1;
+  const basse=degre(racine),v=m===31?.55:section===2?.75:1;
+  if(!i){
+    nappe(basse-12,t,pas*taille*1.12,.05*v,460);
+    for(const n of [0,2,4])nappe(degre(racine+n),t,pas*taille*1.18,.023*v,fort?1050:740);
+  }
+  if(m===31){if(!i)pincer(ton+12,t,.22);return}
+  const motif=section===0?a:section===1?b:section===2?(m%2?a:b):(m%2?b:a);
+  const k=i>>1;
+  if(i%2===0&&!(m%8===7&&i>=taille/2)){
+    const d=+motif[m%4===2?motif.length-1-k:k];
+    if(d){
+      const note=degre(racine+d-1)+12;
+      soliste(note>81?note-12:note,t,pas,section===2?(timbre+1)%4:timbre,v);
+    }
+  }
+  if(i%4===(timbre===2?3:2)&&section!==2){
+    pincer(degre(racine+[0,4,2,4][i>>2]),t,.105);
+  }
+  if(fort||timbre===2||section===1){
+    if(!i||fort&&i===taille-4)percussion(t,"grosse",fort?.42:.16);
+    if(i===4||fort&&i===taille-1)percussion(t,"tom",fort?.25:.09);
+    if(i%4===2||ambianceSon==="boss"&&i%2===0)percussion(t,"balai",fort?.11:.045);
+  }
+}
+function jouerMusique(){
+  if(FOND_LANCEUR||!ac||ac.state!=="running")return;
+  reglerAmbiance();
+  if(prochain<ac.currentTime)prochain=ac.currentTime+.05;
+  if(muet||!R.general||!R.musique)return;
+  while(prochain<ac.currentTime+.3){
+    if(pisteSon<0||temps16>=32*partitions[pisteSon][4])musiqueSuivante();
+    const p=partitions[pisteSon],pas=15/p[3];
+    jouerMesure(p,temps16++,prochain,pas,ambianceSon==="combat"||ambianceSon==="boss");
+    prochain+=pas;
   }
 }
 /* quelle musique, et le crépitement du feu selon la distance */
 function reglerAmbiance(){
-  if(intro&&intro.plan>=0)ambianceSon=intro.musique;
+  if(cimetiere.actif)ambianceSon="calme";
+  else if(intro&&intro.plan>=0)ambianceSon=intro.musique;
   else if(auMenu)ambianceSon="menu";
   else{
     let proche=false,boss=false;
@@ -5695,7 +5835,7 @@ const MOTS_GASPARD={armes:"Regarde-moi ces beautés. Choisis bien !",amelio:"Con
 function boutique(){
   if(!MOTS_GASPARD[onglet])onglet="vendre";
   majSacHud();
-  const total=s.sac.reduce((a,n,i)=>a+(i<DE_CHASSE?aVendre(i)*prixRess(i):0),0),enSac=s.sac.slice(0,DE_CHASSE).reduce((a,n)=>a+n,0);
+  const total=valeurSac(DE_CHASSE),enSac=s.sac.slice(0,DE_CHASSE).reduce((a,n)=>a+n,0);
   const tete=`${medaillon("gaspard",()=>habitant("gaspard","hanches"))}<div class="qui"><h2>L'Échoppe</h2><p>« ${MOTS_GASPARD[onglet]} »</p></div>
     <div class="bourse"><small>Lunes</small><b>${argent(s.argent)}</b></div>${bouton("fermer","✕",false,"croix")}`;
   const rail=onglets_("o",[["armes","🔫","Armes"],["amelio","🔧","Atelier"],["invoc","💎","Éclats"],["vendre","💰","Vendre",enSac||""],["sacs","🎒","Sacs"]],onglet)+
@@ -5728,7 +5868,7 @@ function boutique(){
     h=`<div class="eclats etal">`+RANGS.map((r,i)=>{const prix=prixEclat(i);
       return`<div class="eclat" style="--r:${r.css}"><span class="cristal"><i></i></span><strong>Éclat ${r.nom.toLowerCase()}</strong><div class="chances">${texteChances(i)}</div><small>Dans ton sac : <b>${s.eclats[i]}</b></small>${bouton("achat:"+i+":1","× 1 · "+argent(prix),s.argent<prix,"go")}${bouton("achat:"+i+":10","× 10 · "+argent(prix*10),s.argent<prix*10)}</div>`}).join("")+`</div>`+bouton("sacEclats","Ouvrir mon sac ("+s.eclats.reduce((a,b)=>a+b,0)+")",false,"large");
   }else{
-    h=enSac?`<div class="comptoir">`+RESS.map((r,i)=>s.sac[i]&&i<DE_CHASSE?`<div class="butin" style="--r:#${r[4].toString(16).padStart(6,"0")}"><i></i><strong>${r[0]}</strong><em>${r[3]}</em><b>× ${nombre(s.sac[i])}</b><small>${argent(prixRess(i))} pièce</small>${triSac(i,"v")}${bouton("v:"+i,argent(prixRess(i)*aVendre(i)),!aVendre(i))}</div>`:"").join("")+`</div>${bouton("tout","Vendre le butin de chasse pour "+argent(total),!total,"go large tout")}`
+    h=enSac?`<div class="comptoir">`+RESS.map((r,i)=>s.sac[i]&&i<DE_CHASSE?`<div class="butin" style="--r:#${r[4].toString(16).padStart(6,"0")}">${iconeRess(i)}<strong>${r[0]}</strong><em>${r[3]}</em><b>× ${nombre(s.sac[i])}</b><small>${argent(prixRess(i))} pièce</small>${triSac(i,"v")}${bouton("v:"+i,"Vendre"+" · "+argent(prixRess(i)*aVendre(i)),!aVendre(i))}</div>`:"").join("")+`</div>${bouton("tout","Vendre le butin de chasse pour "+argent(total),!total,"go large tout")}`
       :remplissage()?`<div class="rien"><i>🎒</i><p>${"Il reste des matériaux dans ton sac. Ysolde les rachète au Troc."}</p></div>`
       :`<div class="rien"><i>🎒</i><p>Ton sac est vide. Va chasser dans la forêt.</p></div>`;
   }
@@ -5871,6 +6011,7 @@ function reglages(){
       option("Carte graphique utilisée",`${CARTE}<br>${avisCarte()}`,"");
   }else corps=curseur("general","Volume général","Tout le son du jeu ; à 0, silence complet",0,1,.05,R.general,Math.round(R.general*100)+" %")+
     curseur("musique","Musique","Menu, exploration et combat",0,1,.05,R.musique,Math.round(R.musique*100)+" %")+
+    option("Bande originale",`<span id="titreMusique">${partitions[pisteSon]?.[0]||"—"}</span>`,bouton("musiqueSuivante","Morceau suivant"))+
     curseur("volume","Bruitages","Tirs, monstres, feu et vent",0,1,.05,R.volume,Math.round(R.volume*100)+" %")+
     option("Voix des personnages","Les habitants du village te parlent à voix haute",`<input type="checkbox" class="interrupteur" id="voix" ${R.voix?"checked":""} aria-label="Voix des personnages">`);
   const defile=$("corps")?$("corps").scrollTop:0,memeOnglet=$("corps")&&$("corps").dataset.o===ongletR;
@@ -5897,8 +6038,11 @@ function assigner(e){
   reglages();
 }
 function majLibelles(){$("ips").hidden=!R.ips;$("bReglages").textContent=`Réglages (${R.touches.menu[1]})`;$("bPerso").textContent=`Profil (${R.touches.perso[1]})`;$("bCarte").textContent=`Carte (${R.touches.carte[1]})`}
+contenu.addEventListener("focusin",e=>{if(e.target.dataset.quantite)e.target.select()});
+contenu.addEventListener("change",e=>{if(e.target.dataset.quantite&&e.target.validity.valid)sauver()});
 contenu.addEventListener("input",e=>{
   const i=e.target;
+  if(i.dataset.quantite){ajusterVente(i);return}
   if(i.type==="range")i.style.setProperty("--p",(i.value-i.min)/(i.max-i.min)*100+"%");
   if(i.id==="filtreVue"){R.filtreVue=+i.value;$("filtreVueV").textContent=R.filtreVue+" %";appliquerVue()}
   else if(i.id==="sens"){R.sens=+i.value;$("sensV").textContent=R.sens.toFixed(1)}
@@ -6216,32 +6360,12 @@ contenu.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   const[a,v]=(b.dataset.a||"").split(":");
   if(a!=="effacer")confirmeEffacer=false;
-  if(["v","tv","tout","tvtout","tvgem"].includes(a)){
-    // Une quantité saisie mais pas encore validée ne doit jamais partir à la vente.
-    for(const champ of contenu.querySelectorAll(".triSac input")){
-      if(champ.value!==champ.defaultValue){
-        if(!champ.validity.valid||!champ.value){champ.focus();return}
-        champ.closest(".triSac").querySelector("button").click();return;
-      }
-    }
-  }
   if(a==="triSac"){
-    const bloc=b.closest(".triSac"),reserves=RESS.map((_,i)=>s.reserves?.[i]||0);
-    for(const ligne of contenu.querySelectorAll(".triSac")){
-      const i=+ligne.dataset.index,champ=ligne.querySelector("input");
-      if(ligne===bloc&&v.endsWith("t"))reserves[i]=s.sac[i];
-      else if(ligne===bloc&&v.endsWith("z"))reserves[i]=0;
-      else if(champ.value!==champ.defaultValue){
-        if(!champ.value||!champ.validity.valid){champ.focus();return}
-        reserves[i]=champ.valueAsNumber;
-      }
-    }
-    s.reserves=reserves;sauver();
-    const y=$("corps")?.scrollTop||0;
-    if(bloc.dataset.vue==="profil")personnage();else if(bloc.dataset.vue==="tv")boutiqueTroc();else boutique();
-    if($("corps"))$("corps").scrollTop=y;
-    return;
+    const bloc=b.closest(".triSac"),garde=bloc.querySelector("input");
+    garde.value=v.endsWith("t")?garde.max:0;
+    ajusterVente(garde);sauver();return;
   }
+  if(a==="musiqueSuivante"){initAudio();musiqueSuivante();return}
   if(a==="infuser"){infuser();return}
   if(a==="recette"){herboristerie();return}
   if(a==="duel"){fermer();chroniques.defier();return}
@@ -6395,7 +6519,7 @@ async function basculerTest(){
 addEventListener("keydown",e=>{if(e.altKey&&e.code==="F4")e.stopImmediatePropagation()},true);
 addEventListener("keydown",e=>{
   if(e.target?.closest?.(".triSac")){
-    if(e.key==="Enter"&&e.target.matches("input")){e.preventDefault();e.target.closest(".triSac").querySelector("button").click()}
+    if(e.key==="Enter"&&e.target.matches("input")){e.preventDefault();e.target.blur()}
     if(e.key==="Escape")e.target.blur();
     return;
   }
@@ -8429,7 +8553,7 @@ const GEMMES=[["Émeraude",500,"#3ae08a"],["Saphir",2500,"#4a90ff"],["Rubis",100
 /* le cours change chaque nuit, entre −25 % et +35 % */
 const cours=(i,j=jourDe())=>{const h=hasardDe(j*131+i*977+5);h();return Math.round(GEMMES[i][1]*(.75+h()*.6)/10)*10};
 const achatGemme=i=>Math.round(cours(i)*1.05/10)*10;
-const valeurSac=()=>s.sac.reduce((t,n,i)=>t+aVendre(i)*prixRess(i),0);
+const valeurSac=(fin=RESS.length)=>s.sac.reduce((t,n,i)=>t+(i<fin?aVendre(i)*prixRess(i):0),0);
 let ongletT="vendre";
 const pierreSvg=(c,t=54)=>`<svg class="gemme" style="--c:${c}" width="${t}" height="${t}" viewBox="0 0 60 60" aria-hidden="true"><path d="M17 8h26l13 16-26 30L4 24z" fill="${c}" stroke="#0008" stroke-width="2"/><path d="M4 24h52M17 8l-2 16 15 30 15-30-2-16M15 24l15-16 15 16" fill="none" stroke="#fff9" stroke-width="1.6"/><path d="M17 8l-2 16H4z" fill="#fff5"/></svg>`;
 function boutiqueTroc(){
@@ -8439,7 +8563,7 @@ function boutiqueTroc(){
   let h;
   if(ongletT==="vendre"){
     h=n?`<div class="paiement"><div><small>${"Valeur du surplus"}</small><b>${argent(total)}</b></div>${bouton("tvtout","Vendre le surplus",!total,"go")}${bouton("tvgem","Échanger le surplus en pierres",total<achatGemme(0))}</div>
-      <div class="comptoir">`+RESS.map((r,i)=>s.sac[i]?`<div class="butin" style="--r:#${r[4].toString(16).padStart(6,"0")}"><i></i><strong>${r[0]}</strong><em>${r[3]}</em><b>× ${nombre(s.sac[i])}</b><small>${argent(prixRess(i))} pièce</small>${triSac(i,"tv")}${bouton("tv:"+i,argent(prixRess(i)*aVendre(i)),!aVendre(i))}</div>`:"").join("")+`</div>`
+      <div class="comptoir">`+RESS.map((r,i)=>s.sac[i]?`<div class="butin" style="--r:#${r[4].toString(16).padStart(6,"0")}">${iconeRess(i)}<strong>${r[0]}</strong><em>${r[3]}</em><b>× ${nombre(s.sac[i])}</b><small>${argent(prixRess(i))} pièce</small>${triSac(i,"tv")}${bouton("tv:"+i,"Vendre"+" · "+argent(prixRess(i)*aVendre(i)),!aVendre(i))}</div>`:"").join("")+`</div>`
       :`<div class="rien"><i>🪓</i><p>${"Ton sac est vide. Abats des arbres, casse des rochers, cueille des fleurs, puis reviens."}</p></div>`;
   }else{
     h=`<div class="paiement"><div><small>${"Tes pierres valent aujourd'hui"}</small><b>${argent(mes)}</b></div></div><div class="gemmes">`+GEMMES.map(([nom,base,c],i)=>{const v=cours(i),d=Math.round((v/cours(i,j-1)-1)*100);
