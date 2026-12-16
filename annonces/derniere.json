@@ -1,10 +1,10 @@
 {
-  "version": 159,
-  "titre": "🪓 Basile · 🧭 Boussole · Compass · Brújula",
+  "version": 160,
+  "titre": "🧭 Repères · Waypoints · Marcadores",
   "texte": [
-    "🇫🇷 Basile ouvre au nord-est du village avec 10 haches et 10 pioches communes de 20 à 10 000 coups. Les deux premiers outils sont offerts. Maintiens le clic gauche ou le bouton de récolte. La boussole indique ton repère et sa distance. Règle la vue à la troisième personne avec la molette. La lave brûle 20 % des PV max par seconde. La nage latérale, la lave et les brûlures ne comptent plus pour les quêtes de nage.",
-    "🇬🇧 Find Basile northeast of the village centre for 10 axes and 10 pickaxes lasting 20 to 10,000 hits. Your first pair is free. Hold to harvest. Follow your map marker and distance on screen. Scroll to zoom in third person. Lava deals 20% max HP per second. Sideways movement, lava and burning no longer count for swimming quests.",
-    "🇪🇸 Basile ofrece 10 hachas y 10 picos de 20 a 10 000 golpes al noreste de la aldea. El primer par es gratis. Mantén pulsado para recolectar. Sigue tu marcador con la brújula. Ajusta la cámara en tercera persona con la rueda. La lava quita un 20 % de vida máxima por segundo. El movimiento lateral, la lava y las quemaduras no cuentan en las misiones de natación."
+    "🇫🇷 Pose un repère et ferme la carte. Son symbole et sa distance apparaissent en jeu, sans validation supplémentaire. Utilise la croix pour annuler.",
+    "🇬🇧 Place a waypoint and close the map to see its symbol and distance in-game. Use the cross to cancel.",
+    "🇪🇸 Pon un marcador y cierra el mapa para ver el símbolo y la distancia en el juego. Usa la cruz para cancelar."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

@@ -2500,9 +2500,10 @@ const balises=()=>s.balises||[];
 const distanceCarte=p=>Math.round(Math.hypot(p.x-J.x,p.z-J.z));
 let atlas;
 function ouvrirCarte(vue){
+  const selection=enPause&&contenu.className==="atlas"?atlas.choix:null;
   if(typeof vue!=="string")vue=Math.hypot(J.x,J.z)>185?"autour":"village";
   atlas={vue,cx:vue==="autour"?J.x:0,cz:vue==="autour"?J.z:0,demi:vue==="monde"?RAYON+20:vue==="autour"?110:65,
-    plantes:!!s.missionLiora,coffres:true,lieux:true,choix:null,type:0};
+    plantes:!!s.missionLiora,coffres:true,lieux:true,choix:selection,type:selection?.type??0};
   ouvrir(`<div class="planCadre"><canvas id="grandeCarte" width="800" height="800" aria-label="Carte interactive"></canvas>
     <div class="zoomPlan">${bouton("atlas:moins","−")}${bouton("atlas:plus","+")}</div><span class="nordPlan">↑ N</span><span id="echellePlan"></span></div>
     <aside><div class="lignePlan"><h2>Carte</h2>${bouton("fermer", TR("Fermer"))}</div>
@@ -2564,24 +2565,28 @@ function actionPlan(v){
     atlas.cx=b.x;atlas.cz=b.z;atlas.demi=Math.min(110,atlas.demi);
     choisirPoint(b);return;
   }
-  if(action==="stop"){s.guidage=null;sauver()}
+  if(action==="stop"){atlas.choix=null;s.guidage=null;sauver()}
   if(action==="effacer"&&p?.id){
     s.balises=balises().filter(b=>b.id!==p.id);
     if(s.guidage===p.id)s.guidage=null;
     atlas.choix=null;sauver();
   }
-  if(action==="suivre"&&p){
-    if(!p.id&&balises().length>=20)return;
-    if(!p.id)p.id=Math.max(0,...balises().map(b=>b.id))+1;
-    p.nom=p.nom.trim().slice(0,24)||typesRepere[p.type][1]+" "+p.id;
-    s.balises=[...balises().filter(b=>b.id!==p.id),{...p}];
-    s.guidage=p.id;atlas.choix=null;sauver();
-  }
+  if(action==="suivre"&&p)suivrePoint(p);
   rafraichirPlan();
+}
+// Même validation pour le bouton explicite et le retour direct au jeu.
+function suivrePoint(p){
+  if(!p.id&&balises().length>=20){dire("20 repères maximum",3);return}
+  if(!p.id)p.id=Math.max(0,...balises().map(b=>b.id))+1;
+  p.nom=p.nom.trim().slice(0,24)||typesRepere[p.type][1]+" "+p.id;
+  s.balises=[...balises().filter(b=>b.id!==p.id),{...p}];
+  s.guidage=p.id;atlas.choix=null;sauver();
 }
 function rafraichirPlan(){
   const p=atlas.choix;
   $("filtresPlan").innerHTML=[["lieux","Lieux"],["coffres","Coffres"],["plantes","Plantes"]].map(([k,t])=>bouton("atlas:"+k,(atlas[k]?"✓ ":"")+t,false,atlas[k]?"actif":"")).join("");
+  const retour=contenu.querySelector('[data-a="fermer"]');
+  retour.textContent=p&&(p.id||balises().length<20)?["Fermer et suivre","Close and track","Cerrar y seguir"][["fr","en","es"].indexOf(LANGUE)]: TR("Fermer");
   $("editeurPlan").innerHTML=p?`<div class="lignePlan"><strong>${distanceCarte(p)} m · ${p.x}, ${p.z}</strong>${bouton("atlas:annuler","✕")}</div>
     <input id="nomPoint" autocomplete="off" maxlength="24" placeholder="Nom du repère" aria-label="Nom du repère" value="${propre(p.nom)}">
     <div class="lignePlan">${typesRepere.map(([icone,nom,c],i)=>`<button data-a="atlas:type-${i}" aria-label="${nom}" title="${nom}" class="${i===p.type?"actif":""}" style="color:${c}">${icone}</button>`).join("")}</div>
@@ -2589,7 +2594,7 @@ function rafraichirPlan(){
     `<p>${"Touche la carte pour poser un repère. Fais glisser pour explorer."}</p>${bouton("atlas:ici","Marquer ma position",chroniques.dedans||balises().length>=20)}`;
   if(p){
     $("nomPoint").oninput=e=>p.nom=e.target.value;
-    $("nomPoint").onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")actionPlan("suivre");if(e.key==="Escape")actionPlan("annuler")};
+    $("nomPoint").onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")actionPlan("suivre");if(e.key==="Escape")fermer()};
   }
   $("listePlan").innerHTML=`<strong>${"Mes repères"} · ${balises().length}/20</strong>`+
     (s.guidage?bouton("atlas:stop","Arrêter le guidage"):"")+
@@ -6106,7 +6111,9 @@ function verrouiller(el){
 }
 let dernierMouv=0,dernierEchap=-1e9,clicDroit=false;
 let ignorerSouris=0;
-function fermer(sansCapture){quitterPresentation();taire();ignorerSouris=performance.now()+200;if(!sansCapture)capturer();auMenu=false;$("jeu").classList.remove("au-menu");attente=null;dansReglages=false;enPause=false;panneau.hidden=true;J.balles=Math.min(J.balles,arme().charg)}
+function fermer(sansCapture){
+  if(enPause&&contenu.className==="atlas"&&atlas?.choix)suivrePoint(atlas.choix);
+  quitterPresentation();taire();ignorerSouris=performance.now()+200;if(!sansCapture)capturer();auMenu=false;$("jeu").classList.remove("au-menu");attente=null;dansReglages=false;enPause=false;panneau.hidden=true;J.balles=Math.min(J.balles,arme().charg)}
 const ligne=(titre,detail,bouton)=>`<div class="ligne"><span>${titre}<small>${detail}</small></span>${bouton}</div>`;
 const bouton=(a,texte,off,cls="")=>`<button type="button" class="${cls}" data-a="${a}" ${off?"disabled":""}>${texte}</button>`;
 const prixBase=i=>Math.max(100*(i+1),ARMES[i].prix*.1);

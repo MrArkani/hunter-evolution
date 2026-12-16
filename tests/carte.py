@@ -23,14 +23,18 @@ with sync_playwright() as pw:
   if mobile:page.touchscreen.tap(x,y)
   else:page.mouse.click(x,y)
   page.locator('#nomPoint').fill('Ma cachette')
-  cli('atlas:type-2');cli('atlas:suivre')
+  cli('atlas:type-2')
+  if mobile:cli('fermer')
+  else:page.keyboard.press('Escape')
+  assert page.evaluate('!enPause && s.guidage===1'), 'Repère perdu à la fermeture'
   assert page.evaluate('s.guidage===1&&lirePartie(localStorage.getItem(CLE)).balises[0].nom==="Ma cachette"')
   page.evaluate("""()=>{
-    fermer(true);const p=balises()[0];
+    const p=balises()[0];
     J.yaw=Math.atan2(p.x-J.x,p.z-J.z);dessiner(.016);
     const c=$("ciblePlan");
     if(c.hidden||$("roseVents").hidden||!c.textContent.includes("Ma cachette")||Math.abs(parseFloat(c.style.left)-50)>1)throw Error("guidage");
   }""")
+  assert page.locator('#ciblePlan').is_visible()
   page.screenshot(path='/tmp/guidage'+str(w)+'.png')
   page.evaluate("""()=>{
     J.yaw+=2.6;dessiner(.016);if(!$("ciblePlan").textContent.includes("▶"))throw Error("hors champ");
@@ -49,6 +53,15 @@ with sync_playwright() as pw:
     roue(-100);if(reculChoisi()!==6.3)throw Error("rapprochement");
     s.guidage=1;ouvrirCarte();roue(100);if(reculChoisi()!==6.3)throw Error("carte");
   }""")
+  cli('atlas:voir-1');cli('atlas:stop')
+  assert page.evaluate('!atlas.choix&&!s.guidage')
+  cli('atlas:voir-1');cli('cm:monde')
+  page.evaluate('fermer(true);guiderVue()')
+  assert page.evaluate('s.guidage===1&&balises().length===1&&!$("ciblePlan").hidden')
+  page.evaluate('ouvrirCarte()')
+  cli('atlas:ici');cli('atlas:annuler')
+  page.evaluate('fermer(true);ouvrirCarte()')
+  assert page.evaluate('s.guidage===1&&balises().length===1')
   cli('atlas:plus');cli('atlas:plantes');cli('atlas:moins');cli('cm:monde')
   page.screenshot(path='/tmp/monde'+str(w)+'.png')
   page.mouse.move(x,y);page.mouse.down();page.mouse.move(x-50,y+30,steps=4);page.mouse.up()

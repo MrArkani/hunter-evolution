@@ -1,12 +1,9 @@
 {
-  "version": 159,
-  "taille": 22949721,
-  "sha256": "1bfbfd83da3ad8ee486e099b56250b90a622fb81887ee0c071629a63154833f2",
+  "version": 160,
+  "taille": 22950253,
+  "sha256": "11e5665769381044cb05f51b0e93665417d6e263e2126744308386bd839382e9",
   "nouveautes": [
-    "Boussole et repère suivi directement à l’écran. En troisième personne, règle le recul à la molette.",
-    "Chez Basile, au nord-est du village : 10 haches et 10 pioches communes de 20 à 10 000 coups",
-    "Maintiens le clic gauche, la touche d’interaction ou le bouton tactile pour récolter. Un premier outil de chaque type est offert.",
-    "La lave brûle 20 % des PV max par seconde. Les quêtes de nage excluent la lave, les brûlures et les déplacements purement latéraux."
+    "Repères : ferme la carte pour suivre automatiquement le point sélectionné. La croix annule la sélection."
   ],
   "lanceur": {
     "taille": 25539484,
