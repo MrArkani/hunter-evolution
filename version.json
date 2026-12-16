@@ -1,9 +1,9 @@
 {
-  "version": 166,
-  "taille": 22972543,
-  "sha256": "ad2eba5983855f08041e3cd25eb7fda248084edec35aeb9d193c284e75f246cc",
+  "version": 167,
+  "taille": 22972532,
+  "sha256": "8149ac1cb3035c97825d37572f5c2e501cb9368e62577f01def65c144e713bc6",
   "nouveautes": [
-    "Chez Gaspard, achète des munitions adaptées à chaque arme. Le chargeur et la réserve sont sauvegardés séparément."
+    "Retour du cimetière corrigé. Tu reprends le contrôle dès que le fantôme te dépose au village, avec tes munitions conservées."
   ],
   "lanceur": {
     "taille": 25539484,

@@ -1,8 +1,8 @@
 {
-  "version": 166,
+  "version": 167,
   "titre": "🐺 Nouvelle mise à jour !",
   "texte": [
-    "🔸 Chez Gaspard, achète des munitions adaptées à chaque arme. Le chargeur et la réserve sont sauvegardés séparément."
+    "🔸 Retour du cimetière corrigé. Tu reprends le contrôle dès que le fantôme te dépose au village, avec tes munitions conservées."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

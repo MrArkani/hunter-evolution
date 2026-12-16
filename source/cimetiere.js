@@ -168,7 +168,7 @@ const cimetiere=(()=>{
       if(passe<duree+8000){decor.descendre(passe-duree);return}
       decor.terminer();
       debut=null;$("jeu").classList.remove("defunt");$("sejour").replaceChildren();
-      Object.assign(J,{x:0,z:6,y:sol(0,6),yaw:Math.PI,pitch:-.08,vie:vieMax(),end:endMax(),balles:arme().charg,rech:0,invu:3,nage:false});
+      Object.assign(J,{x:0,z:6,y:sol(0,6),yaw:Math.PI,pitch:-.08,vie:vieMax(),end:endMax(),h:0,vh:0,rech:0,invu:3,nage:false});
       $("jeu").classList.remove("nage");if(compagnon)faireVenir(compagnon);
       degatsFlash=0;lacher();majSacHud();enPause=!panneau.hidden;
       dire(chefAttendu()?"Retour au village · Pause → Affronter le boss":"Retour au village",4);return;

@@ -48,6 +48,7 @@ with sync_playwright() as pw:
   page.evaluate("""()=>{
     s=neuf();limite=10;fermer(true);gagnerXp(1e8);maj(.016);
     if(!chroniques.duel||alpha.type!=="alpha")throw Error("arène");
+    Object.assign(stockLune(),{charge:2,reste:7});
     s.sac[0]=10;mourir();mourir();window.mortTest=performance.now();
     if(!cimetiere.actif||s.sac[0]!==5||J.z<RAYON||chroniques.dedans)throw Error("mort");
     boucle(mortTest+5000);
@@ -67,6 +68,7 @@ with sync_playwright() as pw:
     if(!cimetiere.actif||Math.abs(J.y-sol(0,6))>.01)throw Error("atterrissage");
     boucle(mortTest+38001);
     if(cimetiere.actif||enPause||J.vie!==vieMax()||J.x!==0||J.z!==6)throw Error("retour");
+    if(J.balles!==2||stockLune().reste!==7||J.rech||J.h||J.vh)throw Error("état après le retour");
     maj(.016);
     if(chroniques.dedans||s.niv!==10)throw Error("boucle");
     pause();cli("duel");
