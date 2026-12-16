@@ -1605,6 +1605,8 @@ const CAMPS=[{n: TR("Camp de l'Est"),x:540,z:-40},{n: TR("Camp du Sud"),x:-80,z:
 const PLATS=[[VILLAGE,34],[RUINES,19],[GROTTE,15],[ARENE,19],...CAMPS.map(c=>[c,11])];
 const riviere=x=>62+13*Math.sin(x/37)+5*Math.sin(x/14),EAU=-.55;
 const PONTS=[-58,0,72].map(x=>({x,z:riviere(x)}));
+// Le tablier dépasse la berge de 10 cm pour que la terre ne masque pas les planches.
+const HAUT_PONT=.27,HAUT_BERGE=HAUT_PONT-.10;
 function relief(x,z){
   let y=Math.max(0,vagues(x/46+7,z/46+3)-.42)*11+vagues(x/13,z/13)*.45;
   for(const p of PICS){const d=Math.hypot(x-p.x,z-p.z);if(d<p.r){const k=1-(d/p.r)**2;y+=p.h*k*k}}
@@ -1627,7 +1629,7 @@ function relief(x,z){
   }
   for(const[c,r]of PLATS){const d=Math.hypot(x-c.x,z-c.z);if(d<r+16)y*=doux(r,r+16,d)}
   /* à l'entrée des ponts, la berge est à la hauteur des planches */
-  for(const p of PONTS){const k=(1-doux(4,17,Math.abs(x-p.x)))*(1-doux(13,31,Math.abs(z-p.z)));if(k>0)y=y*(1-k)+.27*k}
+  for(const p of PONTS){const k=(1-doux(4,17,Math.abs(x-p.x)))*(1-doux(13,31,Math.abs(z-p.z)));if(k>0)y=y*(1-k)+HAUT_BERGE*k}
   const dr=Math.abs(z-riviere(x));if(dr<9){const k=1-doux(3,9,dr);y=y*(1-k)-2.7*k}
   const dl=Math.hypot(x-LAC.x,z-LAC.z);if(dl<LAC.r+10){const k=1-doux(LAC.r-12,LAC.r+10,dl);y=y*(1-k)-3.4*k}
   return y;
@@ -1636,7 +1638,7 @@ function relief(x,z){
 const profond=(x,z)=>sol(x,z)<EAU-1.05;
 const surPont=(x,z)=>PONTS.some(p=>Math.abs(x-p.x)<2.3&&Math.abs(z-p.z)<10.5);
 /* la hauteur sur laquelle on marche */
-const sol=(x,z)=>surPont(x,z)?.27:relief(x,z);
+const sol=(x,z)=>surPont(x,z)?HAUT_PONT:relief(x,z);
 /* les chemins partent du village vers chaque lieu */
 const CHEMINS=[[[0,6],[0,PONTS[1].z-10],[0,PONTS[1].z+10],[-20,100],[-62,112],[-72,118]],[[4,4],[36,28],[72,PONTS[2].z-10],[72,PONTS[2].z+10],[62,124]],
   [[-4,4],[-34,24],[-58,PONTS[0].z-10],[-58,PONTS[0].z+10],[-72,118]],[[-6,-2],[-34,-16],[-58,-30]],[[0,-8],[2,-40],[-4,-76],[0,-112]],[[-4,-76],[-40,-96],[-74,-102]],[[4,-10],[40,-40],[72,-52],[92,-66]],[[12,0],[50,8],[76,16],[100,20]],
@@ -1669,11 +1671,24 @@ function carreau(i,j){
   for(let k=0;k<p.count;k++)haut[k]=relief(p.getX(k),p.getZ(k));
   for(let k=0;k<p.count;k++){
     const x=p.getX(k),z=p.getZ(k),y=haut[k],col=k%(n+1),lig=k/(n+1)|0;p.setY(k,y);
-    const pente=dehors?Math.hypot(haut[col<n?k+1:k-1]-y,haut[lig<n?k+n+1:k-n-1]-y)*n/pas:Math.hypot(relief(x+1,z)-y,relief(x,z+1)-y);
+    const pente=dehors&&col>0&&col<n&&lig>0&&lig<n?Math.hypot(haut[k+1]-y,haut[k+n+1]-y)*n/pas:Math.hypot(relief(x+1,z)-y,relief(x,z+1)-y);
     poids.set([doux(.38,.62,vagues(x/11,z/11)),doux(.55,1.05,pente),doux(13,19,y)*doux(148,166,Math.hypot(x,z)),1-doux(1.5,2.3,distChemin(x,z)),
       Math.max(1-doux(9,13,Math.hypot(x,z)),1-doux(14,17,Math.hypot(x-RUINES.x,z-RUINES.z))),doux(.15,-.3,y),doux(-.7,-1.4,y)],k*7);
   }
   g.setAttribute("color",new THREE.BufferAttribute(new Float32Array(p.count*3),3));g.computeVertexNormals();
+  // Les deux tuiles adjacentes doivent utiliser la même normale au bord.
+  const e=pas/n,normale=new THREE.Vector3();
+  for(let k=0;k<p.count;k++){
+    const col=k%(n+1),lig=k/(n+1)|0;
+    if(col&&col<n&&lig&&lig<n)continue;
+    const x=p.getX(k),z=p.getZ(k);
+    const gauche=col?haut[k-1]:Math.fround(relief(x-e,z));
+    const droite=col<n?haut[k+1]:Math.fround(relief(x+e,z));
+    const nord=lig?haut[k-n-1]:Math.fround(relief(x,z-e));
+    const sud=lig<n?haut[k+n+1]:Math.fround(relief(x,z+e));
+    normale.set(gauche-droite,2*e,nord-sud).normalize();
+    g.attributes.normal.setXYZ(k,normale.x,normale.y,normale.z);
+  }
   const m=new THREE.Mesh(g,matSol);m.receiveShadow=true;scene.add(m);return{g,poids,m};
 }
 for(let i=-4;i<4;i++)for(let j=-4;j<4;j++)carreaux.push(carreau(i,j));
@@ -2106,7 +2121,7 @@ function maison(x,z,l,p,h,mur,toit){
 /* ---------- Les ponts ---------- */
 {const bois=mat(0xb07a48);
  for(const p of PONTS){
-   for(let k=-10;k<=10;k++)piece(scene,gBoite,bois,4.6,.14,.92,p.x,.2,p.z+k);
+   for(let k=-10;k<=10;k++)piece(scene,gBoite,bois,4.6,.14,.92,p.x,HAUT_PONT-.07,p.z+k);
    for(const c of[-2.2,2.2]){for(let k=-10;k<=10;k+=2.5)piece(scene,gBoite,bois,.18,1.1,.18,p.x+c,.75,p.z+k);piece(scene,gBoite,bois,.14,.14,20.5,p.x+c,1.3,p.z);
      for(const k of[-4,0,4])piece(scene,gCyl,bois,.22,2.4,.22,p.x+c,-.9,p.z+k)}
  }

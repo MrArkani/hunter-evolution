@@ -1,9 +1,9 @@
 {
-  "version": 168,
-  "taille": 22973047,
-  "sha256": "284b98a633db70b315853af952a223af420eb1744c18056576978dcae9765e9d",
+  "version": 169,
+  "taille": 22973837,
+  "sha256": "3d7e2bd5ee74b37222f1352fcbce463a7aae3b3093c6fcbd6474b62a73df5dad",
   "nouveautes": [
-    "Accès aux ponts adoucis et meilleure adhérence dans les montées sur les chemins et les rampes des plateaux."
+    "Planches visibles aux extrémités des trois ponts et raccords de terrain harmonisés sur toute la carte."
   ],
   "lanceur": {
     "taille": 25539484,
