@@ -1,11 +1,11 @@
 {
-  "version": 153,
-  "taille": 22857711,
-  "sha256": "c1cec540a437e73135e05175904c2b45be666e300e0b8bed2c5f5fb4b77acbdb",
+  "version": 154,
+  "taille": 22866527,
+  "sha256": "3f99abfd5e225e9663bc3cedd479eeb4f9af75b8e1c64bfa6864247ffa6e9789",
   "nouveautes": [
-    "Téléportation dans l’arène du boss tous les dix niveaux",
-    "Boss renforcés avec bouclier ou défense temporaire",
-    "Réserves par matériau de 20 à 100 000 et vente du surplus"
+    "Après une défaite, 30 secondes au cimetière des âmes avant le retour au village",
+    "Nouvelle partie réinitialise les quêtes, le suivi à l’écran et le monde",
+    "Les réglages, les amis et l’identifiant sont conservés"
   ],
   "lanceur": {
     "taille": 639455,

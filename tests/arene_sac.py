@@ -47,7 +47,18 @@ with sync_playwright() as pw:
   page.evaluate("""()=>{
     s=neuf();limite=10;fermer(true);gagnerXp(1e8);maj(.016);
     if(!chroniques.duel||alpha.type!=="alpha")throw Error("arène");
-    mourir();cli("fermer");maj(.016);
+    s.sac[0]=10;mourir();mourir();window.mortTest=performance.now();
+    if(!cimetiere.actif||s.sac[0]!==5||J.z<RAYON||chroniques.dedans)throw Error("mort");
+    boucle(mortTest+5000);
+    if($("decompte").textContent!=="25 s")throw Error("décompte");
+  }""")
+  page.screenshot(path='/tmp/cimetiere'+str(w)+'.png')
+  page.evaluate("""()=>{
+    boucle(mortTest+29000);
+    if(!cimetiere.actif||$("decompte").textContent!=="1 s")throw Error("attente");
+    boucle(mortTest+30001);
+    if(cimetiere.actif||enPause||J.vie!==vieMax()||J.x!==0||J.z!==3)throw Error("retour");
+    maj(.016);
     if(chroniques.dedans||s.niv!==10)throw Error("boucle");
     pause();cli("duel");
     if(!chroniques.duel||alpha.pv!==alpha.max)throw Error("revanche");

@@ -753,6 +753,19 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 <div id="jeu">
 <div id="duelHud" hidden><span id="duelNom"></span><i><b id="duelPv"></b></i><span id="duelEtat"></span></div>
 <div id="scene"></div>
+<style>
+#sejour{display:none}
+#jeu.defunt>:not(#scene):not(#sejour):not(style):not(script):not(#barriere){visibility:hidden!important}
+#jeu.defunt #sejour{display:flex;flex-direction:column;justify-content:space-between;align-items:center;position:absolute;inset:0;z-index:80;pointer-events:auto;background:radial-gradient(ellipse,#0000 38%,#010817bd 95%),linear-gradient(#030716c9,transparent 28%,transparent 65%,#030716ed);color:#eaffff;text-align:center;text-shadow:0 2px 6px #000;padding:5vh 0;touch-action:none}
+#sejour:after{content:"";position:absolute;inset:0;pointer-events:none;background:#030518;opacity:var(--fondu,1)}
+#sejour strong{font:normal clamp(17px,4.6vh,36px) Georgia,serif;letter-spacing:.18em;text-transform:uppercase}
+#sejour>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 20px;font-size:clamp(13px,2.4vh,20px)}
+#sejour b{font-variant-numeric:tabular-nums;color:#abffff;font-size:1.26em}
+#sejour i,#sejour small{grid-column:1/-1}
+#sejour i{height:3px;background:#a2fffa;box-shadow:0 0 12px #63e9ff;transform-origin:left}
+#sejour small{color:#d8dfeb}
+</style>
+<div id="sejour"></div>
 <div id="degats"></div>
 <div id="voileMal" aria-hidden="true"></div><div id="alerte" role="status"></div><div id="maux"></div>
 <div id="lunette"></div><div id="reticule" hidden></div><div id="viseur"></div>
@@ -6254,10 +6267,21 @@ contenu.addEventListener("click",e=>{
   else if(a==="effacer"){
     initAudio();
     if(!confirmeEffacer){confirmeEffacer=true;b.textContent="Confirmer : tout effacer";return}
-    s=neuf();voyager(0);J.vie=vieMax();confirmeEffacer=false;sauver();
-    /* une nouvelle partie repart de zéro : histoire, présentations et discussions */
-    for(const k in fils)delete fils[k];parole=null;try{localStorage.removeItem(CLE_INTRO)}catch(e){}
-    ouvrirIntro();
+    confirmeEffacer=false;
+    // La sauvegarde de secours ne doit pas ressusciter une partie abandonnée.
+    // Ne quitter la partie actuelle qu'après écriture de la nouvelle.
+    const nouvelle=neuf(),texte=JSON.stringify(nouvelle);
+    try{
+      localStorage.setItem(CLE,texte);
+    }catch(e){
+      b.textContent="Nouvelle partie";
+      dire("Sauvegarde impossible. Vérifie le stockage disponible.",6);return;
+    }
+    s=nouvelle;derniereSauvegarde=texte;
+    localStorage.removeItem(CLE+".precedente");
+    localStorage.removeItem(CLE_INTRO);
+    // Recréer aussi le monde, le suivi des quêtes et les minuteries sur PC et mobile.
+    relancerJeu();return;
   }
   else if(a==="fermer")fermer();
   else if(a==="cm"){
@@ -6344,6 +6368,7 @@ addEventListener("keydown",e=>{
     if(e.key==="Escape")e.target.blur();
     return;
   }
+  if(cimetiere.actif)return;
   if(e.code==="Escape")dernierEchap=performance.now();
   if(attente){e.preventDefault();if(!e.repeat)assigner(e);return}
   if(e.target&&e.target.id==="champSoc"){if(e.key==="Enter"){e.preventDefault();if(!e.repeat)envoiSaisie()}else if(e.key==="Escape"){e.preventDefault();fermerAmis()}return}
@@ -10340,12 +10365,13 @@ function deplacer(o,dx,dz,r){
   gardeCorps(o,x0,z0);
 }
 function mourir(){
+  if(cimetiere.actif)return;
   chroniques.effacer();
   s.sac=s.sac.map(n=>Math.floor(n/2));sauver();guerir();
-  Object.assign(J,{x:0,z:3,yaw:Math.PI,vie:vieMax(),balles:arme().charg,rech:0});
+
   while(boules.length)eteindre(0);jets.splice(0).forEach(j=>{scene.remove(j.s);reserve.push(j.s)});
   for(const m of monstres){m.colere=false;if(m===alpha){m.pv=m.max}}
-  ouvrir(`<h2>Tu es tombé</h2><p>Tu te réveilles à la base. La moitié de ton sac est perdue.</p>${boutonArene()}${bouton("fermer","Repartir",false,"go")}`);
+  cimetiere.commencer();
 }
 let sacPlein=0,degatsFlash=0;
 /* ---------- Les pouvoirs des monstres et leurs effets sur le chasseur ----------
@@ -10989,6 +11015,7 @@ let avant=performance.now(),dernierDessin=0;
 const fondLoup=()=>auMenu&&(FOND_LANCEUR||contenu.className!=="zones"&&contenu.className!=="invocation")||enPause&&contenu.className==="codes";
 function boucle(t){
   const ecart=t-avant,dt=Math.min(.05,Math.max(0,ecart/1000));avant=t;
+  if(cimetiere.actif){cimetiere.dessiner(t);requestAnimationFrame(boucle);return}
   if(!enPause)avancerMeteo(dt);
   if(enPause&&!panneau.hidden&&document.pointerLockElement)rendreSouris();
   if(monture&&(auMenu||dedans||passage||invocation||J.vie<=0))annulerMonture();
@@ -11008,7 +11035,7 @@ function boucle(t){
     else if(fondLoup()){TITRE.dessiner(rendu);requestAnimationFrame(boucle);return}
     else{if(!enPause)majDedans(dt);boutonsLieu();if(!enPause||presentation||t-dernierDessin>(voixActive?40:250)){dessinerDedans(dt);dernierDessin=t}requestAnimationFrame(boucle);return}
   }
-  if(!enPause){maj(dt);surveiller(ecart)}
+  if(!enPause){maj(dt);if(cimetiere.actif){cimetiere.dessiner(t);requestAnimationFrame(boucle);return}surveiller(ecart)}
   const titre=fondLoup();
   const anime=titre||auMenu&&contenu.className==="zones"&&!matchMedia("(prefers-reduced-motion:reduce)").matches;
   if(anime)angleMenu+=dt*.08;
@@ -11019,6 +11046,7 @@ function boucle(t){
 <script src="anime.js"></script>
 <script src="scenes.js"></script>
 <script src="chroniques.js"></script>
+<script src="cimetiere.js"></script>
 <script src="quetes.js"></script>
 <script src="titre.js"></script>
 <script>
