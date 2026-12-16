@@ -31,12 +31,12 @@ with sync_playwright() as pw:
     cli("vueReset");if(paletteVue)throw Error("reset");
     for(const a of ["tout","tvtout","mixte"]){
       s=neuf();s.sac[0]=capacite();onglet="vendre";
-      if(a==="mixte"){s.sac[0]-=3;s.sac[DE_CHASSE]=3}
+      if(a==="mixte"){s.sac[DE_CHASSE]=3}
       if(a==="tvtout")boutiqueTroc();else boutique();
       if(!$("hSac").parentNode.classList.contains("plein"))throw Error("plein");
       cli(a==="mixte"?"tout":a);
       const n=a==="mixte"?3:0;
-      if(remplissage()!==n||$("hSac").textContent!==n+"/"+capacite()||$("bSac").style.width!==100*n/capacite()+"%"||$("hSac").parentNode.classList.contains("plein"))throw Error(a);
+      if(remplissage()!==n||$("hSac").textContent!== "0/"+capacite()||$("bSac").style.width!=="0%"||$("hSac").parentNode.classList.contains("plein"))throw Error(a);
     }
     fermer(true);auMenu=false;modeNuit=false;
     monstres.slice().forEach(retirer);

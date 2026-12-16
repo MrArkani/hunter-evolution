@@ -111,7 +111,7 @@ with sync_playwright() as pw:
               voyager(3);entree51();chroniques.clic("pause");click51("page1");click51("sortir");
               check(!chroniques.dedans&&!monstres.some(m=>m.special),"abandon");
               voyager(4);entree51();voyager(5);
-              check(!chroniques.dedans&&s.ici===5,"voyage");
+              check(!chroniques.dedans&&s.ici===0&&J.x===0&&J.z===6&&!monstres.some(m=>m.special),"retour sur la carte commune");
               const avant=localStorage.getItem(CLE);
               await basculerTest();chroniques.compter("invocations",200);sauver();
               check(localStorage.getItem(CLE)===avant,"mode test");

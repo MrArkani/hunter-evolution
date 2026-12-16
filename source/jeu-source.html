@@ -739,7 +739,19 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 <filter id="filtreDaltonien" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
 <feColorMatrix id="matriceVue" type="matrix"/></filter></defs></svg>
 <div id="demarrage"><img src="../mobile/logo-v52.jpg" alt="Chargement de Hunter Evolution"></div>
+<style>
+.triSac{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:4px;padding:5px 0;font-size:12px}
+.triSac label{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:center}
+.triSac input{width:78px;background:#111b20;color:white;border:1px solid #879391;border-radius:6px;padding:5px;font-size:16px}
+#contenu .triSac button{width:auto;min-width:32px;margin:0;padding:6px 8px;font-size:12px}
+#duelHud{position:absolute;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);pointer-events:none;z-index:4;width:min(34%,380px);text-align:center;background:#100e18ed;border:1px solid #c79748;border-radius:8px;padding:5px 8px;font:bold clamp(10px,1.3vw,15px) system-ui;color:#fff4d8}
+#duelHud i{display:block;height:6px;margin:4px 0;background:#ffffff25}
+#duelHud b{display:block;height:100%;background:var(--rep4,#e75b56)}
+#duelEtat{color:#8ceaff}
+#jeu:has(#panneau:not([hidden])) #duelHud{display:none}
+</style>
 <div id="jeu">
+<div id="duelHud" hidden><span id="duelNom"></span><i><b id="duelPv"></b></i><span id="duelEtat"></span></div>
 <div id="scene"></div>
 <div id="degats"></div>
 <div id="voileMal" aria-hidden="true"></div><div id="alerte" role="status"></div><div id="maux"></div>
@@ -1212,12 +1224,28 @@ function dessinSac(i,taille=74){
   </svg>`;
 }
 /* l'inventaire du sac : une case par place, remplie par le butin, le plus précieux d'abord */
+const plafondsRecolte=[20,50,100,250,500,1000,2500,10000,50000,100000];
+function chargeChasse(){let n=0;for(let i=0;i<DE_CHASSE;i++)n+=s.sac[i];return n}
+const placePour=i=>i<DE_CHASSE?chargeChasse()<capacite():s.sac[i]<plafondsRecolte[sacActuel()];
+const gardeSac=i=>Math.max(0,Math.min(s.sac[i],Math.trunc(s.reserves?.[i])||0));
+const aVendre=i=>s.sac[i]-gardeSac(i);
+function vendreSurplus(debut,fin,gemmes=false){
+  let total=0;
+  for(let i=debut;i<fin;i++){
+    total+=aVendre(i)*prixRess(i);s.sac[i]=gardeSac(i);
+  }
+  if(!gemmes)s.argent+=total;
+}
+function triSac(i,vue){
+  const n=s.sac[i],a="triSac:"+i;
+  return `<div class="triSac" data-index="${i}" data-vue="${vue}"><label>${"Garder"}<input type="number" inputmode="numeric" min="0" max="${n}" value="${gardeSac(i)}"></label>${bouton(a,"OK")}${bouton(a+"t","Tout")}${bouton(a+"z","0")}<span>${"À vendre"} · ${nombre(aVendre(i))}</span></div>`;
+}
 function inventaireSac(){
-  const i=sacActuel(),cases=[];for(let r=RESS.length-1;r>=0;r--)for(let n=0;n<s.sac[r];n++)cases.push(r);
+  const i=sacActuel(),cases=[];for(let r=DE_CHASSE-1;r>=0;r--)for(let n=0;n<s.sac[r];n++)cases.push(r);
   const places=Math.max(capacite(),cases.length);
-  return`<div class="sac-tete">${dessinSac(i,82)}<div><h3>${SACS[i].nom}</h3><small>${remplissage()}/${capacite()} ${"places"} · ${"sac"} ${i+1}/${SACS.length}</small><div class="xp"><div><i style="width:${Math.min(100,remplissage()/capacite()*100)}%"></i></div></div></div></div>
+  return`<div class="sac-tete">${dessinSac(i,82)}<div><h3>${SACS[i].nom}</h3><small>${chargeChasse()}/${capacite()} ${"places"} · ${"sac"} ${i+1}/${SACS.length}</small><div class="xp"><div><i style="width:${Math.min(100,chargeChasse()/capacite()*100)}%"></i></div></div></div></div>
     <div class="cases">${Array.from({length:places},(_,n)=>{const r=cases[n];return r===undefined?"<u></u>":`<u class="p" style="--r:#${RESS[r][4].toString(16).padStart(6,"0")}" title="${RESS[r][0]}"><i></i></u>`}).join("")}</div>
-    <p class="raretes">${RESS.map((r,n)=>s.sac[n]?`<span style="color:#${r[4].toString(16).padStart(6,"0")}">${r[0]} × ${s.sac[n]}</span>`:"").filter(Boolean).join(" · ")||"Ton sac est vide. Va chasser dans la forêt."}</p>`;
+    <h3>${"Réserves et vente"}</h3><div class="comptoir">${RESS.map((r,n)=>n>=DE_CHASSE||s.sac[n]?`<div class="butin" style="--r:#${r[4].toString(16).padStart(6,"0")}"><strong>${r[0]}</strong><b>${nombre(s.sac[n])}${n>=DE_CHASSE?" / "+nombre(plafondsRecolte[i]):""}</b>${s.sac[n]?triSac(n,"profil"):""}</div>`:"").join("")}</div>`;
 }
 const remplissage=()=>s.sac.reduce((a,b)=>a+b,0);
 const xpRequise=()=>40+s.niv*30;
@@ -2159,7 +2187,7 @@ function appliquerMeteo(w){
 }
 /* la pluie suit la caméra */
 function placerMeteo(dt){
-  const v=pluieLocale;pluie.visible=v>.03&&!dedans;if(!pluie.visible)return;
+  const v=pluieLocale;pluie.visible=v>.03&&!dedans&&!chroniques.dedans;if(!pluie.visible)return;
   pluie.material.opacity=.34*Math.min(1,v*1.3);
   const p=pluie.geometry.attributes.position;if(dt>0){for(let i=0;i<p.count;i+=2){let y=p.getY(i)-dt*(16+v*8);if(y<0){y+=13}p.setY(i,y);p.setY(i+1,y-1.15)}p.needsUpdate=true}
   pluie.position.set(cam.position.x,cam.position.y-1.65,cam.position.z);
@@ -2179,6 +2207,7 @@ function ambianceRegion(){
   /* météo : neige au nord, braises au sud */
   const m=w[1]>.25?ZONES[2].meteo:w[2]>.25?ZONES[4].meteo:null;AMB.meteo=m;neige.visible=!!m;if(m){neige.material.color.set(m[0]);neige.material.size=m[2]}
   herbe.visible=w[0]>.6;herbeLoin.visible=w[0]>.2;for(const f of[fleurs,fleursC,fleursT])f.visible=w[0]>.6;
+  if(chroniques.dedans)for(const o of [neige,herbe,herbeLoin,fleurs,fleursC,fleursT])o.visible=false;
   appliquerMeteo(w);
 }
 function appliquerZone(){
@@ -3675,7 +3704,7 @@ function volerDragon(m,dt,d,chasse,sauf){
   const c=Math.hypot(nx,nz),lim=BASE+m.t.r;if(c<lim&&c>0){nx*=lim/c;nz*=lim/c}
   if(c>RAYON){nx*=RAYON/c;nz*=RAYON/c}
   if(m.reg!==undefined&&regionDe(nx,nz)!==m.reg){nx=m.x;nz=m.z}
-  m.x=nx;m.z=nz;
+  m.x=nx;m.z=nz;chroniques.limiter(m);
   if(m.etat==="pique")m.y=Math.max(hauteur,sol(m.x,m.z)+1);
   else{const haut=sol(m.x,m.z)+hauteur+Math.sin(m.anim*1.3)*.35;m.y=m.y===undefined||Math.abs(haut-m.y)>25?haut:m.y+(haut-m.y)*Math.min(1,dt*1.8)}
   m.g.rotation.y=m.cap;
@@ -4715,7 +4744,7 @@ function nomEnCouleur(){
 const helesA={};
 function peutHeler(pnj){const t=performance.now();if(t<(helesA[pnj]||0))return false;helesA[pnj]=t+90000;return true}
 function ajouter(type,x,z,t=TYPES[type]){
-  const boss=!!t.boss,reg=regionDe(x,z),z0=REGIONS[reg],L=Math.max(z0*10+1,Math.min(z0*10+10,s.niv)),rang=L-z0*10-1;
+  const boss=!!t.boss,reg=regionDe(x,z),z0=boss&&!test&&type===ZONES[s.chapitre]?.chef?s.chapitre:REGIONS[reg],L=Math.max(z0*10+1,Math.min(z0*10+10,s.niv)),rang=L-z0*10-1;
   const kv=boss?PV_CHEF[z0]:z0?PV_ZONE[z0]*(1+rang*.05):1+rang*.16;
   const kd=(z0?1.6+z0*.55+(boss?0:rang*.03):boss?1:1+rang*.08)*pvNiveau(L)/(100+3*(L-1));
   const g=modele(type,t);g.position.set(x,0,z);scene.add(g);
@@ -4730,7 +4759,7 @@ function ajouter(type,x,z,t=TYPES[type]){
 /* le chef apparaît dans la zone la plus avancée, au niveau 10, 20, 30… */
 /* à la fin de la partie ouverte, la zone suivante reste fermée : le chef vaincu se repose au lieu de revenir aussitôt */
 const REPOS_CHEF=10*60000,chefAuRepos=()=>Date.now()<(s.chefRetour||0);
-const chefAttendu=()=>test?!battus.has(s.ici):s.ici===s.chapitre&&s.chapitre<10&&s.niv>=niveauMax()&&!chefAuRepos();
+const chefAttendu=()=>test?!battus.has(s.ici):s.chapitre<limite&&s.chapitre<10&&s.niv>=niveauMax()&&!chefAuRepos();
 /* au début de l'aventure, la forêt est plus calme : peu de bêtes, qui te repèrent de moins loin et ne te tombent pas dessus toutes ensemble */
 const douceur=()=>s.niv>=10?1:Math.min(1,.35+.0722*(s.niv-1));
 const nombreBetes=()=>Math.max(6,Math.round(difficulte().nombre*douceur()));
@@ -4745,7 +4774,7 @@ function peupler(){
     if(Math.hypot(x,z)<BASE+12||Math.hypot(x,z)>RAYON-6||relief(x,z)<EAU||Math.hypot(x-GROTTE.x,z-GROTTE.z)<11)continue;
     const[a1,a2,a3,a4]=ZONES[REGIONS[regionDe(x,z)]].monstres,r=Math.random(),fav=Math.random()<.5?quetes.favori(regionDe(x,z)):null,m=ajouter(fav||(a4&&Math.random()<.12?a4:r<.45?a1:r<.75?a2:a3),x,z);m.y=sol(x,z);m.g.position.y=m.y;n++;
   }
-  if(chefAttendu()&&!alpha){alpha=ajouter(zone().chef,ARENE.x,ARENE.z);alpha.y=sol(ARENE.x,ARENE.z);alpha.g.position.y=alpha.y;dire(TYPES[zone().chef].nom+" est apparu dans son arène, au nord !",4)}
+  if(test&&chefAttendu()&&!alpha){alpha=ajouter(zone().chef,ARENE.x,ARENE.z);alpha.y=sol(ARENE.x,ARENE.z);alpha.g.position.y=alpha.y;dire(TYPES[zone().chef].nom+" est apparu dans son arène, au nord !",4)}
 }
 function voyager(i){
   annulerMonture();
@@ -4930,6 +4959,7 @@ function gagnerXp(n){
 }
 function tuer(m){
   if(!monstres.includes(m))return;
+  if(m.boss&&!m.special&&!test&&(!chroniques.duel||m!==alpha))return;
   chroniques.victoire(m);quetes.evenement("tue",m.type,1,m);missionVictoire();s.tues=(s.tues||0)+1;
   const n=m.boss?0:m.t.xp>=28?2:1;
   for(let i=0;i<n;i++)lacherButin(tirage(),m.x+hasard(-.6,.6),m.z+hasard(-.6,.6));
@@ -4937,7 +4967,7 @@ function tuer(m){
   gagnerXp(gain);
   if(compagnon&&compagnon.ko<=0&&gagnerXpCreature(compagnon.a.id,gain)){const c=compagnon;gerbe(c.x,c.y+1.2,c.z,RANGS[c.a.rang].c,24,3,.3);dire(c.a.nom+" passe niveau "+nivC(c.a.id)+" !",2.5)}
   if(m.boss&&!m.special){
-    const faite=zone();
+    const faite=ZONES[s.chapitre]||zone();
     for(let i=0;i<8;i++)lacherButin(3,m.x+hasard(-3,3),m.z+hasard(-3,3));
     for(let i=0;i<4;i++)lacherButin(4,m.x+hasard(-3,3),m.z+hasard(-3,3));
     abattre(m);
@@ -4949,6 +4979,7 @@ function tuer(m){
       ouvrir(`<h2>${m.t.nom} est vaincu</h2><p>Bravo, tu as terminé la partie ouverte pendant la bêta. La suite arrive bientôt.</p><button class="go" data-a="fermer">Continuer à chasser</button>`);
       return;
     }
+    if(s.niv<100)s.xp=xpRequise();
     s.boss=true;s.chapitre=Math.min(10,s.chapitre+1);
     /* l'expérience en réserve compte tout de suite : le niveau suivant est débloqué */
     gagnerXp(0);sauver();
@@ -5464,7 +5495,7 @@ function frapperCAC(){
   son(touche?"impact":couteau?"coupCouteau":"coupPoing",touche?.4:.3,{varie:.15});
   if(touche){
     const crit=Math.random()<a.crit;
-    touche.pv-=a.deg*(crit?2:1)*(atteint("faiblesse")?.5:1);touche.colere=true;touche.barre.visible=true;
+    subirDegats(touche,a.deg*(crit?2:1)*(atteint("faiblesse")?.5:1));touche.colere=true;touche.barre.visible=true;
     if(!(touche.choc>.5))touche.sensChoc=Math.random()<.5?-1:1;touche.choc=touche.boss?.45:1;
     if(touche.pv>0)cri(touche,"hurt",.7);
     gerbe(touche.x,(touche.y||0)+touche.t.haut*.55,touche.z,0x5a0d0a,crit?10:5,2.5,.22);
@@ -5509,7 +5540,7 @@ function tirer(){
     trait.position.copy(de).add(vers).multiplyScalar(.5);trait.lookAt(vers);traces.push({m:trait,t:.05});
     if(touche){
       const crit=Math.random()<a.crit;
-      touche.pv-=a.deg/a.plombs*(crit?2:1)*(atteint("faiblesse")?.5:1);touche.colere=true;touche.barre.visible=true;
+      subirDegats(touche,a.deg/a.plombs*(crit?2:1)*(atteint("faiblesse")?.5:1));touche.colere=true;touche.barre.visible=true;
       if(!(touche.choc>.5))touche.sensChoc=Math.random()<.5?-1:1;touche.choc=touche.boss?.45:1;
       if(touche.pv>0)cri(touche,"hurt",.7);
       son("impact",.3,{varie:.2});
@@ -5624,7 +5655,7 @@ const MOTS_GASPARD={armes:"Regarde-moi ces beautés. Choisis bien !",amelio:"Con
 function boutique(){
   if(!MOTS_GASPARD[onglet])onglet="vendre";
   majSacHud();
-  const total=s.sac.reduce((a,n,i)=>a+(i<DE_CHASSE?n*prixRess(i):0),0),enSac=s.sac.slice(0,DE_CHASSE).reduce((a,n)=>a+n,0);
+  const total=s.sac.reduce((a,n,i)=>a+(i<DE_CHASSE?aVendre(i)*prixRess(i):0),0),enSac=s.sac.slice(0,DE_CHASSE).reduce((a,n)=>a+n,0);
   const tete=`${medaillon("gaspard",()=>habitant("gaspard","hanches"))}<div class="qui"><h2>L'Échoppe</h2><p>« ${MOTS_GASPARD[onglet]} »</p></div>
     <div class="bourse"><small>Lunes</small><b>${argent(s.argent)}</b></div>${bouton("fermer","✕",false,"croix")}`;
   const rail=onglets_("o",[["armes","🔫","Armes"],["amelio","🔧","Atelier"],["invoc","💎","Éclats"],["vendre","💰","Vendre",enSac||""],["sacs","🎒","Sacs"]],onglet)+
@@ -5651,13 +5682,13 @@ function boutique(){
       </div>`;
   }else if(onglet==="sacs"){
     const mien=sacActuel();
-    h=`<div class="sacs">`+SACS.map((S,i)=>`<div class="un-sac${i===mien?" mien":""}${i>mien+1?" verrou":""}" style="--c:${S.c1}">${dessinSac(i)}<strong>${S.nom}</strong><b>${S.places} ${"places"}</b>${
+    h=`<div class="sacs">`+SACS.map((S,i)=>`<div class="un-sac${i===mien?" mien":""}${i>mien+1?" verrou":""}" style="--c:${S.c1}">${dessinSac(i)}<strong>${S.nom}</strong><b>${S.places} ${"places"}</b><small>${nombre(plafondsRecolte[i])} ${"par récolte"}</small>${
       i===mien?bouton("","✔ Équipé",true):i<mien?bouton("","Dépassé",true):i===mien+1?bouton("sac",argent(S.prix),s.argent<S.prix,"go"):`<small>🔒 ${argent(S.prix)}</small>`}</div>`).join("")+`</div>`;
   }else if(onglet==="invoc"){
     h=`<div class="eclats etal">`+RANGS.map((r,i)=>{const prix=prixEclat(i);
       return`<div class="eclat" style="--r:${r.css}"><span class="cristal"><i></i></span><strong>Éclat ${r.nom.toLowerCase()}</strong><div class="chances">${texteChances(i)}</div><small>Dans ton sac : <b>${s.eclats[i]}</b></small>${bouton("achat:"+i+":1","× 1 · "+argent(prix),s.argent<prix,"go")}${bouton("achat:"+i+":10","× 10 · "+argent(prix*10),s.argent<prix*10)}</div>`}).join("")+`</div>`+bouton("sacEclats","Ouvrir mon sac ("+s.eclats.reduce((a,b)=>a+b,0)+")",false,"large");
   }else{
-    h=total?`<div class="comptoir">`+RESS.map((r,i)=>s.sac[i]&&i<DE_CHASSE?`<div class="butin" style="--r:#${r[4].toString(16).padStart(6,"0")}"><i></i><strong>${r[0]}</strong><em>${r[3]}</em><b>× ${s.sac[i]}</b><small>${argent(prixRess(i))} pièce</small>${bouton("v:"+i,argent(prixRess(i)*s.sac[i]))}</div>`:"").join("")+`</div>${bouton("tout","Vendre le butin de chasse pour "+argent(total),false,"go large tout")}`
+    h=enSac?`<div class="comptoir">`+RESS.map((r,i)=>s.sac[i]&&i<DE_CHASSE?`<div class="butin" style="--r:#${r[4].toString(16).padStart(6,"0")}"><i></i><strong>${r[0]}</strong><em>${r[3]}</em><b>× ${nombre(s.sac[i])}</b><small>${argent(prixRess(i))} pièce</small>${triSac(i,"v")}${bouton("v:"+i,argent(prixRess(i)*aVendre(i)),!aVendre(i))}</div>`:"").join("")+`</div>${bouton("tout","Vendre le butin de chasse pour "+argent(total),!total,"go large tout")}`
       :remplissage()?`<div class="rien"><i>🎒</i><p>${"Il reste des matériaux dans ton sac. Ysolde les rachète au Troc."}</p></div>`
       :`<div class="rien"><i>🎒</i><p>Ton sac est vide. Va chasser dans la forêt.</p></div>`;
   }
@@ -5707,7 +5738,7 @@ function personnage(){
       <div class="duo"><button type="button" class="carte-mini" data-a="p:armes">${vignette(s.arme)}<small>Arme équipée</small><strong>${ARMES[s.arme].nom}</strong></button>
       ${compagnon_?`<button type="button" class="carte-mini" data-a="vc:${compagnon_.id}" style="--r:${RANGS[compagnon_.rang].css}">${imageAllie(compagnon_.id)}<small>Compagnon</small><strong>${compagnon_.nom}</strong></button>`:`<button type="button" class="carte-mini" data-a="p:creatures"><i>?</i><small>Compagnon</small><strong>Aucun</strong></button>`}</div></div></div>`+
       ligne("Titre",propre(s.chroniques?.titre||"Aucun"),bouton("journal:profil","Journal"))+ligne("Nom",propre(nomJoueur()),bouton("renommer","Changer"))+
-      `<h3>Sac de butin ${remplissage()}/${capacite()}</h3><p>${RESS.map((r,i)=>s.sac[i]?r[0]+" × "+s.sac[i]:"").filter(Boolean).join(" · ")||"Vide"}</p>`;
+      `<h3>Sac de butin ${chargeChasse()}/${capacite()}</h3><p>${RESS.map((r,i)=>s.sac[i]?r[0]+" × "+s.sac[i]:"").filter(Boolean).join(" · ")||"Vide"}</p>`;
   }else if(ongletP==="perso"){
 
     const couleurs=fondateur?COULEURS_FONDATEUR.map((c,i)=>`<button type="button" data-a="coulf:${i}" class="pastille anime${(s.couleurF||0)===i?" actif":""}" style="background-image:${c}" aria-label="${"Couleur"} ${i+1}"></button>`)
@@ -6022,15 +6053,18 @@ function decors(){
 function aide(){
   const t=k=>R.touches[k][1];
   ecranPrincipal(`<div class="titre"><h2>Comment jouer</h2></div>
-  <p>Chasse les monstres, ramasse leur butin et vends-le au marchand de la base. Achète de meilleures armes. Au niveau 10, 20, 30… le chef de la zone apparaît au nord : bats-le pour ouvrir la zone suivante. Il y a 10 zones et 100 niveaux.</p>
+  <p>Chasse les monstres, ramasse leur butin et vends-le au marchand de la base. Achète de meilleures armes. Au niveau 10, 20, 30… le jeu te téléporte dans l’arène. Bats le boss pour progresser. Après une défaite, réessaie depuis Pause. Il y a 10 zones et 100 niveaux.</p>
   <p><b>Pouvoirs des monstres :</b> chaque monstre a une attaque spéciale, annoncée à l'écran. Bouge sur le côté pour éviter les projectiles et les charges, sors des cercles, saute par-dessus les ondes de choc. Le village soigne tous les effets. Le Grimoire, dans le menu, décrit chaque monstre.</p>
   <p><b>Invocations :</b> achète des éclats chez le marchand, puis ouvre-les dans ton sac (menu Invocations), un par un ou par dix. La créature te suit et combat avec toi ; si elle tombe, elle revient un peu après. Choisis-la dans Invocations. Un doublon la rend plus forte, jusqu'à 5 étoiles. Elle monte jusqu'au niveau 50 en combattant avec toi, ou à l'entraînement.</p>
   <p><b>Le village :</b> à l'armurerie de Mireille, douze armures différentes chaque jour (il en existe 224). À la forge de Brunhild, répare une armure cassée et monte chaque pièce jusqu'au niveau 10. Ouvre la porte pour entrer${MOBILE?"":" ("+t("marchand")+")"} ; pour sortir, retourne vers la porte${MOBILE?" ou touche Sortir":" ou appuie sur "+t("sortir")}. Parle aux habitants en leur écrivant ${MOBILE?"(bouton Parler)":"(touche T)"}.</p>
   ${MOBILE?"<p><b>Au doigt :</b> la manette à gauche pour bouger (pousse à fond pour courir), glisse sur l'écran ou sur le bouton Tirer pour regarder. Boutons : Tirer, Sauter, Viser et Recharger. Touche la minicarte pour la grande carte, Pause pour le profil et les réglages. Pour le marchand, approche-toi de Gaspard et touche Marchand.</p>":`<p><b>Clavier et souris :</b> ${["avant","gauche","arriere","droite"].map(t).join(" ")} pour bouger, souris pour regarder, clic gauche pour tirer, ${t("courir")} pour courir, ${t("sauter")} pour sauter, clic droit pour viser, ${t("recharger")} pour recharger, ${t("carte")} pour la carte, ${t("marchand")} pour le marchand, ${t("perso")} pour ton personnage, ${t("menu")} pour les réglages.</p>`}
   <nav>${bouton("principal","Retour",false,"principal-btn")}${bouton("intro","Revoir l'intro")}${s.arrive?bouton("arrivee","Revoir l'arrivée"):""}</nav>`);
 }
+function boutonArene(){
+  return !test&&chefAttendu()&&!chroniques.dedans&&!dedans?bouton("duel","Affronter le boss",false,"go"):"";
+}
 function pause(){
-  ouvrir(`<h2>Pause</h2>${bouton("fermer","Reprendre",false,"go")}${bouton("profil","Profil et inventaire")}${bouton("journal:pause","Journal de chasse")}${bouton("quete:ouvrir","Quêtes")}${bouton("carte","Carte")}${bouton("collection","Invocations")}${bouton("grimoire","Grimoire")}${bouton("soc:ouvrir",texteAmis())}${bouton("code","Code cadeau")}${bouton("reglages","Réglages")}${bouton("principal","Menu principal")}`);
+  ouvrir(`<h2>Pause</h2>${boutonArene()}${bouton("fermer","Reprendre",false,"go")}${bouton("profil","Profil et inventaire")}${bouton("journal:pause","Journal de chasse")}${bouton("quete:ouvrir","Quêtes")}${bouton("carte","Carte")}${bouton("collection","Invocations")}${bouton("grimoire","Grimoire")}${bouton("soc:ouvrir",texteAmis())}${bouton("code","Code cadeau")}${bouton("reglages","Réglages")}${bouton("principal","Menu principal")}`);
   contenu.className="pause";
 }
 let confirmeEffacer=false;
@@ -6140,6 +6174,33 @@ contenu.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   const[a,v]=(b.dataset.a||"").split(":");
   if(a!=="effacer")confirmeEffacer=false;
+  if(["v","tv","tout","tvtout","tvgem"].includes(a)){
+    // Une quantité saisie mais pas encore validée ne doit jamais partir à la vente.
+    for(const champ of contenu.querySelectorAll(".triSac input")){
+      if(champ.value!==champ.defaultValue){
+        if(!champ.validity.valid||!champ.value){champ.focus();return}
+        champ.closest(".triSac").querySelector("button").click();return;
+      }
+    }
+  }
+  if(a==="triSac"){
+    const bloc=b.closest(".triSac"),reserves=RESS.map((_,i)=>s.reserves?.[i]||0);
+    for(const ligne of contenu.querySelectorAll(".triSac")){
+      const i=+ligne.dataset.index,champ=ligne.querySelector("input");
+      if(ligne===bloc&&v.endsWith("t"))reserves[i]=s.sac[i];
+      else if(ligne===bloc&&v.endsWith("z"))reserves[i]=0;
+      else if(champ.value!==champ.defaultValue){
+        if(!champ.value||!champ.validity.valid){champ.focus();return}
+        reserves[i]=champ.valueAsNumber;
+      }
+    }
+    s.reserves=reserves;sauver();
+    const y=$("corps")?.scrollTop||0;
+    if(bloc.dataset.vue==="profil")personnage();else if(bloc.dataset.vue==="tv")boutiqueTroc();else boutique();
+    if($("corps"))$("corps").scrollTop=y;
+    return;
+  }
+  if(a==="duel"){fermer();chroniques.defier();return}
   if(a==="journal"){chroniques.clic(v);return}
   if(a==="quete"){quetes.clic(b.dataset.a.slice(6));return}
   if(a==="soc"){social(v,b.dataset.a.split(":")[2],b);return}
@@ -6158,9 +6219,9 @@ contenu.addEventListener("click",e=>{
   if(a==="ca"){const prix=prixCamo(armeA,camoA);if(s.argent>=prix){s.argent-=prix;s.camos[armeA]=(s.camos[armeA]||0)|1<<camoA;peindreArme(armeA,camoA);son("niveau",.3,{varie:0})}boutiqueAtelier();return}
   if(a==="cp"){if((s.camos[armeA]||0)>>camoA&1){peindreArme(armeA,camoA);son("vente",.3)}boutiqueAtelier();return}
   if(a==="co"){peindreArme(armeA,-1);son("vente",.2);boutiqueAtelier();return}
-  if(a==="tv"){s.argent+=s.sac[v]*prixRess(+v);s.sac[v]=0;son("vente",.3);sauver();boutiqueTroc();return}
-  if(a==="tvtout"){s.argent+=valeurSac();s.sac.fill(0);son("vente",.45);sauver();boutiqueTroc();return}
-  if(a==="tvgem"){const t=valeurSac();if(t>=achatGemme(0)){s.sac.fill(0);const r=payerEnGemmes(t);son("niveau",.3,{varie:0});sauver();dire(r.join(" · "),3)}boutiqueTroc();return}
+  if(a==="tv"){vendreSurplus(+v,+v+1);son("vente",.3);sauver();boutiqueTroc();return}
+  if(a==="tvtout"){vendreSurplus(0,RESS.length);son("vente",.45);sauver();boutiqueTroc();return}
+  if(a==="tvgem"){const t=valeurSac();if(t>=achatGemme(0)){vendreSurplus(0,RESS.length,true);const r=payerEnGemmes(t);son("niveau",.3,{varie:0});sauver();dire(r.join(" · "),3)}boutiqueTroc();return}
   if(a==="gb"){if(s.argent>=achatGemme(+v)){s.argent-=achatGemme(+v);s.gemmes[v]++;son("vente",.35);sauver()}boutiqueTroc();return}
   if(a==="gv"){if(s.gemmes[v]>0){s.gemmes[v]--;s.argent+=cours(+v);son("vente",.35);sauver()}boutiqueTroc();return}
   if(a==="cou"){couteauF=+v;forge();return}
@@ -6200,7 +6261,7 @@ contenu.addEventListener("click",e=>{
   }
   else if(a==="fermer")fermer();
   else if(a==="cm"){
-    if(v==="rentrer"){annulerMonture();Object.assign(J,{x:0,z:6,yaw:Math.PI,h:0});J.y=sol(J.x,J.z);monstres.filter(m=>!m.boss&&!m.special).forEach(retirer);peupler();fermer()}
+    if(v==="rentrer"){chroniques.effacer();annulerMonture();Object.assign(J,{x:0,z:6,yaw:Math.PI,h:0});J.y=sol(J.x,J.z);monstres.filter(m=>!m.boss&&!m.special).forEach(retirer);peupler();fermer()}
     else ouvrirCarte(v);
   }
   else if(a==="d"){chroniques.effacer();R.mode=v;sauverReglages();monstres.slice().forEach(retirer);peupler();accueil()}
@@ -6241,8 +6302,8 @@ contenu.addEventListener("click",e=>{
     else if(ou==="res"){contenu.querySelectorAll(".carte-r i").forEach(i=>i.remove());b.insertAdjacentHTML("beforeend","<i>✔</i>")}else collection();return}
   else if(a==="laisser"){s.allie="";renvoyerCompagnon();collection()}
   else if(a==="collFin"){fermerCollection();return}
-  else if(a==="v"){s.argent+=s.sac[v]*prixRess(v);s.sac[v]=0;son("vente",.3);boutique()}
-  else if(a==="tout"){s.argent+=s.sac.reduce((t,n,i)=>t+(i<DE_CHASSE?n*prixRess(i):0),0);s.sac.fill(0,0,DE_CHASSE);son("vente",.4);boutique()}
+  else if(a==="v"){vendreSurplus(+v,+v+1);son("vente",.3);boutique()}
+  else if(a==="tout"){vendreSurplus(0,DE_CHASSE);son("vente",.4);boutique()}
   else if(a==="a"){const p=ARMES[v].prix;if(s.argent>=p){s.argent-=p;s.armes.push(+v);s.arme=+v;J.balles=arme().charg;J.rech=0}boutique()}
   else if(a==="e"){s.arme=+v;J.balles=arme().charg;J.rech=0;boutique()}
   else if(a==="nv"){const i=s.arme,n=nivArme(i),p=prixNv(i);if(n<NIVEAU_ARME&&s.argent>=p){s.argent-=p;s.nv[i]=n+1;J.balles=arme().charg;J.rech=0;refaireArme(i);son("niveau",.3,{varie:0})}boutique()}
@@ -6278,6 +6339,11 @@ async function basculerTest(){
 /* Alt+F4 doit toujours fermer le jeu : aucun écran (intro, barrière de la bêta…) ne doit le retenir */
 addEventListener("keydown",e=>{if(e.altKey&&e.code==="F4")e.stopImmediatePropagation()},true);
 addEventListener("keydown",e=>{
+  if(e.target?.closest?.(".triSac")){
+    if(e.key==="Enter"&&e.target.matches("input")){e.preventDefault();e.target.closest(".triSac").querySelector("button").click()}
+    if(e.key==="Escape")e.target.blur();
+    return;
+  }
   if(e.code==="Escape")dernierEchap=performance.now();
   if(attente){e.preventDefault();if(!e.repeat)assigner(e);return}
   if(e.target&&e.target.id==="champSoc"){if(e.key==="Enter"){e.preventDefault();if(!e.repeat)envoiSaisie()}else if(e.key==="Escape"){e.preventDefault();fermerAmis()}return}
@@ -6862,9 +6928,18 @@ function preparerCompagnon(){
     compagnon={a,g,pv:vieAllie(a),ko:0,attente:1,soin:4,temps:0,coup:0,x:0,z:0,y:0,bloque:0,detour:0,cote:1,essais:0,gene:0,mieux:1e9};faireVenir(compagnon);
   }
 }
+function subirDegats(m,n){
+  if(m.garde>0){
+    if(m.ecu>0){
+      const bloque=Math.min(n,m.ecu);m.ecu-=bloque;n-=bloque;
+      if(!m.ecu)m.garde=0;
+    }else n*=.4;
+  }
+  m.pv-=n;
+}
 function frapperMonstre(m,degats){
   if(!monstres.includes(m))return;
-  m.pv-=degats*(m.marque>0?1.15:1);m.colere=true;m.barre.visible=true;
+  subirDegats(m,degats*(m.marque>0?1.15:1));m.colere=true;m.barre.visible=true;
   if(!(m.choc>.5)){m.sensChoc=Math.random()<.5?-1:1;m.choc=m.boss?.3:.6}
   if(aRole("gel"))m.lent=statsAllie(compagnon.a.id).gel;
   if(m.pv<=0)tuer(m);
@@ -7148,7 +7223,7 @@ function majDons(dt){
   /* brûlures et poisons continuent de ronger */
   for(const m of monstres.slice()){
     if(m.marque>0)m.marque-=dt;
-    if(m.dot){m.dot.t-=dt;m.pv-=m.dot.pas*dt;m.barre.visible=true;if(m.dot.t<=0)m.dot=null;if(m.pv<=0){m.dot=null;tuer(m)}}
+    if(m.dot){m.dot.t-=dt;subirDegats(m,m.dot.pas*dt);m.barre.visible=true;if(m.dot.t<=0)m.dot=null;if(m.pv<=0){m.dot=null;tuer(m)}}
   }
 }
 
@@ -7161,7 +7236,7 @@ function cavalier(){return chasseurArme(monChasseur(),armeEnMain())}
 /* debout : 0, assis à califourchon : 1 */
 function asseoir(c,k){c.userData.jambes.forEach((h,i)=>{const s=i?1:-1;h.rotation.set(-1.35*k,0,s*.5*k);h.userData.genou.rotation.x=1.25*k})}
 function basculerMonture(){
-  if(enPause||auMenu||dedans||passage||intro||J.vie<=0)return;
+  if(enPause||auMenu||dedans||chroniques.duel||passage||intro||J.vie<=0)return;
   if(monture){if(monture.sens>0){if(monture.vole&&J.h>.6)monture.atterrit=true;else monture.sens=-1}return}
   const c=compagnon;
   if(!c){dire("Choisis d'abord une créature dans Invocations.",2.5);return}
@@ -8297,17 +8372,17 @@ const GEMMES=[["Émeraude",500,"#3ae08a"],["Saphir",2500,"#4a90ff"],["Rubis",100
 /* le cours change chaque nuit, entre −25 % et +35 % */
 const cours=(i,j=jourDe())=>{const h=hasardDe(j*131+i*977+5);h();return Math.round(GEMMES[i][1]*(.75+h()*.6)/10)*10};
 const achatGemme=i=>Math.round(cours(i)*1.05/10)*10;
-const valeurSac=()=>s.sac.reduce((t,n,i)=>t+n*prixRess(i),0);
+const valeurSac=()=>s.sac.reduce((t,n,i)=>t+aVendre(i)*prixRess(i),0);
 let ongletT="vendre";
 const pierreSvg=(c,t=54)=>`<svg class="gemme" style="--c:${c}" width="${t}" height="${t}" viewBox="0 0 60 60" aria-hidden="true"><path d="M17 8h26l13 16-26 30L4 24z" fill="${c}" stroke="#0008" stroke-width="2"/><path d="M4 24h52M17 8l-2 16 15 30 15-30-2-16M15 24l15-16 15 16" fill="none" stroke="#fff9" stroke-width="1.6"/><path d="M17 8l-2 16H4z" fill="#fff5"/></svg>`;
 function boutiqueTroc(){
   majSacHud();
   const total=valeurSac(),n=remplissage(),mes=s.gemmes.reduce((t,q,i)=>t+q*cours(i),0),j=jourDe();
-  const rail=railArtisan("ot",[["vendre","🪵","Vendre",n||""],["gemmes","💎","Pierres précieuses",s.gemmes.reduce((a,b)=>a+b,0)||""]],ongletT,"ysolde","Parler à Ysolde");
+  const rail=railArtisan("ot",[["vendre","🪵","Vendre",n>999?"999+":n||""],["gemmes","💎","Pierres précieuses",s.gemmes.reduce((a,b)=>a+b,0)||""]],ongletT,"ysolde","Parler à Ysolde");
   let h;
   if(ongletT==="vendre"){
-    h=total?`<div class="paiement"><div><small>${"Ton sac vaut"}</small><b>${argent(total)}</b></div>${bouton("tvtout","Tout vendre contre des lunes",false,"go")}${bouton("tvgem","Tout changer en pierres précieuses",total<achatGemme(0))}</div>
-      <div class="comptoir">`+RESS.map((r,i)=>s.sac[i]?`<div class="butin" style="--r:#${r[4].toString(16).padStart(6,"0")}"><i></i><strong>${r[0]}</strong><em>${r[3]}</em><b>× ${s.sac[i]}</b><small>${argent(prixRess(i))} pièce</small>${bouton("tv:"+i,argent(prixRess(i)*s.sac[i]))}</div>`:"").join("")+`</div>`
+    h=n?`<div class="paiement"><div><small>${"Valeur du surplus"}</small><b>${argent(total)}</b></div>${bouton("tvtout","Vendre le surplus",!total,"go")}${bouton("tvgem","Échanger le surplus en pierres",total<achatGemme(0))}</div>
+      <div class="comptoir">`+RESS.map((r,i)=>s.sac[i]?`<div class="butin" style="--r:#${r[4].toString(16).padStart(6,"0")}"><i></i><strong>${r[0]}</strong><em>${r[3]}</em><b>× ${nombre(s.sac[i])}</b><small>${argent(prixRess(i))} pièce</small>${triSac(i,"tv")}${bouton("tv:"+i,argent(prixRess(i)*aVendre(i)),!aVendre(i))}</div>`:"").join("")+`</div>`
       :`<div class="rien"><i>🪓</i><p>${"Ton sac est vide. Abats des arbres, casse des rochers, cueille des fleurs, puis reviens."}</p></div>`;
   }else{
     h=`<div class="paiement"><div><small>${"Tes pierres valent aujourd'hui"}</small><b>${argent(mes)}</b></div></div><div class="gemmes">`+GEMMES.map(([nom,base,c],i)=>{const v=cours(i),d=Math.round((v/cours(i,j-1)-1)*100);
@@ -9472,7 +9547,7 @@ function conseil(){
   const c=[];
   if(aReparer().some(x=>cassee(x.p)))c.push("Une de tes armures est cassée : passe à la forge, elle ne te protège plus.");
   if(s.points)c.push(`Tu as ${s.points} point${s.points>1?"s":""} de compétence à dépenser dans ton profil. Ne les laisse pas dormir.`);
-  if(remplissage()>=capacite()*.8)c.push("Ton sac est presque plein. Vends ton butin avant de repartir.");
+  if(chargeChasse()>=capacite()*.8)c.push("Ton sac est presque plein. Vends ton butin avant de repartir.");
   if(s.eclats.some(n=>n))c.push("Tu as des éclats d'invocation dans ton sac : ouvre-les, un compagnon change tout.");
   else if(!s.allie&&s.argent>=prixEclat(0))c.push("Tu n'as pas de compagnon. Un éclat rare chez Gaspard ne coûte pas si cher.");
   if(Object.values(s.equip).filter(p=>p).length<4)c.push("Il te manque des pièces d'armure. Cherche les coffres violets, ou va voir Mireille.");
@@ -9711,7 +9786,7 @@ function comprendre(q,pnj,memoire){
     const choix=a(/ (moins cher\w*|pas cher\w*|abordable) /)?o.slice(0,2):a(/ (meilleur\w*|plus (forte?|rare|belle)) /)?o.slice(-2).reverse():[o[0],o[5],o[11]];
     return r(`Aujourd'hui en vitrine : ${liste(choix.map(x=>`${x.n} (${argent(x.p)})`))}. La vitrine change dans ${resteAujourdhui()}.`,"armure",pnj==="mireille"?[["armurerie","Voir les armures"]]:[]);
   }
-  if(a(/ (chef|chefs|boss) /)){const z=zone(),t=TYPES[z.chef];return r(`Le chef d'ici, c'est ${t.nom}. ${s.chapitre>s.ici?"Tu l'as déjà battu une fois.":chefAttendu()?"Il t'attend : va le trouver avec une armure réparée.":`Il se montrera quand tu seras niveau ${niveauMax()}. Tu es niveau ${s.niv}.`}${POUVOIRS[z.chef]?` Méfie-toi de : ${POUVOIRS[z.chef].nom}.`:""}`,"chef")}
+  if(a(/ (chef|chefs|boss) /)){const z=ZONES[Math.min(s.chapitre,limite-1)],t=TYPES[z.chef];return r(`Le chef d'ici, c'est ${t.nom}. ${s.chapitre>=limite?"Tu l'as déjà battu une fois.":chefAttendu()?"Ouvre Pause pour le défier.":`Il se montrera quand tu seras niveau ${niveauMax()}. Tu es niveau ${s.niv}.`}${POUVOIRS[z.chef]?` Méfie-toi de : ${POUVOIRS[z.chef].nom}.`:""}`,"chef")}
   if(a(/ (monstre\w*|bete|betes|ennemi\w*|danger\w*) /))return r(`Dans la zone ${s.ici+1} (${zone().court}) tu croiseras : ${liste(zone().monstres.map(m=>TYPES[m].nom))}. Demande-moi l'un d'eux par son nom.`,"monstre");
   if(a(/ (invoc\w*|eclats?|creature\w*|compagnon\w*|legendaire\w*|epique\w*|chance\w*) /)){
     const c=CHANCES.map((l,i)=>`éclat ${RANGS[i].nom.toLowerCase()} (${argent(prixEclat(i))}) : ${l.map((v,j)=>v?`${String(v).replace(".",",")} % ${RANGS[j].nom.toLowerCase()}`:"").filter(Boolean).join(", ")}`);
@@ -9719,7 +9794,7 @@ function comprendre(q,pnj,memoire){
   }
   if(a(/ (vendre|vends|butin|sac|rachet\w*|vaut) /))return r(butinTotal()?`Ton butin vaut ${argent(butinTotal())} aujourd'hui.${pnj==="gaspard"?"":" Va le porter à Gaspard."}`:"Ton sac est vide. Les monstres lâchent du butin, les coffres aussi.","butin",butinTotal()?boutiqueG:[]);
   if(a(/ (argent|sous|fortune|riche|dollars?|lunes?|thune|pognon|combien j ai) /))return r(`Tu as ${argent(s.argent)} en poche, et ${argent(butinTotal())} de butin à vendre. Pour gagner plus : les zones avancées, les coffres et le mode difficile.`,"argent");
-  if(a(/ (niveau|xp|experience|monter) /))return r(`Tu es niveau ${s.niv}. ${s.niv>=niveauMax()?(s.niv>=100?"On ne peut pas monter plus haut.":"Il faut battre le chef pour continuer à monter."):`Encore ${nombre(xpRequise()-s.xp)} points d'expérience pour le suivant.`}`,"niveau");
+  if(a(/ (niveau|xp|experience|monter) /))return r(`Tu es niveau ${s.niv}. ${s.niv>=niveauMax()?(s.chapitre>=10?"On ne peut pas monter plus haut.":"Il faut battre le chef pour continuer à monter."):`Encore ${nombre(xpRequise()-s.xp)} points d'expérience pour le suivant.`}`,"niveau");
   if(a(/ (point|points|competence\w*|stat\w*) /))return r(s.points?`Tu as ${s.points} points à dépenser. La vitalité et la force sont de bons choix.`:"Tu n'as pas de point à dépenser. Tu en gagnes en montant de niveau.","points",[["profil","Ouvrir mon profil"]]);
   if(a(/ (coffre\w*) /))return r("Les coffres dorés donnent du butin. Les coffres violets, les losanges sur la carte, donnent des pièces d'armure.","coffre",[["carte","Voir la carte"]]);
   if(a(/ (zone\w*|carte|monde|suivant\w*|apres|ensuite|aller) /))return r(`Tu es dans la zone ${s.ici+1}, ${zone().nom.toLowerCase()}. ${limite<10&&s.chapitre+1>=limite?"La suite arrive bientôt.":s.chapitre<9?`La suivante, ${ZONES[s.chapitre+1].nom.toLowerCase()}, s'ouvre quand tu bats le chef de la zone ${s.chapitre+1}.`:"Tout le monde est ouvert."}`,"zone",[["carte","Voir la carte"]]);
@@ -10270,7 +10345,7 @@ function mourir(){
   Object.assign(J,{x:0,z:3,yaw:Math.PI,vie:vieMax(),balles:arme().charg,rech:0});
   while(boules.length)eteindre(0);jets.splice(0).forEach(j=>{scene.remove(j.s);reserve.push(j.s)});
   for(const m of monstres){m.colere=false;if(m===alpha){m.pv=m.max}}
-  ouvrir(`<h2>Tu es tombé</h2><p>Tu te réveilles à la base. La moitié de ton sac est perdue.</p>${bouton("fermer","Repartir",false,"go")}`);
+  ouvrir(`<h2>Tu es tombé</h2><p>Tu te réveilles à la base. La moitié de ton sac est perdue.</p>${boutonArene()}${bouton("fermer","Repartir",false,"go")}`);
 }
 let sacPlein=0,degatsFlash=0;
 /* ---------- Les pouvoirs des monstres et leurs effets sur le chasseur ----------
@@ -10665,10 +10740,10 @@ function maj(dt){
       if(b.m.position.y<=plancher&&b.vy<0){b.m.position.y=plancher;b.vy=b.vy<-3?-b.vy*.35:0;b.vx*=.5;b.vz*=.5}
     }else b.m.position.y=plancher+Math.sin(b.age*3)*.04;
     b.m.userData.sol.position.y=(plancher-b.m.position.y)/1.15;
-    if(b.age>.6&&d>0&&d<2.4&&remplissage()<capacite()){b.m.position.x+=dx/d*8*dt;b.m.position.z+=dz/d*8*dt}
+    if(b.age>.6&&d>0&&d<2.4&&placePour(b.i)){b.m.position.x+=dx/d*8*dt;b.m.position.z+=dz/d*8*dt}
     if(d<1.2&&b.age>.6){
-      if(remplissage()<capacite()){s.orSac=remplissage()?Math.min(s.orSac||1,difficulte().or):difficulte().or;s.sac[b.i]++;chroniques.compter("collecte");scene.remove(b.m);butins.splice(i,1);son("butin",.22);ramasse(b.i);if(b.i>=3)dire(RESS[b.i][3]+" : "+RESS[b.i][0]+" !");sauver();continue}
-      if(sacPlein<=0){sacPlein=4;dire("Sac plein : retourne vendre à la base")}
+      if(placePour(b.i)){s.orSac=remplissage()?Math.min(s.orSac||1,difficulte().or):difficulte().or;s.sac[b.i]++;chroniques.compter("collecte");scene.remove(b.m);butins.splice(i,1);son("butin",.22);ramasse(b.i);if(b.i>=3)dire(RESS[b.i][3]+" : "+RESS[b.i][0]+" !");sauver();continue}
+      if(sacPlein<=0){sacPlein=4;dire(b.i>=DE_CHASSE?RESS[b.i][0]+" · "+nombre(plafondsRecolte[sacActuel()])+" / "+nombre(plafondsRecolte[sacActuel()]):"Sac plein : retourne vendre à la base")}
     }
     if(b.t<=0){scene.remove(b.m);butins.splice(i,1)}
   }
@@ -10823,7 +10898,7 @@ function viser(dt){
   if(voir!==reticuleMis){reticuleMis=voir;r.hidden=!voir;r.innerHTML=voir?RETICULES[voir]:"";$("lunette").classList.toggle("nue",!!voir);$("viseur").style.visibility=voir?"hidden":""}
 }
 function majSacHud(){
-  const n=remplissage(),max=capacite(),sac=$("hSac");
+  const n=chargeChasse(),max=capacite(),sac=$("hSac");
   $("hArgent").textContent=argent(s.argent);
   sac.textContent=n+"/"+max;
   $("bSac").style.width=Math.min(100,n/max*100)+"%";
@@ -10892,9 +10967,9 @@ function dessiner(dt){
   const qui=monChasseur();if(qui!==portraitHud){portraitHud=qui;const u=photoPerso(qui);if(u)$("hPortrait").src=u}$("hVie").textContent=nombre(Math.max(0,J.vie))+"/"+nombre(vieMax());
   $("bVie").style.width=Math.max(0,J.vie/vieMax()*100)+"%";
   const plein=s.niv>=niveauMax();
-  $("hXp").textContent=plein?(chefAttendu()?"bats le chef !":chefAuRepos()&&s.ici===s.chapitre?"chef vaincu":s.niv>=100?"max":"va dans la zone "+(s.chapitre+1)):Math.floor(s.xp)+"/"+xpRequise();
+  $("hXp").textContent=plein?(chefAttendu()?(chroniques.duel?"bats le chef !":"Pause → Boss"):chefAuRepos()?"chef vaincu":s.niv>=100?"max":"va dans la zone "+(s.chapitre+1)):Math.floor(s.xp)+"/"+xpRequise();
   $("bXp").style.width=(plein?100:s.xp/xpRequise()*100)+"%";
-  $("hZone").textContent="Zone "+(s.ici+1)+" · "+zone().court+" · "+difficulte().nom+(METEO.nuit&&!chroniques.dedans?" ☾":"");
+  $("hZone").textContent=chroniques.duel?"Arène · "+niveauMax():"Zone "+(s.ici+1)+" · "+zone().court+" · "+difficulte().nom+(METEO.nuit&&!chroniques.dedans?" ☾":"");
   $("bEnd").style.width=J.end/endMax()*100+"%";
   majSacHud();
   /* la plaque de l'arme : sa photo, son nom, les balles qui restent */

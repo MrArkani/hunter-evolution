@@ -43,10 +43,17 @@ with sync_playwright() as pw:
     assert page.evaluate("""() => {
       limite=10;s=neuf();
       for(let i=0;i<10;i++){
-        gagnerXp(1e12);voyager(i);
+        gagnerXp(1e12);fermer(true);chroniques.avancer(.01);
+        if(!chroniques.duel||monstres.length!==1||alpha.type!==ZONES[i].chef)return false;
+        gagnerXp(1e12);chroniques.avancer(5);
+        const pv=alpha.pv;
+        frapperMonstre(alpha,100);
+        if(alpha.pv!==pv-(i%2?40:0))return false;
+        chroniques.avancer(7);
         if(!alpha||s.niv!==(i+1)*10)return false;
         frapperMonstre(alpha,alpha.pv);
-        if(s.chapitre!==i+1||alpha)return false;
+        chroniques.avancer(.01);
+        if(s.chapitre!==i+1||alpha||chroniques.dedans||s.niv!==Math.min(100,(i+1)*10+1))return false;
       }
       return s.niv===100 && s.points===297 && !chefAttendu();
     }""")

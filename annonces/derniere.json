@@ -1,10 +1,10 @@
 {
-  "version": 152,
-  "titre": "🌙 Chasse nocturne · Night hunt · Caza nocturna",
+  "version": 153,
+  "titre": "⚔️ Arènes des boss · Boss arenas · Arenas de jefes",
   "texte": [
-    "🇫🇷 Réglages → Vision propose trois modes daltoniens, un contraste élevé et des repères personnalisés. La nuit, les bêtes repèrent les chasseurs de plus loin et les poursuivent plus vite. Le sac se met à jour dès la vente.",
-    "🇬🇧 Settings → Vision adds three colorblind modes, high contrast and custom markers. At night, beasts spot hunters from farther away and pursue them faster. Bag space updates immediately after sales.",
-    "🇪🇸 Ajustes → Visión incluye tres modos para el daltonismo, alto contraste e indicadores personalizables. De noche las bestias detectan a los cazadores desde más lejos y los persiguen más rápido. La bolsa se actualiza al vender."
+    "🇫🇷 Tous les dix niveaux, affronte un boss en arène. Brise son bouclier ou attends que sa défense retombe. En cas de défaite, réessaie depuis Pause. Chaque matériau a sa propre réserve de 20 à 100 000 unités selon ton sac. Choisis combien garder et vends le surplus.",
+    "🇬🇧 Face a boss in the arena every ten levels. Break its shield or wait for its defense boost to expire. Retry from Pause after a defeat. Each material has its own storage limit of 20 to 100,000 units depending on your bag. Choose how much to keep and sell the rest.",
+    "🇪🇸 Cada diez niveles, enfréntate a un jefe en la arena. Rompe su escudo o espera a que baje su defensa. Si pierdes, reintenta desde Pausa. Cada material tiene su propio límite de 20 a 100 000 unidades según tu mochila. Elige cuánto guardar y vende el resto."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

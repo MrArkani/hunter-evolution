@@ -1,0 +1,71 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--enable-unsafe-swiftshader'])
+ for mobile,w,h in [(True,844,390),(False,1280,720)]:
+  page=b.new_page(viewport=dict(width=w,height=h),has_touch=mobile)
+  page.route('**/*',lambda r:r.fulfill(path='jeu.html') if r.request.url=='https://test.invalid/' else r.abort())
+  page.add_init_script('window.requestAnimationFrame=()=>0;sessionStorage.setItem("hunter-sans-ouverture","1")')
+  page.route('**/acces.json*',lambda r:r.fulfill(json={'ouvert':True,'zones':10},headers={'access-control-allow-origin':'*'}))
+  erreurs=[]
+  page.on('pageerror',lambda e:erreurs.append(str(e)))
+  page.add_init_script('localStorage.setItem("hunter-intro","1")')
+  page.goto('https://test.invalid/',timeout=120000)
+  page.evaluate("""()=>{
+    window.cli=v=>contenu.querySelector('[data-a="'+v+'"]').click();
+    s=neuf();s.sac[0]=20;s.sac[7]=20;
+    if(placePour(0)||placePour(7)||!placePour(8)||!placePour(9))throw Error("places");
+    for(let i=0;i<10;i++){
+      s.sacNiv=i;
+      for(let j=7;j<RESS.length;j++){
+        s.sac[j]=plafondsRecolte[i]-1;
+        if(!placePour(j))throw Error("place");
+        s.sac[j]++;
+        if(placePour(j))throw Error("limite");
+      }
+    }
+    if(s.sac[7]!==100000||inventaireSac().length>50000)throw Error("volume");
+    ongletP="equip";personnage();
+    cli("triSac:7t");cli("triSac:0t");
+    if(gardeSac(7)!==100000)throw Error("réserve");
+    onglet="vendre";boutique();
+    cli("triSac:0z");
+    contenu.querySelector(".triSac input").value=8;cli("triSac:0");
+    cli("tout");
+    if(s.sac[0]!==8||s.argent!==12*prixRess(0)||s.sac[7]!==100000)throw Error("vente");
+    boutiqueTroc();
+    contenu.querySelector('[data-index="8"] input').value=100000;
+    contenu.querySelector('[data-index="9"] input').value=3;
+    cli("tvgem");
+    if(gardeSac(8)!==100000||gardeSac(9)!==3||s.gemmes[3])throw Error("validation groupée");
+    cli("triSac:9z");cli("tvgem");
+    if(s.sac[8]!==100000||s.sac[9]||s.sac[0]!==8||!s.gemmes[3])throw Error("troc");
+    cli("triSac:8z");cli("tvtout");
+    if(s.sac[7]!==100000||s.sac[8]||s.sac[0]!==8)throw Error("surplus");
+    if(lirePartie(localStorage.getItem(CLE)).reserves[7]!==100000)throw Error("sauvegarde");
+  }""")
+  page.screenshot(path='/tmp/vente'+str(w)+'.png')
+  page.evaluate("""()=>{
+    s=neuf();limite=10;fermer(true);gagnerXp(1e8);maj(.016);
+    if(!chroniques.duel||alpha.type!=="alpha")throw Error("arène");
+    mourir();cli("fermer");maj(.016);
+    if(chroniques.dedans||s.niv!==10)throw Error("boucle");
+    pause();cli("duel");
+    if(!chroniques.duel||alpha.pv!==alpha.max)throw Error("revanche");
+    chroniques.avancer(5);maj(.016);dessiner(.016);
+  }""")
+  page.screenshot(path='/tmp/arene'+str(w)+'.png')
+  page.evaluate("""()=>{
+    const pv=alpha.pv,protection=alpha.ecu;
+    if(!protection)throw Error("bouclier absent");
+    frapperMonstre(alpha,protection+10);
+    if(alpha.pv!==pv-10||alpha.ecu)throw Error("bouclier brisé");
+    frapperMonstre(alpha,pv);fermer(true);maj(.016);
+    if(s.niv!==11||chroniques.dedans||butins.length<12)throw Error("sortie");
+    s=neuf();limite=1;gagnerXp(1e8);maj(.016);
+    frapperMonstre(alpha,1e9);fermer(true);maj(.016);
+    if(!s.finBeta||s.chapitre||s.niv!==10||chroniques.dedans)throw Error("limite bêta");
+  }""")
+  assert not erreurs, erreurs
+  print(w,'OK',flush=True)
+  page.close()
+ b.close()

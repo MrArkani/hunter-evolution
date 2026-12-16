@@ -1,11 +1,11 @@
 {
-  "version": 152,
-  "taille": 22849352,
-  "sha256": "b717ba9834d435b4ddcdaaf9e5e5791dadddc7943911e07a2a2ff0753f61701f",
+  "version": 153,
+  "taille": 22857711,
+  "sha256": "c1cec540a437e73135e05175904c2b45be666e300e0b8bed2c5f5fb4b77acbdb",
   "nouveautes": [
-    "Réglages → Vision : modes daltoniens et couleurs personnalisables",
-    "Le sac et les lunes se mettent à jour dès la vente",
-    "La nuit, les animaux détectent de plus loin, poursuivent plus vite et attaquent plus souvent"
+    "Téléportation dans l’arène du boss tous les dix niveaux",
+    "Boss renforcés avec bouclier ou défense temporaire",
+    "Réserves par matériau de 20 à 100 000 et vente du surplus"
   ],
   "lanceur": {
     "taille": 639455,

@@ -67,7 +67,7 @@ const chroniques=(()=>{
         if(s.equip[p.k]&&s.inv.length>=SAC_ARMURES)return true;
         recevoirPiece(p.k,p.r);
       }else{
-        if(remplissage()>=capacite())return true;
+        if(!placePour(p.ress))return true;
         if(!remplissage())s.orSac=1;
         s.sac[p.ress]++;
       }
@@ -113,7 +113,7 @@ const chroniques=(()=>{
       });
     }else{
       h=fiche(rangs[c.rang]+" · "+c.rang+" / 5","Bonus permanents · +"+c.rang*3+" % de vie et +"+c.rang*2+" % de dégâts","")+
-        "<p>Après la dixième zone, gagne du renom dans la Citadelle. Une victoire rapporte 1 point, un boss 8. Chaque rang donne un titre exclusif et un éclat "+RANGS[2].nom+".</p>";
+        "<p>Après le dixième boss, gagne du renom en chassant. Une victoire rapporte 1 point, un boss 8. Chaque rang donne un titre exclusif et un éclat "+RANGS[2].nom+".</p>";
       if(c.rang<5)h+=fiche("Prochain rang · "+rangs[c.rang+1],s.chapitre<10?"Termine les dix zones":c.renom+" de renom · coût "+cout(c),
         action("confirmer","Progresser",s.chapitre<10||c.renom<cout(c),"go"),jauge(c.renom,cout(c)||1));
       for(let i=1;i<=c.rang;i++)h+=fiche(rangs[i],"Titre de prestige",action("rang"+i,"Afficher",c.titre===rangs[i]));
@@ -278,22 +278,66 @@ const chroniques=(()=>{
     jets.splice(0).forEach(j=>{scene.remove(j.s);reserve.push(j.s)});
     effetsDon.splice(0).forEach(oublierDon);annulerMonture();
   }
-  function entrer(){
+  function defier(){
+    if(test||crypte||dedans||!chefAttendu()||J.vie<=0)return;
+    effacer();
+    s.essaiBoss=s.chapitre+1;
+    entrer(true);sauver();
+  }
+  const aura=new THREE.Group(),eclat=lueurMat(0x55ccff);
+  salle.add(aura);aura.visible=false;
+  const cercle=new THREE.TorusGeometry(1,.012,5,48);
+  for(const a of [-.6,.6]){
+    const o=piece(aura,cercle,eclat,1,1,1,0,0,0);
+    o.rotation.x=Math.PI/2+a;
+  }
+  function garde(m,dt){
+    m.repit-=dt;
+    if(m.repit<=0){
+      m.repit=16;m.garde=6;
+      m.ecu=s.chapitre%2?0:Math.ceil(m.max*.12);
+      gerbe(m.x,m.y+1,m.z,m.ecu?0x55ccff:0xffb050,32,4,.4);
+    }
+    m.garde=Math.max(0,m.garde-dt);
+    if(!m.garde)m.ecu=0;
+    aura.visible=m.garde>0;
+    if(aura.visible){
+      eclat.color.setHex(m.ecu?0x55ccff:0xffb050);
+      aura.position.set(m.x,m.y-salle.position.y+m.t.haut*.45,m.z-ARENE.z);
+      aura.rotation.y+=dt*1.6;aura.scale.setScalar(m.t.r*1.24);
+    }
+    $("duelNom").textContent=m.t.nom+" · "+Math.ceil(m.pv)+" / "+m.max;
+    $("duelPv").style.width=100*m.pv/m.max+"%";
+    $("duelEtat").textContent=m.garde?(m.ecu?"Bouclier · "+Math.ceil(m.ecu):"Défense +60 %")+" · "+Math.ceil(m.garde)+" s":
+      (s.chapitre%2?"Défense":"Bouclier")+" · "+Math.ceil(m.repit)+" s";
+  }
+  function entrer(duel=false){
     purgerTirs();
     decorer();
     const exterieur=[secteursDecor,herbe,fleurs,neige,decorFlaques,...coffresArmure.map(c=>c.g)].filter(o=>o.visible);
     for(const o of exterieur)o.visible=false;
-    crypte={exterieur,etape:0,x:J.x,z:J.z,monstres,alpha,butins,attente:0};
+    crypte={duel,exterieur,etape:0,x:J.x,z:J.z,monstres,alpha,butins,attente:0};
     for(const m of monstres)scene.remove(m.g,m.barre);
     for(const b of butins)scene.remove(b.m);
     monstres=[];alpha=null;butins=[];
     salle.visible=true;entree.visible=false;
     Object.assign(J,{x:0,z:ARENE.z+10,y:sol(0,ARENE.z),yaw:Math.PI,pitch:0});
     if(compagnon)faireVenir(compagnon);
-    vague();
+    if(!duel){vague();return}
+    Object.assign(J,{h:0,vh:0,invu:2,end:endMax(),nage:false});
+    $("jeu").classList.remove("nage");
+    rune.color.setHex(teintes[s.chapitre]);
+    alpha=ajouter(ZONES[s.chapitre].chef,0,ARENE.z-8);
+    alpha.max=alpha.pv=Math.round(alpha.max*(s.chapitre<2?4:3));
+    alpha.y=sol(alpha.x,alpha.z)+(alpha.t.vole||0);
+    alpha.g.position.y=alpha.y;alpha.colere=true;alpha.repit=5;alpha.garde=0;
+    $("duelHud").hidden=false;garde(alpha,0);
+    dire("Arène · "+alpha.t.nom,3);
   }
   function sortie(){
     if(!crypte)return;
+    const gains=crypte.duel&&!alpha?butins.map(b=>b.i):[];
+    aura.visible=false;$("duelHud").hidden=true;rune.color.setHex(teintes[s.ici]);
     purgerTirs();
     monstres.slice().forEach(retirer);
     for(const b of butins)scene.remove(b.m);
@@ -303,6 +347,7 @@ const chroniques=(()=>{
     for(const b of butins)scene.add(b.m);
     Object.assign(J,{x:crypte.x,z:crypte.z,y:sol(crypte.x,crypte.z),invu:2});
     if(compagnon)faireVenir(compagnon);
+    for(const i of gains)lacherButin(i,J.x+hasard(-1,1),J.z+hasard(-1,1));
     coffre.visible=salle.visible=false;crypte=null;proche=true;
   }
   function limiter(o){
@@ -359,7 +404,7 @@ const chroniques=(()=>{
   function victoire(m){
     const c=carnet();
     compter("chasse");if(m.boss)compter("boss");
-    if(s.chapitre===10&&s.ici===9)c.renom+=m.boss?8:1;
+    if(s.chapitre===10)c.renom+=m.boss?8:1;
     if(!m.special)return;
     if(crypte){crypte.attente=2;return}
     if(!evenement)return;
@@ -375,12 +420,14 @@ const chroniques=(()=>{
   }
   function expeditions(){
     const c=carnet();
+    if(crypte?.duel)return fiche("Arène · "+alpha?.t.nom,"",action("sortir","Abandonner"));
     let h=fiche("Crypte · "+zone().court,"Cherche l’arche lumineuse au "+lieu(entree.position)+" du village, à environ "+Math.round(Math.hypot(entree.position.x,entree.position.z)/10)*10+" m. Trois vagues puis un coffre.",
       crypte?action("sortir","Abandonner"):"");
     h+=fiche(evenement?evenement.nom:"Rencontres sauvages",evenement?etat():"Chasse hors du village pour attirer une invasion, une créature légendaire ou un boss errant. Évite les cercles rouges. Une rencontre se termine au changement de zone ou à la mort.","");
     return h+fiche("Sceaux astraux · "+c.sceaux,"Butin exclusif des rencontres. Trois sceaux contre un éclat épique.",action("sceaux","Échanger",c.sceaux<3));
   }
   function etat(){
+    if(crypte?.duel)return "Arène · "+(alpha?.t.nom||"");
     if(crypte)return coffre.visible?"Rejoins le coffre au centre":(monstres[0]?.t.nom||"Accalmie")+" · "+crypte.etape+"/3";
     if(evenement){
       const m=evenement.groupe[0],d=Math.ceil(distance(m));
@@ -391,6 +438,13 @@ const chroniques=(()=>{
     return q?noms[q.i]+" · "+q.fait+"/"+q.cible:"";
   }
   function avancer(dt){
+    if(crypte?.duel){
+      if(!alpha){sortie();return}
+      garde(alpha,dt);if($("suivi51").textContent)$("suivi51").textContent="";return;
+    }
+    if(!test&&!crypte&&!enPause&&!auMenu&&!dedans&&!passage&&!intro&&chefAttendu()&&s.essaiBoss!==s.chapitre+1){
+      defier();return;
+    }
     if(crypte){
       for(const m of monstres)pouvoir(m,dt);
       if(!monstres.length&&!coffre.visible&&(crypte.attente-=dt)<=0){
@@ -415,6 +469,6 @@ const chroniques=(()=>{
     }
     if((hud-=dt)<=0){hud=.35;$("suivi51").textContent=etat()}
   }
-  return {clic,compter,victoire,avancer,limiter,placer,effacer,apparition,
+  return {defier,get duel(){return !!crypte?.duel},clic,compter,victoire,avancer,limiter,placer,effacer,apparition,
     get dedans(){return !!crypte},get porte(){return entree},get rencontre(){return evenement}};
 })();
