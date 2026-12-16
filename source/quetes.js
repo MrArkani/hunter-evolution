@@ -181,7 +181,7 @@ const quetes=(()=>{
     switch(o.ev){
       case"bois":pousse(arbres,0xffe36a,16,libre,"arbre");break;
       case"pierre":pousse(pierres,0xbfe6ff,12,libre,"roche");break;
-      case"fleur":pousse(plantes,0xff9ad0,9,c=>libre(c)&&c.ressource===9,"plante");break;
+      case"fleur":pousse(plantes,0xff9ad0,9,c=>libre(c)&&c.ressource!==10,"plante");break;
       case"champignon":pousse(plantes,0xff8a6a,9,c=>libre(c)&&c.ressource===10,"plante");break;
       case"plante":pousse(plantes,0xc6ff8a,9,libre,"plante");break;
       case"coffre":pousse(coffres,0xffd24a,18,c=>c.ouvert<=0,"coffre");pousse(coffresArmure,0xc58bff,18,c=>c.attente<=0,"coffre");break;
@@ -191,7 +191,7 @@ const quetes=(()=>{
       case"boss":pousse(monstres,0xff5a4a,30,m=>m.boss,"monstre");break;
       case"lieu":{const l=LIEUX_Q()[o.c];out.push({x:l[0],z:l[1],y:sol(l[0],l[1]),col:0x6cf0ff,h:70,grand:1,nom:l[2]});break}
       case"mesa":{const v=E().vus[o.id]||{};MESAS.forEach((m,i)=>{if(!v[i])out.push({x:m.x,z:m.z,y:sol(m.x,m.z),col:0x6cf0ff,h:60,grand:1,nom:""})});break}
-      case"porte":{const v=E().vus[o.id]||{};PORTES.flat().forEach((p,i)=>{if(!v[i])out.push({x:p.x,z:p.z,y:p.y,col:0x6cf0ff,h:40,grand:1,nom:""})});break}
+      case"porte":{const v=E().vus[o.id]||{};PORTES.flat().forEach((p,i)=>{if(!v[i]&&(test||s.niv>=NIVEAU_REGION[p.reg]))out.push({x:p.x,z:p.z,y:p.y,col:0x6cf0ff,h:40,grand:1,nom:""})});break}
     }
     return out;
   }
@@ -259,8 +259,8 @@ const quetes=(()=>{
   }
   function cacher(){fx.visible=an.visible=halos.visible=false;for(const m of coques.values())m.visible=false}
   /* ---- à chaque image ---- */
-  let verif=0,nageT=0;
-  function maj(dt){
+  let verif=0;
+  function maj(dt,nageActive=false){
     if(auMenu||chroniques.dedans||dedans||passage){cacher();return}
     const e=E();
     for(const m of coques.values())m.visible=true;
@@ -268,8 +268,17 @@ const quetes=(()=>{
     const pulse=.5+.5*Math.sin(anim*3.2);for(const m of matsCol.values())m.opacity=.35+.3*pulse;matHalo.opacity=.2+.22*pulse;
     if(blocs.length)placerHalos();
     if(!e.act.length){if(coques.size||halos.visible||fx.visible){proches=[];placer()}return}
-    /* la nage compte les secondes dans l'eau profonde */
-    if(J.nage){nageT+=dt;if(nageT>=1){const k=Math.floor(nageT);nageT-=k;evenement("nage",null,k)}}
+    // Chaque contrat conserve ses fractions de seconde entre deux longueurs.
+    if(nageActive&&J.nage&&!enPause){
+      for(const id of e.act){
+        const o=par[id];
+        if(o?.ev!=="nage"||prete(o))continue;
+        const avant=prog(o);
+        const secondes=(e.prog[id]||0)+dt;
+        e.prog[id]=Math.min(o.n,Math.abs(secondes-Math.round(secondes))<1e-8?Math.round(secondes):secondes);
+        if(prog(o)>avant){progres(o,id);hud()}
+      }
+    }
     verif-=dt;tempsAide-=dt;
     if(verif<=0){
       verif=.3;
@@ -277,7 +286,7 @@ const quetes=(()=>{
       for(const id of e.act){const o=par[id];if(!o||prog(o)>=o.n)continue;
         if(o.ev==="lieu"){const l=L[o.c];if(Math.hypot(J.x-l[0],J.z-l[1])<l[3]){e.prog[id]=1;progres(o,id);hud()}}
         else if(o.ev==="mesa"){MESAS.forEach((m,i)=>{if(Math.hypot(J.x-m.x,J.z-m.z)<m.r*.7&&(J.y||0)>=m.h*.8+1&&!(J.h>3))unique("mesa",i)})}
-        else if(o.ev==="porte"){PORTES.flat().forEach((p,i)=>{if(Math.hypot(J.x-p.x,J.z-p.z)<7)unique("porte",i)})}}
+        else if(o.ev==="porte"){PORTES.flat().forEach((p,i)=>{if((test||s.niv>=NIVEAU_REGION[p.reg])&&Math.hypot(J.x-p.x,J.z-p.z)<7)unique("porte",i)})}}
     }
     if(tempsAide<=0&&e.aide){tempsAide=.35;recalculer()}
     else if(!e.aide&&(fx.visible||halos.visible||coques.size)){proches=[];placer()}
@@ -303,21 +312,60 @@ const quetes=(()=>{
     for(const id of e.act){const o=par[id];if(o&&o.ev==="tue"&&prog(o)<o.n&&regionType(o.c)===reg)r=o.c}
     return r;
   }
+  function regionQuete(o){
+    if(o.ev==="tue")return regionType(o.c);
+    if(o.ev==="tueR")return o.c;
+    if(o.ev==="lieu"){const [x,z]=LIEUX_Q()[o.c];return regionDe(x,z)}
+    return o.id==="porte15"?2:0;
+  }
+  const niveauZone=o=>NIVEAU_REGION[regionQuete(o)]||0;
+  const zoneFermee=o=>!test&&s.niv<niveauZone(o);
+  function details(o){
+    const r=regionQuete(o),lignes=[];
+    if(zoneFermee(o))lignes.push("🔒 "+t3(["Zone non débloquée","Zone locked","Zona bloqueada"])+" · "+NOMS_REGION[r]+" · "+dit("niveau",{n:niveauZone(o)}));
+    if(o.ev==="porte"){
+      lignes.push(t3(["Approche à moins de 7 m de chaque entrée de grotte ou de donjon. Inutile d’entrer. Chaque entrée compte une seule fois.","Get within 7 m of each cave or dungeon entrance. No need to enter. Each counts once.","Acércate a menos de 7 m de cada entrada de cueva o mazmorra. No hace falta entrar. Cada una cuenta una vez."]));
+      const vus=E().vus[o.id]||{};
+      lignes.push(PORTES.map((portes,i)=>NOMS_REGION[i]+" "+portes.filter(p=>vus[PORTES_TOUTES.indexOf(p)]).length+"/"+portes.length+(!test&&s.niv<NIVEAU_REGION[i]?" 🔒 "+dit("niveau",{n:NIVEAU_REGION[i]}):"")).join(" · "));
+    }else if(o.ev==="nage")lignes.push(t3(["Nage en eau profonde dans le lac au nord-ouest du village. Le temps s’arrête quand tu flottes sur place.","Swim in deep water in the lake northwest of the village. Floating still pauses the timer.","Nada en aguas profundas en el lago al noroeste de la aldea. El tiempo se detiene si no te mueves."]));
+    else if(o.ev==="tue"||o.ev==="tueR"){
+      lignes.push([t3(["Forêt autour du village","Forest around the village","Bosque alrededor de la aldea"]),t3(["Au nord, près du camp des Terres glacées.","To the north near the ice camp.","Al norte, cerca del campamento helado."]),t3(["Au sud, aux alentours du camp des Terres de feu.","To the south around the fire camp.","Al sur, cerca del campamento de fuego."])][r]);
+      if(o.id==="chien8")lignes.push(t3(["Cherche les quadrupèdes sombres à crête orange. Les loups de la forêt ne comptent pas.","Look for dark hounds with orange crests. Forest wolves do not count.","Busca perros oscuros con cresta naranja. Los lobos del bosque no cuentan."]));
+      if(o.id==="salam6")lignes.push(t3(["Repère les reptiles rouge orangé au corps bas et à longue queue. Seules les salamandres vaincues comptent.","Look for low orange-red reptiles with long tails. Only defeated salamanders count.","Busca reptiles bajos de color rojo anaranjado y cola larga. Solo cuentan las salamandras derrotadas."]));
+    }else if(o.ev==="mesa")lignes.push(t3(["Grimpe jusqu’au centre de chaque sommet par la rampe.","Follow the ramp to the centre of each summit.","Sube por la rampa hasta el centro de cada cima."]));
+    else if(o.ev==="lieu"){
+      const [x,z,,rayon]=LIEUX_Q()[o.c];
+      lignes.push(t3(["Approche à moins de ","Get within ","Acércate a menos de "])+rayon+" m · "+distanceCarte({x,z})+" m");
+    }else if(o.ev==="boss")lignes.push(t3(["Défie le chef en arène tous les dix niveaux. En cas de défaite, réessaie depuis Pause.","Fight the arena boss every ten levels. Retry from Pause after defeat.","Desafía al jefe de arena cada diez niveles. Si pierdes, reinténtalo desde Pausa."]));
+    else if(["fleur","champignon","plante"].includes(o.ev))lignes.push(t3(["Approche d’une plante dans la forêt et utilise Cueillir. Active le filtre Plantes sur la carte.","Use Pick near a forest plant. Enable the plant filter on the map.","Usa Recoger junto a una planta en el bosque. Activa el filtro de plantas en el mapa."]));
+    return lignes.join("<br>");
+  }
+  function destination(o){
+    if(zoneFermee(o)||prete(o))return null;
+    if(o.ev==="nage")return LAC;
+    if(o.ev==="lieu"){const [x,z]=LIEUX_Q()[o.c];return{x,z}}
+    if(o.ev==="porte")return PORTES_TOUTES.filter((p,i)=>!E().vus[o.id]?.[i]&&(test||s.niv>=NIVEAU_REGION[p.reg])).sort((a,b)=>distanceCarte(a)-distanceCarte(b))[0];
+    if(o.ev==="tue"||o.ev==="tueR"){
+      const r=regionQuete(o);
+      return monstres.filter(m=>o.ev==="tue"?m.type===o.c:m.reg===r).sort((a,b)=>distanceCarte(a)-distanceCarte(b))[0]||(r===2?CAMPS[1]:r===1?CAMPS[3]:null);
+    }
+    return null;
+  }
   /* ---- la fenêtre des quêtes ---- */
   const barre=(v,m)=>`<progress value="${v}" max="${m}"></progress>`;
   function fiche(o,marchand){
-    const a=active(o),fini=faite(o),pret=prete(o),lock=s.niv<o.niv&&!a&&!fini,rec=recompense(o);
+    const a=active(o),fini=faite(o),pret=prete(o),lock=(s.niv<o.niv||zoneFermee(o))&&!a&&!fini,rec=recompense(o);
     const v=prog(o);
-    let ou="";
-    if(o.ev==="tue"){const r=regionType(o.c);if(r>=0)ou=dit("ou",{m:NOMS_REGION[r]})}
-    else if(o.ev==="tueR")ou=dit("ou",{m:NOMS_REGION[o.c]});
+    let ou=fini?"":details(o);
     const gain=`${argent(rec.or)} · ${rec.xp} XP${rec.eclat?" · 1 "+t3(UI.eclat):""}`;
     let btn="";
     if(fini)btn=`<button type="button" disabled>${t3(UI.fait)}</button>`;
     else if(pret)btn=bouton("quete:rendre:"+o.id,t3(UI.reclamer),false,"go");
     else if(a)btn=marchand?bouton("quete:quitter:"+o.id,t3(UI.abandonner)):"";
     else btn=marchand?bouton("quete:prendre:"+o.id,lock?dit("niveau",{n:o.niv}):t3(UI.accepter),lock):"";
-    return `<article${fini||lock?' style="opacity:.55"':""}><div><strong>${nom(o)}${a?" · "+v+" / "+o.n:""}</strong><small>${objectif(o)}${ou?"<br>"+ou:""}<br>${t3(UI.gain)} : ${gain}</small>${a?barre(v,o.n):""}</div>${btn}</article>`;
+    const cible=a&&!pret&&destination(o);
+    const carte=cible?bouton("quete:carte:"+o.id,t3(["Voir sur la carte","Show on map","Ver en el mapa"])+" · "+distanceCarte(cible)+" m"):"";
+    return `<article data-mission="${o.id}"${fini?' style="opacity:.55"':""}><div><strong>${nom(o)}${a?" · "+v+" / "+o.n:""}</strong><small>${objectif(o)}${ou?"<br>"+ou:""}<br>${t3(UI.gain)} : ${gain}</small>${a?barre(v,o.n):""}${carte}</div>${btn}</article>`;
   }
   /* ---- la touche K : seulement les quêtes en cours (pour en accepter, il faut aller voir Aldric) ---- */
   let vue="k",ongletQ="dispo";
@@ -359,7 +407,12 @@ const quetes=(()=>{
     if(v==="ouvrir"){ouvrirPanneau(false);return}
     if(v==="aide"){e.aide=!e.aide;if(!e.aide){proches=[];placer()}else{tempsAide=0}sauver();rafraichir();return}
     const o=par[id];if(!o)return;
-    if(act==="prendre"&&!active(o)&&!faite(o)&&s.niv>=o.niv){
+    if(act==="carte"&&active(o)){
+      const p=destination(o);if(!p)return;
+      ouvrirCarte("monde");atlas.cx=p.x;atlas.cz=p.z;atlas.demi=100;
+      choisirPoint({x:Math.round(p.x),z:Math.round(p.z),nom:nom(o),type:o.ev==="tue"?3:0});return;
+    }
+    if(act==="prendre"&&!active(o)&&!faite(o)&&s.niv>=o.niv&&!zoneFermee(o)){
       if(e.act.length>=MAX_ACTIVES){dire(t3(UI.pleines),3);return}
       e.act.push(o.id);e.prog[o.id]=0;e.vus[o.id]={};tempsAide=0;dire(dit("nouvelle",{m:nom(o)}),3);
     }else if(act==="quitter"&&active(o)){e.act=e.act.filter(x=>x!==o.id);delete e.prog[o.id];delete e.vus[o.id];tempsAide=0}

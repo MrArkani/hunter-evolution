@@ -1,10 +1,10 @@
 {
-  "version": 157,
-  "titre": "🌿 L’herbier de Liora · Liora’s herbarium · El herbario de Liora",
+  "version": 158,
+  "titre": "🗺️ Tracer sa route · Finding your way · Traza tu ruta",
   "texte": [
-    "🇫🇷 Chez Liora, reçois ton herbier et découvre dix potions au fil de dix quêtes. Les cercles verts indiquent les plantes recherchées. Choisis ta caméra dans Réglages → Image. Le lanceur joue quatre titres de mrarkani en ordre aléatoire et affiche son profil Spotify.",
-    "🇬🇧 Visit Liora for a herbarium and ten quests to unlock ten potions. Green rings mark the plants you need. Choose your camera in the graphics settings. The launcher shuffles four tracks by mrarkani and links to Spotify.",
-    "🇪🇸 Visita a Liora para recibir tu herbario y descubrir diez pociones en diez misiones. Los círculos verdes indican las plantas que necesitas. Elige la cámara en los ajustes de imagen. El lanzador reproduce cuatro temas de mrarkani en orden aleatorio e incluye su enlace a Spotify."
+    "🇫🇷 Pose et nomme jusqu’à 20 repères sur la carte. Suis ta destination sur la mini-carte et retrouve les objectifs de quête depuis le journal. Seule la nage en mouvement compte pour les défis de 60 et 300 secondes. Découvre la brasse et la flottaison dans les deux vues.",
+    "🇬🇧 Place and name up to 20 map markers, follow a destination on the minimap and locate quest targets from the journal. Only active swimming counts towards the 60 and 300 second challenges. Both camera views now show swimming and floating.",
+    "🇪🇸 Coloca hasta 20 marcadores con nombre, sigue tu destino en el minimapa y busca objetivos desde el diario. Solo cuenta el tiempo que nadas en movimiento en los retos de 60 y 300 segundos. Ambas cámaras muestran la natación y la flotación."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

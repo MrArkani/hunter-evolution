@@ -1,12 +1,12 @@
 {
-  "version": 157,
-  "taille": 22908116,
-  "sha256": "8b6f643e1800a55cda315805c7cccf4807d7aaff100259ccecf3317fd04b5b06",
+  "version": 158,
+  "taille": 22928249,
+  "sha256": "9108f7b00572ff66c7e52c27ec097730cd6a9fed814b8246268823c5866d434e",
   "nouveautes": [
-    "Liora offre un herbier illustré et dix quêtes de cueillette",
-    "Dix plantes et dix potions à découvrir",
-    "Caméra à la première ou troisième personne dans Réglages → Image",
-    "Le lanceur mélange quatre morceaux de mrarkani et affiche son lien Spotify"
+    "Quêtes plus précises, niveaux des zones et guidage vers les objectifs",
+    "Carte interactive, zoom, filtres et 20 repères personnels avec guidage",
+    "Seule la nage en mouvement compte pour les quêtes de 60 et 300 secondes",
+    "Brasse animée, flottaison et remous dans les deux vues"
   ],
   "lanceur": {
     "taille": 25539484,

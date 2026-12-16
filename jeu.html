@@ -604,6 +604,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 #ramasse div{display:flex;align-items:center;gap:9px;padding:6px 12px 6px 10px;border-radius:10px;background:linear-gradient(90deg,#000c,#0007);border-left:3px solid var(--r);font-size:14px;animation:arrive .25s ease-out}
 #ramasse i{width:12px;height:12px;transform:rotate(45deg);border-radius:3px;background:linear-gradient(135deg,#fff,var(--r) 55%);box-shadow:0 0 9px var(--r)}#ramasse b{color:var(--r)}
 @keyframes arrive{from{transform:translateX(-24px);opacity:0}}
+#jeu.nage #viseur,#jeu.nage #reticule{display:none}
 #jeu.nage #scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30%;pointer-events:none;background:linear-gradient(#2a90c000,#2a90c066 45%,#1a6a9acc)}
 .au-menu #ramasse,#jeu.dedans #ramasse,#jeu.presente #ramasse{display:none}
 #qnotif{position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:38%;padding:6px 12px;border-radius:10px;background:linear-gradient(90deg,#000c,#0007);border-left:3px solid #ffd24a;font-size:14px;pointer-events:none;opacity:0;transform:translateX(-12px);transition:opacity .2s,transform .2s}
@@ -764,6 +765,29 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .pagesLiora button{flex:1;padding:7px}.suiviLiora{text-align:center;color:#b9ffbf}
 @keyframes feuille{from{transform:perspective(700px) rotateY(-38deg)}}
 @media(prefers-reduced-motion:reduce){.reliure,.folio article{animation:none}}
+#contenu.atlas{width:min(1120px,100%);height:min(850px,100%);display:flex;flex-direction:row;align-items:center;justify-content:center;gap:12px}
+.planCadre{position:relative;width:min(100vh - 40px,100% - 302px);aspect-ratio:1;overflow:hidden;border:2px solid #c5a974;border-radius:14px;background:#102029}
+#grandeCarte{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+#grandeCarte:active{cursor:grabbing}
+#contenu.atlas aside{width:290px;max-height:100%;overflow:auto;background:linear-gradient(145deg,#172e2d,#0c161b);border:1px solid #ab946e99;padding:12px;display:grid;gap:10px;border-radius:14px}
+#contenu.atlas button{margin:0;padding:8px 6px;min-height:32px;font-size:13px;width:auto;line-height:1.15;border-radius:7px;flex:1}
+#contenu.atlas button.actif{background:#215544;border:1px solid #9de1b6}
+#contenu.atlas h2{margin:0;text-align:left;font-size:23px}
+#contenu.atlas p{font-size:13px;text-align:left;margin:2px 0;color:#d4dfd7}
+#contenu.atlas strong{color:#f4d493;font-size:14px}
+#contenu.atlas .lignePlan,#filtresPlan{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#contenu.atlas .lignePlan strong+button,#contenu.atlas h2+button{flex:none;padding-inline:12px}
+#listePlan,#editeurPlan{display:grid;gap:7px;min-width:0;border-top:1px solid #ffffff24;padding-top:10px}
+#nomPoint{width:100%;min-width:0;padding:8px;border:1px solid #8a9e97;border-radius:6px;color:white;background:#091617;font-size:16px}
+#listePlan button{display:flex;justify-content:space-between;gap:6px}
+#listePlan button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px}
+.zoomPlan,.nordPlan,#echellePlan{position:absolute;background:#0a1c20d9;padding:5px 8px;border-radius:8px;color:#ffe9bb;font:bold 13px sans-serif}
+.zoomPlan{right:7px;bottom:7px;display:flex;gap:5px;padding:4px}
+#contenu.atlas .zoomPlan button{width:36px;font-size:19px;padding:4px}
+.nordPlan{top:7px;right:7px;pointer-events:none}#echellePlan{bottom:7px;left:7px;pointer-events:none}
+#capPlan{position:absolute;top:80%;left:50%;transform:translateX(-50%);white-space:nowrap;font:bold 12px sans-serif;color:white;background:#071516ee;border-radius:8px;padding:2px 6px;pointer-events:none}
+@media(max-height:500px){#contenu.atlas aside{gap:6px;padding:7px}#contenu.atlas button{font-size:12px;padding:5px}#editeurPlan,#listePlan{gap:4px;padding-top:4px}}
+@media(max-width:620px) and (orientation:portrait){#contenu.atlas{flex-direction:column}.planCadre{width:min(48vh,100%);flex:none}#contenu.atlas aside{width:100%;flex:1}}
 </style>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none"><defs>
 <filter id="filtreDaltonien" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
@@ -824,7 +848,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
   <div class="e-bas"><span class="pilule or"><b id="hArgent">0 &#xE000;</b></span><span class="pilule sac"><u></u><b id="hSac"></b><em><i id="bSac"></i></em></span></div>
   <div id="hZone"></div><div id="mission" hidden></div><div id="quete" hidden></div><div id="suivi51"></div>
 </div>
-<div id="droite"><div id="ips" class="boite" hidden></div><div class="boussole"><canvas id="carte" width="260" height="260" aria-label="Minicarte"></canvas><button id="bBoussole" type="button" aria-label="Carte fixe ou qui tourne">🧭</button></div><button id="bCarte" type="button">Carte</button><button id="bQuetes" type="button">Quêtes (K)</button><div class="paire"><button id="bChat" type="button">Chat</button><button id="bPause" type="button">Pause</button></div><button id="bQualite" type="button" hidden>Qualité</button><button id="bReglages" type="button">Réglages</button></div>
+<div id="droite"><div id="ips" class="boite" hidden></div><div class="boussole"><canvas id="carte" width="260" height="260" aria-label="Minicarte"></canvas><span id="capPlan" hidden></span><button id="bBoussole" type="button" aria-label="Carte fixe ou qui tourne">🧭</button></div><button id="bCarte" type="button">Carte</button><button id="bQuetes" type="button">Quêtes (K)</button><div class="paire"><button id="bChat" type="button">Chat</button><button id="bPause" type="button">Pause</button></div><button id="bQualite" type="button" hidden>Qualité</button><button id="bReglages" type="button">Réglages</button></div>
 <div id="message"></div><div id="ramasse" aria-live="polite"></div>
 <style>
 #bPotion{position:absolute;left:20px;bottom:110px;display:grid;place-items:center;gap:3px;touch-action:none;pointer-events:auto;background:#18111ae8;color:white;border:1px solid #edb076;border-radius:16px;padding:8px;min-width:60px;font-size:13px;font-weight:bold}
@@ -2126,7 +2150,10 @@ function montrerPortes(){
 }
 let portePrevenue=null;
 function porteProche(){for(const p of portesActives)if(Math.hypot(J.x-p.q.x,J.z-p.q.z)<(p.q.type==="grotte"?7:6.5))return p;return null}
-function messagePorte(p){dire(p.q.type==="grotte"?"🔒 Grotte : bientôt disponible":"🔒 Donjon : bientôt disponible",2.5)}
+function messagePorte(p){
+  const i=PORTES_TOUTES.indexOf(p.q),actives=s.quetes?.act.filter(id=>id==="porte5"||id==="porte15");
+  if(actives?.length){dire(actives.every(id=>s.quetes.vus[id]?.[i])?"Entrée déjà repérée":"Entrée repérée · inutile de pénétrer dans la grotte ou le donjon",2.5);return}
+  dire(p.q.type==="grotte"?"🔒 Grotte : bientôt disponible":"🔒 Donjon : bientôt disponible",2.5)}
 function majPortes(){const p=porteProche();if(p&&p!==portePrevenue)messagePorte(p);portePrevenue=p}
 /* ---------- Les coffres cachés ---------- */
 const coffres=[];
@@ -2450,49 +2477,192 @@ function reperes(){
   for(const q of PORTES.flat())l.push({t:q.type==="grotte"? TR("Grotte"): TR("Donjon"),x:q.x,z:q.z,c:q.type==="grotte"?"#c9b79a":"#9fb4d8",f:q.type,dz:-14,ferme:true});
   return l;
 }
+const typesRepere=[
+  ["★","Destination","#ffdb69"],["✿","Cueillette","#91ffad"],["◆","Butin","#c7a2ff"],["!","Danger","#ff826f"],["⚑","Camp","#83deff"]
+];
+const balises=()=>s.balises||[];
+const distanceCarte=p=>Math.round(Math.hypot(p.x-J.x,p.z-J.z));
+let atlas;
 function ouvrirCarte(vue){
-  const loin=Math.hypot(J.x,J.z)>185;vue=vue||(loin?"autour":"village");
-  const monde=vue==="monde",autour=vue==="autour";
-  ouvrir( TR`<h2>Carte · ${NOMS_REGION[regionDe(J.x,J.z)]}</h2><canvas id="grandeCarte" width="800" height="800" style="width:min(64vh,100%);aspect-ratio:1;align-self:center"></canvas>
-    <div class="cartes-choix">${bouton("cm:autour", TR("Autour de moi"),false,autour?"go":"")}${bouton("cm:village", TR("Village"),false,vue==="village"?"go":"")}${bouton("cm:monde", TR("Monde"),false,monde?"go":"")}${Math.hypot(J.x,J.z)>60&&!chroniques.dedans?bouton("cm:rentrer", TR("Rentrer au village")):""}${bouton("fermer", TR("Fermer"))}</div>`);
-  const g=$("grandeCarte").getContext("2d"),demi=monde?RAYON+20:autour?150:185,cx=autour?J.x:0,cz=autour?J.z:0,k=400/demi,X=x=>400+(x-cx)*k,Y=z=>400+(z-cz)*k;
-  g.imageSmoothingEnabled=true;
-  if(monde){
-    if(!imageMonde||imageMonde.ici!==s.ici){imageMonde=fondCarte(0,0,360,RAYON+20);imageMonde.ici=s.ici}
-    g.drawImage(imageMonde,0,0,800,800);
-  }else if(autour){
-    const cle=Math.round(J.x/20)+","+Math.round(J.z/20);
-    if(!ouvrirCarte.autour||ouvrirCarte.autour.cle!==cle||ouvrirCarte.autour.ici!==s.ici)ouvrirCarte.autour={cle,ici:s.ici,img:fondCarte(J.x,J.z,360,150)};
-    g.drawImage(ouvrirCarte.autour.img,0,0,800,800);
-  }else g.drawImage(dessinerFond(),15,15,370,370,0,0,800,800);
+  if(typeof vue!=="string")vue=Math.hypot(J.x,J.z)>185?"autour":"village";
+  atlas={vue,cx:vue==="autour"?J.x:0,cz:vue==="autour"?J.z:0,demi:vue==="monde"?RAYON+20:vue==="autour"?110:65,
+    plantes:!!s.missionLiora,coffres:true,lieux:true,choix:null,type:0};
+  ouvrir(`<div class="planCadre"><canvas id="grandeCarte" width="800" height="800" aria-label="Carte interactive"></canvas>
+    <div class="zoomPlan">${bouton("atlas:moins","−")}${bouton("atlas:plus","+")}</div><span class="nordPlan">↑ N</span><span id="echellePlan"></span></div>
+    <aside><div class="lignePlan"><h2>Carte</h2>${bouton("fermer", TR("Fermer"))}</div>
+    <div class="lignePlan">${bouton("cm:autour", TR("Autour de moi"),false,vue==="autour"?"go":"")}${bouton("cm:village", TR("Village"),false,vue==="village"?"go":"")}${bouton("cm:monde", TR("Monde"),false,vue==="monde"?"go":"")}</div>
+    <div id="filtresPlan"></div><div id="editeurPlan"></div><div id="listePlan"></div>
+    ${Math.hypot(J.x,J.z)>60&&!chroniques.dedans?bouton("cm:rentrer", TR("Rentrer au village")):""}</aside>`);
+  contenu.className="atlas";
+  const c=$("grandeCarte");
+  let prise=null;
+  c.onpointerdown=e=>{
+    if(prise||e.button!==0)return;
+    c.setPointerCapture(e.pointerId);prise={x:e.clientX,y:e.clientY,id:e.pointerId};
+  };
+  c.onpointermove=e=>{
+    if(prise?.id!==e.pointerId)return;
+    const dx=e.clientX-prise.x,dy=e.clientY-prise.y;
+    if(Math.hypot(dx,dy)>6)prise.glisse=true;
+    if(prise.glisse)c.style.transform=`translate(${dx}px,${dy}px)`;
+  };
+  c.onpointercancel=()=>{prise=null;c.style.transform=""};
+  c.onpointerup=e=>{
+    if(prise?.id!==e.pointerId)return;
+    c.style.transform="";
+    const rect=c.getBoundingClientRect(),m=2*atlas.demi/rect.width;
+    const dx=e.clientX-prise.x,dy=e.clientY-prise.y,glisse=prise.glisse;
+    prise=null;
+    if(glisse||Math.hypot(dx,dy)>6){
+      atlas.cx=Math.max(-RAYON,Math.min(RAYON,atlas.cx-dx*m));
+      atlas.cz=Math.max(-RAYON,Math.min(RAYON,atlas.cz-dy*m));
+      tracerAtlas();return;
+    }
+    const x=Math.round(atlas.cx+(e.clientX-rect.left-rect.width/2)*m);
+    const z=Math.round(atlas.cz+(e.clientY-rect.top-rect.height/2)*m);
+    const proche=balises().find(p=>Math.hypot(p.x-x,p.z-z)<12*m);
+    if(proche)choisirPoint(proche);
+    else if(Math.hypot(x,z)<=RAYON)choisirPoint({x,z,nom:"",type:atlas.type});
+    else $("echellePlan").textContent="Hors carte";
+  };
+  c.onwheel=e=>{e.preventDefault();zoomPlan(e.deltaY<0?.75:1/.75)};
+  rafraichirPlan();
+}
+function choisirPoint(p){
+  atlas.choix={...p};atlas.type=p.type;rafraichirPlan();
+  $("editeurPlan").scrollIntoView({block:"nearest"});
+}
+function zoomPlan(facteur){
+  atlas.demi=Math.max(26,Math.min(RAYON+20,atlas.demi*facteur));
+  tracerAtlas();
+}
+function actionPlan(v){
+  const [action,id]=v.split("-"),p=atlas.choix;
+  if(action==="plus"||action==="moins"){zoomPlan(action==="plus"?.65:1/.65);return}
+  if(["coffres","plantes","lieux"].includes(action))atlas[action]=!atlas[action];
+  if(action==="ici"){choisirPoint({x:Math.round(J.x),z:Math.round(J.z),nom:"",type:atlas.type});return}
+  if(action==="type"&&p)p.type=atlas.type=+id;
+  if(action==="annuler")atlas.choix=null;
+  if(action==="voir"){
+    const b=balises().find(r=>r.id===+id);if(!b)return;
+    atlas.cx=b.x;atlas.cz=b.z;atlas.demi=Math.min(110,atlas.demi);
+    choisirPoint(b);return;
+  }
+  if(action==="stop"){s.guidage=null;sauver()}
+  if(action==="effacer"&&p?.id){
+    s.balises=balises().filter(b=>b.id!==p.id);
+    if(s.guidage===p.id)s.guidage=null;
+    atlas.choix=null;sauver();
+  }
+  if(action==="suivre"&&p){
+    if(!p.id&&balises().length>=20)return;
+    if(!p.id)p.id=Math.max(0,...balises().map(b=>b.id))+1;
+    p.nom=p.nom.trim().slice(0,24)||typesRepere[p.type][1]+" "+p.id;
+    s.balises=[...balises().filter(b=>b.id!==p.id),{...p}];
+    s.guidage=p.id;atlas.choix=null;sauver();
+  }
+  rafraichirPlan();
+}
+function rafraichirPlan(){
+  const p=atlas.choix;
+  $("filtresPlan").innerHTML=[["lieux","Lieux"],["coffres","Coffres"],["plantes","Plantes"]].map(([k,t])=>bouton("atlas:"+k,(atlas[k]?"✓ ":"")+t,false,atlas[k]?"actif":"")).join("");
+  $("editeurPlan").innerHTML=p?`<div class="lignePlan"><strong>${distanceCarte(p)} m · ${p.x}, ${p.z}</strong>${bouton("atlas:annuler","✕")}</div>
+    <input id="nomPoint" autocomplete="off" maxlength="24" placeholder="Nom du repère" aria-label="Nom du repère" value="${propre(p.nom)}">
+    <div class="lignePlan">${typesRepere.map(([icone,nom,c],i)=>`<button data-a="atlas:type-${i}" aria-label="${nom}" title="${nom}" class="${i===p.type?"actif":""}" style="color:${c}">${icone}</button>`).join("")}</div>
+    <div class="lignePlan">${bouton("atlas:suivre",!p.id&&balises().length>=20?"20 repères maximum":"Enregistrer et suivre",!p.id&&balises().length>=20,"go")}${p.id?bouton("atlas:effacer","Supprimer"):""}</div>`:
+    `<p>${"Touche la carte pour poser un repère. Fais glisser pour explorer."}</p>${bouton("atlas:ici","Marquer ma position",chroniques.dedans||balises().length>=20)}`;
+  if(p){
+    $("nomPoint").oninput=e=>p.nom=e.target.value;
+    $("nomPoint").onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")actionPlan("suivre");if(e.key==="Escape")actionPlan("annuler")};
+  }
+  $("listePlan").innerHTML=`<strong>${"Mes repères"} · ${balises().length}/20</strong>`+
+    (s.guidage?bouton("atlas:stop","Arrêter le guidage"):"")+
+    balises().map(b=>`<button data-a="atlas:voir-${b.id}"><span style="color:${typesRepere[b.type][2]}">${typesRepere[b.type][0]} ${propre(b.nom)}</span><b>${s.guidage===b.id?"➤ ":""}${distanceCarte(b)} m</b></button>`).join("");
+  tracerAtlas();
+}
+function tracerAtlas(){
+  const {cx,cz,demi}=atlas,monde=demi>260,k=400/demi,X=x=>400+(x-cx)*k,Y=z=>400+(z-cz)*k;
+  const g=$("grandeCarte").getContext("2d");
+  g.setTransform(1,0,0,1,0,0);g.fillStyle="#102029";g.fillRect(0,0,800,800);
+  const cle=[cx,cz,demi].join();
+  if(atlas.cle!==cle){
+    atlas.fond=fondCarte(cx,cz,monde?460:360,demi);atlas.cle=cle;
+  }
+  g.drawImage(atlas.fond,0,0,800,800);
+  const pas=demi<50?10:demi<125?25:demi<260?50:200;
+  $("echellePlan").textContent=pas+" m / case";
+  g.strokeStyle="#ffffff25";g.lineWidth=1;g.beginPath();
+  for(let i=-RAYON+RAYON%pas;i<=RAYON;i+=pas){
+    g.moveTo(X(i),0);g.lineTo(X(i),800);g.moveTo(0,Y(i));g.lineTo(800,Y(i));
+  }
+  g.stroke();
+  if(!monde)for(const p of PONTS){
+    g.fillStyle="#77502f";g.fillRect(X(p.x)-3*k,Y(p.z)-10*k,6*k,20*k);
+    g.fillStyle="#dba364";for(let i=-9;i<10;i+=2)g.fillRect(X(p.x)-3*k,Y(p.z)+i*k,6*k,k);
+  }
   g.textAlign="center";g.lineWidth=5;g.strokeStyle="#000b";
   const dedans=(x,z)=>X(x)>-30&&X(x)<830&&Y(z)>-30&&Y(z)<830;
   const nom=(t,x,z,c="#fff",taille=19)=>{if(!dedans(x,z))return;g.font="600 "+taille+"px Inter,sans-serif";g.strokeText(t,X(x),Y(z));g.fillStyle=c;g.fillText(t,X(x),Y(z))};
-  if(monde){
+  if(atlas.lieux&&monde){
     g.strokeStyle="#ffffff66";g.lineWidth=2;g.beginPath();g.arc(400,400,COEUR*k,0,6.283);g.stroke();g.strokeStyle="#000b";g.lineWidth=5;
-    nom( TR("Terres glacées"),0,-RAYON*.68,"#dff1ff",30);nom( TR("Terres de feu"),0,RAYON*.68,"#ffb48a",30);nom( TR("Forêt"),RAYON*.55,-RAYON*.05,"#d6f5b0",30);nom( TR("Forêt"),-RAYON*.55,-RAYON*.05,"#d6f5b0",30);
+    nom((!test&&s.niv<10?"🔒 10 · ":"")+ TR("Terres glacées"),0,-RAYON*.68,"#dff1ff",30);nom((!test&&s.niv<20?"🔒 20 · ":"")+ TR("Terres de feu"),0,RAYON*.68,"#ffb48a",30);nom( TR("Forêt"),RAYON*.55,-RAYON*.05,"#d6f5b0",30);nom( TR("Forêt"),-RAYON*.55,-RAYON*.05,"#d6f5b0",30);
     nom( TR("Village"),0,-COEUR-20,"#f2c14e");
-  }else{
+  }else if(atlas.lieux){
     nom( TR("Village"),0,-34,"#f2c14e");nom( TR("Lac"),LAC.x,LAC.z);nom( TR("Ruines"),RUINES.x,RUINES.z-20);nom( TR("Grotte"),GROTTE.x,GROTTE.z-17);nom( TR("Arène du chef"),ARENE.x,ARENE.z-22,"#d8b0ff");
     nom( TR("Pic du Guet"),PICS[0].x,PICS[0].z-12);nom( TR("Mont du Sud"),PICS[1].x,PICS[1].z+20);nom( TR("Colline"),PICS[2].x,PICS[2].z+18);nom( TR("Rivière"),36,riviere(36)+16,"#bfe4ff");
   }
   /* repères : un symbole et un nom (🔒 = pas encore ouvert) */
-  for(const r of reperes()){
-    if(!dedans(r.x,r.z)||(r.f==="lieu"&&monde))continue;
+  if(atlas.lieux&&demi<150){
+    for(const l of Object.values(LIEUX)){
+      g.save();g.translate(X(l.x),Y(l.z));g.rotate(-l.ry);
+      g.fillStyle="#543720";g.fillRect(-3.5*k,-3*k,7*k,6*k);
+      g.fillStyle=l.couleur;g.fillRect(-3*k,-2.5*k,6*k,2.4*k);
+      g.fillStyle="#fff3cd";g.fillRect(-.65*k,2*k,1.3*k,1.25*k);g.restore();
+    }
+  }
+  if(atlas.lieux)for(const r of reperes()){
+    if(!dedans(r.x,r.z)||(r.f==="lieu"&&demi>145))continue;
     const x=X(r.x),y=Y(r.z);g.fillStyle=r.c;g.strokeStyle="#000";g.lineWidth=3;
     if(r.f==="camp"){g.beginPath();g.moveTo(x,y-9);g.lineTo(x+9,y+7);g.lineTo(x-9,y+7);g.closePath();g.fill();g.stroke()}
     else if(r.f==="grotte"){g.beginPath();g.arc(x,y,8,Math.PI,0);g.lineTo(x+8,y+6);g.lineTo(x-8,y+6);g.closePath();g.fill();g.stroke();g.fillStyle="#111";g.beginPath();g.arc(x,y+2,3.5,Math.PI,0);g.fill()}
     else if(r.f==="donjon"){g.fillRect(x-8,y-6,16,13);g.strokeRect(x-8,y-6,16,13);g.fillRect(x-8,y-10,4,5);g.fillRect(x-2,y-10,4,5);g.fillRect(x+4,y-10,4,5);g.fillStyle="#222";g.fillRect(x-3,y,6,7)}
     else{g.fillRect(x-6,y-6,12,12);g.strokeRect(x-6,y-6,12,12)}
     g.strokeStyle="#000b";g.lineWidth=5;
-    const txt=(r.ferme?"🔒 ":"")+r.t;g.font="600 "+(r.f==="lieu"?15:r.ferme?14:17)+"px Inter,sans-serif";g.strokeText(txt,x,y-15);g.fillStyle=r.c;g.fillText(txt,x,y-15)
+    if(monde||r.f==="lieu"&&demi>90)continue;
+    const txt=(!test&&s.niv<NIVEAU_REGION[regionDe(r.x,r.z)]?"🔒 ":"")+r.t;g.font="600 "+(r.f==="lieu"?20:r.ferme?17:20)+"px Inter,sans-serif";g.strokeText(txt,x,y-15);g.fillStyle=r.c;g.fillText(txt,x,y-15)
   }
   if(!monde){g.fillStyle="#2f6b3a99";for(const t of arbres)if(dedans(t.x,t.z)){g.beginPath();g.arc(X(t.x),Y(t.z),3,0,6.283);g.fill()}g.fillStyle="#c8ccd2aa";for(const t of pierres)if(dedans(t.x,t.z)){g.beginPath();g.arc(X(t.x),Y(t.z),2.5,0,6.283);g.fill()}}
-  for(const c of coffres){if(!dedans(c.x,c.z))continue;g.fillStyle=c.ouvert>0?"#777":paletteVue?.[6]||"#ffd040";g.fillRect(X(c.x)-6,Y(c.z)-5,12,10);g.strokeRect(X(c.x)-6,Y(c.z)-5,12,10)}
-  for(const c of coffresArmure)if(c.attente<=0&&dedans(c.x,c.z)){g.fillStyle="#c58bff";g.beginPath();g.moveTo(X(c.x),Y(c.z)-11);g.lineTo(X(c.x)+9,Y(c.z));g.lineTo(X(c.x),Y(c.z)+11);g.lineTo(X(c.x)-9,Y(c.z));g.closePath();g.stroke();g.fill()}
+  if(atlas.coffres)for(const c of coffres){if(!dedans(c.x,c.z))continue;g.fillStyle=c.ouvert>0?"#777":paletteVue?.[6]||"#ffd040";g.fillRect(X(c.x)-6,Y(c.z)-5,12,10);g.strokeRect(X(c.x)-6,Y(c.z)-5,12,10)}
+  if(atlas.coffres)for(const c of coffresArmure)if(c.attente<=0&&dedans(c.x,c.z)){g.fillStyle="#c58bff";g.beginPath();g.moveTo(X(c.x),Y(c.z)-11);g.lineTo(X(c.x)+9,Y(c.z));g.lineTo(X(c.x),Y(c.z)+11);g.lineTo(X(c.x)-9,Y(c.z));g.closePath();g.stroke();g.fill()}
+  if(atlas.lieux)for(const [i,p] of PORTES_TOUTES.entries()){
+    if(!dedans(p.x,p.z))continue;
+    const q=s.quetes?.act.find(id=>id==="porte15"||id==="porte5");
+    if(q&&s.quetes.vus[q]?.[i])nom("✓",p.x,p.z+20/k,"#caff93",28);
+  }
+  if(atlas.plantes&&!monde){
+    for(const c of plantes){
+      if(c.attente||!dedans(c.x,c.z))continue;
+      const r=RESS[c.ressource],x=X(c.x),y=Y(c.z),besoin=s.missionLiora&&s.sac[c.ressource]<elixirs[rangLiora()+1]?.demande[c.ressource];
+      g.fillStyle="#"+r[4].toString(16).padStart(6,"0");g.lineWidth=besoin?4:2;g.strokeStyle=besoin?"#bcff8a":"#0a1d1b";
+      g.beginPath();g.arc(x,y,besoin?10:5,0,Math.PI*2);g.fill();g.stroke();
+      if(demi<40||besoin&&demi<115){g.strokeStyle="#05190e";g.lineWidth=4;nom(r[0],c.x,c.z-13/k,"#eaffdc",16)}
+    }
+  }
+  g.strokeStyle="#000b";g.lineWidth=4;
   quetes.surCarte(g,X,Y,dedans,k);
   if(alpha){g.fillStyle=paletteVue?.[4]||"#c58bff";g.beginPath();g.arc(X(alpha.x),Y(alpha.z),11,0,6.283);g.fill();g.stroke()}
   g.save();g.translate(X(J.x),Y(J.z));g.rotate(Math.PI-J.yaw);g.fillStyle=paletteVue?.[7]||"#6cc6e8";g.beginPath();g.moveTo(0,-17);g.lineTo(11,13);g.lineTo(0,7);g.lineTo(-11,13);g.closePath();g.stroke();g.fill();g.restore();
+  for(const p of [...balises().filter(b=>b.id!==atlas.choix?.id),...(atlas.choix?[atlas.choix]:[])]){
+    const [symbole,nomType,c]=typesRepere[p.type],x=X(p.x),y=Y(p.z);
+    g.save();
+    if(p.id&&p.id===s.guidage){
+      g.strokeStyle=c;g.lineWidth=3;g.setLineDash([9,8]);g.beginPath();g.moveTo(X(J.x),Y(J.z));g.lineTo(x,y);g.stroke();g.setLineDash([]);
+    }
+    g.fillStyle="#102128";g.strokeStyle=c;g.lineWidth=4;g.beginPath();g.arc(x,y,17,0,Math.PI*2);g.fill();g.stroke();
+    g.fillStyle=c;g.font="bold 23px sans-serif";g.textAlign="center";g.fillText(symbole,x,y+8);
+    g.strokeStyle="#071419";g.lineWidth=5;nom(p.nom||nomType,p.x,p.z-23/k,c,21);
+    g.restore();
+  }
 }
 /* ---------- Animaux volants de décoration : on ne peut ni les toucher ni les tuer ---------- */
 const DECO_TYPES=[
@@ -4274,7 +4444,7 @@ const CHASSEURS=[
 ];
 
 const monChasseur=()=>s.perso===MOI&&s.look?MOI:CHASSEURS[s.perso]?s.perso|0:0;
-function chasseur3D(n){
+function chasseur3D(n,natation=false){
   /* n : un des dix chasseurs, MOI (le personnage créé par le joueur) ou directement ses choix */
   const choix=typeof n==="object"?n:n===MOI?s.look:null;
   const d={botte:0x33231a,large:1,haut:1,...(choix?definirPerso(choix):CHASSEURS[n])},femme=!!d.femme,L=d.large*(femme?.9:d.neutre?1:1.08);d.sourcils=d.sourcils??new THREE.Color(d.cheveux).multiplyScalar(.75).getHex();
@@ -4307,7 +4477,7 @@ function chasseur3D(n){
   if(d.echarpe){const e=new THREE.TorusGeometry(19,8,8,28);e.rotateX(Math.PI/2);e.translate(0,312,2);aplat(corps,e,d.echarpe,{trait:1.6});os3D(corps,[14,308,20],[24,252,36],7,9,d.echarpe)}
   /* les bras tiennent l'arme devant lui */
   const gros=femme?.86:1;
-  for(const c of[-1,1]){
+  if(!natation)for(const c of[-1,1]){
     const b=new THREE.Group();b.position.set(c*46*L,284,0);corps.add(b);
     const coude=[c*12,-56,14],main=[-c*(46*L-11),-42,c<0?52:86];
     os3D(b,[0,0,0],coude,20*gros,16*gros,d.habit);os3D(b,coude,main,15*gros,12*gros,d.manchesCourtes?d.peau:d.habit);
@@ -4365,7 +4535,7 @@ function chasseur3D(n){
   if(d.extra)dessinerAccessoire(tete,corps,d);
   if(d.dos)dessinerDos(corps,d);
   tout.add(corps);tout.scale.setScalar(METRE*d.haut*1.08);
-  return{tout,jambes,tete,pieds,poings:mains,hanche:170*METRE*d.haut*1.08,mains:[0,244*METRE*1.08*d.haut,77*METRE*1.08*d.haut]};
+  return{tout,jambes,tete,pieds,teintes:d,largeur:L,poings:mains,hanche:170*METRE*d.haut*1.08,mains:[0,244*METRE*1.08*d.haut,77*METRE*1.08*d.haut]};
 }
 /* le chasseur choisi, avec son arme dans les mains */
 function chasseurArme(n=monChasseur(),arme_=s.arme){
@@ -6435,6 +6605,7 @@ contenu.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   const[a,v]=(b.dataset.a||"").split(":");
   if(a!=="effacer")confirmeEffacer=false;
+  if(a==="atlas"){actionPlan(v);return}
   if(a==="triSac"){
     const bloc=b.closest(".triSac"),garde=bloc.querySelector("input");
     garde.value=v.endsWith("t")?garde.max:0;
@@ -11136,9 +11307,12 @@ function maj(dt){
   J.end=Math.max(0,Math.min(endMax(),J.end+(court?-28:16)*dt));
   const dansEau=sol(J.x,J.z)<EAU&&!(J.h>.3),v=facteurMonture()*7*(1+s.stats.vitesse*.015)*(1+bonusArmure("vit"))*(court?1.55:1)*(dansEau?J.nage?.55:.65:1)*(1-.4*(J.vise||0))*(atteint("gel")?.4:1)*(atteint("miniature")?.7:1)*dt,sy=Math.sin(J.yaw),cy=Math.cos(J.yaw);
   piloter(av,dt);
+  const departX=J.x,departZ=J.z;
   if(monture&&J.h>6){ /* bien au-dessus des toits et des arbres, rien ne l'arrête */
     J.x+=(sy*av-cy*cote)*v;J.z+=(cy*av+sy*cote)*v;const d=Math.hypot(J.x,J.z);if(d>RAYON){J.x*=RAYON/d;J.z*=RAYON/d}
   }else deplacer(J,(sy*av-cy*cote)*v,(cy*av+sy*cote)*v,monture?.9:.5);
+  // Isoler le déplacement volontaire des poussées, de la glissade et de la caméra.
+  const trajet=(J.x-departX)*(sy*av-cy*cote)+(J.z-departZ)*(cy*av+sy*cote);
   /* trop raide : on glisse jusqu'en bas */
   if(!enVol()&&!(J.h>.3)&&!dedans&&!chroniques.dedans&&!surPont(J.x,J.z)){
     const[gx,gz]=pente(J.x,J.z),G=Math.hypot(gx,gz);
@@ -11152,7 +11326,16 @@ function maj(dt){
   /* dans l'eau profonde, le chasseur flotte et nage : la tête reste dehors, l'arme est rangée */
   const nage=!monture&&!chroniques.dedans&&!(J.h>.3)&&!surPont(J.x,J.z)&&profond(J.x,J.z);
   if(nage!==!!J.nage){J.nage=nage;$("jeu").classList.toggle("nage",nage);if(!chroniques.dedans)son("plouf",nage?.6:.3,{varie:.1});if(nage)J.vise=0}
-  if(nage){J.brasse=(J.brasse||0)+dt*(l||av||cote?7:2.4);if((l||av||cote)&&Math.sin(J.brasse)>.98&&!J.gicle){J.gicle=1;son("plouf",.14,{varie:.2,ton:1.5})}else if(Math.sin(J.brasse)<0)J.gicle=0}
+  const nageActive=nage&&l>.08&&trajet>.015*dt&&!atteint("peur")&&!atteint("provoque");
+  J.effortNage=nage?lisse(J.effortNage||0,nageActive?1:0,Math.min(1,dt*9)):0;
+  if(nage){
+    const avant=J.brasse||0;
+    J.brasse=avant+dt*(2.1+J.effortNage*(court?4.5:3.1));
+    if(nageActive&&Math.sin(avant)<=0&&Math.sin(J.brasse)>0){
+      son("plouf",.14,{varie:.2,ton:1.5});
+      for(const c of [-1,1])gerbe(J.x+sy*.45+c*cy*.45,EAU+.04,J.z+cy*.45-c*sy*.45,0xa9e6f5,4,1.3,.14);
+    }
+  }
   const niveauSol=nage?Math.max(sol(J.x,J.z),EAU+.34-(J.oeil||1.65)+Math.sin(J.brasse||0)*.07):sol(J.x,J.z);
   J.y=(J.y||0)+(niveauSol-(J.y||0))*Math.min(1,dt*(nage?5:14));
   /* le saut : on monte puis la pesanteur ramène au sol */
@@ -11160,9 +11343,9 @@ function maj(dt){
   if(dansEau&&EAUX[s.ici][2]){J.vie-=vieMax()*.05*dt;degatsFlash=Math.max(degatsFlash,.3)}
   if(!chroniques.dedans&&!(J.h>3)){ouvrirCoffres(dt);ouvrirCoffresArmure(dt)}
   majPortes();
-  majRecolte(dt);quetes.maj(dt);
+  majRecolte(dt);quetes.maj(dt,nageActive);
   const avantPas=Math.floor(J.marche/Math.PI);J.marche+=l*dt*10;
-  if(Math.floor(J.marche/Math.PI)!==avantPas&&!(J.h>.3))jouerPas(court);
+  if(!nage&&Math.floor(J.marche/Math.PI)!==avantPas&&!(J.h>.3))jouerPas(court);
   J.delai-=dt;J.flash-=dt;J.invu-=dt;
   if(J.rech>0){J.rech-=dt;if(J.rech<=0)J.balles=arme().charg}
   if((feu||enfonce("tirer"))&&!J.nage){if(modeMain())frapperCAC();else tirer()}
@@ -11290,6 +11473,20 @@ function minicarte(){
   if(chroniques.porte.visible)rond(chroniques.porte.position.x,chroniques.porte.position.z,7,"#76ffce");
   for(const c of quetes.cibles)if(Math.abs(c.x-J.x)<60&&Math.abs(c.z-J.z)<60)repere(c.x,c.z,c.grand?10:6,5,"#"+c.col.toString(16).padStart(6,"0"));
   for(const m of monstres)repere(m.x,m.z,m.boss?11:4,m.boss||m.special?4:3,m.special?"#ffcd6c":m.boss?"#c58bff":"#e8604c");
+  const cap=$("capPlan"),guide=!chroniques.dedans&&balises().find(p=>p.id===s.guidage);
+  cap.hidden=!guide;
+  if(guide){
+    const d=distanceCarte(guide),texte=d<4?"✓":d+" m";
+    if(cap.textContent!==texte)cap.textContent=texte;
+    cap.title=guide.nom;
+  }
+  if(!chroniques.dedans)for(const b of balises()){
+    const dx=b.x-J.x,dz=b.z-J.z,d=Math.hypot(dx,dz),actif=b.id===s.guidage;
+    if(d>43&&!actif)continue;
+    const q=d>39?39/d:1,x=J.x+dx*q,z=J.z+dz*q;
+    rond(x,z,actif?13:9,"#101a20");rond(x,z,actif?10:6,typesRepere[b.type][2]);
+    if(actif){mini.save();mini.translate(x,z);mini.rotate(-tourne);mini.scale(1/k,1/k);mini.fillStyle="#061417";mini.textAlign="center";mini.font="bold 16px sans-serif";mini.fillText(typesRepere[b.type][0],0,5);mini.restore()}
+  }
   mini.setTransform(1,0,0,1,130,130);if(R.carteFixe)mini.rotate(Math.PI-J.yaw);mini.fillStyle=paletteVue?.[7]||"#6cc6e8";mini.strokeStyle="#000";mini.beginPath();mini.moveTo(0,-11);mini.lineTo(8,8);mini.lineTo(-8,8);mini.closePath();mini.fill();mini.stroke();
   /* le nord, sur le bord */
   mini.setTransform(1,0,0,1,130,130);const nx=Math.sin(tourne)*112,ny=-Math.cos(tourne)*112;
@@ -11377,7 +11574,7 @@ const RETICULES={
 };
 let reticuleMis="";
 function viser(dt){
-  const veut=!auMenu&&!enPause&&!modeMain()&&(J.rech<=0||monture)&&(clicDroit||viseeTel||enfonce("viser"))?1:0;
+  const veut=!auMenu&&!enPause&&!J.nage&&!modeMain()&&(J.rech<=0||monture)&&(clicDroit||viseeTel||enfonce("viser"))?1:0;
   J.vise=(J.vise||0)+(veut-(J.vise||0))*Math.min(1,dt*14);
   if(auMenu||J.vise<.002)J.vise=0;
   const v=J.vise,k=viseurDe(armeEnMain()),V=ACCESSOIRES[k],lunette=V?!!V.lunette:A_LUNETTE.includes(armeEnMain());
@@ -11435,6 +11632,72 @@ function vueEpaule(camera,monde,x,y,z,interieur,actif){
   camera.lookAt(origine.addScaledVector(direction,interieur?5:18));
   return true;
 }
+/* La brasse pivote autour des épaules. Les deux vues partagent la même pose. */
+let nageur=null;
+function creerNageur(){
+  const m=chasseur3D(monChasseur(),true),g=new THREE.Group(),d=m.teintes;
+  const echelle=m.tout.scale.x,bras=[];
+  g.add(m.tout);
+  for(const cote of [-1,1]){
+    const haut=new THREE.Group(),avant=new THREE.Group(),main=construireMain(d,cote,false,55);
+    os3D(haut,[0,0,0],[0,62,0],19,15,d.habit);
+    os3D(avant,[0,0,0],[0,56,0],15,11,d.manchesCourtes?d.peau:d.habit);
+    main.position.y=68;avant.add(main);haut.scale.setScalar(echelle);avant.scale.setScalar(echelle);
+    haut.position.x=cote*46*m.largeur*1.15*echelle;
+    g.add(haut,avant);bras.push({haut,avant,cote});
+  }
+  const onde=new THREE.Mesh(new THREE.RingGeometry(.96,1,48),new THREE.MeshBasicMaterial({color:0xc2f8ff,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide}));
+  onde.rotation.x=-Math.PI/2;g.add(onde);scene.add(g);
+  return {m,g,bras,onde,echelle,look:s.look,perso:s.perso};
+}
+function dessinerNage(){
+  if(!J.nage||auMenu||monture||passage||chroniques.dedans||dedans){
+    if(nageur)nageur.g.visible=false;
+    return;
+  }
+  if(!nageur||nageur.look!==s.look||nageur.perso!==s.perso){
+    if(nageur)scene.remove(nageur.g);
+    nageur=creerNageur();
+  }
+  const {m,g,bras,onde,echelle}=nageur,k=J.effortNage||0,t=J.brasse||0;
+  const cycle=t/(Math.PI*2)%1,traction=Math.sin(t),pli=.5-.5*Math.cos(t);
+  const respiration=Math.sin(t-.9),inclinaison=.14+k*(1.06+.13*Math.cos(t));
+  g.visible=true;g.rotation.y=J.yaw;
+  const hauteur=EAU+.045+.045*respiration;
+  g.position.set(J.x,hauteur,J.z);
+  m.tout.rotation.x=inclinaison;
+  m.tout.position.set(0,-284*echelle*Math.cos(inclinaison),-284*echelle*Math.sin(inclinaison));
+  m.tete.rotation.x=-inclinaison*.82;
+  for(const [i,j] of m.jambes.entries()){
+    const repli=Math.pow(.5-.5*Math.cos(t-.66),2),c=i?1:-1;
+    j.rotation.set(-.42*k*repli+.17*(1-k)*c*traction,0,c*(.08+k*.33*repli));
+    j.userData.genou.rotation.x=.24*(1-k)+1.15*k*repli;
+  }
+  // Ouverture, traction vers la poitrine, puis extension des mains jointes.
+  for(const {haut,avant,cote} of bras){
+    const balayage=1.05+.28*traction;
+    const ouverture=(1-k)*balayage+k*(1.62*pli+.35*traction);
+    const retour=(1-k)*(-.35+.24*traction)+k*(-.42-.44*pli+.36*traction);
+    haut.rotation.set(1.95-k*.44+.23*pli,cote*ouverture,0,"YXZ");
+    avant.position.set(0,62*echelle,0).applyQuaternion(haut.quaternion).add(haut.position);
+    avant.rotation.set(1.34+.42*pli,cote*retour,cote*.15,"YXZ");
+  }
+  onde.position.set(0,EAU+.025-hauteur,-cycle*k);
+  onde.scale.set(.32+cycle*(.6+k),.36+cycle*.94,1);
+  onde.material.opacity=(1-cycle)*(.18+k*.36);
+  m.tout.visible=R.troisieme;
+  if(R.troisieme){
+    const dir=cam.getWorldDirection(new THREE.Vector3()),cible=new THREE.Vector3(J.x,EAU+.24,J.z);
+    const recul=dir.clone().multiplyScalar(-3.9);recul.y=Math.max(.56,recul.y+1.25);
+    for(let i=1;i<=16;i++){
+      const p=cible.clone().addScaledVector(recul,i/16);
+      if(p.y<sol(p.x,p.z)+.24||voisins(p.x,p.z).some(o=>o.r>0&&Math.hypot(p.x-o.x,p.z-o.z)<o.r+.18))break;
+      cam.position.copy(p);
+    }
+    cam.lookAt(cible.clone().addScaledVector(dir,2));
+    m.tout.visible=cam.position.distanceTo(cible)>.8;
+  }else cam.position.y=EAU+.32+.035*respiration;
+}
 function dessiner(dt){
   surveillerSouris();
   const bouge=J.marche!==J.avant?1:0;J.avant=J.marche;
@@ -11465,6 +11728,7 @@ function dessiner(dt){
   viser(dt);
   const bucheron=animerHache();
   const externe=vueEpaule(cam,scene,J.x,(J.y||0)+(J.h||0),J.z,false,!monture&&!J.nage&&!bucheron&&!J.lunette&&!(J.vise>.25));
+  dessinerNage();
   arsenal.visible=!externe&&!bucheron&&!auMenu&&!(J.lunette)&&!passage&&!J.nage&&(!monture||viseEnSelle());animerVillageois();
   const choixZone=contenu.className==="zones";
   ambiance(auMenu&&!choixZone);tomberNeige(dt||(auMenu?.016:0));
@@ -13525,7 +13789,7 @@ const quetes=(()=>{
     switch(o.ev){
       case"bois":pousse(arbres,0xffe36a,16,libre,"arbre");break;
       case"pierre":pousse(pierres,0xbfe6ff,12,libre,"roche");break;
-      case"fleur":pousse(plantes,0xff9ad0,9,c=>libre(c)&&c.ressource===9,"plante");break;
+      case"fleur":pousse(plantes,0xff9ad0,9,c=>libre(c)&&c.ressource!==10,"plante");break;
       case"champignon":pousse(plantes,0xff8a6a,9,c=>libre(c)&&c.ressource===10,"plante");break;
       case"plante":pousse(plantes,0xc6ff8a,9,libre,"plante");break;
       case"coffre":pousse(coffres,0xffd24a,18,c=>c.ouvert<=0,"coffre");pousse(coffresArmure,0xc58bff,18,c=>c.attente<=0,"coffre");break;
@@ -13535,7 +13799,7 @@ const quetes=(()=>{
       case"boss":pousse(monstres,0xff5a4a,30,m=>m.boss,"monstre");break;
       case"lieu":{const l=LIEUX_Q()[o.c];out.push({x:l[0],z:l[1],y:sol(l[0],l[1]),col:0x6cf0ff,h:70,grand:1,nom:l[2]});break}
       case"mesa":{const v=E().vus[o.id]||{};MESAS.forEach((m,i)=>{if(!v[i])out.push({x:m.x,z:m.z,y:sol(m.x,m.z),col:0x6cf0ff,h:60,grand:1,nom:""})});break}
-      case"porte":{const v=E().vus[o.id]||{};PORTES.flat().forEach((p,i)=>{if(!v[i])out.push({x:p.x,z:p.z,y:p.y,col:0x6cf0ff,h:40,grand:1,nom:""})});break}
+      case"porte":{const v=E().vus[o.id]||{};PORTES.flat().forEach((p,i)=>{if(!v[i]&&(test||s.niv>=NIVEAU_REGION[p.reg]))out.push({x:p.x,z:p.z,y:p.y,col:0x6cf0ff,h:40,grand:1,nom:""})});break}
     }
     return out;
   }
@@ -13603,8 +13867,8 @@ const quetes=(()=>{
   }
   function cacher(){fx.visible=an.visible=halos.visible=false;for(const m of coques.values())m.visible=false}
   /* ---- à chaque image ---- */
-  let verif=0,nageT=0;
-  function maj(dt){
+  let verif=0;
+  function maj(dt,nageActive=false){
     if(auMenu||chroniques.dedans||dedans||passage){cacher();return}
     const e=E();
     for(const m of coques.values())m.visible=true;
@@ -13612,8 +13876,17 @@ const quetes=(()=>{
     const pulse=.5+.5*Math.sin(anim*3.2);for(const m of matsCol.values())m.opacity=.35+.3*pulse;matHalo.opacity=.2+.22*pulse;
     if(blocs.length)placerHalos();
     if(!e.act.length){if(coques.size||halos.visible||fx.visible){proches=[];placer()}return}
-    /* la nage compte les secondes dans l'eau profonde */
-    if(J.nage){nageT+=dt;if(nageT>=1){const k=Math.floor(nageT);nageT-=k;evenement("nage",null,k)}}
+    // Chaque contrat conserve ses fractions de seconde entre deux longueurs.
+    if(nageActive&&J.nage&&!enPause){
+      for(const id of e.act){
+        const o=par[id];
+        if(o?.ev!=="nage"||prete(o))continue;
+        const avant=prog(o);
+        const secondes=(e.prog[id]||0)+dt;
+        e.prog[id]=Math.min(o.n,Math.abs(secondes-Math.round(secondes))<1e-8?Math.round(secondes):secondes);
+        if(prog(o)>avant){progres(o,id);hud()}
+      }
+    }
     verif-=dt;tempsAide-=dt;
     if(verif<=0){
       verif=.3;
@@ -13621,7 +13894,7 @@ const quetes=(()=>{
       for(const id of e.act){const o=par[id];if(!o||prog(o)>=o.n)continue;
         if(o.ev==="lieu"){const l=L[o.c];if(Math.hypot(J.x-l[0],J.z-l[1])<l[3]){e.prog[id]=1;progres(o,id);hud()}}
         else if(o.ev==="mesa"){MESAS.forEach((m,i)=>{if(Math.hypot(J.x-m.x,J.z-m.z)<m.r*.7&&(J.y||0)>=m.h*.8+1&&!(J.h>3))unique("mesa",i)})}
-        else if(o.ev==="porte"){PORTES.flat().forEach((p,i)=>{if(Math.hypot(J.x-p.x,J.z-p.z)<7)unique("porte",i)})}}
+        else if(o.ev==="porte"){PORTES.flat().forEach((p,i)=>{if((test||s.niv>=NIVEAU_REGION[p.reg])&&Math.hypot(J.x-p.x,J.z-p.z)<7)unique("porte",i)})}}
     }
     if(tempsAide<=0&&e.aide){tempsAide=.35;recalculer()}
     else if(!e.aide&&(fx.visible||halos.visible||coques.size)){proches=[];placer()}
@@ -13647,21 +13920,60 @@ const quetes=(()=>{
     for(const id of e.act){const o=par[id];if(o&&o.ev==="tue"&&prog(o)<o.n&&regionType(o.c)===reg)r=o.c}
     return r;
   }
+  function regionQuete(o){
+    if(o.ev==="tue")return regionType(o.c);
+    if(o.ev==="tueR")return o.c;
+    if(o.ev==="lieu"){const [x,z]=LIEUX_Q()[o.c];return regionDe(x,z)}
+    return o.id==="porte15"?2:0;
+  }
+  const niveauZone=o=>NIVEAU_REGION[regionQuete(o)]||0;
+  const zoneFermee=o=>!test&&s.niv<niveauZone(o);
+  function details(o){
+    const r=regionQuete(o),lignes=[];
+    if(zoneFermee(o))lignes.push("🔒 "+t3(["Zone non débloquée","Zone locked","Zona bloqueada"])+" · "+NOMS_REGION[r]+" · "+dit("niveau",{n:niveauZone(o)}));
+    if(o.ev==="porte"){
+      lignes.push(t3(["Approche à moins de 7 m de chaque entrée de grotte ou de donjon. Inutile d’entrer. Chaque entrée compte une seule fois.","Get within 7 m of each cave or dungeon entrance. No need to enter. Each counts once.","Acércate a menos de 7 m de cada entrada de cueva o mazmorra. No hace falta entrar. Cada una cuenta una vez."]));
+      const vus=E().vus[o.id]||{};
+      lignes.push(PORTES.map((portes,i)=>NOMS_REGION[i]+" "+portes.filter(p=>vus[PORTES_TOUTES.indexOf(p)]).length+"/"+portes.length+(!test&&s.niv<NIVEAU_REGION[i]?" 🔒 "+dit("niveau",{n:NIVEAU_REGION[i]}):"")).join(" · "));
+    }else if(o.ev==="nage")lignes.push(t3(["Nage en eau profonde dans le lac au nord-ouest du village. Le temps s’arrête quand tu flottes sur place.","Swim in deep water in the lake northwest of the village. Floating still pauses the timer.","Nada en aguas profundas en el lago al noroeste de la aldea. El tiempo se detiene si no te mueves."]));
+    else if(o.ev==="tue"||o.ev==="tueR"){
+      lignes.push([t3(["Forêt autour du village","Forest around the village","Bosque alrededor de la aldea"]),t3(["Au nord, près du camp des Terres glacées.","To the north near the ice camp.","Al norte, cerca del campamento helado."]),t3(["Au sud, aux alentours du camp des Terres de feu.","To the south around the fire camp.","Al sur, cerca del campamento de fuego."])][r]);
+      if(o.id==="chien8")lignes.push(t3(["Cherche les quadrupèdes sombres à crête orange. Les loups de la forêt ne comptent pas.","Look for dark hounds with orange crests. Forest wolves do not count.","Busca perros oscuros con cresta naranja. Los lobos del bosque no cuentan."]));
+      if(o.id==="salam6")lignes.push(t3(["Repère les reptiles rouge orangé au corps bas et à longue queue. Seules les salamandres vaincues comptent.","Look for low orange-red reptiles with long tails. Only defeated salamanders count.","Busca reptiles bajos de color rojo anaranjado y cola larga. Solo cuentan las salamandras derrotadas."]));
+    }else if(o.ev==="mesa")lignes.push(t3(["Grimpe jusqu’au centre de chaque sommet par la rampe.","Follow the ramp to the centre of each summit.","Sube por la rampa hasta el centro de cada cima."]));
+    else if(o.ev==="lieu"){
+      const [x,z,,rayon]=LIEUX_Q()[o.c];
+      lignes.push(t3(["Approche à moins de ","Get within ","Acércate a menos de "])+rayon+" m · "+distanceCarte({x,z})+" m");
+    }else if(o.ev==="boss")lignes.push(t3(["Défie le chef en arène tous les dix niveaux. En cas de défaite, réessaie depuis Pause.","Fight the arena boss every ten levels. Retry from Pause after defeat.","Desafía al jefe de arena cada diez niveles. Si pierdes, reinténtalo desde Pausa."]));
+    else if(["fleur","champignon","plante"].includes(o.ev))lignes.push(t3(["Approche d’une plante dans la forêt et utilise Cueillir. Active le filtre Plantes sur la carte.","Use Pick near a forest plant. Enable the plant filter on the map.","Usa Recoger junto a una planta en el bosque. Activa el filtro de plantas en el mapa."]));
+    return lignes.join("<br>");
+  }
+  function destination(o){
+    if(zoneFermee(o)||prete(o))return null;
+    if(o.ev==="nage")return LAC;
+    if(o.ev==="lieu"){const [x,z]=LIEUX_Q()[o.c];return{x,z}}
+    if(o.ev==="porte")return PORTES_TOUTES.filter((p,i)=>!E().vus[o.id]?.[i]&&(test||s.niv>=NIVEAU_REGION[p.reg])).sort((a,b)=>distanceCarte(a)-distanceCarte(b))[0];
+    if(o.ev==="tue"||o.ev==="tueR"){
+      const r=regionQuete(o);
+      return monstres.filter(m=>o.ev==="tue"?m.type===o.c:m.reg===r).sort((a,b)=>distanceCarte(a)-distanceCarte(b))[0]||(r===2?CAMPS[1]:r===1?CAMPS[3]:null);
+    }
+    return null;
+  }
   /* ---- la fenêtre des quêtes ---- */
   const barre=(v,m)=>`<progress value="${v}" max="${m}"></progress>`;
   function fiche(o,marchand){
-    const a=active(o),fini=faite(o),pret=prete(o),lock=s.niv<o.niv&&!a&&!fini,rec=recompense(o);
+    const a=active(o),fini=faite(o),pret=prete(o),lock=(s.niv<o.niv||zoneFermee(o))&&!a&&!fini,rec=recompense(o);
     const v=prog(o);
-    let ou="";
-    if(o.ev==="tue"){const r=regionType(o.c);if(r>=0)ou=dit("ou",{m:NOMS_REGION[r]})}
-    else if(o.ev==="tueR")ou=dit("ou",{m:NOMS_REGION[o.c]});
+    let ou=fini?"":details(o);
     const gain=`${argent(rec.or)} · ${rec.xp} XP${rec.eclat?" · 1 "+t3(UI.eclat):""}`;
     let btn="";
     if(fini)btn=`<button type="button" disabled>${t3(UI.fait)}</button>`;
     else if(pret)btn=bouton("quete:rendre:"+o.id,t3(UI.reclamer),false,"go");
     else if(a)btn=marchand?bouton("quete:quitter:"+o.id,t3(UI.abandonner)):"";
     else btn=marchand?bouton("quete:prendre:"+o.id,lock?dit("niveau",{n:o.niv}):t3(UI.accepter),lock):"";
-    return `<article${fini||lock?' style="opacity:.55"':""}><div><strong>${nom(o)}${a?" · "+v+" / "+o.n:""}</strong><small>${objectif(o)}${ou?"<br>"+ou:""}<br>${t3(UI.gain)} : ${gain}</small>${a?barre(v,o.n):""}</div>${btn}</article>`;
+    const cible=a&&!pret&&destination(o);
+    const carte=cible?bouton("quete:carte:"+o.id,t3(["Voir sur la carte","Show on map","Ver en el mapa"])+" · "+distanceCarte(cible)+" m"):"";
+    return `<article data-mission="${o.id}"${fini?' style="opacity:.55"':""}><div><strong>${nom(o)}${a?" · "+v+" / "+o.n:""}</strong><small>${objectif(o)}${ou?"<br>"+ou:""}<br>${t3(UI.gain)} : ${gain}</small>${a?barre(v,o.n):""}${carte}</div>${btn}</article>`;
   }
   /* ---- la touche K : seulement les quêtes en cours (pour en accepter, il faut aller voir Aldric) ---- */
   let vue="k",ongletQ="dispo";
@@ -13703,7 +14015,12 @@ const quetes=(()=>{
     if(v==="ouvrir"){ouvrirPanneau(false);return}
     if(v==="aide"){e.aide=!e.aide;if(!e.aide){proches=[];placer()}else{tempsAide=0}sauver();rafraichir();return}
     const o=par[id];if(!o)return;
-    if(act==="prendre"&&!active(o)&&!faite(o)&&s.niv>=o.niv){
+    if(act==="carte"&&active(o)){
+      const p=destination(o);if(!p)return;
+      ouvrirCarte("monde");atlas.cx=p.x;atlas.cz=p.z;atlas.demi=100;
+      choisirPoint({x:Math.round(p.x),z:Math.round(p.z),nom:nom(o),type:o.ev==="tue"?3:0});return;
+    }
+    if(act==="prendre"&&!active(o)&&!faite(o)&&s.niv>=o.niv&&!zoneFermee(o)){
       if(e.act.length>=MAX_ACTIVES){dire(t3(UI.pleines),3);return}
       e.act.push(o.id);e.prog[o.id]=0;e.vus[o.id]={};tempsAide=0;dire(dit("nouvelle",{m:nom(o)}),3);
     }else if(act==="quitter"&&active(o)){e.act=e.act.filter(x=>x!==o.id);delete e.prog[o.id];delete e.vus[o.id];tempsAide=0}
