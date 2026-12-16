@@ -6736,7 +6736,7 @@ contenu.addEventListener("click",e=>{
   if(a==="ot"){ongletT=v;boutiqueTroc();return}
   if(a==="oq"){quetes.onglet(v);return}
   if(a==="tr"){transfert(v);return}
-  if(a==="cl"){if(v==="ouvrir")ecranClassement();else{fermerRelaisRang();if(auMenu)accueil();else fermer()}return}
+  if(a==="cl"){if(v==="direct"){ouvrirDirect();return}finDirect();if(v==="ouvrir")ecranClassement();else{fermerRelaisRang();if(auMenu)accueil();else fermer()}return}
   if(a==="oa"){boutiqueAtelier();return}
   if(a==="cw"){armeA=+v;camoA=-1;boutiqueAtelier();return}
   if(a==="cv"){camoA=+v;boutiqueAtelier();return}
@@ -8387,7 +8387,123 @@ function dessinerClassement(mien){
   const place=liste.findIndex(x=>x.code===mien);
   zone_.innerHTML=liste.length?`<ol class="rangs-liste">${liste.slice(0,50).map(ligne).join("")}${place>=50?ligne(liste[place],place):""}</ol>`:`<p class="aide">${"Recherche des chasseurs…"}</p>`;
 }
+// Présences privées. La clé de lecture n'est jamais distribuée avec le jeu.
+// Les relais ne conservent pas les messages et ne reçoivent aucun pseudo en clair sur ce canal.
+const canalDirect=RACINE+"direct/2",rsaDirect={name:"RSA-OAEP",hash:"SHA-256"};
+const publiqueDirect="MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEA6v2mmkgctLrrL+S2YnnA3sFIMGUvcC5J96YhFpW4UmCQZUKJTPin1BoC9biuC87IVctDf3gOy/EWZ75YpwM9zwZTiIASuR6Dqeb4rqw9Q6QqofKpYEJsQGdrThXrMUtgCUzsyufzgkQ5wUjB8SC1lMaq1dGmey0iNtpKJB6uWDjFfC2Nnjznvg7X4UTtSx1QVXROt7dZuoKCFP2mEZD+B2dEtqziKZPCWq/0A/SfyCv9hGXoRApo69CmPh60L4dA5hFTUOLn064dgRwi/VWY+hCxnRxRVies1vkJspX7IL7NETw3kJZGHmol5DGmNY3M7KUgdyAAYxWjCZqUHMPa5JE9FGWgzF0qBGX2tCcn3qYbO2vm7A2sKFyb8uJin2Kl8LlaY50xRjs0f+J5gCMTT3ToEtiM7OqqK6oJdxi/dK4M14GH0YgOne2mxavrzh4HCxddVZqjfaI9LabjPfBIfPX4pHDabEkQcW5z4wKJHWkXHy8grppNZ3RIy2LGJMQqV2IISLgycJRHykyYKt7FAeV7qkLWcNBgzYBWi7qkUbB7UsjF8hh9gNTZ/xMDqqBELcBoBT5UXbibftG6QVO1iL+Yl7pNfhKUOk1QBwYs4uadlhCnIC4pqtG/N3Lx9/zuHI82YBxlbl6JFoXHmey8TY0gNPA0z8SLZ+JoukJzsRsCAwEAAQ==";
+let destinationDirect,departDirect=0,emissionDirect=null,lectureDirect=null;
+async function chiffrerDirect(o){
+  destinationDirect??=crypto.subtle.importKey("spki",deb64(publiqueDirect),rsaDirect,false,["encrypt"]);
+  return b64(await crypto.subtle.encrypt(rsaDirect,await destinationDirect,octets(JSON.stringify(o))));
+}
+async function signalDirect(){
+  const id=await identite(),t=Date.now(),m=JSON.stringify([s.nom.slice(0,20),departDirect,t]);
+  const signature=await crypto.subtle.sign(H,id.sp,octets("direct|"+m));
+  return chiffrerDirect([id.k.s,m,b64(signature)]);
+}
+async function recevoirDirect(cle,texte,liste){
+  if(texte.length!==684)return;
+  const clair=await crypto.subtle.decrypt(rsaDirect,cle,deb64(texte));
+  const [signature,m,g]=JSON.parse(new TextDecoder().decode(clair));
+  const pub=await crypto.subtle.importKey("raw",deb64(signature),SIGN,false,["verify"]);
+  if(!await crypto.subtle.verify(H,pub,deb64(g),octets("direct|"+m)))return;
+  const [nom,debut,t]=JSON.parse(m);
+  if(typeof nom!=="string"||!nom.trim()||nom.length>20||!Number.isSafeInteger(t)||Math.abs(Date.now()-t)>30000||
+     !Number.isSafeInteger(debut)||debut<=0||debut>t||liste.get(signature)?.t>=t)return;
+  liste.set(signature,{nom,t,depuis:Date.now()-(t-debut),vu:Date.now()});
+}
+function interrompreDirect(){
+  emissionDirect?.fermer();emissionDirect=null;departDirect=0;
+}
+const enPartie=()=>!FOND_LANCEUR&&!barriere&&!document.hidden&&!auMenu&&!test&&!intro&&!!s.nom;
+async function diffuserDirect(){
+  if(!enPartie()){interrompreDirect();return}
+  if(!departDirect)departDirect=Date.now();
+  const debut=departDirect,texte=await signalDirect();
+  if(!enPartie()||departDirect!==debut)return;
+  const envoyer=L=>{if(enPartie()&&departDirect===debut&&L.ws.readyState===1)
+    L.ws.send(paquet(0x30,[...chaine(canalDirect),...octets(texte)]))};
+  if(emissionDirect?.pret()){emissionDirect.pourChaque(envoyer);return}
+  emissionDirect?.fermer();
+  emissionDirect=relaisTransfert(canalDirect,envoyer,null);
+}
+let prochainSignal=0;
+// La copie locale de la clé est protégée par la clé éditeur et exclue du transfert de compte.
+async function cleDirect(fichier){
+  if(!await estEditeur())throw Error("éditeur");
+  const C=crypto.subtle,stock="hunter-direct-v2";
+  const secret=await C.importKey("raw",octets(cleNette(localStorage.getItem(CLE_EDITEUR))),"PBKDF2",false,["deriveKey"]);
+  const coffre=await C.deriveKey({name:"PBKDF2",salt:octets("Hunter/direct/2"),iterations:600000,hash:"SHA-256"},secret,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+  let der;
+  if(fichier)der=deb64((await fichier.text()).replace(/-----[^-]+-----|\s/g,""));
+  else{
+    const [iv,blob]=JSON.parse(localStorage.getItem(stock));
+    der=await C.decrypt({name:"AES-GCM",iv:deb64(iv)},coffre,deb64(blob));
+  }
+  const cle=await C.importKey("pkcs8",der,rsaDirect,false,["decrypt"]);
+  await C.decrypt(rsaDirect,cle,deb64(await chiffrerDirect("test")));
+  if(fichier){
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const blob=await C.encrypt({name:"AES-GCM",iv},coffre,der);
+    try{localStorage.setItem(stock,JSON.stringify([b64(iv),b64(blob)]))}catch(_){}
+  }
+  return cle;
+}
+function finDirect(){
+  if(!lectureDirect)return;
+  clearInterval(lectureDirect.timer);lectureDirect.relais?.fermer();lectureDirect=null;
+}
+function listeDirect(liste,maintenant){
+  for(const [id,p] of liste)if(maintenant-p.vu>30000)liste.delete(id);
+  return [...liste.values()].sort((a,b)=>a.depuis-b.depuis);
+}
+async function ouvrirDirect(){
+  if(!await estEditeur()||panneau.hidden||!$("listeRang"))return;
+  fermerRelaisRang();finDirect();
+  ouvrir(`<header><h2>Connexions</h2>${bouton("cl:ouvrir","Classement")}${bouton("cl:fin","Fermer")}</header>
+    <div class="mon-rang" style="--c:#84e7bf"><i>●</i><div><strong id="nombreDirect">Accès éditeur</strong><small id="infoDirect">Ouverture sécurisée…</small></div></div>
+    <label id="importDirect" hidden>Choisis ton fichier privé Hunter-Connexions-V162.pem <input type="file" id="fichierDirect"></label>
+    <p class="aide">Parties au premier plan · Durée de la session en cours · Actualisation toutes les 10 s</p><div id="joueursDirect"></div>`);
+  contenu.className="classement";
+  const zone=$("joueursDirect"),info=$("infoDirect"),nombre=$("nombreDirect"),choix=$("importDirect");
+  const active=()=>zone.isConnected&&!panneau.hidden&&!barriere;
+  async function demarrer(fichier){
+    let cle;
+    try{cle=await cleDirect(fichier)}catch(_){
+      info.textContent=fichier?"Clé incorrecte. Choisis le fichier fourni avec la V162.":"Importe ta clé privée sur cet appareil.";
+      choix.hidden=false;return;
+    }
+    if(!active()||!await estEditeur())return;
+    choix.hidden=true;
+    const liste=new Map(),etat={};lectureDirect=etat;
+    let essai=0;
+    async function actualiser(){
+      if(lectureDirect!==etat)return;
+      if(!active()||!await estEditeur()){zone.textContent="";finDirect();return}
+      const maintenant=Date.now();
+      if(!etat.relais?.pret()&&maintenant-essai>12000){
+        etat.relais?.fermer();essai=maintenant;
+        etat.relais=relaisTransfert(canalDirect,()=>{},t=>recevoirDirect(cle,t,liste).catch(()=>{}));
+      }
+      if(maintenant-essai>25000){
+        etat.relais.pourChaque(L=>L.ws.send(paquet(0xc0,[])));essai=maintenant;
+      }
+      const joueurs=listeDirect(liste,maintenant);
+      nombre.textContent=joueurs.length+" en jeu";
+      info.textContent=etat.relais.pret()?"Direct · Les départs sont retirés après 30 s sans signal.":"Connexion aux relais…";
+      zone.innerHTML='<ol class="rangs-liste">'+joueurs.map((p,i)=>{
+        const sec=Math.floor((maintenant-p.depuis)/1000);
+        return `<li style="--c:#84e7bf"><b>${i+1}</b><span>${propre(p.nom)}</span><strong>${Math.floor(sec/60)} min ${sec%60} s</strong></li>`;
+      }).join("")+'</ol>';
+    }
+    etat.timer=setInterval(actualiser,1000);actualiser();
+  }
+  $("fichierDirect").onchange=e=>{const f=e.target.files[0];if(f)demarrer(f)};
+  demarrer();
+}
+
 async function ecranClassement(){
+  finDirect();
   fermerRelaisRang();
   const r=palierDe(s.niv),suivant=PALIERS[PALIERS.indexOf(r)+1];
   ouvrir(`<header><h2>🏆 Classement</h2>${bouton("cl:fin","Fermer")}</header>
@@ -8396,6 +8512,8 @@ async function ecranClassement(){
     <div class="les-rangs">${PALIERS.map(x=>`<span class="${x===r?"actif":""}" style="--c:${x.c}"><i>${x.ico}</i><b>${x.nom}</b><small>${"Niv. "}${x.niv}+</small></span>`).join("")}</div>
     <p class="aide">${test?"Mode test : tu n'apparais pas au classement.":"Classé par niveau, puis par nombre de monstres chassés."}</p><div id="listeRang"></div>`);
   contenu.className="classement";
+  const entete=contenu.querySelector("header");
+  estEditeur().then(ok=>{if(ok&&entete.isConnected)entete.lastElementChild.insertAdjacentHTML("beforebegin",bouton("cl:direct","Connexions",false,"go"))});
   if(!window.crypto||!crypto.subtle){$("listeRang").textContent="Le classement ne fonctionne pas sur cet appareil.";return}
   const f=await maFiche(),mien=f?f.code:moi&&moi.code;
   if(f)fichesRang.set(f.code,await lireFiche(f.texte));
@@ -8448,15 +8566,16 @@ function relaisTransfert(sujet,pret,recu){
         if(!complet||k+n>t.length)break;
         if(n>60000){ws.close();return}
         const type=t[i]>>4,corps=t.subarray(k,k+n);i=k+n;
-        if(type===2&&corps[1]===0){L.pret=true;ws.send(paquet(0x82,[0,1,...chaine(sujet),0]));pret(L)}
-        else if(type===3){const lg=corps[0]<<8|corps[1];recu(new TextDecoder().decode(corps.subarray(2+lg)),L)}
+        if(type===2&&corps[1]===0){L.pret=true;if(recu)ws.send(paquet(0x82,[0,1,...chaine(sujet),0]));pret(L)}
+        else if(type===3&&recu){const lg=corps[0]<<8|corps[1];recu(new TextDecoder().decode(corps.subarray(2+lg)),L)}
       }
       reste=t.slice(i);
     };
     return L;
   }).filter(Boolean);
   const publier=texte=>{for(const L of liste_)if(L.pret)L.ws.send(paquet(0x31,[...chaine(sujet),...octets(texte)]))};
-  return{publier,pret:()=>liste_.some(L=>L.pret),fermer:()=>liste_.forEach(L=>{try{L.ws.close()}catch(_){}})};
+  const disponible=L=>L.pret&&L.ws.readyState===1;
+  return{publier,pourChaque:f=>liste_.filter(disponible).forEach(f),pret:()=>liste_.some(disponible),fermer:()=>liste_.forEach(L=>{try{L.ws.close()}catch(_){}})};
 }
 function arreterTransfert(effacer){
   if(!tr)return;const x=tr;tr=null;clearInterval(x.veille);
@@ -12217,6 +12336,14 @@ if(FOND_LANCEUR)direAuLanceur();
 else{
   apresOuverture=()=>{let vue=false;try{vue=localStorage.getItem(CLE_INTRO)==="1"}catch(e){}if(vue)return;if(ouverture)ouverture.puis=ouvrirIntro;else ouvrirIntro()};
   montrerBarriere();controlerAcces();
+  setInterval(()=>{
+    if(!enPartie()){if(departDirect)interrompreDirect();return}
+    if(!departDirect||Date.now()>=prochainSignal){
+      prochainSignal=Date.now()+10000;diffuserDirect().catch(()=>interrompreDirect());
+    }
+  },1000);
+  addEventListener("pagehide",interrompreDirect);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)interrompreDirect()});
   document.addEventListener("visibilitychange",()=>{
     if(document.hidden)clearTimeout(prochainAcces);
     else controlerAcces();

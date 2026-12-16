@@ -1,9 +1,9 @@
 {
-  "version": 161,
-  "taille": 22951053,
-  "sha256": "1ef5df3d768d341f3fdeb255cc839b33ebbd1c49167d7fbe015afc73d57c476b",
+  "version": 162,
+  "taille": 22958881,
+  "sha256": "0adc83582a8d3b8b77e194cba21413d87e20bc76fc412ff879c3c594381c53bd",
   "nouveautes": [
-    "Fermeture de la bêta : contrôle des accès toutes les deux secondes en jeu et au retour sur l’application."
+    "Classement : suivi privé des sessions en cours pour l’éditeur."
   ],
   "lanceur": {
     "taille": 25539484,

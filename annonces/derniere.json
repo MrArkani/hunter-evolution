@@ -1,8 +1,8 @@
 {
-  "version": 161,
+  "version": 162,
   "titre": "🐺 Nouvelle mise à jour !",
   "texte": [
-    "🔸 Fermeture de la bêta : contrôle des accès toutes les deux secondes en jeu et au retour sur l’application."
+    "🔸 Classement : suivi privé des sessions en cours pour l’éditeur."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",
