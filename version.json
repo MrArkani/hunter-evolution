@@ -1,9 +1,9 @@
 {
-  "version": 170,
-  "taille": 23006486,
-  "sha256": "12b6a890d3359424b63c8659036a8142a8d8ff31e45f6e4d56853f85ad37af0a",
+  "version": 171,
+  "taille": 23006513,
+  "sha256": "2b2246f1cb2a69209613a9dedf5883da774b75a838bdd212f9537cf22cb79d6f",
   "nouveautes": [
-    "Les villages oubliés · 12 villages, 100 habitants et 48 quêtes uniques en forêt."
+    "Souris sur PC · Reprise du contrôle après une pause ou un changement de fenêtre sur plusieurs écrans."
   ],
   "lanceur": {
     "taille": 25539484,

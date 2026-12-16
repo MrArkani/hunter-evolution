@@ -6298,28 +6298,27 @@ function ouvrir(html){
 }
 /* une fenêtre est ouverte : la souris doit être libre tout de suite, même si la capture n'était pas encore accordée (elle arrivait après et cachait le curseur) */
 function rendreSouris(){try{if(document.exitPointerLock)document.exitPointerLock()}catch(_){}}
-/* la souris est capturée dès qu'on lance ou reprend la partie ; si le navigateur refuse, elle dirige quand même la vue */
+// Le verrouillage standard garde le pointeur dans le jeu, même si le navigateur
+// ne signale pas la présence d'un second écran.
+let captureEnCours=false,clicCapture=false;
 function capturer(){
-  /* jamais pendant Échap : le navigateur relâcherait aussitôt la souris et ouvrirait les réglages */
-  if(performance.now()-dernierEchap<100)return;
-  if(matchMedia("(pointer:coarse)").matches||document.pointerLockElement)return;
-  verrouiller(rendu.domElement);
+  const el=rendu.domElement;
+  if(MOBILE||enPause||auMenu||document.hidden||!document.hasFocus()||
+     document.pointerLockElement||captureEnCours||!el.requestPointerLock)return;
+  captureEnCours=true;
+  const echec=()=>{
+    captureEnCours=false;
+    if(!enPause&&!auMenu)dire("Clique dans le jeu pour reprendre la souris",3);
+  };
+  try{el.requestPointerLock()?.catch(echec)}catch(_){echec()}
 }
-/* mouvement brut de la souris : évite les à-coups de la vue sous Windows ; sinon, capture ordinaire */
-function verrouiller(el){
-  /* une fenêtre ou une bulle est ouverte : le curseur doit rester libre pour cliquer */
-  if(enPause&&!panneau.hidden)return;
-  const simple=()=>{try{const p=el.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(_){}};
-  /* avec deux écrans, le mouvement brut peut laisser filer le curseur : on prend la capture ordinaire, qui le retient au centre */
-  if(screen.isExtended){simple();return}
-  try{const p=el.requestPointerLock({unadjustedMovement:true});if(p&&p.catch)p.catch(simple)}catch(_){simple()}
-}
+document.addEventListener("pointerlockerror",()=>{captureEnCours=false});
 let dernierMouv=0,dernierEchap=-1e9,clicDroit=false;
 let ignorerSouris=0;
 function fermer(sansCapture){
   villages.fin();
   if(enPause&&contenu.className==="atlas"&&atlas?.choix)suivrePoint(atlas.choix);
-  quitterPresentation();taire();ignorerSouris=performance.now()+200;if(!sansCapture)capturer();auMenu=false;$("jeu").classList.remove("au-menu");attente=null;dansReglages=false;enPause=false;panneau.hidden=true;ajusterStock(armeEnMain())}
+  quitterPresentation();taire();ignorerSouris=performance.now()+200;auMenu=false;$("jeu").classList.remove("au-menu");attente=null;dansReglages=false;enPause=false;panneau.hidden=true;ajusterStock(armeEnMain());if(!sansCapture)capturer()}
 const ligne=(titre,detail,bouton)=>`<div class="ligne"><span>${titre}<small>${detail}</small></span>${bouton}</div>`;
 const bouton=(a,texte,off,cls="")=>`<button type="button" class="${cls}" data-a="${a}" ${off?"disabled":""}>${texte}</button>`;
 const prixBase=i=>Math.max(100*(i+1),ARMES[i].prix*.1);
@@ -7154,29 +7153,34 @@ addEventListener("keydown",e=>{
   if(est(e,"sauter")&&!e.repeat)sauter();
 });
 addEventListener("keyup",e=>{touches[e.code]=false;if(est(e,"marchand")&&maintien?.mode==="touche")maintien=null});
-addEventListener("blur",lacher);
+addEventListener("blur",()=>{
+  lacher();captureEnCours=false;clicCapture=false;
+  if(!MOBILE&&!enPause&&!auMenu&&!intro&&!passage&&!cimetiere.actif)pause();
+});
 document.addEventListener("visibilitychange",()=>{if(ac){if(document.hidden)ac.suspend();else ac.resume()}if(document.hidden){taire();if(!enPause)pause()}});
 const toile=rendu.domElement;let glisse=null;
 toile.addEventListener("pointerdown",e=>{
   if(e.pointerType==="mouse"){
-    if(!document.pointerLockElement&&toile.requestPointerLock)verrouiller(toile);
+    clicCapture=!MOBILE&&document.pointerLockElement!==toile;
+    if(clicCapture){e.preventDefault();capturer()}
+    return;
   }
   glisse={id:e.pointerId,x:e.clientX,y:e.clientY};
   try{toile.setPointerCapture(e.pointerId)}catch(_){}
 });
 addEventListener("pointermove",e=>{
   /* la capture de la souris peut envoyer un saut brusque au départ : on l'ignore */
-  if(enPause||performance.now()<ignorerSouris)return;
+  if(enPause||performance.now()<ignorerSouris||e.pointerType==="mouse"&&document.pointerLockElement!==toile)return;
   /* un saut isolé et énorme est une erreur de la souris ; un grand geste rapide, lui, dure plusieurs images */
   const mouv=Math.hypot(e.movementX,e.movementY),saut=mouv>250&&dernierMouv<30;dernierMouv=mouv;
   if(saut)return;
   const incline=v=>J.pitch=Math.max(-.9,Math.min(.9,J.pitch-v));
-  if(document.pointerLockElement||e.pointerType==="mouse"){const fin_=1/(1+((J.zoom||1)-1)*.8);const sens_=R.sens*fin_*(atteint("miroir")?-1:1);J.yaw-=e.movementX*.0026*sens_;incline(e.movementY*.0022*sens_*(R.inverser?-1:1))}
+  if(document.pointerLockElement===toile){const fin_=1/(1+((J.zoom||1)-1)*.8);const sens_=R.sens*fin_*(atteint("miroir")?-1:1);J.yaw-=e.movementX*.0026*sens_;incline(e.movementY*.0022*sens_*(R.inverser?-1:1))}
   else if(glisse&&e.pointerId===glisse.id){const sens_=R.sens*(atteint("miroir")?-1:1)/(1+((J.zoom||1)-1)*.8);J.yaw-=(e.clientX-glisse.x)*.006*sens_;incline((e.clientY-glisse.y)*.004*sens_*(R.inverser?-1:1));glisse.x=e.clientX;glisse.y=e.clientY}
 });
 /* un bouton de souris donné à une action se comporte comme sa touche ; sinon gauche = tirer, droit = viser */
 toile.addEventListener("mousedown",e=>{
-  if(enPause||MOBILE)return;
+  if(enPause||MOBILE||clicCapture||document.pointerLockElement!==toile)return;
   if(!e.button&&!clicDroit&&!J.lunette&&commencerRecolte("clic")){feu=false;return}
   if(e.button)e.preventDefault();
   const code="Mouse"+e.button;
@@ -7197,7 +7201,19 @@ addEventListener("mousedown",e=>{
 for(const t of["click","auxclick"])addEventListener(t,e=>{if(clicPris){clicPris=false;e.preventDefault();e.stopImmediatePropagation()}},true);
 addEventListener("contextmenu",e=>{if(!e.target.closest("input:not([type=range]):not([type=checkbox]),textarea"))e.preventDefault()});
 for(const t of["pointerup","pointercancel"])addEventListener(t,e=>{if(e.pointerType==="mouse")feu=false;if(glisse&&e.pointerId===glisse.id)glisse=null});
-document.addEventListener("pointerlockchange",()=>{if(document.pointerLockElement&&enPause&&!panneau.hidden){rendreSouris();return}if(document.pointerLockElement){verrou=true;ignorerSouris=performance.now()+300}else{if(verrou&&!enPause&&performance.now()-dernierEchap>800)reglages();verrou=false}});
+document.addEventListener("pointerlockchange",()=>{
+  captureEnCours=false;
+  if(document.pointerLockElement===toile){
+    if(enPause||auMenu||!document.hasFocus()){rendreSouris();return}
+    verrou=true;dernierMouv=0;ignorerSouris=performance.now()+120;
+  }else{
+    const perdu=verrou;verrou=false;
+    if(perdu){
+      lacher();
+      if(!enPause&&!auMenu&&!intro&&!passage&&!cimetiere.actif&&performance.now()-dernierEchap>800)pause();
+    }
+  }
+});
 setInterval(()=>{if(enPause&&!panneau.hidden&&document.pointerLockElement)rendreSouris()},200);
 const stick=$("stick"),btnFeu=$("feu");let idStick=null;
 function bougerStick(e){const r=stick.getBoundingClientRect();let x=(e.clientX-r.left-55)/45,y=(e.clientY-r.top-55)/45;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}stickX=x;stickY=y;stick.firstElementChild.style.transform=`translate(${x*35}px,${y*35}px)`}
