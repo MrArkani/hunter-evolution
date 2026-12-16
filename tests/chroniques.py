@@ -12,6 +12,7 @@ with sync_playwright() as pw:
         page.route('**/acces.json*',lambda r:r.fulfill(json={'ouvert':True,'zones':10},headers={'access-control-allow-origin':'*'}))
         page.add_init_script('window.requestAnimationFrame=()=>0')
         page.add_init_script('try{localStorage.setItem("hunter-intro","1")}catch(e){}')
+        page.route_web_socket("**/*", lambda ws: ws.close())
         page.goto('https://test.invalid/')
         assert not errors,errors
         page.evaluate("""() => {

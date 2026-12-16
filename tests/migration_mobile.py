@@ -25,6 +25,7 @@ with sync_playwright() as pw:
         else:
             route.abort()
     page.route('**/*',server)
+    page.route_web_socket("**/*", lambda ws: ws.close())
     page.goto('https://test.invalid/')
     def game():
         page.frame_locator('#cadre').locator('[data-a="jouer"]').wait_for(state="attached",timeout=60000)

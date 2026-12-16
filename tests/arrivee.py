@@ -7,6 +7,7 @@ with sync_playwright() as pw:
         page = browser.new_page(viewport=dict(width=width, height=height))
         page.route('**/*', lambda r: r.fulfill(path='jeu.html') if r.request.url=='https://test.invalid/' else r.abort())
         page.add_init_script(f"localStorage.setItem('hunter-langue','{lang}');window.requestAnimationFrame=()=>0")
+        page.route_web_socket("**/*", lambda ws: ws.close())
         page.goto('https://test.invalid/')
         result = page.evaluate("""() => {
           s=neuf();s.nom="Louve";s.personnageValide=true;

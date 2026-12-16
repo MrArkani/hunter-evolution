@@ -4,6 +4,7 @@ with sync_playwright() as pw:
  page=b.new_page(viewport=dict(width=1000,height=600),user_agent="Electron HunterLiens")
  page.route('**/*',lambda r:r.fulfill(path='lanceur.html') if r.request.url=='https://test.invalid/' else r.abort())
  page.add_init_script('window.lanceur={suivre:f=>f({phase:"pret",version:157,progression:1,nouveautes:[]}),jouer:()=>window.lance=true}')
+ page.route_web_socket("**/*", lambda ws: ws.close())
  page.goto('https://test.invalid/',timeout=120000)
  def titre():
   page.wait_for_function('document.querySelector("audio").currentTime>.08')

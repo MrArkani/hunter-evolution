@@ -6,6 +6,7 @@ with sync_playwright() as pw:
     page.route('**/*', lambda r: r.fulfill(path='jeu.html') if r.request.url=='https://test.invalid/' else r.abort())
     page.add_init_script('window.requestAnimationFrame=()=>0')
     page.on('pageerror', lambda e: print(str(e)[:120]))
+    page.route_web_socket("**/*", lambda ws: ws.close())
     page.goto('https://test.invalid/')
     assert page.evaluate("""() => {
       if(monChasseur()!==MOI||s.look.sexe!==0)return false;

@@ -10,6 +10,7 @@ with sync_playwright() as pw:
  page.route('https://**',lambda r:r.abort())
  for fichier in ['lanceur.html','jeu.html']:
   page.route('https://test.invalid/'+fichier,lambda r:r.fulfill(path=r.request.url.split('/')[-1].split('#')[0]))
+ page.route_web_socket("**/*", lambda ws: ws.close())
  page.goto('https://test.invalid/lanceur.html',timeout=120000)
  page.wait_for_function('document.querySelector("audio").currentTime>.15',polling=100,timeout=10000)
  page.evaluate('document.querySelector("#son").click()')

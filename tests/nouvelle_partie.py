@@ -28,6 +28,7 @@ with sync_playwright() as pw:
           }
           sessionStorage.setItem('hunter-sans-ouverture','1');
         """)
+        page.route_web_socket("**/*", lambda ws: ws.close())
         page.goto("https://test.invalid/")
         def game():
             if mobile:
