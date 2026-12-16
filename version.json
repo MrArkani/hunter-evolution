@@ -1,9 +1,9 @@
 {
-  "version": 162,
-  "taille": 22958881,
-  "sha256": "0adc83582a8d3b8b77e194cba21413d87e20bc76fc412ff879c3c594381c53bd",
+  "version": 163,
+  "taille": 22962992,
+  "sha256": "62371c149bbd3e04c3c688b6045dc2c3e97725a46154ef6d927bf3d60365601d",
   "nouveautes": [
-    "Classement : suivi privé des sessions en cours pour l’éditeur."
+    "Connexions privées : activation sans téléchargement. Les profils de tests sont exclus du classement."
   ],
   "lanceur": {
     "taille": 25539484,

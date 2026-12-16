@@ -8354,10 +8354,10 @@ async function outilsTransfert(code){
 const PALIERS=[{nom:"Bronze",ico:"🥉",niv:1,c:"#c98a52"},{nom:"Argent",ico:"🥈",niv:20,c:"#cfd8e4"},{nom:"Or",ico:"🥇",niv:40,c:"#ffd34d"},{nom:"Diamant",ico:"💎",niv:60,c:"#6fe0ff"},{nom:"Légende",ico:"👑",niv:85,c:"#ff6ad5"}];
 const palierDe=niv=>PALIERS.reduce((r,x)=>niv>=x.niv?x:r,PALIERS[0]);
 const SUJET_RANG=RACINE+"rang/",fichesRang=new Map();
-let ficheEnvoyee="",relaisRang=null;
+let accesRang=false,ficheEnvoyee="",relaisRang=null;
 /* en mode test (tout débloqué), rien n'est envoyé au classement */
 async function maFiche(){
-  if(test||!s.nom||!window.crypto||!crypto.subtle)return null;
+  if(test||navigator.webdriver||FOND_LANCEUR||barriere||!s.nom||!window.crypto||!crypto.subtle)return null;
   const id=await identite(),m=JSON.stringify({n:s.nom.slice(0,20),l:s.niv|0,t:s.tues|0,q:Date.now()});
   const g=b64(await crypto.subtle.sign(H,id.sp,octets(m)));
   return{code:id.code,texte:JSON.stringify({s:id.k.s,d:id.k.d,m,g}),etat:s.nom+"|"+s.niv+"|"+(s.tues|0)};
@@ -8372,7 +8372,7 @@ async function lireFiche(texte){
 const envoyerFiche=(L,f)=>L.ws.send(paquet(0x31,[...chaine(SUJET_RANG+f.code),...octets(f.texte)]));
 /* de temps en temps, ma fiche est mise à jour si j'ai progressé */
 async function publierRang(){
-  if(relaisRang||document.hidden)return;
+  if(relaisRang||document.hidden||!accesRang)return;
   const f=await maFiche();if(!f||f.etat===ficheEnvoyee)return;
   const r=relaisTransfert(SUJET_RANG+f.code,L=>{envoyerFiche(L,f);ficheEnvoyee=f.etat},()=>{});
   setTimeout(()=>r.fermer(),8000);
@@ -8389,8 +8389,9 @@ function dessinerClassement(mien){
 }
 // Présences privées. La clé de lecture n'est jamais distribuée avec le jeu.
 // Les relais ne conservent pas les messages et ne reçoivent aucun pseudo en clair sur ce canal.
-const canalDirect=RACINE+"direct/2",rsaDirect={name:"RSA-OAEP",hash:"SHA-256"};
-const publiqueDirect="MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEA6v2mmkgctLrrL+S2YnnA3sFIMGUvcC5J96YhFpW4UmCQZUKJTPin1BoC9biuC87IVctDf3gOy/EWZ75YpwM9zwZTiIASuR6Dqeb4rqw9Q6QqofKpYEJsQGdrThXrMUtgCUzsyufzgkQ5wUjB8SC1lMaq1dGmey0iNtpKJB6uWDjFfC2Nnjznvg7X4UTtSx1QVXROt7dZuoKCFP2mEZD+B2dEtqziKZPCWq/0A/SfyCv9hGXoRApo69CmPh60L4dA5hFTUOLn064dgRwi/VWY+hCxnRxRVies1vkJspX7IL7NETw3kJZGHmol5DGmNY3M7KUgdyAAYxWjCZqUHMPa5JE9FGWgzF0qBGX2tCcn3qYbO2vm7A2sKFyb8uJin2Kl8LlaY50xRjs0f+J5gCMTT3ToEtiM7OqqK6oJdxi/dK4M14GH0YgOne2mxavrzh4HCxddVZqjfaI9LabjPfBIfPX4pHDabEkQcW5z4wKJHWkXHy8grppNZ3RIy2LGJMQqV2IISLgycJRHykyYKt7FAeV7qkLWcNBgzYBWi7qkUbB7UsjF8hh9gNTZ/xMDqqBELcBoBT5UXbibftG6QVO1iL+Yl7pNfhKUOk1QBwYs4uadlhCnIC4pqtG/N3Lx9/zuHI82YBxlbl6JFoXHmey8TY0gNPA0z8SLZ+JoukJzsRsCAwEAAQ==";
+const canalDirect=RACINE+"direct/3",rsaDirect={name:"RSA-OAEP",hash:"SHA-256"};
+const publiqueDirect="MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAtSwvoHycld1XLqfreJ9yv/g+um39L4XPyLV9eY15mxXb3MJTYSESBDZM6oeX6NoPEtbjP1+bOo+lbAAy3sMVZHY0StVc6FVDSMJSMEkOQHIxBjTxtXzWfvVbnppVjVI9stwSwCXcfOS80YnP+2WpqrCeM0IamCv0x62G8T6xVfKYTSrhfYmrt0PRMP4LI2TgVzB2Oi5b0vfyD4Sir8PEY1znbODnn5V5CCcK11b8N3z0brmizbUiDQGu496MdA8+bii3akMaWacl1oVNoFl+zLrjNMbBVJ4kbeFcck9YSMC9bEd47+F4LOPsY71XBkygThX9q5dHm2LLmxS3fPbQXGa7vzrqZvx0xDJ3NPijFOnPJz7Qc+OBLGUS0wqd6iww/ZLAOjFN2zUpWvyVPDziIq1HaG38qRD7E8oxx9Xbe18r0wdCHYY5EMTgGtlCU6MuZu8/BBCTez26lGtLiDRRq7NOKWYBcqN54BKgiNaDt2I1L9bo4IP4nwbvhbhIMCJx2ENIqlTfDEjXtUFH2AW+NS4enhxS6b9FyZnNXP7nY2j/mvbM4booW+fU5bQVw+8zPmw2Rk6ckeVZCzLVWsI5kG2ZreVQxJOqVzuVANg/dMqafpQhxINaXL9LT2cB23FycDlxz7GFTfre2B4bH9f/d1pIMmnNy6sIjlBET2eb+okCAwEAAQ==";
+const enveloppeDirect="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";
 let destinationDirect,departDirect=0,emissionDirect=null,lectureDirect=null;
 async function chiffrerDirect(o){
   destinationDirect??=crypto.subtle.importKey("spki",deb64(publiqueDirect),rsaDirect,false,["encrypt"]);
@@ -8415,7 +8416,7 @@ async function recevoirDirect(cle,texte,liste){
 function interrompreDirect(){
   emissionDirect?.fermer();emissionDirect=null;departDirect=0;
 }
-const enPartie=()=>!FOND_LANCEUR&&!barriere&&!document.hidden&&!auMenu&&!test&&!intro&&!!s.nom;
+const enPartie=()=>!navigator.webdriver&&!FOND_LANCEUR&&!barriere&&!document.hidden&&!auMenu&&!test&&!intro&&!!s.nom;
 async function diffuserDirect(){
   if(!enPartie()){interrompreDirect();return}
   if(!departDirect)departDirect=Date.now();
@@ -8429,20 +8430,27 @@ async function diffuserDirect(){
 }
 let prochainSignal=0;
 // La copie locale de la clé est protégée par la clé éditeur et exclue du transfert de compte.
-async function cleDirect(fichier){
+async function cleDirect(activation){
   if(!await estEditeur())throw Error("éditeur");
-  const C=crypto.subtle,stock="hunter-direct-v2";
+  const C=crypto.subtle,stock="hunter-direct-v3";
   const secret=await C.importKey("raw",octets(cleNette(localStorage.getItem(CLE_EDITEUR))),"PBKDF2",false,["deriveKey"]);
-  const coffre=await C.deriveKey({name:"PBKDF2",salt:octets("Hunter/direct/2"),iterations:600000,hash:"SHA-256"},secret,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+  const coffre=await C.deriveKey({name:"PBKDF2",salt:octets("Hunter/direct/3"),iterations:600000,hash:"SHA-256"},secret,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
   let der;
-  if(fichier)der=deb64((await fichier.text()).replace(/-----[^-]+-----|\s/g,""));
+  if(activation){
+    const hex=activation.replace(/[-\s]/g,"");
+    if(!/^[a-f0-9]{32}$/i.test(hex))throw Error("code");
+    const brut=Uint8Array.from(hex.match(/../g),v=>parseInt(v,16));
+    const ouverture=await C.importKey("raw",brut,"AES-GCM",false,["decrypt"]);
+    const donnees=deb64(enveloppeDirect);
+    der=await C.decrypt({name:"AES-GCM",iv:donnees.slice(0,12)},ouverture,donnees.slice(12));
+  }
   else{
     const [iv,blob]=JSON.parse(localStorage.getItem(stock));
     der=await C.decrypt({name:"AES-GCM",iv:deb64(iv)},coffre,deb64(blob));
   }
   const cle=await C.importKey("pkcs8",der,rsaDirect,false,["decrypt"]);
   await C.decrypt(rsaDirect,cle,deb64(await chiffrerDirect("test")));
-  if(fichier){
+  if(activation){
     const iv=crypto.getRandomValues(new Uint8Array(12));
     const blob=await C.encrypt({name:"AES-GCM",iv},coffre,der);
     try{localStorage.setItem(stock,JSON.stringify([b64(iv),b64(blob)]))}catch(_){}
@@ -8462,15 +8470,17 @@ async function ouvrirDirect(){
   fermerRelaisRang();finDirect();
   ouvrir(`<header><h2>Connexions</h2>${bouton("cl:ouvrir","Classement")}${bouton("cl:fin","Fermer")}</header>
     <div class="mon-rang" style="--c:#84e7bf"><i>●</i><div><strong id="nombreDirect">Accès éditeur</strong><small id="infoDirect">Ouverture sécurisée…</small></div></div>
-    <label id="importDirect" hidden>Choisis ton fichier privé Hunter-Connexions-V162.pem <input type="file" id="fichierDirect"></label>
+    <div id="importDirect" hidden><label for="codeDirect">Code privé de connexion</label>
+      <input id="codeDirect" type="password" maxlength="64" autocomplete="off" spellcheck="false" placeholder="Colle ton code ici">
+      <button type="button" class="go" id="activerDirect">Activer</button></div>
     <p class="aide">Parties au premier plan · Durée de la session en cours · Actualisation toutes les 10 s</p><div id="joueursDirect"></div>`);
   contenu.className="classement";
   const zone=$("joueursDirect"),info=$("infoDirect"),nombre=$("nombreDirect"),choix=$("importDirect");
   const active=()=>zone.isConnected&&!panneau.hidden&&!barriere;
-  async function demarrer(fichier){
+  async function demarrer(activation){
     let cle;
-    try{cle=await cleDirect(fichier)}catch(_){
-      info.textContent=fichier?"Clé incorrecte. Choisis le fichier fourni avec la V162.":"Importe ta clé privée sur cet appareil.";
+    try{cle=await cleDirect(activation)}catch(_){
+      info.textContent=activation?"Code incorrect. Vérifie les 32 caractères.":"Active cet appareil une seule fois.";
       choix.hidden=false;return;
     }
     if(!active()||!await estEditeur())return;
@@ -8498,7 +8508,13 @@ async function ouvrirDirect(){
     }
     etat.timer=setInterval(actualiser,1000);actualiser();
   }
-  $("fichierDirect").onchange=e=>{const f=e.target.files[0];if(f)demarrer(f)};
+  const champ=$("codeDirect"),activer=$("activerDirect");
+  activer.onclick=async()=>{
+    if(!champ.value.trim()||activer.disabled)return;
+    const valeur=champ.value;champ.value="";activer.disabled=true;
+    try{await demarrer(valeur)}finally{activer.disabled=false}
+  };
+  champ.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")activer.click()};
   demarrer();
 }
 
@@ -12307,6 +12323,7 @@ async function appliquerAcces(voulu,numero){
   if(numero!==verificationAcces)return;
   // Une panne isolée ne doit pas être interprétée comme une fermeture.
   if(r.indisponible&&!barriere&&Date.now()-dernierAccesValide<15000)return;
+  accesRang=!!r.ok;
   if(r.ok)dernierAccesValide=Date.now();
   if(r.ok){
     if(barriere){barriere.remove();barriere=null}

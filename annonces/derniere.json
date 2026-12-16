@@ -1,8 +1,8 @@
 {
-  "version": 162,
+  "version": 163,
   "titre": "🐺 Nouvelle mise à jour !",
   "texte": [
-    "🔸 Classement : suivi privé des sessions en cours pour l’éditeur."
+    "🔸 Connexions privées : activation sans téléchargement. Les profils de tests sont exclus du classement."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

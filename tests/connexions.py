@@ -2,11 +2,16 @@ from playwright.sync_api import sync_playwright
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives import serialization as ser
 from pathlib import Path
-import base64,re
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+import base64,re,secrets
 key=rsa.generate_private_key(public_exponent=65537,key_size=4096)
-pem=key.private_bytes(ser.Encoding.PEM,ser.PrivateFormat.PKCS8,ser.NoEncryption())
+pem=key.private_bytes(ser.Encoding.DER,ser.PrivateFormat.PKCS8,ser.NoEncryption())
 pub=base64.b64encode(key.public_key().public_bytes(ser.Encoding.DER,ser.PublicFormat.SubjectPublicKeyInfo))
 jeu=re.sub(b'const publiqueDirect="[^"]+"',b'const publiqueDirect="'+pub+b'"',Path('jeu.html').read_bytes())
+code=secrets.token_bytes(16)
+iv=secrets.token_bytes(12)
+blob=base64.b64encode(iv+AESGCM(code).encrypt(iv,pem,None))
+jeu=re.sub(b'const enveloppeDirect="[^"]+"',b'const enveloppeDirect="'+blob+b'"',jeu)
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--enable-unsafe-swiftshader'])
  for mobile,w,h in [(True,844,390),(False,1280,720)]:
@@ -45,7 +50,11 @@ with sync_playwright() as pw:
       return {pret:()=>true,pourChaque:()=>{},fermer:()=>{}};
     }
   }""")
-  page.locator('#fichierDirect').set_input_files(dict(name='test.pem',mimeType='application/octet-stream',buffer=pem))
+  page.locator('#codeDirect').fill("invalide")
+  page.keyboard.press("Enter")
+  page.wait_for_function('document.getElementById("infoDirect").textContent.startsWith("Code incorrect")',polling=50,timeout=5000)
+  page.locator('#codeDirect').fill(code.hex())
+  page.keyboard.press("Enter")
   page.wait_for_function('!!lectureDirect?.relais',polling=50)
   page.evaluate("""async()=>{
     const k=await cleDirect(),liste=new Map();
