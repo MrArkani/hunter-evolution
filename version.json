@@ -1,11 +1,11 @@
 {
-  "version": 154,
-  "taille": 22866527,
-  "sha256": "3f99abfd5e225e9663bc3cedd479eeb4f9af75b8e1c64bfa6864247ffa6e9789",
+  "version": 155,
+  "taille": 22882154,
+  "sha256": "6027017d3b6c4a98c90b2e355b540758b0833f10c9d75939b213e5431a52e071",
   "nouveautes": [
-    "Après une défaite, 30 secondes au cimetière des âmes avant le retour au village",
-    "Nouvelle partie réinitialise les quêtes, le suivi à l’écran et le monde",
-    "Les réglages, les amis et l’identifiant sont conservés"
+    "Liora ouvre son herboristerie au nord-ouest du village",
+    "Deux fleurs et un champignon donnent une potion de vie",
+    "Bois une potion en combat avec Y ou la fiole tactile, même en crypte et en arène"
   ],
   "lanceur": {
     "taille": 639455,

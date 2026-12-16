@@ -784,6 +784,18 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 </div>
 <div id="droite"><div id="ips" class="boite" hidden></div><div class="boussole"><canvas id="carte" width="260" height="260" aria-label="Minicarte"></canvas><button id="bBoussole" type="button" aria-label="Carte fixe ou qui tourne">🧭</button></div><button id="bCarte" type="button">Carte</button><button id="bQuetes" type="button">Quêtes (K)</button><div class="paire"><button id="bChat" type="button">Chat</button><button id="bPause" type="button">Pause</button></div><button id="bQualite" type="button" hidden>Qualité</button><button id="bReglages" type="button">Réglages</button></div>
 <div id="message"></div><div id="ramasse" aria-live="polite"></div>
+<style>
+#bPotion{position:absolute;left:20px;bottom:110px;display:grid;place-items:center;gap:3px;touch-action:none;pointer-events:auto;background:#18111ae8;color:white;border:1px solid #edb076;border-radius:16px;padding:8px;min-width:60px;font-size:13px;font-weight:bold}
+#bPotion[hidden],.au-menu #bPotion,.dedans #bPotion,.presente #bPotion,#jeu:has(#panneau:not([hidden])) #bPotion{display:none}
+.tel #bPotion{left:calc(env(safe-area-inset-left,0px) + 146px);bottom:calc(env(safe-area-inset-bottom,0px) + 28px);min-width:52px;padding:6px}
+.flacon{position:relative;display:inline-block;width:25px;height:24px;border-radius:48% 48% 43% 43%;margin-top:8px;border:2px solid #ffebc1;background:radial-gradient(circle at 27% 32%,white 0 7%,transparent 10%),linear-gradient(#ffdae333 28%,#ff8299 29%,#ed164c 52%,#8c0634);box-shadow:0 0 10px #fe285b70}
+.flacon:before{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%);width:10px;height:8px;background:linear-gradient(#d09c52 36%,#ffe4b2 37% 65%,#8f5b52 65%);border-radius:2px}
+.salle.herboriste{--bord:#558e74;--accent:#a9efbb;--fond-salle:radial-gradient(ellipse at 60% 0%,#254f40,#091912 88%)}
+.recetteVie{max-width:510px;margin:auto;padding:clamp(10px,2vh,20px);background:#091912aa;border:1px solid #7cc69955;border-radius:16px}
+.recetteVie>div{display:flex;align-items:center;gap:14px}.recetteVie b{margin-left:auto;font-variant-numeric:tabular-nums}.recetteVie p,.recetteVie small{display:block;color:#d4e5cf;font-size:14px;margin:9px 0}
+.herbeDose{padding:7px 0;border-top:1px solid #ffffff22}.herbeDose b{color:#ffac91}.herbeDose.ok b{color:#98efac}.recetteVie button{margin-top:7px;width:100%}
+</style>
+<button id="bPotion" hidden type="button"><i class="flacon"></i><span id="dose"></span></button>
 <div id="tactile"><div id="stick"><i></i></div><button id="feu" class="rond" type="button">Tirer</button><button id="bSaut" class="rond" type="button">Sauter</button><button id="bViser" class="rond" type="button">Viser</button><button id="bRech" class="rond" type="button">Rech.</button><button id="bRanger" class="rond" type="button">Arme</button><button id="bBas" class="rond" type="button">Bas</button></div>
 <div id="tourne"><b>📱↻</b>Tourne ton téléphone en largeur pour jouer.</div>
 <div id="actions">
@@ -1026,8 +1038,8 @@ for(const[id,o]of Object.entries({
 const PV_ZONE=[1,12,26,48,80,130,210,330,520,800],PV_CHEF=[1,7,14,25,42,68,110,170,270,480],VENTE=[1,2.5,5,9,15,24,38,60,95,150];
 const CLE="hunter-evolution-v1";
 /* Réglages : chaque touche est [emplacement physique, nom affiché] ; les noms par défaut sont ceux d'un clavier AZERTY */
-const ACTIONS={avant:"Avancer",arriere:"Reculer",gauche:"Aller à gauche",droite:"Aller à droite",courir:"Courir",sauter:"Sauter",monter:"Monter / descendre de sa créature",descendre:"Perdre de l'altitude (en vol)",tirer:"Tirer",viser:"Viser",recharger:"Recharger",ranger:"Ranger l'arme (mains nues)",couteau:"Sortir ou ranger le couteau",couteauSuiv:"Couteau suivant",marchand:"Ouvrir la porte, marchand",sortir:"Sortir de la maison",perso:"Profil et inventaire",carte:"Carte",menu:"Ouvrir les réglages"};
-const defauts=()=>({touches:{avant:["KeyW","Z"],arriere:["KeyS","S"],gauche:["KeyA","Q"],droite:["KeyD","D"],courir:["ShiftLeft","Maj"],sauter:["Space","Espace"],monter:["KeyG","G"],descendre:["KeyB","B"],tirer:["KeyF","F"],viser:["KeyV","V"],recharger:["KeyR","R"],ranger:["KeyH","H"],couteau:["KeyJ","J"],couteauSuiv:["KeyK","K"],marchand:["KeyE","E"],sortir:["KeyX","X"],perso:["KeyI","I"],carte:["KeyC","C"],menu:["Semicolon","M"]},mode:"normal",sens:1,inverser:false,volume:.8,musique:.6,general:.8,voix:true,champ:65,ips:false,vision:"standard",baseVue:"standard",filtreVue:70,teintes:null});
+const ACTIONS={potion:"Boire une potion",avant:"Avancer",arriere:"Reculer",gauche:"Aller à gauche",droite:"Aller à droite",courir:"Courir",sauter:"Sauter",monter:"Monter / descendre de sa créature",descendre:"Perdre de l'altitude (en vol)",tirer:"Tirer",viser:"Viser",recharger:"Recharger",ranger:"Ranger l'arme (mains nues)",couteau:"Sortir ou ranger le couteau",couteauSuiv:"Couteau suivant",marchand:"Ouvrir la porte, marchand",sortir:"Sortir de la maison",perso:"Profil et inventaire",carte:"Carte",menu:"Ouvrir les réglages"};
+const defauts=()=>({touches:{potion:["KeyY","Y"],avant:["KeyW","Z"],arriere:["KeyS","S"],gauche:["KeyA","Q"],droite:["KeyD","D"],courir:["ShiftLeft","Maj"],sauter:["Space","Espace"],monter:["KeyG","G"],descendre:["KeyB","B"],tirer:["KeyF","F"],viser:["KeyV","V"],recharger:["KeyR","R"],ranger:["KeyH","H"],couteau:["KeyJ","J"],couteauSuiv:["KeyK","K"],marchand:["KeyE","E"],sortir:["KeyX","X"],perso:["KeyI","I"],carte:["KeyC","C"],menu:["Semicolon","M"]},mode:"normal",sens:1,inverser:false,volume:.8,musique:.6,general:.8,voix:true,champ:65,ips:false,vision:"standard",baseVue:"standard",filtreVue:70,teintes:null});
 const CLE_R="hunter-reglages";
 let R=defauts();
 try{const d=JSON.parse(localStorage.getItem(CLE_R));if(d&&d.touches){R={...R,...d,touches:{...R.touches,...d.touches}};
@@ -1154,7 +1166,7 @@ const texteFamille=p=>p.m===undefined?"":` · famille : ${pc(PAR_BONUS[FAMILLES[
 
 const MOI=10;
 const lookNeutre=()=>({sexe:0,taille:2,carrure:1,peau:3,coiffe:0,cheveux:3,yeux:0,cyeux:0,sourcil:0,bouche:0,nez:0,barbe:0,tenue:0,bas:0,cbas:11,chaussure:0,gant:-1,chapeau:0,extra:0,dos:0});
-const neuf=()=>({tues:0,gemmes:[0,0,0,0],camos:{},peau:{},perso:MOI,look:lookNeutre(),nom:"",inv:[],equip:{casque:null,torse:null,bras:null,jambes:null},niv:1,xp:0,argent:0,points:0,stats:Object.fromEntries(Object.keys(STATS).map(k=>[k,0])),armes:[0],arme:0,am:ARMES.map(()=>({deg:0,cad:0,rech:0,charg:0,crit:0})),nv:{},acc:{},sac:RESS.map(()=>0),grandSac:0,boss:false,chapitre:0,ici:0,invoc:{},allie:"",eclats:[0,0,0],couteaux:[],couteau:-1,main:0});
+const neuf=()=>({potions:0,tues:0,gemmes:[0,0,0,0],camos:{},peau:{},perso:MOI,look:lookNeutre(),nom:"",inv:[],equip:{casque:null,torse:null,bras:null,jambes:null},niv:1,xp:0,argent:0,points:0,stats:Object.fromEntries(Object.keys(STATS).map(k=>[k,0])),armes:[0],arme:0,am:ARMES.map(()=>({deg:0,cad:0,rech:0,charg:0,crit:0})),nv:{},acc:{},sac:RESS.map(()=>0),grandSac:0,boss:false,chapitre:0,ici:0,invoc:{},allie:"",eclats:[0,0,0],couteaux:[],couteau:-1,main:0});
 let s=neuf();
 let derniereSauvegarde=null;
 function lirePartie(texte){
@@ -1885,7 +1897,7 @@ function maison(x,z,l,p,h,mur,toit){
   {const hl=l/2+.12-.35,hp=p/2+.12-.35,pas=.6,pt=(lx,lz)=>bloquer(x+Math.cos(ry)*lx+Math.sin(ry)*lz,z-Math.sin(ry)*lx+Math.cos(ry)*lz,.35);
    for(let u=-hl;u<=hl+.01;u+=pas){pt(u,-hp);pt(u,hp)}for(let u=-hp+pas;u<hp-.01;u+=pas){pt(-hl,u);pt(hl,u)}}
 }
-maison(-9,-25,6.6,5,3.6,0xffe0a0,0xd05a30);maison(10,-26,5,4.4,3,0xe8e0ff,0x4a7ac0);
+maison(10,-26,5,4.4,3,0xe8e0ff,0x4a7ac0);
 {const bois=mat(0x8a5a36),pierre=mat(0xb0b6be);
  /* (le puits a été retiré : la place est libre) */
  /* clôtures autour du village, ouvertes aux chemins, et lanternes */
@@ -3843,6 +3855,7 @@ const HABITANTS={
   brunhild:{peau:0xeeb48c,cheveux:0xd5521f,sourcils:0x9d3512,habit:0x8a2f2a,habitO:0x5e1c1b,bas:0x4a3426,botte:0x2f2018,oeil:"#2f8a4a",large:1.04,haut:1.03,femme:true},
   zelie:{peau:0xf4c4a2,cheveux:0xd84a38,sourcils:0x9a3428,habit:0x2a7a86,habitO:0x1c5660,bas:0x34405a,botte:0x5a3424,oeil:"#2a6ad0",large:.9,haut:.96,femme:true},
   aldric:{peau:0xdba67e,cheveux:0x6a3a22,sourcils:0x4a2a18,habit:0xb8651f,habitO:0x7a3e12,bas:0x3a2a20,botte:0x2a1c14,oeil:"#3a6a3a",large:1.12,haut:1.02},
+  liora:{peau:0xc98666,cheveux:0x532836,sourcils:0x4a2030,habit:0x287153,habitO:0x154032,bas:0x243b30,botte:0x482621,oeil:"#77bb59",large:.93,haut:.98,femme:true},
   ysolde:{peau:0xc98e68,cheveux:0xf0ece4,sourcils:0xb8b0a0,habit:0x5a2e78,habitO:0x3e1f56,bas:0x3e1f56,botte:0x2a1a22,oeil:"#1f8a70",large:.94,haut:1,femme:true},
   mireille:{peau:0xf7cbab,cheveux:0xb9b6cc,sourcils:0x8c88a6,habit:0x3a68a8,habitO:0x284a7c,bas:0x284a7c,botte:0x2a2230,oeil:"#6a48b0",large:.9,haut:.96,femme:true}
 };
@@ -3939,6 +3952,11 @@ function personnage3D(nom,pose,tenir){
     boule3D(corps,30,150,30,18,15,10,0x5a3418,{trait:2});boule3D(corps,30,160,40,5,5,4,0xf2c14e,{trait:1.4});
     for(let i=0;i<3;i++)os3D(corps,[-26+i*22,310-i*4,-56],[-30+i*22,190,-60],8,8,i%2?0xf2e6c8:0xe8d0a0);
     boule3D(corps,-14,266,38,9,9,5,0xf2c14e,{trait:1.6});
+  }else if(nom==="liora"){
+    const jupe=tour3D([[0,26],[85,26],[62,102],[38,177],[0,177]],32);jupe.scale(1,1,.69);aplat(corps,jupe,d.habit);
+    pan(corps,[[86,30],[63,102],[39,172]],.42,.7,0xf2dfa8);
+    for(const k of [-1,1])os3D(corps,[k*32,300,30],[0,256,42],5,4,0xe5b25b);
+    boule3D(corps,0,254,45,11,14,7,0xfc3358);
   }else if(nom==="ysolde"){
     /* la longue robe violette, la ceinture de gemmes et le col doré */
     const jupe=tour3D([[0,30],[80,28],[68,70],[50,120],[36,170],[0,172]],32);jupe.scale(1,1,.68);aplat(corps,jupe,d.habit);
@@ -4033,6 +4051,15 @@ function personnage3D(nom,pose,tenir){
     const visiere=tour3D([[0,-4],[66,-4],[80,2],[0,6]],36);visiere.scale(1,1,1.05);aplat(casquette,visiere,0x7a3e12);
     aplat(casquette,tour3D([[54,0],[52,24],[40,44],[20,52],[0,54]]),0xb8651f);
     relief3D(casquette,[[28,12],[42,40],[58,60],[76,64],[64,46],[50,24],[44,8]],-4,6,0x4aa86a,0,{trait:2.4});
+  }else if(nom==="liora"){
+    calotte(tete,57,65,56,.48,-.45,d.cheveux);
+    boule3D(tete,0,53,-28,39,34,34,d.cheveux);
+    for(const k of [-1,1])for(let i=0;i<6;i++)boule3D(tete,k*(48+3*Math.sin(i)),15-i*17,20,12,15,12,d.cheveux);
+    for(let i=-3;i<=3;i++){
+      const x=i*14,y=41-i*i*1.6,z=42-i*i*2;
+      boule3D(tete,x,y,z,10,9,10,i%2?0xffafb8:0xffe6aa);
+      boule3D(tete,x,y,z+9,4,4,3,0xd98522);
+    }
   }else if(nom==="ysolde"){
     calotte(tete,56,63,54,.46,-.45,d.cheveux);
     relief3D(tete,trace([[-53,30],[-68,-66,0,-60],[70,-64,53,30],[46,-4,26,-34],[6,-30,-4,-46],[-14,-30,-44,-8],[-46,6,-53,30]]),36,9,d.cheveux,28,{trait:2.4});
@@ -5372,7 +5399,7 @@ function bouche(pnj){
 }
 function taire(){voixActive=null;voixJeton++;if(voixSource){try{voixSource.stop()}catch(e){}voixSource=null}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 /* Une réplique sans enregistrement est dite par la voix de l'appareil (Windows, iPhone, Android), grave ou aiguë selon le personnage */
-const VOIX_PNJ={gaspard:{h:1,p:.8,v:.95},marcel:{h:1,p:.65,v:.85},brunhild:{h:0,p:.9,v:.95},mireille:{h:0,p:1.05,v:1},zelie:{h:0,p:1.25,v:1.05},ysolde:{h:0,p:1.1,v:.98},passeur:{h:1,p:.5,v:.85},aldric:{h:1,p:.78,v:.92}};
+const VOIX_PNJ={liora:{h:0,p:1.04,v:.93},gaspard:{h:1,p:.8,v:.95},marcel:{h:1,p:.65,v:.85},brunhild:{h:0,p:.9,v:.95},mireille:{h:0,p:1.05,v:1},zelie:{h:0,p:1.25,v:1.05},ysolde:{h:0,p:1.1,v:.98},passeur:{h:1,p:.5,v:.85},aldric:{h:1,p:.78,v:.92}};
 const VOIX_FEMME=/hortense|amelie|am[ée]lie|marie|julie|denise|eloise|[ée]lodie|audrey|aur[ée]lie|chantal|sylvie|virginie|zira|helena|elvira|paulina|monica|sabina|lucia|laura|samantha|susan|karen|female|femme|google fran|google espa|google uk english female|google us english/i;
 let voixSys=[];
 const chargerVoix=()=>{try{voixSys=speechSynthesis.getVoices()}catch(e){}};
@@ -5750,6 +5777,7 @@ function personnage(){
       <div class="tuiles">${[["❤️","Points de vie",nombre(vieMax())],["🛡️","Protection",pc(protection())],["💥","Dégâts",nombre(a.deg)],["🎯","Coups critiques",Math.round(a.crit*100)+" %"],["👟","Vitesse",pc((1+s.stats.vitesse*.015)*(1+bonusArmure("vit"))-1)],["🪨","Résistance",pc(Math.min(.75,s.stats.resist*.015))]].map(([ico,n,v])=>`<div class="tuile"><i>${ico}</i><b>${v}</b><small>${n}</small></div>`).join("")}</div>
       <div class="duo"><button type="button" class="carte-mini" data-a="p:armes">${vignette(s.arme)}<small>Arme équipée</small><strong>${ARMES[s.arme].nom}</strong></button>
       ${compagnon_?`<button type="button" class="carte-mini" data-a="vc:${compagnon_.id}" style="--r:${RANGS[compagnon_.rang].css}">${imageAllie(compagnon_.id)}<small>Compagnon</small><strong>${compagnon_.nom}</strong></button>`:`<button type="button" class="carte-mini" data-a="p:creatures"><i>?</i><small>Compagnon</small><strong>Aucun</strong></button>`}</div></div></div>`+
+      ligne("Potion de vie",nbSoins()+" / "+SOIN.max,"")+
       ligne("Titre",propre(s.chroniques?.titre||"Aucun"),bouton("journal:profil","Journal"))+ligne("Nom",propre(nomJoueur()),bouton("renommer","Changer"))+
       `<h3>Sac de butin ${chargeChasse()}/${capacite()}</h3><p>${RESS.map((r,i)=>s.sac[i]?r[0]+" × "+s.sac[i]:"").filter(Boolean).join(" · ")||"Vide"}</p>`;
   }else if(ongletP==="perso"){
@@ -5823,7 +5851,7 @@ function ajusterTel(ips){
 }
 let attente=null,dansReglages=false,origine="jeu",ongletR=MOBILE?"souris":"commandes";
 const ONGLETS=MOBILE?{souris:"Tactile",image:"Image",vision:"Vision",son:"Son"}:{commandes:"Commandes",souris:"Souris",image:"Image",vision:"Vision",son:"Son"};
-const GROUPES={"Déplacement":["avant","arriere","gauche","droite","courir","sauter","monter","descendre"],"Combat":["tirer","viser","recharger","ranger","couteau","couteauSuiv"],"Menus":["marchand","sortir","perso","carte","menu"]};
+const GROUPES={"Déplacement":["avant","arriere","gauche","droite","courir","sauter","monter","descendre"],"Combat":["potion","tirer","viser","recharger","ranger","couteau","couteauSuiv"],"Menus":["marchand","sortir","perso","carte","menu"]};
 function reglages(){
   if(!dansReglages)origine=auMenu?"accueil":enPause?"pause":"jeu";
   const option=(nom,detail,controle)=>`<div class="option"><span>${nom}<small>${detail}</small></span>${controle}</div>`;
@@ -6010,6 +6038,7 @@ const MARCHANDS=[
   {id:"mireille",lieu:"Armurerie",metier:"armurière",desc:"Elle vend les armures : quatre pièces pour te protéger, de rareté croissante.",lignes:[["Vend","Douze armures différentes chaque jour (il en existe 224)"],["Pièces","Casque, torse, bras et jambes"],["Astuce","Les coffres violets donnent aussi des armures"]]},
   {id:"brunhild",lieu:"Forge",metier:"forgeronne",desc:"Elle remet les armures à neuf et les rend plus solides.",lignes:[["Répare","Les armures cassées, contre quelques lunes"],["Améliore","Chaque pièce d'armure, niveau après niveau"]]},
   {id:"zelie",lieu:"L'Atelier",metier:"peintre d'armes",desc:"Elle peint tes armes : cinq camouflages pour chacune.",lignes:[["Peint","Forêt, Désert, Tigre de braise, Galaxie et Or royal"],["Essai","Tu vois la peinture sur ton arme avant de l'acheter"],["Note","La peinture ne change que l'allure, pas la puissance"]]},
+  {id:"liora",lieu:"Potions",metier:"Herboriste",desc:"Deux fleurs et un champignon pour une fiole.",lignes:[["Potion de vie","Rend 35 % des PV max. Attends 12 s entre deux potions."],["Ceinture","5"]]},
   {id:"ysolde",lieu:"Le Troc",metier:"troqueuse",desc:"Elle rachète tout ce que la forêt donne et change tes lunes en pierres précieuses.",lignes:[["Rachète","Bois, pierres, fleurs, champignons, minerai, cristal et butin"],["Vend","Émeraude, saphir, rubis et diamant"],["Cours","Le prix des pierres change chaque nuit"]]},
   {id:"aldric",lieu:"Quêtes",metier:"chef des quêtes",desc:"Il distribue les quêtes : on les accepte et on les abandonne chez lui.",lignes:[["Quêtes","Niveaux 0 à 30 pour l'instant, d'autres arrivent bientôt"],["Gains","Des lunes, de l'expérience et parfois un éclat d'invocation"],["Suivi","La touche K montre tes quêtes en cours"]]}
 ];
@@ -6213,6 +6242,8 @@ contenu.addEventListener("click",e=>{
     if($("corps"))$("corps").scrollTop=y;
     return;
   }
+  if(a==="infuser"){infuser();return}
+  if(a==="recette"){herboristerie();return}
   if(a==="duel"){fermer();chroniques.defier();return}
   if(a==="journal"){chroniques.clic(v);return}
   if(a==="quete"){quetes.clic(b.dataset.a.slice(6));return}
@@ -6376,7 +6407,7 @@ addEventListener("keydown",e=>{
   if(e.code==="Enter"&&!enPause){e.preventDefault();if(!e.repeat)ouvrirAmis();return}
   if(e.target&&e.target.id==="champCode"){if(e.key==="Enter"){e.preventDefault();if(!e.repeat)utiliserCode(e.target.value)}else if(e.key==="Escape"){e.preventDefault();if(auMenu)accueil();else pause()}return}
   if(e.target&&e.target.id==="champDial"){if(e.key==="Enter"){e.preventDefault();if(!e.repeat)dire_(e.target.value)}else if(e.key==="Escape"){e.preventDefault();fermer()}return}
-  if(enPause&&["dialogue","salle couture","salle enclume","salle troc","salle toile","discord","rencontre"].includes(contenu.className)){if(e.code==="Escape"){e.preventDefault();if(presentation)suitePresentation(true);else if(auMenu)accueil();else fermer()}return}
+  if(enPause&&["dialogue","salle couture","salle enclume","salle troc","salle herboriste","salle toile","discord","rencontre"].includes(contenu.className)){if(e.code==="Escape"){e.preventDefault();if(presentation)suitePresentation(true);else if(auMenu)accueil();else fermer()}return}
   if(e.code==="KeyT"&&!enPause&&!auMenu&&!e.repeat&&!Object.values(R.touches).some(t=>t[0]==="KeyT")&&voisin()){e.preventDefault();parler(voisin());return}
   if(passage&&!enPause&&!auMenu){e.preventDefault();return}
   if(dedans&&!enPause){
@@ -6397,6 +6428,7 @@ addEventListener("keydown",e=>{
   if(auMenu)return;
   if(e.code==="Escape"){if(enPause)fermer();else reglages();return}
   if(e.code==="KeyP"){if(enPause)fermer();else pause();return}
+  if(est(e,"potion")&&!enPause){if(!e.repeat)boireSoin();return}
   if(est(e,"monter")&&!enPause){if(!e.repeat)basculerMonture();return}
   if(est(e,"perso")){if(enPause)fermer();else personnage();return}
   if(est(e,"carte")){if(!e.repeat){if(enPause)fermer();else ouvrirCarte()}return}
@@ -6466,7 +6498,7 @@ stick.addEventListener("pointermove",e=>{if(e.pointerId===idStick)bougerStick(e)
 for(const t of["pointerup","pointercancel"])stick.addEventListener(t,e=>{if(e.pointerId===idStick){idStick=null;stickX=stickY=0;stick.firstElementChild.style.transform=""}});
 btnFeu.addEventListener("pointerdown",e=>{e.stopPropagation();feu=true;btnFeu.setPointerCapture(e.pointerId);glisse={id:e.pointerId,x:e.clientX,y:e.clientY}});
 const appui=(id,f)=>$(id).addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();f()});
-appui("bSaut",()=>{if(enVol())volHaut=true;else sauter()});appui("bBas",()=>{volBas=true});appui("bMonter",basculerMonture);
+appui("bPotion",boireSoin);appui("bSaut",()=>{if(enVol())volHaut=true;else sauter()});appui("bBas",()=>{volBas=true});appui("bMonter",basculerMonture);
 for(const e of["pointerup","pointercancel"])addEventListener(e,()=>{volHaut=volBas=false});appui("bRech",recharger);appui("bRanger",()=>changerMain("cycle"));appui("bViser",()=>{viseeTel=!viseeTel;$("bViser").classList.toggle("actif",viseeTel)});
 if(MOBILE){
   /* iPhone : le son ne démarre qu'après avoir touché l'écran ; pas de zoom avec deux doigts */
@@ -8501,7 +8533,112 @@ function reparer(ou,x){
 }
 
 /* ---------- Les bâtiments où l'on entre ---------- */
+/* La ceinture de soin est séparée du sac de récolte. */
+const SOIN={fleur:9,champignon:10,max:5,delai:12,fraction:.35};
+const nbSoins=()=>Math.min(SOIN.max,Math.max(0,Math.floor(s.potions)||0));
+const aDeQuoiInfuser=()=>s.sac[SOIN.fleur]>=2&&s.sac[SOIN.champignon]>=1&&nbSoins()<SOIN.max;
+const toucheSoin=()=>MOBILE?"♥":R.touches.potion[1];
+let rechargeSoin=0;
+function majSoins(){
+  const b=$("bPotion"),n=nbSoins(),sec=Math.ceil(rechargeSoin);
+  b.hidden=!n;b.disabled=sec>0;
+  const texte=sec?sec+" s · "+n:toucheSoin()+" · "+n;
+  if($("dose").textContent!==texte)$("dose").textContent=texte;
+  const titre="Potion de vie"+" · "+n+"/"+SOIN.max;
+  if(b.title!==titre){b.title=titre;b.setAttribute("aria-label",titre)}
+}
+function boireSoin(){
+  if(auMenu||enPause||intro||dedans||passage||cimetiere.actif||J.vie<=0||rechargeSoin>0)return;
+  if(!nbSoins()){dire("Plus de potions. Va voir Liora au village.");return}
+  const max=vieMax();
+  if(J.vie>=max){dire("Ta vie est déjà au maximum.");return}
+  const gain=Math.min(max-J.vie,Math.ceil(max*SOIN.fraction));
+  J.vie+=gain;s.potions=nbSoins()-1;rechargeSoin=SOIN.delai;
+  sauver();majSoins();son("niveau",.21,{ton:1.35});dire("♥ +"+nombre(gain)+" PV",1.5);
+}
+function infuser(){
+  if(dedans!=="herboriste"||!presComptoir()||!enPause||!aDeQuoiInfuser())return;
+  s.sac[SOIN.fleur]-=2;s.sac[SOIN.champignon]--;s.potions=nbSoins()+1;
+  sauver();majSoins();son("niveau",.24);herboristerie();
+}
+function herboristerie(){
+  const n=nbSoins(),f=s.sac[SOIN.fleur],c=s.sac[SOIN.champignon];
+  const rail=railArtisan("recette",[["vie","♥","Potion de vie",n+"/"+SOIN.max]],"vie","liora","Parler à Liora");
+  const ingredient=(nom,q,besoin)=>`<div class="herbeDose ${q>=besoin?"ok":""}"><span>${nom}</span><b>${nombre(q)} / ${besoin}</b></div>`;
+  const h=`<article class="recetteVie"><div><i class="flacon"></i><strong>${"Potion de vie"}</strong><b>${n} / ${SOIN.max}</b></div>
+    <p>${"Rend 35 % des PV max. Attends 12 s entre deux potions."}</p>
+    ${ingredient(RESS[SOIN.fleur][0],f,2)}${ingredient(RESS[SOIN.champignon][0],c,1)}
+    ${bouton("infuser",n>=SOIN.max?"Ceinture pleine":aDeQuoiInfuser()?"Préparer une potion":"Ingrédients manquants",!aDeQuoiInfuser(),"go large")}
+    <small>${MOBILE?"Touche la fiole pour te soigner, même en combat.":"Boire en combat"} ${MOBILE?"":"· "+toucheSoin()}</small></article>`;
+  salle({o:"vie",cls:"herboriste"},teteArtisan("liora","Chez Liora","Deux fleurs et un champignon pour une fiole."),rail,h);
+}
+function fioleLiora(F,parent,x,y,z,e,c){
+  const g=F.groupe(parent,x,y,z,0,0,e),verre=mat(c);
+  F.boule(g,verre,.18,0,.18,0);F.cyl(g,verre,.078,.22,0,.38,0);
+  F.cyl(g,F.or,.1,.047,0,.44,0);F.cyl(g,mat(0xb8753c),.065,.08,0,.5,0);
+  F.boule(g,lueurMat(0xffefd2),.028,-.066,.26,.146);
+}
+function decorLiora(sc,decor,F,anim,bois,boisS,bougie){
+  const {M,cyl,boule,boite,groupe}=F,tons=[0xff3763,0x63d9a1,0x6bbfee,0xefaf44,0xd18aff];
+  const cerceau=new THREE.TorusGeometry(1,.044,8,36),vert=mat(0x368360);
+  const bouquet=(p,x,y,z)=>{
+    cyl(p,mat(0xa55331),.21,.34,x,y+.17,z);cyl(p,F.or,.23,.04,x,y+.32,z);
+    for(let i=-2;i<=2;i++){
+      const a=i*.45;
+      cyl(p,vert,.018,.56,x+Math.sin(a)*.25,y+.53,z,-a);
+      boule(p,mat(tons[i+2]),.094,x+Math.sin(a)*.51,y+.53+Math.cos(a)*.27,z);
+    }
+  };
+  for(const s of [-1,1]){
+    const x=s*3.86;
+    boite(decor,boisS,4.2,4.15,.22,x,2.1,-6.8);
+    for(const k of [-1,1])boite(decor,bois,.15,4.2,.69,x+2*k,2.1,-6.48);
+    for(let j=0;j<4;j++){
+      const y=.86+j*.95;
+      boite(decor,bois,4.1,.12,.76,x,y,-6.43);
+      for(let i=-3;i<=3;i++)fioleLiora(F,decor,x+i*.52,y+.06,-6.25,.84+.18*((i+j+3)%3),tons[(i+3*j+5)%5]);
+    }
+    bouquet(decor,s*2.88,1.12,-2.5);
+    bougie(s*2.36,1.12,-2.4);
+    for(let i=0;i<5;i++){
+      const x=s*(2+i*.74),y=3.63+.2*Math.cos(i*2);
+      cyl(decor,F.manche,.014,5-y,x,(5+y)/2,-3.9);
+      for(let k=-1;k<=1;k++)M(decor,gBoule,vert,x+k*.1,y-.21,-3.9,k*.4,.095,.34,.1);
+      cyl(decor,F.or,.1,.06,x,y,-3.9);
+    }
+    const banc=groupe(decor,s*5.9,0,3,-s*Math.PI/2);
+    boite(banc,bois,2.35,.92,.72,0,.46,0);bouquet(banc,0,.92,0);
+    for(const k of [-1,1])fioleLiora(F,banc,k*.74,.92,0,1.2,0xf43155);
+  }
+  M(decor,cerceau,F.or,0,3.32,-6.74,0,.92);
+  fioleLiora(F,decor,0,2.72,-6.3,2.28,0xf53f60);
+  // Marqueterie de feuilles dorées et de baies sur le devant du comptoir.
+  boite(decor,mat(0x144035),6.86,.8,.06,0,.53,-2.015);
+  for(const k of [-1,1]){
+    boite(decor,F.or,6.86,.028,.03,0,.53+k*.36,-1.97);
+    for(let i=1;i<=9;i++){
+      const x=k*i*.33,y=.5+.09*Math.sin(i);
+      M(decor,gBoule,F.or,x,y,-1.97,k*(i%2?.94:-.94),.055,.165,.025);
+      if(i%3===0)boule(decor,mat(0xde4862),.067,x+.13,y+.09,-1.955);
+    }
+  }
+  M(decor,cerceau,F.or,0,.53,-1.97,0,.3);
+  fioleLiora(F,decor,0,.32,-1.96,.79,0xff3763);
+  for(let i=0;i<3;i++)fioleLiora(F,decor,-1.9+i*.42,1.12,-2.48,1+i*.12,0xff2648);
+  const x=1.48,z=-2.52;
+  M(decor,gBoule,F.fer,x,1.4,z,0,.47,.35,.47);
+  M(decor,cerceau,F.or,x,1.62,z,0,.405).rotation.x=Math.PI/2;
+  cyl(decor,lueurMat(0xff3361),.385,.036,x,1.619,z);
+  for(let i=0;i<12;i++){
+    const o=piece(sc,gBoule,lueurMat(i%2?0xff86bf:0xffe6aa),1,1,1,x,1.7,z);
+    anim.push(t=>{const f=(t*.48+i/12)%1;o.scale.setScalar(.038*(1-f));o.position.set(x+Math.sin(t+i*4)*.24,1.66+f*1.1,z+.21*Math.cos(i*5+t))});
+  }
+  const tapis=mat(0x124839);boite(decor,tapis,3.8,.025,6,0,.02,1.2);
+  for(const s of [-1,1])boite(decor,F.or,.05,.01,6,s*1.76,.04,1.2);
+}
+
 const LIEUX={
+  herboriste:{x:-9,z:-25,p:6,pnj:"liora",titre:"Potions",couleur:"#92efb4",ouvrir:herboristerie,action:"Préparer une potion"},
   forge:{x:-17,z:-13,p:6,pnj:"brunhild",titre:"Forge",couleur:"#ff8a3a",ouvrir:()=>forge(),action:"Réparer"},
   armurerie:{x:13,z:20,p:6,pnj:"mireille",titre:"Armurerie",couleur:"#7fc4ff",ouvrir:()=>armurerie(),action:"Voir les armures"},
   boutique:{x:-22,z:4,p:6,pnj:"gaspard",titre:"L'Échoppe",couleur:"#f2c14e",ouvrir:()=>boutique(),action:"Voir la boutique"},
@@ -8683,11 +8820,14 @@ function bouclierLoup(F,parent,x,y,z,r){
 }
 function fabriquerSalle(id){
   const sc=new THREE.Scene();sc.background=new THREE.Color(0x0c0908);
-  const feu=id==="forge",negoce=id==="boutique",troc=id==="troc",art=id==="atelier",qu=id==="quetes",F=fabriqueDecor(),{M,groupe,boite,cyl,boule}=F,anim=[],decor=new THREE.Group();
+  const feu=id==="forge",negoce=id==="boutique",troc=id==="troc",art=id==="atelier",qu=id==="quetes",herbeId=id==="herboriste",F=fabriqueDecor(),{M,groupe,boite,cyl,boule}=F,anim=[],decor=new THREE.Group();
   const phong=(c,tx,o={})=>new THREE.MeshPhongMaterial(Object.assign({color:lin(c),map:tx||null,shininess:0,specular:0x000000},o));
   const W=SALLE.w,H=SALLE.h,Z0=SALLE.fond,Z1=SALLE.avant,L=Z1-Z0,ZM=(Z0+Z1)/2;
   const bois=phong(0xffffff,feu?txBois:peindre(256,2,1,(g,t)=>{g.fillStyle="#6a3c22";g.fillRect(0,0,t,t);for(let i=0;i<220;i++){g.strokeStyle=i%2?"#5a3018":"#7c4a2a";g.lineWidth=hasard(1,4);const y=Math.random()*t;g.beginPath();g.moveTo(0,y);g.lineTo(t,y+hasard(-6,6));g.stroke()}})),boisS=mat(0x3e2616),pierre=mat(0x6a6660);
-  const mur=(rx,ry)=>art?phong(0xffffff,peindre(256,rx*2,ry*1.4,(g,t)=>{g.fillStyle="#efe4cc";g.fillRect(0,0,t,t);g.fillStyle="#e8dcc2";for(let x=0;x<t;x+=64)g.fillRect(x,0,30,t);
+  const mur=(rx,ry)=>herbeId?phong(0xffffff,peindre(256,rx,ry,(g,t)=>{
+    g.fillStyle="#174538";g.fillRect(0,0,t,t);g.fillStyle="#28634d";
+    for(let i=0;i<8;i++){g.beginPath();g.ellipse(32+i%4*64,64+128*(i>>2),10,34,i%2?.6:-.6,0,Math.PI*2);g.fill()}
+  })):art?phong(0xffffff,peindre(256,rx*2,ry*1.4,(g,t)=>{g.fillStyle="#efe4cc";g.fillRect(0,0,t,t);g.fillStyle="#e8dcc2";for(let x=0;x<t;x+=64)g.fillRect(x,0,30,t);
       for(let i=0;i<9;i++){const x=(i*97+31)%226+15,y=(i*59+17)%226+15,c=["#ff5a8a","#3ac0e0","#ffc02a","#7ad04a","#a060e0"][i%5];g.fillStyle=c;g.beginPath();g.arc(x,y,6+i%3*3,0,7);g.fill();for(let k=0;k<6;k++){g.beginPath();g.arc(x+Math.cos(k*1.7)*17,y+Math.sin(k*2.3)*17,1.5+k%3,0,7);g.fill()}}}))
     :qu?phong(0xffffff,peindre(256,rx*2,ry*1.4,(g,t)=>{g.fillStyle="#5a3418";g.fillRect(0,0,t,t);g.fillStyle="#683c1c";for(let x=0;x<t;x+=64)g.fillRect(x,0,30,t);
       g.fillStyle="#f2e6c8";for(const[x,y]of[[47,64],[111,192],[175,64],[239,192]]){g.fillRect(x-12,y-16,24,32);g.fillStyle="#b8651f";g.fillRect(x-8,y-9,16,3);g.fillRect(x-8,y-2,12,3);g.fillRect(x-8,y+5,14,3);g.fillStyle="#f2e6c8"}}))
@@ -8752,7 +8892,7 @@ function fabriquerSalle(id){
   /* le comptoir */
   boite(decor,bois,7,1,.8,0,.5,-2.5);boite(decor,boisS,7.3,.12,1,0,1.06,-2.5);
   for(let i=-3;i<=3;i++)if(i%2)boite(decor,boisS,.1,.92,.06,i*1.13,.5,-2.09);
-  for(const x of[-2.26,0,2.26])bouclierLoup(F,decor,x,.52,-2.06,.4);
+  if(!herbeId)for(const x of[-2.26,0,2.26])bouclierLoup(F,decor,x,.52,-2.06,.4);
   /* de chaque côté du comptoir, une petite barrière de bois : on voit bien qu'on n'entre pas dans l'arrière-boutique */
   for(const sg of[-1,1]){
     const x0=3.5,x1=W-.12,ln=x1-x0,cx=sg*(x0+x1)/2,ma=feu?F.fer:boisS,mp=feu?F.fer:bois;
@@ -8836,6 +8976,9 @@ function fabriquerSalle(id){
     /* un tapis de cuir devant le comptoir et des chaînes au plafond */
     boite(decor,mat(0x6a3a22),3.4,.025,1.9,0,.02,-.7);boite(decor,mat(0x8a5030),3,.03,1.5,0,.022,-.7);
     for(const[x,z]of[[-2.6,-3.6],[2.7,-3.4],[-3.4,2.6]])for(let i=0;i<9;i++)M(decor,new THREE.TorusGeometry(.07,.016,6,12).rotateY(i%2?rote:0),F.fer,x,H-.4-i*.11,z);
+  }else if(herbeId){
+    for(const s of [-1,1])fenetre(s*(W-.02),2.4,-.2,-s*rote);
+    decorLiora(sc,decor,F,anim,bois,boisS,bougie);
   }else if(qu){
     amenagerQuetes({sc,decor,F,anim,bougie,fenetre,banniere,bois,boisS,rote});
   }else if(negoce){
@@ -8863,7 +9006,7 @@ function fabriquerSalle(id){
     F.caisse(decor,-5.9,0,-4.4,.7,.3);F.caisse(decor,5.9,0,-4.4,.7,-.3);
   }
   /* sur les mannequins : des armures de la boutique du jour */
-  const manne=negoce||troc||art||qu?[]:feu?[[5.6,3.3,-1.2]]:[[-5.7,-2.4,.9],[5.7,-2.4,-.9],[-5.8,-.1,1.35],[5.8,-.1,-1.35],[-5.8,2.2,1.6],[5.8,2.2,-1.6],[-4.9,4.6,2.4],[4.9,4.6,-2.4]];
+  const manne=negoce||troc||art||qu||herbeId?[]:feu?[[5.6,3.3,-1.2]]:[[-5.7,-2.4,.9],[5.7,-2.4,-.9],[-5.8,-.1,1.35],[5.8,-.1,-1.35],[-5.8,2.2,1.6],[5.8,2.2,-1.6],[-4.9,4.6,2.4],[4.9,4.6,-2.4]];
   const mannequins=manne.map(([x,z,ry])=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;sc.add(g);
     cyl(decor,feu?pierre:bois,.56,.18,x,.09,z);M(decor,new THREE.TorusGeometry(.56,.025,8,36).rotateX(rote),F.or,x,.18,z);
     if(!feu){const h=halo(0x8ab8ff,1.5,true);h.position.set(x,.3,z);h.material.opacity=.35;sc.add(h)}
@@ -8879,7 +9022,7 @@ function fabriquerSalle(id){
      const haut=mn[1]>.5,meuble=mn[1]<.06&&mx[1]-mn[1]>.6&&Math.max(mx[0]-mn[0],mx[2]-mn[2])>.5;
      if(g[0]>.04&&g[0]<.4&&(haut||meuble)){const d=g[0]*g[2];for(const q of L)q.o.position[g[1]?"z":"x"]+=d}}}
   const decor2=new THREE.Group();
-  const perso=qu?habitant("aldric","hanches"):art?habitant("zelie","hanches"):troc?habitant("ysolde","hanches"):negoce?habitant("gaspard","hanches"):feu?habitant("brunhild","repos",{d:"marteau"}):habitant("mireille","hanches");
+  const perso=herbeId?habitant("liora","hanches"):qu?habitant("aldric","hanches"):art?habitant("zelie","hanches"):troc?habitant("ysolde","hanches"):negoce?habitant("gaspard","hanches"):feu?habitant("brunhild","repos",{d:"marteau"}):habitant("mireille","hanches");
   /* le marchand est à la même hauteur que le chasseur : ni estrade ni agrandissement */
   perso.position.set(0,0,-3.35);perso.scale.setScalar(.98);sc.add(perso);
   souder(decor2,sc);
@@ -9145,7 +9288,7 @@ function amenagerNegoce({sc,decor,F,anim,flamme,bougie,fenetre,phong,bois,boisS,
 /* ---------- L'extérieur des maisons où l'on entre : le même style que leur intérieur ---------- */
 const feuxVillage=[];
 function facade(id){
-  const L=LIEUX[id],feu=id==="forge",negoce=id==="boutique",troc=id==="troc",art=id==="atelier",qu=id==="quetes",F=fabriqueDecor(),{M,groupe,boite,cyl,boule}=F,W=4,D=L.p/2,H=4,HT=2.7,ry=L.ry;
+  const L=LIEUX[id],feu=id==="forge",negoce=id==="boutique",troc=id==="troc",art=id==="atelier",qu=id==="quetes",herbeId=id==="herboriste",F=fabriqueDecor(),{M,groupe,boite,cyl,boule}=F,W=4,D=L.p/2,H=4,HT=2.7,ry=L.ry;
   const g=new THREE.Group();g.position.set(L.x,0,L.z);g.rotation.y=ry;scene.add(g);
   const d=new THREE.Group();d.position.copy(g.position);d.rotation.y=ry;
   const monde=(x,z)=>[L.x+Math.cos(ry)*x+Math.sin(ry)*z,L.z-Math.sin(ry)*x+Math.cos(ry)*z];
@@ -9153,7 +9296,7 @@ function facade(id){
   const pierre=phong(3,2,(c,t)=>appareil(c,t,"#3a352f",["#9a9086","#8d8379","#a89e92","#82796f","#958b80"],4,8));
   const soubassement=phong(5,1,(c,t)=>appareil(c,t,"#3a352f",["#8d8379","#a89e92","#82796f"],3,4));
   const enduit=phong(2,2,(c,t)=>grain(c,t,"#fff2d6",["#f6e6c4","#fffaec","#efdcb8"],900,7,7));enduit.emissive.setHex(0x3a2e1c);enduit.emissiveMap=enduit.map;
-  const tuiles=phong(.9,.9,(c,t)=>appareil(c,t,feu?"#2a0e0a":"#0e1830",feu?["#9a3222","#86281c","#b0402a","#7a2018"]:qu?["#c8742a","#b0621e","#dc8a3a","#9a5018"]:negoce?["#2f6a4a","#27593e","#3a7c58","#1f4a34"]:troc?["#6a3a8a","#5a2e78","#7a48a0","#4a2466"]:art?["#d84a86","#b83a72","#ee62a0","#9a2e60"]:["#2e4a86","#263e74","#3a5a9c","#1f3460"],6,8));
+  const tuiles=phong(.9,.9,(c,t)=>appareil(c,t,feu?"#2a0e0a":"#0e1830",feu?["#9a3222","#86281c","#b0402a","#7a2018"]:herbeId?["#216e57","#32805d","#1c513a","#2c7241"]:qu?["#c8742a","#b0621e","#dc8a3a","#9a5018"]:negoce?["#2f6a4a","#27593e","#3a7c58","#1f4a34"]:troc?["#6a3a8a","#5a2e78","#7a48a0","#4a2466"]:art?["#d84a86","#b83a72","#ee62a0","#9a2e60"]:["#2e4a86","#263e74","#3a5a9c","#1f3460"],6,8));
   const mur=feu?pierre:enduit,bois=feu?mat(0x4e2e1a,txBois):qu?mat(0x5a3418,txBois):negoce?mat(0x6a4226,txBois):mat(0x24386a),boisS=mat(0x3e2616),rocher=mat(0x6a6660),teinte=feu?"#8a2a20":qu?"#c8742a":negoce?"#1f4a34":troc?"#4a2a68":art?"#b0306a":"#24406a";
   /* les murs, la charpente apparente et le soubassement */
   boite(d,mur,W*2,H,D*2,0,H/2,0);/* le soubassement s'arrête de chaque côté de la porte : rien ne barre l'entrée */
@@ -9177,7 +9320,7 @@ function facade(id){
   boite(d,rocher,2.4,.14,.8,0,.07,D+.35);
   const fond=new THREE.Mesh(new THREE.PlaneGeometry(1.76,2.6),seuil);fond.position.set(0,1.31,D+.055);g.add(fond);L.seuil=fond;
   const vantail=new THREE.Group();vantail.position.set(-.88,0,D+.13);g.add(vantail);L.vantail=vantail;
-  {const v=new THREE.Group(),planches=feu?mat(0x7a4c2c,txBois):mat(qu?0x8a4a1c:negoce?0x2f6a4a:troc?0x5a2e78:art?0x1f7a86:0x2c4478,txBois);boite(v,planches,1.76,2.6,.09,.88,1.31,0);
+  {const v=new THREE.Group(),planches=feu?mat(0x7a4c2c,txBois):mat(herbeId?0x226442:qu?0x8a4a1c:negoce?0x2f6a4a:troc?0x5a2e78:art?0x1f7a86:0x2c4478,txBois);boite(v,planches,1.76,2.6,.09,.88,1.31,0);
    for(let i=1;i<6;i++)boite(v,boisS,.025,2.58,.11,i*.293,1.31,0);
    for(const y of[.4,1.31,2.22]){boite(v,feu?F.fer:F.or,1.76,.11,.13,.88,y,0);for(let i=0;i<6;i++)boule(v,feu?F.acier:F.or,.035,.14+i*.3,y,.075)}
    M(v,new THREE.TorusGeometry(.11,.022,8,20),F.or,1.45,1.05,.09);boule(v,F.or,.05,1.45,1.16,.08);souder(v,vantail)}
@@ -9200,12 +9343,20 @@ function facade(id){
     boite(d,boisS,.16,2.0,.06,s*(W+.07),2.4,0);boite(d,boisS,.16,.06,2.2,s*(W+.07),2.4,0);boite(d,feu?rocher:F.or,.3,.12,2.75,s*(W+.15),1.24,0);
     vitre("c"+s,s*(W+.05),2.4,0,s*Math.PI/2,2.2,2.0,0,0,0,1,"c",s)}
   /* les armes et les blasons de la façade */
-  if(!negoce&&!troc&&!art&&!qu){F.rondache(d,0,H+1.15,D+.1,0,.62,blason(teinte,"#f0d890","loup"));
+  if(!negoce&&!troc&&!art&&!qu&&!herbeId){F.rondache(d,0,H+1.15,D+.1,0,.62,blason(teinte,"#f0d890","loup"));
   for(const s of[-1,1]){F.epee(d,s*.12,H+1.15,D+.04,0,s*.8,1.5);F.trophee(d,s*2.75,3.2,D+.14,0,blason(feu?"#24406a":"#8a2030","#f0d890",feu?(s>0?"croix":"chevron"):"loup"),.78,feu);}}
   const flamme=(x,y,z,t,h)=>{for(let i=0;i<3;i++){const s=halo(i%2?0xff8020:0xffd060,t,true);g.add(s);feuxVillage.push(T=>{const p=(T*1.7+i/3+x*.7)%1;s.position.set(x+Math.sin(T*9+i*2)*t*.08,y+p*h,z);s.scale.setScalar(t*(1-p*.75))})}};
   const torche=x=>{boite(d,F.fer,.12,.3,.06,x,2.05,D+.06);cyl(d,F.manche,.035,.4,x,2.17,D+.2).rotation.x=.5;cyl(d,F.fer,.07,.1,x,2.36,D+.31);flamme(x,2.46,D+.31,.36,.28)};
   const drapeau=(x,y,z,h)=>{const[X,Z]=monde(x,z);banniere(scene,X,y,Z,ry,teinte,h)};
-  if(negoce)decorerNegoce({g,d,F,D,H,monde,boisS,torche,drapeau});
+  if(herbeId){
+    fioleLiora(F,d,0,H+.39,D+.32,2.9,0xff355e);
+    for(const k of [-1,1]){
+      boite(d,boisS,1.52,.62,.86,k*2.88,.31,D+.62);
+      for(let i=0;i<3;i++)fioleLiora(F,d,k*(2.45+i*.44),.62,D+.63,1.05,[0xff4362,0x68c994,0xed9b35][i]);
+      bloquer(...monde(k*2.88,D+.62),.8);
+    }
+  }
+  else if(negoce)decorerNegoce({g,d,F,D,H,monde,boisS,torche,drapeau});
   else if(art){
     torche(-1.55);torche(1.55);drapeau(-3.55,3.1,D+.2,1.9);drapeau(3.55,3.1,D+.2,1.9);
     /* la palette géante au pignon, les tonneaux de peinture et les éclaboussures devant la porte */
@@ -9543,6 +9694,8 @@ $("bParler").onclick=e=>{e.target.blur();parler(voisin()||"gaspard")};
 /* ---------- Parler aux personnages : une intelligence intégrée au jeu, sans connexion ----------
    Elle repère le sujet de la phrase (mots-clés sans accents) et répond avec l'état réel de la partie. */
 const PNJ={
+  liora:{nom:"Liora",metier:"Herboriste",salut:"Liora : « Entre, la décoction est prête ! »",accueil:"Pose tes fleurs et tes champignons sur le comptoir. Je prépare tes potions de vie.",
+    soi:"Je suis Liora. J’ai appris à reconnaître les plantes en parcourant les bois avec ma mère.",bouf:"Par mes racines",puces:["Quelle recette ?","Comment boire ?","Combien de fioles ?"],bouton:["potions","Préparer une potion"]},
   gaspard:{nom:"Gaspard",metier:"marchand",salut:"Gaspard : « Salut, chasseur ! »",accueil:"Salut, chasseur ! Je rachète ton butin et je vends des armes. Qu'est-ce que tu veux savoir ?",
     soi:"Moi c'est Gaspard. Je tiens cet étal depuis avant que les monstres arrivent. J'achète ton butin, je vends des armes, des améliorations et des éclats d'invocation.",bouf:"Par ma barbe",puces:["Raconte ton passé","Que vaut mon butin ?","Quelle arme acheter ?","Un conseil ?","Parle-moi du chef"],bouton:["boutique","Ouvrir la boutique"]},
   brunhild:{nom:"Brunhild",metier:"forgeronne",salut:"Brunhild : « Pose ça là, je regarde. »",accueil:"Ici on répare tout ce qui peut encore tenir un marteau. Ton armure a souffert ?",
@@ -9592,6 +9745,7 @@ const nomme=(q,paires)=>{let meilleur=null,l=0;for(const[id,nom]of paires){const
 /* ---------- Ce que chacun dit en te voyant, et ses histoires ----------
    Les voix de ces textes sont enregistrées : relancer source/voix/generer.py après un changement. */
 const SALUTS={
+  liora:["Entre, ça sent la menthe ici !","Tes fioles sont vides ? Approche."],
   zelie:["Oh, te revoilà ! Montre-moi ton arme.","Attention, la peinture est fraîche !","J'ai un nouveau mélange, tu vas adorer."],
   ysolde:["Te voilà ! J'ai senti l'odeur du bois frais.","Pose ton sac sur le comptoir, je vais peser ça.","Les pierres chantent aujourd'hui. Bon signe."],
   gaspard:["Tiens, revoilà mon meilleur client !","Alors, chasseur, la forêt t'a rendu en un seul morceau ?","Approche ! J'ai fait le tri ce matin, rien que du solide."],
@@ -9750,6 +9904,12 @@ function bavarder(q,pnj){
 }
 function comprendre(q,pnj,memoire){
   const P=PNJ[pnj],a=(re)=>re.test(" "+q+" "),r=(texte,sujet,actions)=>({texte,sujet,actions});
+  if(a(/ (potion\w*|liora|herboriste) /)&&pnj!=="liora")return r("Liora prépare les potions dans la maison au nord-ouest du village.");
+  if(pnj==="liora"){
+    if(a(/ (recette|ingredient\w*|champignon\w*|fleur\w*|potion\w*) /))return r("Deux fleurs et un champignon pour une fiole.");
+    if(a(/ (boire|soin\w*|combat|boss) /))return r((MOBILE?"Touche la fiole pour te soigner, même en combat.":"Boire en combat"+" · "+toucheSoin())+" · "+"Rend 35 % des PV max. Attends 12 s entre deux potions.");
+    if(a(/ (combien|fiole\w*|ceinture) /))return r("Ta ceinture tient cinq fioles. Tu peux boire en pleine bataille, même face à un boss.");
+  }
   const boutiqueG=pnj==="gaspard"?[["boutique:vendre","Vendre mon butin"]]:[];
   /* les histoires : une question en ouvre une, « et après ? » la continue */
   const raconter=(i,n)=>{const d=CONTES[pnj][i].dit;return r(d[n],`recit:${pnj}:${i}:${n}`,n+1<d.length?[["suite","Et après ?"]]:[])};
@@ -9845,6 +10005,7 @@ function comprendre(q,pnj,memoire){
 const fils={};let interlocuteur="gaspard",memoire="";
 /* ---------- La première rencontre : chacun se présente, une seule fois par partie ---------- */
 const PRESENTATIONS={
+  liora:["Je m’appelle Liora. Je soigne les chasseurs du village.","Apporte-moi deux fleurs et un champignon. Je t’en ferai une potion de vie.","Ta ceinture tient cinq fioles. Tu peux boire en pleine bataille, même face à un boss."],
   zelie:["Salut ! Moi c'est Zélie, peintre d'armes.","J'ai cinq camouflages : Forêt, Désert, Tigre de braise, Galaxie et Or royal.","Chaque peinture s'achète pour une arme. Ensuite, tu la mets et tu l'enlèves quand tu veux."],
   aldric:["Salut, chasseur ! Moi c'est Aldric, le chef des quêtes.","Je te propose des missions : couper du bois, cueillir, chasser, explorer. Chacune paie en lunes et en expérience.","Pour l'instant, j'ai des quêtes pour les niveaux 0 à 30. D'autres arriveront bientôt !"],
   ysolde:["Bienvenue ! Moi c'est Ysolde, la troqueuse.","Abats des arbres, casse des rochers, cueille des fleurs : je t'achète tout, et ton butin de chasse aussi.","Tu peux être payé en lunes, ou en pierres précieuses dont le cours change chaque jour."],
@@ -9917,6 +10078,7 @@ function dialogue(a,v){
   else if(a==="suite")dire_("Et après ?");
   else if(a==="puce")dire_(PNJ[interlocuteur].puces[+v]);
   else if(a==="atelier")boutiqueAtelier();
+  else if(a==="potions")herboristerie();
   else if(a==="troc")boutiqueTroc();
   else if(a==="quetes")quetes.marchand();
   else if(a==="boutique"){onglet=v||onglet;boutique()}
@@ -10641,6 +10803,7 @@ function allureFaune(m){
   return METEO.nuit&&!m.boss&&!m.special&&!chroniques.dedans?nuitFaune:calmeFaune;
 }
 function maj(dt){
+  if(rechargeSoin>0)rechargeSoin=Math.max(0,rechargeSoin-dt);
   const liee=c=>Object.values(R.touches).some(t=>t[0]===c),fl=c=>touches[c]&&!liee(c)?1:0;
   J.yaw+=(fl("ArrowLeft")-fl("ArrowRight"))*2.4*R.sens*dt;
   let av=(enfonce("avant")||fl("ArrowUp")?1:0)-(enfonce("arriere")||fl("ArrowDown")?1:0)-stickY;
@@ -10997,7 +11160,7 @@ function dessiner(dt){
   $("bXp").style.width=(plein?100:s.xp/xpRequise()*100)+"%";
   $("hZone").textContent=chroniques.duel?"Arène · "+niveauMax():"Zone "+(s.ici+1)+" · "+zone().court+" · "+difficulte().nom+(METEO.nuit&&!chroniques.dedans?" ☾":"");
   $("bEnd").style.width=J.end/endMax()*100+"%";
-  majSacHud();
+  majSacHud();majSoins();
   /* la plaque de l'arme : sa photo, son nom, les balles qui restent */
   const mm=modeMain(),iArme=armeEnMain(),plaque=mm?"m"+mm+"|"+s.couteau:iArme+"|"+a.charg+"|"+(J.rech>0?"r":J.balles)+"|"+nivArme(iArme)+JSON.stringify(s.acc[iArme]||"");
   $("jeu").classList.toggle("a-main",mm>0);
