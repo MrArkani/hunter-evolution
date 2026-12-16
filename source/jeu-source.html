@@ -792,6 +792,20 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 #capPlan{position:absolute;top:80%;left:50%;transform:translateX(-50%);white-space:nowrap;font:bold 12px sans-serif;color:white;background:#071516ee;border-radius:8px;padding:2px 6px;pointer-events:none}
 @media(max-height:500px){#contenu.atlas aside{gap:6px;padding:7px}#contenu.atlas button{font-size:12px;padding:5px}#editeurPlan,#listePlan{gap:4px;padding-top:4px}}
 @media(max-width:620px) and (orientation:portrait){#contenu.atlas{flex-direction:column}.planCadre{width:min(48vh,100%);flex:none}#contenu.atlas aside{width:100%;flex:1}}
+#jeu.dialogueVillage>:not(#scene):not(#panneau){visibility:hidden}
+#jeu.dialogueVillage #panneau{background:linear-gradient(#050813 6%,transparent 6%,transparent 94%,#050813 94%),linear-gradient(90deg,transparent 25%,#10152185);backdrop-filter:none;justify-content:flex-end;align-items:center;padding:0 6vw}
+#jeu #panneau #contenu.bulleVillage{margin:0;width:min(49vw,580px);max-height:85vh;padding:0;background:none;border:0;box-shadow:none;overflow:auto}
+.replique{position:relative;background:#fff4da;color:#372821;border-radius:26px 26px 26px 4px;padding:clamp(12px,2.4vw,36px);text-align:left;animation:paraitre .35s ease-out}
+#contenu.bulleVillage .replique small{color:#865225;font-weight:bold}
+#contenu.bulleVillage .replique h2{color:#1a493e;margin:7px 0;font-size:clamp(19px,2.4vw,30px);text-shadow:none}
+#contenu.bulleVillage .replique p{color:#362923;line-height:1.4;font-size:clamp(15px,1.55vw,21px);margin:10px 0}
+.replique>div{border-top:1px solid #cfb78c;padding:9px 0;color:#68512e;font-size:14px;line-height:1.6}
+#jeu #panneau #contenu.bulleVillage{padding-left:22px}
+.replique:before{content:"";position:absolute;left:-18px;top:50%;border:10px solid transparent;border-right:10px solid #fff4da}
+.replique footer{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.replique footer button{font-size:14px;padding:8px 13px;background:#40352d;color:white;border:0}
+.replique footer button.go{background:#17665a;color:white}
+@media(max-aspect-ratio:94/100){#jeu.dialogueVillage #panneau{align-items:flex-end;padding-bottom:5vh}#jeu #panneau #contenu.bulleVillage{margin:auto 0 0;width:88vw;max-height:48vh}}
 </style>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none"><defs>
 <filter id="filtreDaltonien" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
@@ -1588,6 +1602,12 @@ function vagues(x,z){const i=Math.floor(x),j=Math.floor(z),u=doux(0,1,x-i),v=dou
   return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
 const VILLAGE={x:0,z:0},LAC={x:-85,z:-35,r:27},RUINES={x:-74,z:-102},GROTTE={x:92,z:-66},ARENE={x:0,z:-112},PICS=[{x:100,z:20,r:42,h:17},{x:-72,z:118,r:40,h:14},{x:62,z:124,r:34,h:11}],MESAS=[];
 const CAMPS=[{n:"Camp de l'Est",x:540,z:-40},{n:"Camp du Sud",x:-80,z:560},{n:"Camp de l'Ouest",x:-540,z:-60},{n:"Camp du Nord",x:100,z:-560}];
+// Implantation fixe, indépendante de la génération des portails et des plateaux.
+const bourgs=[];
+function bourgProche(x,z,marge=0){
+  if(Math.abs(z)>90+marge||Math.abs(x)<215-marge)return;
+  return bourgs.find(v=>Math.abs(v.x-x)<v.r+marge&&Math.hypot(x-v.x,z-v.z)<v.r+marge);
+}
 const PLATS=[[VILLAGE,34],[RUINES,19],[GROTTE,15],[ARENE,19],...CAMPS.map(c=>[c,11])];
 const riviere=x=>62+13*Math.sin(x/37)+5*Math.sin(x/14),EAU=-.55;
 const PONTS=[-58,0,72].map(x=>({x,z:riviere(x)}));
@@ -1616,6 +1636,8 @@ function relief(x,z){
   for(const[c,r]of PLATS){const d=Math.hypot(x-c.x,z-c.z);if(d<r+16)y*=doux(r,r+16,d)}
   /* à l'entrée des ponts, la berge est à la hauteur des planches */
   for(const p of PONTS){const k=(1-doux(4,17,Math.abs(x-p.x)))*(1-doux(13,31,Math.abs(z-p.z)));if(k>0)y=y*(1-k)+HAUT_BERGE*k}
+  const village=bourgProche(x,z,12);
+  if(village)y=village.y+(y-village.y)*(doux(village.r,village.r+12,Math.hypot(x-village.x,z-village.z)));
   const dr=Math.abs(z-riviere(x));if(dr<9){const k=1-doux(3,9,dr);y=y*(1-k)-2.7*k}
   const dl=Math.hypot(x-LAC.x,z-LAC.z);if(dl<LAC.r+10){const k=1-doux(LAC.r-12,LAC.r+10,dl);y=y*(1-k)-3.4*k}
   return y;
@@ -1817,6 +1839,17 @@ const PORTES_TOUTES=PORTES.flat();
       MESAS.push({x,z,r:rr,h,cx,cz,L,w:4.5,Rt,R2:(Rt+8)**2});break}
   }
 })();
+[
+  ["Saulaie",253,10,4,0xa84b31],["Brinval",326,9,7,0x29716b],
+  ["Clos du Merle",398,10,4,0x555e93],["Hautes-Halles",474,8,12,0xa33343],
+  ["Pré d’Or",593,6,4,0xc58230],["Val-des-Lucioles",680,-15,7,0x49689b],
+  ["Roncebois",-254,7,4,0x566d3a],["Belle-Rive",-325,6,7,0x357899],
+  ["Les Genêts",-489,4,4,0xce7f31],["Courtil",-565,9,7,0x963c49],
+  ["Clairdelune",-640,2,12,0x514985],["Le Dernier Pin",-706,-37,4,0x2a7662]
+].forEach(([nom,x,z,n,toit],id)=>{
+  const r=n===4?19:n===7?22:26;
+  bourgs.push({id,nom,x,z,n,toit,r,y:Math.max(.4,Math.min(4,relief(x,z)))});
+});
 function emplacement(rMin,rMax,marge,hMax=12){
   for(let k=0;k<60;k++){
     const a=fixe(0,6.283),d=Math.sqrt(fixe(rMin*rMin,rMax*rMax)),x=Math.cos(a)*d,z=Math.sin(a)*d,y=relief(x,z);
@@ -1953,6 +1986,7 @@ for(let i=0;i<NB_LOIN;i++)brinsL.push([Math.random()*HERBE2,Math.random()*HERBE2
 /* pas d'herbe sur les allées dallées ni dans la cour devant chaque maison */
 let zonesLieux=null;
 function pasHerbe(x,z){
+  if(bourgProche(x,z))return true;
   if(!zonesLieux){zonesLieux=[];for(const id in LIEUX){const L=LIEUX[id],d=Math.hypot(L.x,L.z);zonesLieux.push({L,d,ux:L.x/d,uz:L.z/d,c:Math.cos(L.ry),s:Math.sin(L.ry),D:L.p/2})}}
   for(const q of zonesLieux){
     const dx=x-q.L.x,dz=z-q.L.z;
@@ -2248,7 +2282,7 @@ function* chargerTuile_(i,j){
   const h=semence(i,j),x0=i*TUILE,z0=j*TUILE;
   const libre=(marge,hMax=14)=>{
     const x=x0+h(0,TUILE),z=z0+h(0,TUILE),r=Math.hypot(x,z);
-    if(r<COEUR+2||r>RAYON+24)return null;
+    if(r<COEUR+2||r>RAYON+24||bourgProche(x,z,2))return null;
     if(PORTES_TOUTES.some(q=>Math.hypot(q.x-x,q.z-z)<9))return null;
     const y=relief(x,z);
     if(Math.hypot(relief(x+1.4,z)-relief(x-1.4,z),relief(x,z+1.4)-relief(x,z-1.4))>.5)return null;
@@ -2497,6 +2531,7 @@ const NOMS_REGION=["Forêt","Terres glacées","Terres de feu"];
 function reperes(){
   const l=[];
   for(const L of Object.values(LIEUX))l.push({t:L.titre,x:L.x,z:L.z,c:L.couleur,f:"lieu",dz:-6});
+  for(const v of bourgs)if(s.hameaux?.vus[v.id])l.push({t:v.nom,x:v.x,z:v.z,c:"#88ffd2",f:"village"});
   for(const c of CAMPS)l.push({t:c.n,x:c.x,z:c.z,c:"#ffd874",f:"camp",dz:-24});
   for(const q of PORTES.flat())l.push({t:q.type==="grotte"?"Grotte":"Donjon",x:q.x,z:q.z,c:q.type==="grotte"?"#c9b79a":"#9fb4d8",f:q.type,dz:-14,ferme:true});
   return l;
@@ -2652,7 +2687,8 @@ function tracerAtlas(){
   if(atlas.lieux)for(const r of reperes()){
     if(!dedans(r.x,r.z)||(r.f==="lieu"&&demi>145))continue;
     const x=X(r.x),y=Y(r.z);g.fillStyle=r.c;g.strokeStyle="#000";g.lineWidth=3;
-    if(r.f==="camp"){g.beginPath();g.moveTo(x,y-9);g.lineTo(x+9,y+7);g.lineTo(x-9,y+7);g.closePath();g.fill();g.stroke()}
+    if(r.f==="village"){g.fillRect(x-6,y-2,12,10);g.strokeRect(x-6,y-2,12,10);g.beginPath();g.moveTo(x-9,y-2);g.lineTo(x,y-11);g.lineTo(x+9,y-2);g.closePath();g.fill();g.stroke()}
+    else if(r.f==="camp"){g.beginPath();g.moveTo(x,y-9);g.lineTo(x+9,y+7);g.lineTo(x-9,y+7);g.closePath();g.fill();g.stroke()}
     else if(r.f==="grotte"){g.beginPath();g.arc(x,y,8,Math.PI,0);g.lineTo(x+8,y+6);g.lineTo(x-8,y+6);g.closePath();g.fill();g.stroke();g.fillStyle="#111";g.beginPath();g.arc(x,y+2,3.5,Math.PI,0);g.fill()}
     else if(r.f==="donjon"){g.fillRect(x-8,y-6,16,13);g.strokeRect(x-8,y-6,16,13);g.fillRect(x-8,y-10,4,5);g.fillRect(x-2,y-10,4,5);g.fillRect(x+4,y-10,4,5);g.fillStyle="#222";g.fillRect(x-3,y,6,7)}
     else{g.fillRect(x-6,y-6,12,12);g.strokeRect(x-6,y-6,12,12)}
@@ -5281,7 +5317,7 @@ function peupler(){
   let n=monstres.filter(m=>!m.boss).length;
   for(let essai=0;n<nombreBetes()&&essai<80;essai++){
     const a=hasard(0,6.283),d=hasard(34+(1-douceur())*30,95),x=J.x+Math.cos(a)*d,z=J.z+Math.sin(a)*d;
-    if(Math.hypot(x,z)<BASE+12||Math.hypot(x,z)>RAYON-6||relief(x,z)<EAU||Math.hypot(x-GROTTE.x,z-GROTTE.z)<11)continue;
+    if(bourgProche(x,z,5)||Math.hypot(x,z)<BASE+12||Math.hypot(x,z)>RAYON-6||relief(x,z)<EAU||Math.hypot(x-GROTTE.x,z-GROTTE.z)<11)continue;
     const[a1,a2,a3,a4]=ZONES[REGIONS[regionDe(x,z)]].monstres,r=Math.random(),fav=Math.random()<.5?quetes.favori(regionDe(x,z)):null,m=ajouter(fav||(a4&&Math.random()<.12?a4:r<.45?a1:r<.75?a2:a3),x,z);m.y=sol(x,z);m.g.position.y=m.y;n++;
   }
   if(test&&chefAttendu()&&!alpha){alpha=ajouter(zone().chef,ARENE.x,ARENE.z);alpha.y=sol(ARENE.x,ARENE.z);alpha.g.position.y=alpha.y;dire(TYPES[zone().chef].nom+" est apparu dans son arène, au nord !",4)}
@@ -5547,7 +5583,7 @@ function gagnerXp(n){
 function tuer(m){
   if(!monstres.includes(m))return;
   if(m.boss&&!m.special&&!test&&(!chroniques.duel||m!==alpha))return;
-  chroniques.victoire(m);quetes.evenement("tue",m.type,1,m);missionVictoire();s.tues=(s.tues||0)+1;
+  villages.chasse(m);chroniques.victoire(m);quetes.evenement("tue",m.type,1,m);missionVictoire();s.tues=(s.tues||0)+1;
   const n=m.boss?0:m.t.xp>=28?2:1;
   for(let i=0;i<n;i++)lacherButin(tirage(),m.x+hasard(-.6,.6),m.z+hasard(-.6,.6));
   const gain=Math.round((m.boss?m.t.xp*(1+s.ici*2):m.t.xp*(1+s.ici*1.2))*difficulte().xp);
@@ -6281,6 +6317,7 @@ function verrouiller(el){
 let dernierMouv=0,dernierEchap=-1e9,clicDroit=false;
 let ignorerSouris=0;
 function fermer(sansCapture){
+  villages.fin();
   if(enPause&&contenu.className==="atlas"&&atlas?.choix)suivrePoint(atlas.choix);
   quitterPresentation();taire();ignorerSouris=performance.now()+200;if(!sansCapture)capturer();auMenu=false;$("jeu").classList.remove("au-menu");attente=null;dansReglages=false;enPause=false;panneau.hidden=true;ajusterStock(armeEnMain())}
 const ligne=(titre,detail,bouton)=>`<div class="ligne"><span>${titre}<small>${detail}</small></span>${bouton}</div>`;
@@ -6889,6 +6926,7 @@ contenu.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   const[a,v]=(b.dataset.a||"").split(":");
   if(a!=="effacer")confirmeEffacer=false;
+  if(a==="bourg"){villages.clic(v,+b.dataset.a.split(":")[2]);return}
   if(a==="atlas"){actionPlan(v);return}
   if(a==="triSac"){
     const bloc=b.closest(".triSac"),garde=bloc.querySelector("input");
@@ -10578,6 +10616,13 @@ let enPortail=false;
 function boutonsLieu(){
   if(enPortail)return;
   if(passage){for(const b of["bEntrer","bSortir","bService","bParler","bCoffre","bRecolte"])$(b).hidden=true;lieuAffiche=null;return}
+  const actionVillage=villages.proximite();
+  if(actionVillage){
+    lieuAffiche=null;
+    for(const b of ["bSortir","bService","bParler","bCoffre","bRecolte"])$(b).hidden=true;
+    $("bEntrer").hidden=false;$("bEntrer").textContent=actionVillage.texte+(MOBILE?"":" ("+R.touches.marchand[1]+")");
+    return;
+  }
   const porte=dedans?null:lieuProche(),comptoir=presComptoir(),coffre=porte?null:coffreProche(),recolte=porte||coffre?null:recolteProche();
   const e_=R.touches.marchand[1],x_=R.touches.sortir[1];
   const fp=dedans?fenetreProche():null,cle=(dedans?"d:"+dedans+comptoir+presPorteDedans()+(fp?"f"+fp.cible:""):porte?"p:"+porte:coffre?"c:"+coffre.armure:recolte?"r:"+recolte.genre+(recolte.genre==="plante"?recolte.c.ressource:etatOutil(recolte.genre)):"")+"|"+e_+"|"+x_;
@@ -10688,11 +10733,12 @@ const voisin=()=>dedans?presComptoir()?LIEUX[dedans].pnj:null:presMarcel()?"marc
 function actionLieu(){
   if(passage)return true;
   if(dedans){if(presComptoir())presenter(LIEUX[dedans].pnj,LIEUX[dedans].ouvrir);else if(presPorteDedans())franchirSortie();else{const f=fenetreProche();if(f)basculerFenetre(f)}return true}
+  if(villages.agir())return true;
   const id=lieuProche();if(id){franchirEntree(id);return true}
   if(porteProche()){messagePorte(porteProche());return true}
   return ouvrirCoffre()||commencerRecolte("touche");
 }
-$("bEntrer").onclick=e=>{e.target.blur();if(dedans){const f=fenetreProche();if(f)basculerFenetre(f);return}const id=lieuProche();if(id)franchirEntree(id)};
+$("bEntrer").onclick=e=>{e.target.blur();if(villages.agir())return;if(dedans){const f=fenetreProche();if(f)basculerFenetre(f);return}const id=lieuProche();if(id)franchirEntree(id)};
 $("bCoffre").onclick=e=>{e.target.blur();ouvrirCoffre()};
 $("bRecolte").onpointerdown=e=>{
   if(e.button)return;
@@ -11917,13 +11963,13 @@ function maj(dt){
   // commande et le déplacement réel doivent tous deux comporter une avance.
   // Une petite dérive verticale du joystick pendant un balayage ne suffit pas.
   const nageAvant=nageActive&&!lave&&!atteint("brulure")&&av>Math.abs(cote)*.5&&avanceNage>Math.max(.25*dt,.4*Math.hypot(dxNage,dzNage));
-  majRecolte(dt);quetes.maj(dt,nageAvant);
+  villages.maj(dt);majRecolte(dt);quetes.maj(dt,nageAvant);
   const avantPas=Math.floor(J.marche/Math.PI);J.marche+=l*dt*10;
   if(!nage&&Math.floor(J.marche/Math.PI)!==avantPas&&!(J.h>.3))jouerPas(court);
   J.delai-=dt;J.flash-=dt;J.invu-=dt;
   if(J.rech>0){J.rech-=dt;if(J.rech<=0)finirRecharge()}
   if(!cibleHache&&(feu||enfonce("tirer"))&&!J.nage){if(modeMain())frapperCAC();else tirer()}
-  const sauf=Math.hypot(J.x,J.z)<BASE;
+  const sauf=Math.hypot(J.x,J.z)<BASE||(!chroniques.dedans&&!!bourgProche(J.x,J.z));
   J.vie=Math.min(vieMax(),J.vie+vieMax()*(s.stats.regen*.00027*difficulte().regen+(sauf?.15:0))*dt);
 
   /* les plus proches seulement te poursuivent quand tu débutes ; les autres restent tranquilles tant que tu ne les touches pas */
@@ -12006,7 +12052,7 @@ const angleCourt=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function guiderVue(){
   const cache=auMenu||enPause||dedans||passage||chroniques.dedans||cimetiere.actif||intro;
   ruban.hidden=!!cache;
-  const p=!cache&&balises().find(b=>b.id===s.guidage);
+  const p=!cache&&(villages.guide()||balises().find(b=>b.id===s.guidage));
   ciblePlan.hidden=!p;
   if(cache)return;
   // Les z décroissent vers le nord. Un tour de la caméra parcourt 40 graduations.
@@ -12071,6 +12117,7 @@ function minicarte(){
     /* arbres et rochers proches : la carte est plus détaillée loin du village */
     for(const t of arbres)if(Math.abs(t.x-J.x)<52&&Math.abs(t.z-J.z)<52)rond(t.x,t.z,2.6,"#2f6b3a99");
     for(const t of pierres)if(Math.abs(t.x-J.x)<52&&Math.abs(t.z-J.z)<52)rond(t.x,t.z,2.4,"#c8ccd2aa");
+    for(const v of bourgs)if(s.hameaux?.vus[v.id])rond(v.x,v.z,8,"#88ffd2");
     for(const c of CAMPS)rond(c.x,c.z,9,"#ffd874");
     for(const q of portesActives)rond(q.q.x,q.q.z,8,q.q.type==="grotte"?"#c9b79a":"#9fb4d8");
   }
@@ -12081,14 +12128,14 @@ function minicarte(){
   if(chroniques.porte.visible)rond(chroniques.porte.position.x,chroniques.porte.position.z,7,"#76ffce");
   for(const c of quetes.cibles)if(Math.abs(c.x-J.x)<60&&Math.abs(c.z-J.z)<60)repere(c.x,c.z,c.grand?10:6,5,"#"+c.col.toString(16).padStart(6,"0"));
   for(const m of monstres)repere(m.x,m.z,m.boss?11:4,m.boss||m.special?4:3,m.special?"#ffcd6c":m.boss?"#c58bff":"#e8604c");
-  const cap=$("capPlan"),guide=!chroniques.dedans&&balises().find(p=>p.id===s.guidage);
+  const cap=$("capPlan"),guide=!chroniques.dedans&&(villages.guide()||balises().find(p=>p.id===s.guidage));
   cap.hidden=!guide;
   if(guide){
     const d=distanceCarte(guide),texte=d<4?"✓":d+" m";
     if(cap.textContent!==texte)cap.textContent=texte;
     cap.title=guide.nom;
   }
-  if(!chroniques.dedans)for(const b of balises()){
+  if(!chroniques.dedans)for(const b of (s.guidage<0&&guide?[...balises(),{...guide,id:s.guidage}]:balises())){
     const dx=b.x-J.x,dz=b.z-J.z,d=Math.hypot(dx,dz),actif=b.id===s.guidage;
     if(d>43&&!actif)continue;
     const q=d>39?39/d:1,x=J.x+dx*q,z=J.z+dz*q;
@@ -12419,6 +12466,7 @@ function boucle(t){
   if(!monture)boutonMonture();
   if(invocation){dessinerInvocation(dt);requestAnimationFrame(boucle);return}
   if(intro&&intro.plan>=0){dessinerIntro();requestAnimationFrame(boucle);return}
+  if(villages.cinema(t)){requestAnimationFrame(boucle);return}
   placerParole();
   if(passage){
     if(auMenu||J.vie<=0)annulerPassage();
@@ -12445,6 +12493,7 @@ function boucle(t){
 <script src="chroniques.js"></script>
 <script src="cimetiere.js"></script>
 <script src="quetes.js"></script>
+<script src="villages.js"></script>
 <script src="titre.js"></script>
 <script>
 "use strict";

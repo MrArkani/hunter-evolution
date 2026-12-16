@@ -1,9 +1,9 @@
 {
-  "version": 169,
-  "taille": 22973837,
-  "sha256": "3d7e2bd5ee74b37222f1352fcbce463a7aae3b3093c6fcbd6474b62a73df5dad",
+  "version": 170,
+  "taille": 23006486,
+  "sha256": "12b6a890d3359424b63c8659036a8142a8d8ff31e45f6e4d56853f85ad37af0a",
   "nouveautes": [
-    "Planches visibles aux extrémités des trois ponts et raccords de terrain harmonisés sur toute la carte."
+    "Les villages oubliés · 12 villages, 100 habitants et 48 quêtes uniques en forêt."
   ],
   "lanceur": {
     "taille": 25539484,

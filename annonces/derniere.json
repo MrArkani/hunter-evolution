@@ -1,10 +1,10 @@
 {
-  "version": 169,
-  "titre": "🌉 Ponts et terrain · Bridges and terrain · Puentes y terreno",
+  "version": 170,
+  "titre": "🌿 Les villages oubliés · The forgotten villages · Las aldeas olvidadas",
   "texte": [
-    "🇫🇷 Les planches restent visibles aux deux extrémités des trois ponts. Les couleurs et l’éclairage du terrain se raccordent mieux entre les secteurs.",
-    "🇬🇧 Planks now stay visible at both ends of all three bridges. Terrain colors and lighting blend more smoothly across sector boundaries.",
-    "🇪🇸 Los tablones se mantienen visibles en ambos extremos de los tres puentes. El color y la iluminación del terreno se integran mejor entre sectores."
+    "🇫🇷 Explore 12 villages dans les prairies. Parle aux habitants signalés par un i pour découvrir des quêtes uniques et suivre tes objectifs dans le journal.",
+    "🇬🇧 Explore 12 villages in the grasslands. Talk to locals marked with an i to discover one-time quests and track your objectives in the journal.",
+    "🇪🇸 Explora 12 aldeas en las praderas. Habla con los habitantes que llevan una i para descubrir misiones únicas y consultar tus objetivos en el diario."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",
