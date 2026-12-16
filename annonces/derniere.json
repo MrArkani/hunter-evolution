@@ -1,10 +1,8 @@
 {
-  "version": 160,
-  "titre": "🧭 Repères · Waypoints · Marcadores",
+  "version": 161,
+  "titre": "🐺 Nouvelle mise à jour !",
   "texte": [
-    "🇫🇷 Pose un repère et ferme la carte. Son symbole et sa distance apparaissent en jeu, sans validation supplémentaire. Utilise la croix pour annuler.",
-    "🇬🇧 Place a waypoint and close the map to see its symbol and distance in-game. Use the cross to cancel.",
-    "🇪🇸 Pon un marcador y cierra el mapa para ver el símbolo y la distancia en el juego. Usa la cruz para cancelar."
+    "🔸 Fermeture de la bêta : contrôle des accès toutes les deux secondes en jeu et au retour sur l’application."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

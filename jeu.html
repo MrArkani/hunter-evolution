@@ -12087,6 +12087,7 @@ let avant=performance.now(),dernierDessin=0;
 /* au menu, le vrai loup du jeu reste derrière toutes les fenêtres (sauf la carte du monde et la vue 3D d'une invocation, qui ont leur propre décor) */
 const fondLoup=()=>auMenu&&(FOND_LANCEUR||contenu.className!=="zones"&&contenu.className!=="invocation")||enPause&&contenu.className==="codes";
 function boucle(t){
+  if(barriere&&!ouverture){avant=t;requestAnimationFrame(boucle);return}
   const ecart=t-avant,dt=Math.min(.05,Math.max(0,ecart/1000));avant=t;
   if(cimetiere.actif){cimetiere.dessiner(t);requestAnimationFrame(boucle);return}
   if(!enPause)avancerMeteo(dt);
@@ -14596,7 +14597,7 @@ async function verifierAcces(){
   if(await estEditeur()){ouvrirZones(10);return{ok:true,editeur:true,id}}
   const a=await lireAcces(),dans=l=>!!id&&Array.isArray(l)&&l.some(x=>cleNette(x)===id);
   if(a)ouvrirZones(a.zones);
-  return{id,ouvert:!!a&&a.ouvert===true,ok:!!a&&!dans(a.bloques)&&(a.ouvert===true||dans(a.invites)),
+  return{id,indisponible:!a,ouvert:!!a&&a.ouvert===true,ok:!!a&&!dans(a.bloques)&&(a.ouvert===true||dans(a.invites)),
     message:!a? TR("Impossible de vérifier l'accès. Vérifie ta connexion internet."):dans(a.bloques)? TR("Ton accès au jeu a été retiré."):a.message|| TR("La bêta n'est pas encore ouverte. Reviens bientôt !")};
 }
 let barriere=null,apresOuverture=null;
@@ -14628,16 +14629,29 @@ function montrerBarriere(){
     }
   });
 }
-async function controlerAcces(voulu){
+let verificationAcces=0,prochainAcces,dernierAccesValide=0;
+function controlerAcces(voulu=false){
+  clearTimeout(prochainAcces);
+  const numero=++verificationAcces;
+  return appliquerAcces(voulu,numero).finally(()=>{
+    if(numero===verificationAcces&&!document.hidden)
+      prochainAcces=setTimeout(controlerAcces,barriere?30000:2000);
+  });
+}
+async function appliquerAcces(voulu,numero){
   if(voulu&&barriere){$("bTitre").textContent= TR("Vérification…");$("bMessage").textContent=""}
   const r=await verifierAcces();
+  if(numero!==verificationAcces)return;
+  // Une panne isolée ne doit pas être interprétée comme une fermeture.
+  if(r.indisponible&&!barriere&&Date.now()-dernierAccesValide<15000)return;
+  if(r.ok)dernierAccesValide=Date.now();
   if(r.ok){
     if(barriere){barriere.remove();barriere=null}
     if(apresOuverture){const f=apresOuverture;apresOuverture=null;f()}
     return;
   }
   if(!barriere){ /* la bêta vient de fermer pendant qu'on jouait */
-    montrerBarriere();sauver();taire();
+    montrerBarriere();lacher();sauver();taire();
     if(!auMenu){if(document.exitPointerLock)document.exitPointerLock();setTimeout(accueil,100)}
   }
   $("bTitre").textContent= TR("Bêta fermée");$("bMessage").textContent=r.message;$("bID").textContent=r.id?joli(r.id):"—";
@@ -14659,7 +14673,11 @@ if(FOND_LANCEUR)direAuLanceur();
 else{
   apresOuverture=()=>{let vue=false;try{vue=localStorage.getItem(CLE_INTRO)==="1"}catch(e){}if(vue)return;if(ouverture)ouverture.puis=ouvrirIntro;else ouvrirIntro()};
   montrerBarriere();controlerAcces();
-  setInterval(()=>{if(!intro&&!document.hidden)controlerAcces()},90000);
+  document.addEventListener("visibilitychange",()=>{
+    if(document.hidden)clearTimeout(prochainAcces);
+    else controlerAcces();
+  });
+  addEventListener("online",()=>controlerAcces());
 }
 /* dans le lanceur et l'application, la musique démarre sans attendre un clic */
 initAudio();

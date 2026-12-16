@@ -1,9 +1,9 @@
 {
-  "version": 160,
-  "taille": 22950253,
-  "sha256": "11e5665769381044cb05f51b0e93665417d6e263e2126744308386bd839382e9",
+  "version": 161,
+  "taille": 22951053,
+  "sha256": "1ef5df3d768d341f3fdeb255cc839b33ebbd1c49167d7fbe015afc73d57c476b",
   "nouveautes": [
-    "Repères : ferme la carte pour suivre automatiquement le point sélectionné. La croix annule la sélection."
+    "Fermeture de la bêta : contrôle des accès toutes les deux secondes en jeu et au retour sur l’application."
   ],
   "lanceur": {
     "taille": 25539484,
