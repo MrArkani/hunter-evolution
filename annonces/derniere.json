@@ -1,8 +1,8 @@
 {
-  "version": 165,
+  "version": 166,
   "titre": "🐺 Nouvelle mise à jour !",
   "texte": [
-    "🔸 Le Spectre du néant est réservé à l’ID 0000 et reste disponible après une nouvelle partie."
+    "🔸 Chez Gaspard, achète des munitions adaptées à chaque arme. Le chargeur et la réserve sont sauvegardés séparément."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

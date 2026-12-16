@@ -1,9 +1,9 @@
 {
-  "version": 165,
-  "taille": 22969443,
-  "sha256": "ce8aaffffc6d3c9ee2f3efb299c38876ec9d1880d5ed07b4ee4b5aa8a33599d9",
+  "version": 166,
+  "taille": 22972543,
+  "sha256": "ad2eba5983855f08041e3cd25eb7fda248084edec35aeb9d193c284e75f246cc",
   "nouveautes": [
-    "Le Spectre du néant est réservé à l’ID 0000 et reste disponible après une nouvelle partie."
+    "Chez Gaspard, achète des munitions adaptées à chaque arme. Le chargeur et la réserve sont sauvegardés séparément."
   ],
   "lanceur": {
     "taille": 25539484,

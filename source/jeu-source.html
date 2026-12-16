@@ -27,6 +27,13 @@ button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
 #droite{position:absolute;top:8px;right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 #carte{width:130px;height:130px;border-radius:50%;border:2px solid var(--trait)}
 #actions{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding-inline:16px}
+.lots-lune{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));gap:12px;padding:4px}
+.lot-lune{display:flex;flex-direction:column;gap:6px;padding:14px;background:linear-gradient(145deg,#213346,#101823);border:1px solid #485569;border-radius:16px}
+.lot-lune.choisi{border-color:#ffce70;background:linear-gradient(145deg,#473427,#171e29)}
+.lot-lune header{display:flex;align-items:center;justify-content:space-between;font-size:12px}
+.lot-lune header img,.lot-lune header canvas{width:45%;height:44px;object-fit:contain}
+.lot-lune strong,.lot-lune header small{color:#ffda8b}
+.lot-lune span{font-size:14px}.lot-lune>small{color:#b4d7ed;margin-bottom:6px}.lot-lune button{margin-top:auto}
 #munitions{min-width:170px;text-align:center}
 #viseur{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border:2px solid #fff;border-radius:50%;pointer-events:none;opacity:.8}
 #viseur.cible{border-color:var(--vie)}
@@ -1243,7 +1250,7 @@ const texteFamille=p=>p.m===undefined?"":` · famille : ${pc(PAR_BONUS[FAMILLES[
 const MOI=10;
 const lookNeutre=()=>({sexe:0,taille:2,carrure:1,peau:3,coiffe:0,cheveux:3,yeux:0,cyeux:0,sourcil:0,bouche:0,nez:0,barbe:0,tenue:0,bas:0,cbas:11,chaussure:0,gant:-1,chapeau:0,extra:0,dos:0});
 const kitOutil=()=>({actif:0,stock:[20]});
-const neuf=()=>({outils:{arbre:kitOutil(),pierre:kitOutil()},potions:0,tues:0,gemmes:[0,0,0,0],camos:{},peau:{},perso:MOI,look:lookNeutre(),nom:"",inv:[],equip:{casque:null,torse:null,bras:null,jambes:null},niv:1,xp:0,argent:0,points:0,stats:Object.fromEntries(Object.keys(STATS).map(k=>[k,0])),armes:[0],arme:0,am:ARMES.map(()=>({deg:0,cad:0,rech:0,charg:0,crit:0})),nv:{},acc:{},sac:RESS.map(()=>0),grandSac:0,boss:false,chapitre:0,ici:0,invoc:{},allie:"",eclats:[0,0,0],couteaux:[],couteau:-1,main:0});
+const neuf=()=>({munitions:{},outils:{arbre:kitOutil(),pierre:kitOutil()},potions:0,tues:0,gemmes:[0,0,0,0],camos:{},peau:{},perso:MOI,look:lookNeutre(),nom:"",inv:[],equip:{casque:null,torse:null,bras:null,jambes:null},niv:1,xp:0,argent:0,points:0,stats:Object.fromEntries(Object.keys(STATS).map(k=>[k,0])),armes:[0],arme:0,am:ARMES.map(()=>({deg:0,cad:0,rech:0,charg:0,crit:0})),nv:{},acc:{},sac:RESS.map(()=>0),grandSac:0,boss:false,chapitre:0,ici:0,invoc:{},allie:"",eclats:[0,0,0],couteaux:[],couteau:-1,main:0});
 let s=neuf();
 let derniereSauvegarde=null;
 function lirePartie(texte){
@@ -3346,7 +3353,7 @@ function animerCorpsACorps(mm){
 }
 eclair.scale.setScalar(.35);eclairLum.position.set(0,0,-1.2);
 
-const J={x:0,z:6,yaw:Math.PI,pitch:-.08,vie:vieMax(),end:endMax(),balles:arme().charg,rech:0,delai:0,marche:0,flash:0,invu:0};
+const J={x:0,z:6,yaw:Math.PI,pitch:-.08,vie:vieMax(),end:endMax(),get balles(){return stockLune().charge},rech:0,delai:0,marche:0,flash:0,invu:0};
 
 /* ---------- Monstres ---------- */
 let monstres=[],butins=[],traces=[],cadavres=[],alpha=null,recul=0;
@@ -5268,7 +5275,7 @@ function voyager(i){
   annulerMonture();
   chroniques.effacer();
   guerir();s.ici=i;while(boules.length)eteindre(0);jets.splice(0).forEach(j=>{scene.remove(j.s);reserve.push(j.s)});monstres.slice().forEach(retirer);cadavres.forEach(c=>scene.remove(c.g));cadavres=[];butins.forEach(x=>scene.remove(x.m));butins=[];
-  Object.assign(J,{x:0,z:6,yaw:Math.PI,pitch:-.08,vie:vieMax(),end:endMax(),balles:arme().charg,rech:0});
+  Object.assign(J,{x:0,z:6,yaw:Math.PI,pitch:-.08,vie:vieMax(),end:endMax(),rech:0});
   appliquerZone();peupler();sauver();
 }
 function abattre(m){scene.remove(m.barre);monstres.splice(monstres.indexOf(m),1);if(m===alpha)alpha=null;cri(m,"death",.9);cadavres.push({g:m.g,t:0,cote:Math.random()<.5?1:-1,forme:m.t.forme,y0:m.t.vole?sol(m.x,m.z):m.g.position.y,air:m.t.vole?m.g.position.y-sol(m.x,m.z):0,chute:0})}
@@ -6099,7 +6106,59 @@ function cibleVisee(portee){
   }
   return best;
 }
-function recharger(){if(modeMain())return;const a=arme();if(J.rech>0||J.balles>=a.charg)return;J.rech=a.rech}
+const LOTS_LUNE=[
+ ["Étincelles",36,2],["Soleils rouges",18,3],["Lucioles",90,5],["Éclats de tonnerre",18,6],
+ ["Crocs d’acier",90,8],["Épines de la forêt",36,10],["Étoiles de givre",105,14],["Spores venimeuses",24,18],
+ ["Cendres ardentes",135,22],["Fragments antiques",30,28],["Prismes violets",120,34],["Lueurs spectrales",18,40],
+ ["Perles des abysses",150,48],["Écailles solaires",120,60]
+];
+// Chaque arme reçoit son lot de bienvenue une seule fois, anciennes parties comprises.
+function stockLune(i=armeEnMain()){
+  const stocks=s.munitions??={};
+  return stocks[i]??={charge:valeursArme(i).charg,reste:LOTS_LUNE[i][1]};
+}
+function ajusterStock(i){
+  const m=stockLune(i),surplus=Math.max(0,m.charge-valeursArme(i).charg);
+  m.charge-=surplus;m.reste+=surplus;
+}
+function finirRecharge(){
+  J.rech=0;
+  const m=stockLune(),n=Math.min(m.reste,Math.max(0,arme().charg-m.charge));
+  m.charge+=n;m.reste-=n;stockModifie=true;
+}
+let alerteVide=0,stockModifie=false;
+function sauverStock(){if(stockModifie){sauver();stockModifie=false}}
+addEventListener("pagehide",sauverStock);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)sauverStock()});
+function recharger(){
+  if(modeMain()||J.rech>0||J.balles>=arme().charg)return;
+  if(!stockLune().reste){
+    if(performance.now()>=alerteVide){
+      dire("Réserve vide · Gaspard → Munitions · "+LOTS_LUNE[armeEnMain()][0],3);
+      alerteVide=performance.now()+3500;
+    }
+    return;
+  }
+  J.rech=arme().rech;
+}
+function acheterLot(i){
+  if(!s.armes.includes(i)||!LOTS_LUNE[i])return;
+  const [,q,p]=LOTS_LUNE[i];
+  if(s.argent<p)return;
+  s.argent-=p;stockLune(i).reste+=q;son("vente",.4);sauver();boutique();
+}
+function rayonMunitions(){
+  return '<div class="lots-lune">'+armesEnVente().sort((a,b)=>Number(b===s.arme)-Number(a===s.arme)||Number(s.armes.includes(b))-Number(s.armes.includes(a))).map(i=>{
+    const [nom,q,p]=LOTS_LUNE[i],m=s.armes.includes(i)?stockLune(i):null;
+    return `<article class="lot-lune ${i===s.arme?"choisi":""}">
+      <header>${vignette(i)}<small>${i===s.arme?"ÉQUIPÉE":m?"EN SAC":"NON POSSÉDÉE"}</small></header>
+      <strong>${nom} × ${q}</strong><span>Pour ${ARMES[i].nom}</span>
+      <small>${m?"Chargé · "+m.charge+"　Réserve · "+nombre(m.reste):"Arme requise"}</small>
+      ${bouton("lotLune:"+i,(m&&s.argent<p?"Lunes requises":"Acheter")+" · "+argent(p),!m||s.argent<p,"go")}
+    </article>`;
+  }).join("")+"</div>";
+}
+
 /* mains nues ou couteau : un coup devant soi */
 function attaqueCAC(){
   const c=couteauEnMain()||MAINS_NUES;
@@ -6153,7 +6212,7 @@ function tirer(){
   if(J.rech>0||J.delai>0||atteint("etourdi")||atteint("terrasse")||atteint("enraye")||(atteint("desarme")&&s.arme===0))return;
   if(J.balles<=0){recharger();return}
   const a=arme(),cible=cibleVisee(a.portee);
-  J.balles--;J.delai=a.cad;J.flash=.05;sonTir(armeEnMain());recul=a.plombs>1?.22:.08;
+  stockLune().charge--;stockModifie=true;J.delai=a.cad;J.flash=.05;sonTir(armeEnMain());recul=a.plombs>1?.22:.08;
   const axe=cible?Math.atan2(cible.x-J.x,cible.z-J.z):J.yaw;
   for(let p=0;p<a.plombs;p++){
     const ang=axe+(a.plombs>1?(p-(a.plombs-1)/2)*.06*(1-.35*(J.vise||0))*a.precis:hasard(-.012,.012)*(1-.8*(J.vise||0))*a.precis),dx=Math.sin(ang),dz=Math.cos(ang);
@@ -6208,7 +6267,7 @@ let dernierMouv=0,dernierEchap=-1e9,clicDroit=false;
 let ignorerSouris=0;
 function fermer(sansCapture){
   if(enPause&&contenu.className==="atlas"&&atlas?.choix)suivrePoint(atlas.choix);
-  quitterPresentation();taire();ignorerSouris=performance.now()+200;if(!sansCapture)capturer();auMenu=false;$("jeu").classList.remove("au-menu");attente=null;dansReglages=false;enPause=false;panneau.hidden=true;J.balles=Math.min(J.balles,arme().charg)}
+  quitterPresentation();taire();ignorerSouris=performance.now()+200;if(!sansCapture)capturer();auMenu=false;$("jeu").classList.remove("au-menu");attente=null;dansReglages=false;enPause=false;panneau.hidden=true;ajusterStock(armeEnMain())}
 const ligne=(titre,detail,bouton)=>`<div class="ligne"><span>${titre}<small>${detail}</small></span>${bouton}</div>`;
 const bouton=(a,texte,off,cls="")=>`<button type="button" class="${cls}" data-a="${a}" ${off?"disabled":""}>${texte}</button>`;
 const prixBase=i=>Math.max(100*(i+1),ARMES[i].prix*.1);
@@ -6281,14 +6340,14 @@ function exposer(i,peau){
   }catch(e){console.warn("presentoir",e);ou.innerHTML=vignette(i)}
 }
 const boutonArme=i=>s.arme===i?bouton("","Équipée",true):s.armes.includes(i)?bouton("e:"+i,"Équiper",false,"go"):bouton("a:"+i,"Acheter · "+argent(ARMES[i].prix),s.argent<ARMES[i].prix,"go");
-const MOTS_GASPARD={armes:"Regarde-moi ces beautés. Choisis bien !",amelio:"Confie-moi ton arme, je vais la muscler.",invoc:"Des éclats tout frais. Qui sait ce qui en sortira ?",vendre:"Montre-moi ton butin, je paie comptant.",sacs:"Un bon sac, c'est un chasseur qui rentre riche."};
+const MOTS_GASPARD={munitions:"Un lot par arme. Vérifie ta réserve avant de partir !",armes:"Regarde-moi ces beautés. Choisis bien !",amelio:"Confie-moi ton arme, je vais la muscler.",invoc:"Des éclats tout frais. Qui sait ce qui en sortira ?",vendre:"Montre-moi ton butin, je paie comptant.",sacs:"Un bon sac, c'est un chasseur qui rentre riche."};
 function boutique(){
   if(!MOTS_GASPARD[onglet])onglet="vendre";
   majSacHud();
   const total=valeurSac(DE_CHASSE),enSac=s.sac.slice(0,DE_CHASSE).reduce((a,n)=>a+n,0);
   const tete=`${medaillon("gaspard",()=>habitant("gaspard","hanches"))}<div class="qui"><h2>L'Échoppe</h2><p>« ${MOTS_GASPARD[onglet]} »</p></div>
     <div class="bourse"><small>Lunes</small><b>${argent(s.argent)}</b></div>${bouton("fermer","✕",false,"croix")}`;
-  const rail=onglets_("o",[["armes","🔫","Armes"],["amelio","🔧","Atelier"],["invoc","💎","Éclats"],["vendre","💰","Vendre",enSac||""],["sacs","🎒","Sacs"]],onglet)+
+  const rail=onglets_("o",[["armes","🔫","Armes"],["munitions","📦","Munitions"],["amelio","🔧","Atelier"],["invoc","💎","Éclats"],["vendre","💰","Vendre",enSac||""],["sacs","🎒","Sacs"]],onglet)+
     `<hr><button type="button" data-a="journal:boutique"><i>📜</i><span>Contrats de Gaspard</span></button><button type="button" data-a="dl:parler"><i>💬</i><span>Parler à Gaspard</span></button><button type="button" data-a="fermer"><i>🏹</i><span>Retourner chasser</span></button>`;
   let h="";
   if(onglet==="armes"){
@@ -6298,7 +6357,7 @@ function boutique(){
       <div class="fiche-arme"><h3>${a.nom}</h3><small>${a.plombs>1?a.plombs+" plombs par tir":"Un tir à la fois"}${s.armes.includes(vueArme)?` · ${"Niveau "}${nivArme(vueArme)}/${NIVEAU_ARME}`:""}</small>${barres(vueArme)}${boutonArme(vueArme)}</div></div>
       <div id="rangee">`+armesEnVente().map(i=>`<button type="button" data-a="vit:${i}" class="arme${i===vueArme?" actif":""}${s.armes.includes(i)?" mienne":""}">${vignette(i)}<strong>${ARMES[i].nom}</strong><small>${s.arme===i?"✔ Équipée":s.armes.includes(i)?"Dans ton coffre":argent(ARMES[i].prix)}</small></button>`).join("")+
       (ARMES.some(a=>(a.zone||1)===s.chapitre+2)&&s.chapitre+1<limite?`<button type="button" class="arme secret" disabled><i>?</i><strong>Nouvelle arme</strong><small>Bats le chef de la zone</small></button>`:"")+`</div>`;
-  }else if(onglet==="amelio"){
+  }else if(onglet==="munitions"){h=rayonMunitions()}else if(onglet==="amelio"){
     const n=s.arme,niv=nivArme(n),v=valeursArme(n);
     const carte=([k,a])=>{const possede=s.acc[n]?.[k]!==undefined,mis=accMonte(n,k),prix=prixAcc(n,k);
       return`<div class="amelio acc${mis?" mis":""}${niv<a.niv?" verrou":""}"><i>${a.icone}</i><div><strong>${a.nom}</strong><small>${a.texte}</small></div>${
@@ -6776,7 +6835,7 @@ function donnerCadeau(g){
   if(entier(g.points)){s.points+=entier(g.points);recu.push(["★",entier(g.points)+" points de compétence","#6cc6e8"])}
   (g.eclats||[]).slice(0,3).forEach((n,i)=>{if(entier(n)){s.eclats[i]+=entier(n);recu.push(["◆",entier(n)+" × Éclat "+RANGS[i].nom,RANGS[i].css])}});
   /* des armes, avec toutes leurs améliorations au maximum ; la dernière est prise en main */
-  for(const i of g.armes||[]){if(!ARMES[i])continue;if(!s.armes.includes(i))s.armes.push(i);s.am[i]=Object.fromEntries(Object.keys(AMELIOS).map(k=>[k,5]));s.nv[i]=NIVEAU_ARME;refaireArme(i);s.arme=i;J.balles=arme().charg;J.rech=0;recu.push(["🔫",ARMES[i].nom+" (niveau max)","#ff6fae"])}
+  for(const i of g.armes||[]){if(!ARMES[i])continue;if(!s.armes.includes(i))s.armes.push(i);s.am[i]=Object.fromEntries(Object.keys(AMELIOS).map(k=>[k,5]));s.nv[i]=NIVEAU_ARME;refaireArme(i);s.arme=i;J.rech=0;recu.push(["🔫",ARMES[i].nom+" (niveau max)","#ff6fae"])}
   if(Number.isInteger(g.armure)&&RARETES[g.armure]){
     const possibles=FAMILLES.map((F,m)=>m).filter(m=>FAMILLES[m].r===g.armure),m=possibles[Math.random()*possibles.length|0];
     for(const k in PIECES){
@@ -6927,6 +6986,7 @@ contenu.addEventListener("click",e=>{
   else if(a==="q"){choixQ=v;try{localStorage.setItem(CLE_Q,v)}catch(_){}qualite(v==="auto"?1:+v);reglages();return}
   else if(a==="k"){attente=v;reglages();return}
   else if(a==="defaut"){const mode=R.mode;R=defauts();R.mode=mode;appliquerVue();attente=null;sauverReglages();reglerVolumes();majLibelles();taille();reglages();return}
+  else if(a==="lotLune")acheterLot(+v);
   else if(a==="o"){onglet=v;boutique()}
   else if(a==="vit"){vueArme=+v;boutique()}
 
@@ -6937,7 +6997,7 @@ contenu.addEventListener("click",e=>{
   }
   else if(a==="coulf"){s.couleurF=+v;personnage()}
   else if(a==="cmain"){if(v[0]==="c"){s.couteau=+v.slice(1);s.main=2}else s.main=+v;J.rech=0;J.delai=Math.max(J.delai,.3);son("chargeurSort",.4);sauver();personnage()}
-  else if(a==="pe"){s.arme=+v;J.balles=arme().charg;J.rech=0;son("chargeurEntre",.5);personnage()}
+  else if(a==="pe"){s.arme=+v;J.rech=0;son("chargeurEntre",.5);personnage()}
   else if(a==="vc"){retourCollection="profil";vueAllie=v;ongletColl="creatures";collection();return}
   else if(a==="inv"){initAudio();invoquer(+v,+(b.dataset.a.split(":")[2]||1))}
   else if(a==="achat"){acheterEclats(+v,+b.dataset.a.split(":")[2]);boutique()}
@@ -6953,13 +7013,13 @@ contenu.addEventListener("click",e=>{
   else if(a==="collFin"){fermerCollection();return}
   else if(a==="v"){vendreSurplus(+v,+v+1);son("vente",.3);boutique()}
   else if(a==="tout"){vendreSurplus(0,DE_CHASSE);son("vente",.4);boutique()}
-  else if(a==="a"){const p=ARMES[v].prix;if(s.argent>=p){s.argent-=p;s.armes.push(+v);s.arme=+v;J.balles=arme().charg;J.rech=0}boutique()}
-  else if(a==="e"){s.arme=+v;J.balles=arme().charg;J.rech=0;boutique()}
-  else if(a==="nv"){const i=s.arme,n=nivArme(i),p=prixNv(i);if(n<NIVEAU_ARME&&s.argent>=p){s.argent-=p;s.nv[i]=n+1;J.balles=arme().charg;J.rech=0;refaireArme(i);son("niveau",.3,{varie:0})}boutique()}
+  else if(a==="a"){const p=ARMES[v].prix;if(s.argent>=p){s.argent-=p;s.armes.push(+v);s.arme=+v;J.rech=0}boutique()}
+  else if(a==="e"){s.arme=+v;J.rech=0;boutique()}
+  else if(a==="nv"){const i=s.arme,n=nivArme(i),p=prixNv(i);if(n<NIVEAU_ARME&&s.argent>=p){s.argent-=p;s.nv[i]=n+1;J.rech=0;refaireArme(i);son("niveau",.3,{varie:0})}boutique()}
   else if(a==="acc"){const i=s.arme,l=s.acc[i]||(s.acc[i]={});
     if(l[v]!==undefined)l[v]=l[v]?0:1;else if(nivArme(i)>=ACCESSOIRES[v].niv&&s.argent>=prixAcc(i,v)){s.argent-=prixAcc(i,v);l[v]=1}
     if(l[v]===1&&ACCESSOIRES[v].viseur)for(const k in l)if(k!==v&&ACCESSOIRES[k]?.viseur)l[k]=0;
-    J.balles=Math.min(J.balles,arme().charg);if(l[v]===1)J.balles=arme().charg;refaireArme(i);son("chargeurEntre",.6);boutique()}
+    ajusterStock(i);refaireArme(i);son("chargeurEntre",.6);boutique()}
   else if(a==="sac"){const n=sacActuel()+1,S=SACS[n];if(S&&s.argent>=S.prix){s.argent-=S.prix;s.sacNiv=n;son("vente",.4)}boutique()}
   else if(a==="s"){const n=Math.min(+b.dataset.n||1,s.points,STAT_MAX[v]-s.stats[v]);if(n>0){s.points-=n;s.stats[v]+=n;if(v==="vie")J.vie=Math.min(vieMax(),J.vie+pvNiveau(s.niv)*.01*n)}personnage()}
   sauver();
@@ -11576,7 +11636,7 @@ function infliger(k,source){
   if(k==="piege"){J.vh=0;J.h=0}
   if(k==="propulse"){J.h=Math.max(J.h||0,.1);J.vh=11;J.chute=.25}
   if(k==="teleporte")teleporter();
-  if(k==="desarme"){const e=maux[k];if(s.arme===0)e.t=3;e.balles=J.balles;armeForcee=0;J.rech=0;J.balles=arme().charg}
+  if(k==="desarme"){const e=maux[k];if(s.arme===0)e.t=3;armeForcee=0;J.rech=0}
   if(k==="cube"){
     const c=new THREE.Group(),verre=new THREE.Mesh(new THREE.BoxGeometry(2.6,2.6,2.6),new THREE.MeshBasicMaterial({color:0xffc840,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false,fog:false})),
       aretes=new THREE.LineSegments(new THREE.EdgesGeometry(verre.geometry),new THREE.LineBasicMaterial({color:0xffe080,fog:false,toneMapped:false}));
@@ -11609,7 +11669,7 @@ function guerir(){
   for(const c of cercles.splice(0))scene.remove(c.m);
   for(const m of monstres){m.lance=null;m.charge=null}
 }
-function rearmer(e){armeForcee=null;J.rech=0;J.balles=Math.min(e.balles??arme().charg,arme().charg)}
+function rearmer(e){armeForcee=null;J.rech=0;}
 function cercle_(x,z,rayon,couleur,duree){
   const m=new THREE.Mesh(new THREE.RingGeometry(.9,1,48),new THREE.MeshBasicMaterial({color:couleur,transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false,fog:false,toneMapped:false}));
   m.rotation.x=-Math.PI/2;m.position.set(x,sol(x,z)+.25,z);m.scale.setScalar(rayon);scene.add(m);
@@ -11833,7 +11893,7 @@ function maj(dt){
   const avantPas=Math.floor(J.marche/Math.PI);J.marche+=l*dt*10;
   if(!nage&&Math.floor(J.marche/Math.PI)!==avantPas&&!(J.h>.3))jouerPas(court);
   J.delai-=dt;J.flash-=dt;J.invu-=dt;
-  if(J.rech>0){J.rech-=dt;if(J.rech<=0)J.balles=arme().charg}
+  if(J.rech>0){J.rech-=dt;if(J.rech<=0)finirRecharge()}
   if(!cibleHache&&(feu||enfonce("tirer"))&&!J.nage){if(modeMain())frapperCAC();else tirer()}
   const sauf=Math.hypot(J.x,J.z)<BASE;
   J.vie=Math.min(vieMax(),J.vie+vieMax()*(s.stats.regen*.00027*difficulte().regen+(sauf?.15:0))*dt);
@@ -12307,10 +12367,10 @@ function dessiner(dt){
   $("bEnd").style.width=J.end/endMax()*100+"%";
   majSacHud();majSoins();
   /* la plaque de l'arme : sa photo, son nom, les balles qui restent */
-  const mm=modeMain(),iArme=armeEnMain(),plaque=mm?"m"+mm+"|"+s.couteau:iArme+"|"+a.charg+"|"+(J.rech>0?"r":J.balles)+"|"+nivArme(iArme)+JSON.stringify(s.acc[iArme]||"");
+  const mm=modeMain(),iArme=armeEnMain(),plaque=mm?"m"+mm+"|"+s.couteau:iArme+"|"+stockLune().reste+"|"+a.charg+"|"+(J.rech>0?"r":J.balles)+"|"+nivArme(iArme)+JSON.stringify(s.acc[iArme]||"");
   $("jeu").classList.toggle("a-main",mm>0);
   if(mm&&plaque!==armeAffichee_){armeAffichee_=plaque;const c=couteauEnMain();$("feu").textContent=TR("Frapper");$("munitions").innerHTML=`<i class="ico-main">${mm===2?"🔪":"✊"}</i><span><small>${TR(c?c.nom:"Mains nues")}</small><b>${c?nombre(c.deg)+"<i> "+TR("dégâts")+"</i>":nombre(MAINS_NUES.deg)+"<i> "+TR("dégâts")+"</i>"}</b></span>`}
-  else if(!mm&&plaque!==armeAffichee_){armeAffichee_=plaque;$("feu").textContent=TR("Tirer");$("munitions").innerHTML=`${photo(iArme)?`<img src="${photo(iArme)}" alt="">`:""}<span><small>${a.nom}</small>${J.rech>0?`<b class="rech">${"recharge…"}</b>`:`<b class="${J.balles<=a.charg*.25?"bas":""}">${J.balles}<i>/${a.charg}</i></b>`}</span>`}
+  else if(!mm&&plaque!==armeAffichee_){armeAffichee_=plaque;$("feu").textContent=TR("Tirer");$("munitions").innerHTML=`${photo(iArme)?`<img src="${photo(iArme)}" alt="">`:""}<span><small>${a.nom}</small>${J.rech>0?`<b class="rech">${"recharge…"}</b>`:`<b class="${J.balles<=a.charg*.25?"bas":""}">${J.balles}<i>/${a.charg} · ${stockLune().reste?"Rés. "+nombre(stockLune().reste):"Rés. 0"}</i></b>`}</span>`}
   boutonsLieu();if(!dedans&&!enPause&&presMarcel()){$("bParler").hidden=false;$("bParler").textContent=texteParler("marcel")}else if(!dedans)$("bParler").hidden=true;
   minicarte();
   }
