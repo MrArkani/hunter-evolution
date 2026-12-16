@@ -3,11 +3,12 @@
 
 L'adresse du webhook est un secret du dépôt nommé DISCORD_WEBHOOK : ne jamais l'écrire dans un fichier.
 Pour une annonce soignée : annonces/vNN.json (« titre » et « texte ») et annonces/images/vNN.jpg.
-Sans eux, le message reprend les nouveautés de version.json.
+Le fichier trilingue est obligatoire.
 Essai sans rien envoyer : python3 annonces/annoncer.py --essai
 """
 import json, os, sys, urllib.request, uuid
 from pathlib import Path
+from trilingue import lire
 
 RACINE = Path(__file__).resolve().parent.parent
 TELEPHONE = "https://mrarkani.github.io/hunter-evolution/"
@@ -17,12 +18,8 @@ PC = TELEPHONE + "installer/"
 def message():
     infos = json.loads((RACINE / "version.json").read_text(encoding="utf-8"))
     v = infos["version"]
-    perso = RACINE / "annonces" / f"v{v}.json"
-    if perso.exists():
-        a = json.loads(perso.read_text(encoding="utf-8"))
-        titre, lignes = a["titre"], a["texte"]
-    else:
-        titre, lignes = "🐺 Nouvelle mise à jour !", ["🔸 " + n for n in infos.get("nouveautes", [])]
+    a = lire(v)
+    titre, lignes = a["titre"], a["texte"]
     image = RACINE / "annonces" / "images" / f"v{v}.jpg"
     if not image.exists():
         image = image.with_name("bandeau.jpg")

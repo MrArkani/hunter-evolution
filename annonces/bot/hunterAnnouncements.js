@@ -41,22 +41,26 @@ async function saveState(state) {
   await writeFile(statePath, JSON.stringify(state, null, 2));
 }
 
-function buildEmbed(version, announce, notes, lang) {
-  let titre = announce?.titre || "🐺 Nouvelle mise à jour !";
-  let lines = announce?.texte?.length ? announce.texte : notes.map((n) => `🔸 ${n}`);
-  if (lang) {
-    const i = LANGUES.findIndex((l) => l.code === lang.code);
-    const parts = titre.split(" · ");
-    if (parts.length === 3) titre = parts[i];
-    // la ligne du drapeau de la langue ; la ligne « appuie sur… » est coupée de la même façon
-    lines = lines
-      .map((t) => {
-        if (LANGUES.some((l) => t.startsWith(l.drapeau))) return t.startsWith(lang.drapeau) ? t.replace(lang.drapeau, "").trim() : null;
-        const p = t.split(" · ");
-        return p.length === 3 ? p[i] : t;
-      })
-      .filter(Boolean);
+function traductions(announce) {
+  const titres = announce.titre.split(" · ").map(t => t.trim());
+  const lignes = announce.texte;
+  if (!Array.isArray(lignes) || lignes.length !== 3 || titres.length !== 3)
+    throw new Error("Annonce FR/EN/ES incomplète");
+  const textes = LANGUES.map(({ drapeau }, i) => {
+    if (!lignes[i].startsWith(drapeau)) throw new Error("Traduction absente " + drapeau);
+    return lignes[i].slice(drapeau.length).trim();
+  });
+  for (const groupe of [titres, textes]) {
+    const uniques = new Set(groupe.map(t => t.toLowerCase().replace(/\s+/g, " ")));
+    if (uniques.has("") || uniques.size !== 3) throw new Error("Traduction vide ou dupliquée");
   }
+  return { titres, textes };
+}
+
+function buildEmbed(version, announce, traduction, lang) {
+  const i = lang ? LANGUES.findIndex(l => l.code === lang.code) : -1;
+  const titre = lang ? traduction.titres[i] : announce.titre;
+  const lines = lang ? [traduction.textes[i]] : announce.texte;
   const L = lang || LANGUES[0];
   const embed = new EmbedBuilder()
     .setTitle(String(titre).slice(0, 256))
@@ -87,14 +91,10 @@ async function check(client) {
   }
   if (state.lastVersion !== null && state.lastVersion >= version) return;
 
-  // l'annonce soignée (3 langues, image) ; sans elle, on reprend les nouveautés de version.json
-  let announce = null;
-  try {
-    const a = await getJson(ANNOUNCE_URL);
-    if (Number(a.version) === version) announce = a;
-  } catch {
-    /* pas d'annonce soignée : on utilise les nouveautés */
-  }
+  // En cas de décalage du cache GitHub, attendre le prochain passage.
+  const announce = await getJson(ANNOUNCE_URL);
+  if (Number(announce.version) !== version) return;
+  const traduction = traductions(announce);
 
   const cibles = salons.length ? salons : [{ id: channelId(), code: null }];
   const erreurs = [];
@@ -103,7 +103,7 @@ async function check(client) {
       const channel = await client.channels.fetch(c.id);
       if (!channel?.send) throw new Error("salon introuvable ou sans droit d'écriture");
       if (guildId() && channel.guildId && channel.guildId !== guildId()) throw new Error("ce salon n'est pas dans le bon serveur");
-      await channel.send({ embeds: [buildEmbed(version, announce, info.nouveautes || [], c.code ? c : null)], allowedMentions: { parse: [] } });
+      await channel.send({ embeds: [buildEmbed(version, announce, traduction, c.code ? c : null)], allowedMentions: { parse: [] } });
     } catch (e) {
       erreurs.push(`${c.code || "salon"} : ${e.message}`);
     }

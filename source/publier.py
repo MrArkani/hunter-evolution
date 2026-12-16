@@ -4,6 +4,13 @@ Usage : python3 source/publier.py "Nouveauté 1" "Nouveauté 2" ...
 Chaque publication augmente le numéro de version ; il suffit ensuite de commit et push."""
 import base64, hashlib, json, pathlib, re, subprocess, sys
 racine = pathlib.Path(__file__).resolve().parent.parent
+fichier_version = racine / "version.json"
+ancienne = json.loads(fichier_version.read_text(encoding="utf-8"))["version"] if fichier_version.exists() else 0
+if sys.argv[1:] != ["--lanceur"]:
+    sys.path.insert(0, str(racine / "annonces"))
+    from trilingue import lire
+    lire(ancienne + 1)
+
 src = racine / "source"
 def image_mobile(nom, mime):
     return "data:image/" + mime + ";base64," + base64.b64encode((racine / "mobile" / nom).read_bytes()).decode()
@@ -91,12 +98,10 @@ tete = ('<meta charset="utf-8"><meta name="viewport" content="width=device-width
 page = ('<!doctype html><html lang="fr"><head>' + tete + '</head><body>\n'
         + h + "\n</body></html>\n").encode("utf-8")
 
-fichier_version = racine / "version.json"
-ancienne = json.loads(fichier_version.read_text(encoding="utf-8"))["version"] if fichier_version.exists() else 0
 (racine / "jeu.html").write_bytes(page)
 infos = {"version": ancienne + 1, "taille": len(page), "sha256": hashlib.sha256(page).hexdigest(),
          "nouveautes": sys.argv[1:] or ["Améliorations diverses"],
          "lanceur": {"taille": len(lanceur), "sha256": hashlib.sha256(lanceur).hexdigest()}}
 fichier_version.write_text(json.dumps(infos, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print("version", infos["version"], "-", len(page), "octets")
-subprocess.run([sys.executable, str(racine / "annonces" / "derniere.py")], check=False)
+subprocess.run([sys.executable, str(racine / "annonces" / "derniere.py")], check=True)

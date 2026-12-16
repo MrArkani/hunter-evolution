@@ -1,8 +1,10 @@
 {
   "version": 168,
-  "titre": "🐺 Nouvelle mise à jour !",
+  "titre": "🌉 Ponts et chemins · Bridges and trails · Puentes y caminos",
   "texte": [
-    "🔸 Accès aux ponts adoucis et meilleure adhérence dans les montées sur les chemins et les rampes des plateaux."
+    "🇫🇷 Les accès aux ponts sont plus doux. Tu peux gravir les chemins et les rampes des plateaux sans glisser.",
+    "🇬🇧 Bridge approaches are smoother. You can now climb trails and ramps leading up to plateaus without slipping.",
+    "🇪🇸 Los accesos a los puentes son más suaves. Ahora puedes subir por los caminos y las rampas de las mesetas sin resbalar."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",
