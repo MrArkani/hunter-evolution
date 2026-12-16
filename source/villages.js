@@ -595,5 +595,5 @@ const villages=(()=>{
     try{rendu.render(scene,camera)}finally{scene.remove(portrait);caches.forEach(o=>o.visible=true)}
     return true;
   }
-  return {maj,proximite,agir,clic,guide,journal,chasse,cinema,fin,gens,catalogue};
+  return {maj,proximite,agir,clic,guide,journal,chasse,cinema,fin,gens,catalogue,bloc,groupe,reunir,insigne};
 })();

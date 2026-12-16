@@ -1,10 +1,10 @@
 {
-  "version": 171,
-  "titre": "🖱️ Souris sur PC · PC mouse controls · Ratón en PC",
+  "version": 172,
+  "titre": "❄️ Glace et feu · Ice and fire · Hielo y fuego 🔥",
   "texte": [
-    "🇫🇷 Sur PC, la caméra ne tourne que lorsque le jeu a capturé la souris. Si le curseur est libre, un clic dans le jeu permet de reprendre le contrôle.",
-    "🇬🇧 On PC, the camera only turns while the game has locked the mouse. If the cursor is free, click in the game to regain control.",
-    "🇪🇸 En PC, la cámara solo gira cuando el juego tiene el ratón bloqueado. Si el cursor está libre, haz clic en el juego para recuperar el control."
+    "🇫🇷 Explore 19 cités de glace et de feu. Retrouve la trace de la princesse de Karhûn et gagne des pièces d’armure en accomplissant les contrats des dirigeants.",
+    "🇬🇧 Explore 19 settlements of ice and fire. Follow the trail of Karhûn’s missing princess and earn armour by completing contracts for local leaders.",
+    "🇪🇸 Explora 19 poblaciones de hielo y fuego. Sigue el rastro de la princesa desaparecida de Karhûn y consigue armaduras al completar los encargos de los líderes locales."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

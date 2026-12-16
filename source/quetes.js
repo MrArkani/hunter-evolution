@@ -374,7 +374,7 @@ const quetes=(()=>{
     const e=E(),pos=garder&&contenu.querySelector(".feuillets")?contenu.querySelector(".feuillets").scrollTop:0;
     const enCours=Q.filter(active);
     let h=`<p>${t3(UI.aideInfo)}</p>${bouton("quete:aide",t3(e.aide?UI.aideOn:UI.aideOff),false,e.aide?"go":"")}<small>${t3(UI.kInfo)}</small>`;
-    h+=villages.journal();
+    h+=royaumes.journal()+karhun.journal()+villages.journal();
     if(s.missionLiora){
       const mission=elixirs[rangLiora()+1];
       if(mission){

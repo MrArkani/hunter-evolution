@@ -792,6 +792,11 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 #capPlan{position:absolute;top:80%;left:50%;transform:translateX(-50%);white-space:nowrap;font:bold 12px sans-serif;color:white;background:#071516ee;border-radius:8px;padding:2px 6px;pointer-events:none}
 @media(max-height:500px){#contenu.atlas aside{gap:6px;padding:7px}#contenu.atlas button{font-size:12px;padding:5px}#editeurPlan,#listePlan{gap:4px;padding-top:4px}}
 @media(max-width:620px) and (orientation:portrait){#contenu.atlas{flex-direction:column}.planCadre{width:min(48vh,100%);flex:none}#contenu.atlas aside{width:100%;flex:1}}
+#jeu.dialogueVillage:has(.conteKar) #panneau{padding:0 3vw 5vh;justify-content:center;align-items:end;background:linear-gradient(#030913 5%,transparent 5%,transparent 66%,#041226bb 90%,#030913 95%)}
+#jeu #panneau #contenu.conteKar{margin:0;width:min(840px,94vw);background:none;box-shadow:none;border:0;text-align:center;gap:6px;padding:4px}
+.conteKar strong{color:#ffe2a0;text-transform:uppercase;letter-spacing:2px;font-size:clamp(11px,1.3vw,16px);text-shadow:0 2px 6px black}
+#contenu.conteKar p{font:clamp(16px,1.8vw,25px)/1.24 Georgia,serif;color:#fff;text-shadow:0 1px 5px #000;margin:0 auto 6px;background:#041020bf;padding:6px 12px;border-radius:8px}
+.conteKar button{font-size:14px;padding:6px 14px;margin:2px}
 #jeu.dialogueVillage>:not(#scene):not(#panneau){visibility:hidden}
 #jeu.dialogueVillage #panneau{background:linear-gradient(#050813 6%,transparent 6%,transparent 94%,#050813 94%),linear-gradient(90deg,transparent 25%,#10152185);backdrop-filter:none;justify-content:flex-end;align-items:center;padding:0 6vw}
 #jeu #panneau #contenu.bulleVillage{margin:0;width:min(49vw,580px);max-height:85vh;padding:0;background:none;border:0;box-shadow:none;overflow:auto}
@@ -1604,7 +1609,18 @@ const VILLAGE={x:0,z:0},LAC={x:-85,z:-35,r:27},RUINES={x:-74,z:-102},GROTTE={x:9
 const CAMPS=[{n:"Camp de l'Est",x:540,z:-40},{n:"Camp du Sud",x:-80,z:560},{n:"Camp de l'Ouest",x:-540,z:-60},{n:"Camp du Nord",x:100,z:-560}];
 // Implantation fixe, indépendante de la génération des portails et des plateaux.
 const bourgs=[];
+const KAR={x:100,z:-650,y:1.6,r:52,nom:"Karhûn"};
+let nordPret=false;
+// Les capitales occupent aussi les angles de leur enceinte.
+function distanceBourg(v,x,z){
+  const dx=Math.abs(x-v.x),dz=z-v.z;
+  if(v===KAR)return Math.min(Math.hypot(dx,dz),v.r+Math.max(dx-53,-62-dz,dz-23));
+  if(v.feu&&v.i===0)return Math.min(Math.hypot(dx,dz),v.r+Math.max(dx-49,Math.abs(dz)-56));
+  return Math.hypot(dx,dz);
+}
 function bourgProche(x,z,marge=0){
+  if(nordPret&&Math.abs(z)>150){const c=cites.find(q=>Math.abs(x-q.x)<q.r+marge&&distanceBourg(q,x,z)<q.r+marge);if(c)return c}
+  if(nordPret&&z<-570&&distanceBourg(KAR,x,z)<KAR.r+marge)return KAR;
   if(Math.abs(z)>90+marge||Math.abs(x)<215-marge)return;
   return bourgs.find(v=>Math.abs(v.x-x)<v.r+marge&&Math.hypot(x-v.x,z-v.z)<v.r+marge);
 }
@@ -1637,7 +1653,11 @@ function relief(x,z){
   /* à l'entrée des ponts, la berge est à la hauteur des planches */
   for(const p of PONTS){const k=(1-doux(4,17,Math.abs(x-p.x)))*(1-doux(13,31,Math.abs(z-p.z)));if(k>0)y=y*(1-k)+HAUT_BERGE*k}
   const village=bourgProche(x,z,12);
-  if(village)y=village.y+(y-village.y)*(doux(village.r,village.r+12,Math.hypot(x-village.x,z-village.z)));
+  if(village)y=village.y+(y-village.y)*(doux(village.r,village.r+12,distanceBourg(village,x,z)));
+  if(nordPret&&z>-604&&z<-560&&Math.abs(x-KAR.x)<12){
+    const rampe=KAR.y*doux(-570,-600,z);
+    y+=(rampe-y)*(1-doux(4,12,Math.abs(x-KAR.x)));
+  }
   const dr=Math.abs(z-riviere(x));if(dr<9){const k=1-doux(3,9,dr);y=y*(1-k)-2.7*k}
   const dl=Math.hypot(x-LAC.x,z-LAC.z);if(dl<LAC.r+10){const k=1-doux(LAC.r-12,LAC.r+10,dl);y=y*(1-k)-3.4*k}
   return y;
@@ -1850,6 +1870,25 @@ const PORTES_TOUTES=PORTES.flat();
   const r=n===4?19:n===7?22:26;
   bourgs.push({id,nom,x,z,n,toit,r,y:Math.max(.4,Math.min(4,relief(x,z)))});
 });
+// Les cités conservent leurs coordonnées indépendamment de la sauvegarde.
+const cites=[];
+for(const feu of [false,true]){
+  const noms=feu?["Varkhéria","Cendreval","Les Forges rouges","Solambre","Brèche-Noire","Mirage","Le Puits des Rois","Tour-de-Suie","Les Jardins de Verre"]:
+    ["Valgivre","Rocheblanche","Brumeforge","Haut-Soleil","Lac-Miroir","Fort-Boréal","Les Cent Lanternes","Sombreroche","Havre-du-Nord"];
+  const rng=semence(feu?804:803,172);
+  for(const [i,nom] of noms.entries()){
+    const r=feu?(i?44:57):36;
+    for(let essai=0;essai<5000;essai++){
+      const x=Math.round(rng(-585,585)),z=Math.round(rng(245,659))*(feu?1:-1);
+      const d=Math.hypot(x,z);
+      if(d<300+r||d>730-r||Math.abs(z)<d*.31+r||distChemin(x,z)<r+6)continue;
+      if([KAR,...CAMPS,...PORTES_TOUTES,...MESAS,...cites].some(q=>Math.hypot(q.x-x,q.z-z)<r+(q.Rt||q.r||15)+25))continue;
+      const y=relief(x,z);if(y<.3||y>4)continue;
+      cites.push({nom,x,z,y,r,feu,i,id:cites.length});break;
+    }
+  }
+}
+nordPret=true;
 function emplacement(rMin,rMax,marge,hMax=12){
   for(let k=0;k<60;k++){
     const a=fixe(0,6.283),d=Math.sqrt(fixe(rMin*rMin,rMax*rMax)),x=Math.cos(a)*d,z=Math.sin(a)*d,y=relief(x,z);
@@ -2282,7 +2321,7 @@ function* chargerTuile_(i,j){
   const h=semence(i,j),x0=i*TUILE,z0=j*TUILE;
   const libre=(marge,hMax=14)=>{
     const x=x0+h(0,TUILE),z=z0+h(0,TUILE),r=Math.hypot(x,z);
-    if(r<COEUR+2||r>RAYON+24||bourgProche(x,z,2))return null;
+    if(r<COEUR+2||r>RAYON+24||bourgProche(x,z,2)||(Math.abs(x-KAR.x)<5&&z<-560&&z>-605))return null;
     if(PORTES_TOUTES.some(q=>Math.hypot(q.x-x,q.z-z)<9))return null;
     const y=relief(x,z);
     if(Math.hypot(relief(x+1.4,z)-relief(x-1.4,z),relief(x,z+1.4)-relief(x,z-1.4))>.5)return null;
@@ -2467,7 +2506,7 @@ function ambianceRegion(){
   const e=mixerRegions(w,r=>rvb(EAUX[REGIONS[r]][0]));cAmb.setRGB(e[0],e[1],e[2]);matEau.color.copy(lin(cAmb.getHex()));
   matEau.emissive.copy(lin(0xff3a08)).multiplyScalar(w[2]>.5?w[2]:0);
   /* météo : neige au nord, braises au sud */
-  const m=w[1]>.25?ZONES[2].meteo:w[2]>.25?ZONES[4].meteo:null;AMB.meteo=m;neige.visible=!!m;if(m){neige.material.color.set(m[0]);neige.material.size=m[2]}
+  const m=w[1]>.25?ZONES[2].meteo:w[2]>.25?ZONES[4].meteo:null;AMB.meteo=m;neige.visible=!!m&&!(Math.abs(J.x-KAR.x)<50&&J.z>KAR.z-60&&J.z<KAR.z+44&&(J.z<KAR.z+20||Math.abs(J.x-KAR.x)<6));if(m){neige.material.color.set(m[0]);neige.material.size=m[2]}
   herbe.visible=w[0]>.6;herbeLoin.visible=w[0]>.2;for(const f of[fleurs,fleursC,fleursT])f.visible=w[0]>.6;
   if(chroniques.dedans)for(const o of [neige,herbe,herbeLoin,fleurs,fleursC,fleursT])o.visible=false;
   appliquerMeteo(w);
@@ -2531,6 +2570,8 @@ const NOMS_REGION=["Forêt","Terres glacées","Terres de feu"];
 function reperes(){
   const l=[];
   for(const L of Object.values(LIEUX))l.push({t:L.titre,x:L.x,z:L.z,c:L.couleur,f:"lieu",dz:-6});
+  if(s.kar?.vu)l.push({t:KAR.nom,x:KAR.x,z:KAR.z,c:"#88eaff",f:"village"});
+  for(const c of cites)if(s.cites?.[c.nom])l.push({t:c.nom,x:c.x,z:c.z,c:c.feu?"#ff9050":"#88eaff",f:"village"});
   for(const v of bourgs)if(s.hameaux?.vus[v.id])l.push({t:v.nom,x:v.x,z:v.z,c:"#88ffd2",f:"village"});
   for(const c of CAMPS)l.push({t:c.n,x:c.x,z:c.z,c:"#ffd874",f:"camp",dz:-24});
   for(const q of PORTES.flat())l.push({t:q.type==="grotte"?"Grotte":"Donjon",x:q.x,z:q.z,c:q.type==="grotte"?"#c9b79a":"#9fb4d8",f:q.type,dz:-14,ferme:true});
@@ -5583,7 +5624,7 @@ function gagnerXp(n){
 function tuer(m){
   if(!monstres.includes(m))return;
   if(m.boss&&!m.special&&!test&&(!chroniques.duel||m!==alpha))return;
-  villages.chasse(m);chroniques.victoire(m);quetes.evenement("tue",m.type,1,m);missionVictoire();s.tues=(s.tues||0)+1;
+  royaumes.chasse(m);villages.chasse(m);chroniques.victoire(m);quetes.evenement("tue",m.type,1,m);missionVictoire();s.tues=(s.tues||0)+1;
   const n=m.boss?0:m.t.xp>=28?2:1;
   for(let i=0;i<n;i++)lacherButin(tirage(),m.x+hasard(-.6,.6),m.z+hasard(-.6,.6));
   const gain=Math.round((m.boss?m.t.xp*(1+s.ici*2):m.t.xp*(1+s.ici*1.2))*difficulte().xp);
@@ -6316,7 +6357,7 @@ document.addEventListener("pointerlockerror",()=>{captureEnCours=false});
 let dernierMouv=0,dernierEchap=-1e9,clicDroit=false;
 let ignorerSouris=0;
 function fermer(sansCapture){
-  villages.fin();
+  royaumes.fin();karhun.fin();villages.fin();
   if(enPause&&contenu.className==="atlas"&&atlas?.choix)suivrePoint(atlas.choix);
   quitterPresentation();taire();ignorerSouris=performance.now()+200;auMenu=false;$("jeu").classList.remove("au-menu");attente=null;dansReglages=false;enPause=false;panneau.hidden=true;ajusterStock(armeEnMain());if(!sansCapture)capturer()}
 const ligne=(titre,detail,bouton)=>`<div class="ligne"><span>${titre}<small>${detail}</small></span>${bouton}</div>`;
@@ -6925,6 +6966,8 @@ contenu.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   const[a,v]=(b.dataset.a||"").split(":");
   if(a!=="effacer")confirmeEffacer=false;
+  if(a==="cite"){royaumes.clic(v);return}
+  if(a==="kar"){karhun.clic(v);return}
   if(a==="bourg"){villages.clic(v,+b.dataset.a.split(":")[2]);return}
   if(a==="atlas"){actionPlan(v);return}
   if(a==="triSac"){
@@ -10632,7 +10675,7 @@ let enPortail=false;
 function boutonsLieu(){
   if(enPortail)return;
   if(passage){for(const b of["bEntrer","bSortir","bService","bParler","bCoffre","bRecolte"])$(b).hidden=true;lieuAffiche=null;return}
-  const actionVillage=villages.proximite();
+  const actionVillage=royaumes.proximite()||karhun.proximite()||villages.proximite();
   if(actionVillage){
     lieuAffiche=null;
     for(const b of ["bSortir","bService","bParler","bCoffre","bRecolte"])$(b).hidden=true;
@@ -10749,12 +10792,12 @@ const voisin=()=>dedans?presComptoir()?LIEUX[dedans].pnj:null:presMarcel()?"marc
 function actionLieu(){
   if(passage)return true;
   if(dedans){if(presComptoir())presenter(LIEUX[dedans].pnj,LIEUX[dedans].ouvrir);else if(presPorteDedans())franchirSortie();else{const f=fenetreProche();if(f)basculerFenetre(f)}return true}
-  if(villages.agir())return true;
+  if(royaumes.agir()||karhun.agir()||villages.agir())return true;
   const id=lieuProche();if(id){franchirEntree(id);return true}
   if(porteProche()){messagePorte(porteProche());return true}
   return ouvrirCoffre()||commencerRecolte("touche");
 }
-$("bEntrer").onclick=e=>{e.target.blur();if(villages.agir())return;if(dedans){const f=fenetreProche();if(f)basculerFenetre(f);return}const id=lieuProche();if(id)franchirEntree(id)};
+$("bEntrer").onclick=e=>{e.target.blur();if(royaumes.agir()||karhun.agir()||villages.agir())return;if(dedans){const f=fenetreProche();if(f)basculerFenetre(f);return}const id=lieuProche();if(id)franchirEntree(id)};
 $("bCoffre").onclick=e=>{e.target.blur();ouvrirCoffre()};
 $("bRecolte").onpointerdown=e=>{
   if(e.button)return;
@@ -11979,7 +12022,7 @@ function maj(dt){
   // commande et le déplacement réel doivent tous deux comporter une avance.
   // Une petite dérive verticale du joystick pendant un balayage ne suffit pas.
   const nageAvant=nageActive&&!lave&&!atteint("brulure")&&av>Math.abs(cote)*.5&&avanceNage>Math.max(.25*dt,.4*Math.hypot(dxNage,dzNage));
-  villages.maj(dt);majRecolte(dt);quetes.maj(dt,nageAvant);
+  royaumes.maj(dt);karhun.maj(dt);villages.maj(dt);majRecolte(dt);quetes.maj(dt,nageAvant);
   const avantPas=Math.floor(J.marche/Math.PI);J.marche+=l*dt*10;
   if(!nage&&Math.floor(J.marche/Math.PI)!==avantPas&&!(J.h>.3))jouerPas(court);
   J.delai-=dt;J.flash-=dt;J.invu-=dt;
@@ -12068,7 +12111,7 @@ const angleCourt=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function guiderVue(){
   const cache=auMenu||enPause||dedans||passage||chroniques.dedans||cimetiere.actif||intro;
   ruban.hidden=!!cache;
-  const p=!cache&&(villages.guide()||balises().find(b=>b.id===s.guidage));
+  const p=!cache&&(karhun.guide()||villages.guide()||balises().find(b=>b.id===s.guidage));
   ciblePlan.hidden=!p;
   if(cache)return;
   // Les z décroissent vers le nord. Un tour de la caméra parcourt 40 graduations.
@@ -12133,6 +12176,8 @@ function minicarte(){
     /* arbres et rochers proches : la carte est plus détaillée loin du village */
     for(const t of arbres)if(Math.abs(t.x-J.x)<52&&Math.abs(t.z-J.z)<52)rond(t.x,t.z,2.6,"#2f6b3a99");
     for(const t of pierres)if(Math.abs(t.x-J.x)<52&&Math.abs(t.z-J.z)<52)rond(t.x,t.z,2.4,"#c8ccd2aa");
+    if(s.kar?.vu)rond(KAR.x,KAR.z,10,"#88eaff");
+    for(const c of cites)if(s.cites?.[c.nom])rond(c.x,c.z,9,c.feu?"#ff9050":"#88eaff");
     for(const v of bourgs)if(s.hameaux?.vus[v.id])rond(v.x,v.z,8,"#88ffd2");
     for(const c of CAMPS)rond(c.x,c.z,9,"#ffd874");
     for(const q of portesActives)rond(q.q.x,q.q.z,8,q.q.type==="grotte"?"#c9b79a":"#9fb4d8");
@@ -12144,7 +12189,7 @@ function minicarte(){
   if(chroniques.porte.visible)rond(chroniques.porte.position.x,chroniques.porte.position.z,7,"#76ffce");
   for(const c of quetes.cibles)if(Math.abs(c.x-J.x)<60&&Math.abs(c.z-J.z)<60)repere(c.x,c.z,c.grand?10:6,5,"#"+c.col.toString(16).padStart(6,"0"));
   for(const m of monstres)repere(m.x,m.z,m.boss?11:4,m.boss||m.special?4:3,m.special?"#ffcd6c":m.boss?"#c58bff":"#e8604c");
-  const cap=$("capPlan"),guide=!chroniques.dedans&&(villages.guide()||balises().find(p=>p.id===s.guidage));
+  const cap=$("capPlan"),guide=!chroniques.dedans&&(karhun.guide()||villages.guide()||balises().find(p=>p.id===s.guidage));
   cap.hidden=!guide;
   if(guide){
     const d=distanceCarte(guide),texte=d<4?"✓":d+" m";
@@ -12482,7 +12527,7 @@ function boucle(t){
   if(!monture)boutonMonture();
   if(invocation){dessinerInvocation(dt);requestAnimationFrame(boucle);return}
   if(intro&&intro.plan>=0){dessinerIntro();requestAnimationFrame(boucle);return}
-  if(villages.cinema(t)){requestAnimationFrame(boucle);return}
+  if(royaumes.cinema(t)||karhun.cinema(t)||villages.cinema(t)){requestAnimationFrame(boucle);return}
   placerParole();
   if(passage){
     if(auMenu||J.vie<=0)annulerPassage();
@@ -12510,6 +12555,8 @@ function boucle(t){
 <script src="cimetiere.js"></script>
 <script src="quetes.js"></script>
 <script src="villages.js"></script>
+<script src="karhun.js"></script>
+<script src="royaumes.js"></script>
 <script src="titre.js"></script>
 <script>
 "use strict";
