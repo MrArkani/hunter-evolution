@@ -4463,7 +4463,7 @@ const CHASSEURS=[
  {n:"Nova",femme:1,peau:0xf2bfa0,cheveux:0xd04aa8,habit:0x2a2838,habitO:0x17161f,bas:0x1f1d2a,oeil:"#20b0c0",coiffe:"carre",chapeau:"lunettes",tissu:0x40e0d0}
 ];
 
-// Spectre du néant, lié à l'identité sociale de Phantom et non à sa partie.
+// Spectre du néant, lié à l'identité sociale du fondateur 0000 et non à sa partie.
 const SPECTRE=-3;
 const teintesSpectre={peau:0x23152f,cheveux:0x180d27,habit:0x34204f,habitO:0x9463d9,bas:0x21162f,botte:0x171122,
   gant:{s:4,c:0x2d1e47,c2:0xb58dff,c3:0x8647fa},chaussure:{s:1,c:0x211727,c2:0x634780,c3:0xd9afff}};
@@ -4567,8 +4567,8 @@ function habillerSpectre(tout,corps,tete,jambes){
   tout.animerSpectre();
 }
 let moi=null;
-const estPhantom=()=>moi?.code==="HRFKYTF7AY";
-const monChasseur=()=>estPhantom()&&!s.masquerSpectre?SPECTRE:s.perso===MOI&&s.look?MOI:CHASSEURS[s.perso]?s.perso|0:0;
+const aDroitAuSpectre=()=>!!moi&&idFondateur()==="0000";
+const monChasseur=()=>aDroitAuSpectre()&&!s.masquerSpectre?SPECTRE:s.perso===MOI&&s.look?MOI:CHASSEURS[s.perso]?s.perso|0:0;
 function chasseur3D(n,natation=false){
   /* n : un des dix chasseurs, MOI (le personnage créé par le joueur) ou directement ses choix */
   const choix=typeof n==="object"?n:n===MOI?s.look:null;
@@ -6375,8 +6375,8 @@ function personnage(){
 
     const couleurs=fondateur?COULEURS_FONDATEUR.map((c,i)=>`<button type="button" data-a="coulf:${i}" class="pastille anime${(s.couleurF||0)===i?" actif":""}" style="background-image:${c}" aria-label="${"Couleur"} ${i+1}"></button>`)
       :COULEURS_NOM.map((c,i)=>`<button type="button" data-a="coul:${i}" class="pastille${(s.couleur||0)===i?" actif":""}" style="background-color:${c}" aria-label="${"Couleur"} ${i+1}"></button>`);
-    const fantome=estPhantom()?`<button type="button" class="creer-perso ${s.masquerSpectre?"":"actif"}" data-a="spectre" aria-pressed="${!s.masquerSpectre}" style="background:linear-gradient(115deg,#492473,#181325);border-color:#b58dff">
-      <img src="${photoPerso(SPECTRE)}" alt=""><span><strong>Spectre du néant</strong><small>Phantom · 0001 · ${s.masquerSpectre?"Équiper":"Équipé · Retirer"}</small></span></button>`:"";
+    const fantome=aDroitAuSpectre()?`<button type="button" class="creer-perso ${s.masquerSpectre?"":"actif"}" data-a="spectre" aria-pressed="${!s.masquerSpectre}" style="background:linear-gradient(115deg,#492473,#181325);border-color:#b58dff">
+      <img src="${photoPerso(SPECTRE)}" alt=""><span><strong>Spectre du néant</strong><small>ID 0000 · ${s.masquerSpectre?"Équiper":"Équipé · Retirer"}</small></span></button>`:"";
     h=fantome+(monChasseur()===SPECTRE?"":`<button type="button" class="creer-perso${monChasseur()===MOI?" actif":""}" data-a="cr:ouvrir">${monChasseur()===MOI&&photoPerso(MOI)?`<img src="${photoPerso(MOI)}" alt="">`:"<i>✨</i>"}<span><strong>${monChasseur()===MOI?"Personnaliser mon personnage":"Créer mon personnage"}</strong><small>${"Sexe, visage, coiffure, 50 tenues, 50 chaussures…"}</small></span></button>
       `)+`<h3>${"Couleur de ton nom"}</h3><div class="pastilles">${couleurs.join("")}</div>${fondateur?`<p>${"Couleurs animées réservées aux fondateurs."}</p>`:""}
       `;
@@ -6932,7 +6932,7 @@ contenu.addEventListener("click",e=>{
 
   else if(a==="coul"){s.couleur=+v;personnage()}
   else if(a==="cr"){const[,quoi,k,val]=b.dataset.a.split(":");actionCreateur(quoi,k,val)}
-  else if(a==="spectre"&&estPhantom()){
+  else if(a==="spectre"&&aDroitAuSpectre()){
     s.masquerSpectre=!s.masquerSpectre;delete tetes.lecteur;sauver();personnage()
   }
   else if(a==="coulf"){s.couleurF=+v;personnage()}

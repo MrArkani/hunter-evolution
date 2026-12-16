@@ -18,6 +18,9 @@ with sync_playwright() as pw:
     await identite();s.nom="Phantom";
     if(monChasseur()===SPECTRE)throw Error("pseudo seul");
     moi.code="HRFKYTF7AY";
+    if(monChasseur()===SPECTRE||aDroitAuSpectre())throw Error("Phantom 0001");
+    moi.code="MY4ZAYXKVS";if(aDroitAuSpectre())throw Error("0002");
+    moi.code="48EENS5TGY";
     if(monChasseur()!==SPECTRE||creationInitiale())throw Error("accès");
     s=neuf();s.nom="Autre";if(monChasseur()!==SPECTRE)throw Error("nouvelle partie");
     const m=chasseur3D(monChasseur());m.tout.animerSpectre();

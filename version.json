@@ -1,9 +1,9 @@
 {
-  "version": 164,
-  "taille": 22969419,
-  "sha256": "e61d176ce4e3faea1f7f816ddbe74e73695bd9352b4bd41f0f911e69d68dc4a1",
+  "version": 165,
+  "taille": 22969443,
+  "sha256": "ce8aaffffc6d3c9ee2f3efb299c38876ec9d1880d5ed07b4ee4b5aa8a33599d9",
   "nouveautes": [
-    "Spectre du néant : apparence exclusive du fondateur Phantom, conservée à chaque nouvelle partie."
+    "Le Spectre du néant est réservé à l’ID 0000 et reste disponible après une nouvelle partie."
   ],
   "lanceur": {
     "taille": 25539484,
