@@ -28,7 +28,7 @@ with sync_playwright() as pw:
           }
           sessionStorage.setItem('hunter-sans-ouverture','1');
         """)
-        page.route_web_socket("**/*", lambda ws: ws.close())
+        page.add_init_script("window.WebSocket = class { constructor(){ throw Error('Relais désactivés pendant les tests') } }")
         page.goto("https://test.invalid/")
         def game():
             if mobile:

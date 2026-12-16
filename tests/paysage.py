@@ -25,7 +25,7 @@ with sync_playwright() as pw:
             route.abort()
     page.route('**/*',serveur)
     page.route('**/acces.json*',lambda r:r.fulfill(json={'ouvert':True,'zones':10},headers={'access-control-allow-origin':'*'}))
-    page.route_web_socket("**/*", lambda ws: ws.close())
+    page.add_init_script("window.WebSocket = class { constructor(){ throw Error('Relais désactivés pendant les tests') } }")
     page.goto('https://test.invalid/')
     page.frame_locator('#cadre').locator('[data-a="jouer"]').wait_for(state="attached",timeout=60000)
     f=page.frames[1]

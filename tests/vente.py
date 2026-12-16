@@ -9,7 +9,7 @@ with sync_playwright() as pw:
   erreurs=[]
   page.on('pageerror',lambda e:erreurs.append(str(e)))
   page.add_init_script('localStorage.setItem("hunter-intro","1")')
-  page.route_web_socket("**/*", lambda ws: ws.close())
+  page.add_init_script("window.WebSocket = class { constructor(){ throw Error('Relais désactivés pendant les tests') } }")
   page.goto('https://test.invalid/',timeout=120000)
   page.evaluate("""()=>{
     s=neuf();s.sac[2]=10;s.reserves=[0,0,10];onglet="vendre";boutique()

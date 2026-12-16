@@ -6,7 +6,7 @@ with sync_playwright() as pw:
     page.route('**/*', lambda r: r.fulfill(path='jeu.html') if r.request.url=='https://test.invalid/' else r.abort())
     page.add_init_script('window.requestAnimationFrame=()=>0')
     page.on('pageerror', lambda e: print(str(e)[:120]))
-    page.route_web_socket("**/*", lambda ws: ws.close())
+    page.add_init_script("window.WebSocket = class { constructor(){ throw Error('Relais désactivés pendant les tests') } }")
     page.goto('https://test.invalid/')
     assert page.evaluate("""() => {
       const initial=JSON.stringify([s.perso,s.look]);
