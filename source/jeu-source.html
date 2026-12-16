@@ -2942,7 +2942,7 @@ const gant=mat(0x2c2620,txTissu,.6).clone(),manche=mat(0x54402a,txTissu).clone()
 let brasPerso=-1,brasLook=null;
 function habillerBras(){
   const n=monChasseur();if(n===brasPerso&&s.look===brasLook)return;brasPerso=n;brasLook=s.look;
-  const d=n===MOI?definirPerso(s.look):CHASSEURS[n]||CHASSEURS[0];
+  const d=n===SPECTRE?teintesSpectre:n===MOI?definirPerso(s.look):CHASSEURS[n]||CHASSEURS[0];
   const peau=d.peau??0xe3ad86,court=!!d.manchesCourtes,g=d.gant,couvert=g&&![0,5,9].includes(g.s);
   const chemise=d.tenue?d.tenue.c:d.habit,poignet=d.tenue?d.tenue.c2:d.habitO;
   const peinte=(m,c,tissu)=>{m.color.copy(lin(c));m.map=tissu?txTissu:null;m.needsUpdate=true};
@@ -4463,11 +4463,116 @@ const CHASSEURS=[
  {n:"Nova",femme:1,peau:0xf2bfa0,cheveux:0xd04aa8,habit:0x2a2838,habitO:0x17161f,bas:0x1f1d2a,oeil:"#20b0c0",coiffe:"carre",chapeau:"lunettes",tissu:0x40e0d0}
 ];
 
-const monChasseur=()=>s.perso===MOI&&s.look?MOI:CHASSEURS[s.perso]?s.perso|0:0;
+// Spectre du néant, lié à l'identité sociale de Phantom et non à sa partie.
+const SPECTRE=-3;
+const teintesSpectre={peau:0x23152f,cheveux:0x180d27,habit:0x34204f,habitO:0x9463d9,bas:0x21162f,botte:0x171122,
+  gant:{s:4,c:0x2d1e47,c2:0xb58dff,c3:0x8647fa},chaussure:{s:1,c:0x211727,c2:0x634780,c3:0xd9afff}};
+function habillerSpectre(tout,corps,tete,jambes){
+  const nuit=0x140c23,violet=0x583182,lilas=0xbe8dff,argent=0xc7b8d7,ombre=0x28173f;
+  const groupe=(parent,x,y,z)=>{const a=new THREE.Group();parent.add(a);a.position.set(x,y,z);return a};
+  const facette=(parent,points,c)=>{
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute("position",new THREE.Float32BufferAttribute(points.flat(),3));
+    const indices=[];for(let i=2;i<points.length;i++)indices.push(0,i-1,i);
+    geo.setIndex(indices);return aplat(parent,geo,c,{trait:0});
+  };
+  const joyau=(parent,x,y,z,r,h,c)=>{
+    const g=new THREE.OctahedronGeometry(1);g.scale(r,h,r*.68);g.translate(x,y,z);
+    return aplat(parent,g,c,{trait:0});
+  };
+  // Capuche à pointe rabattue. Les plis convergent vers le bord de l'ouverture.
+  const contourCapuche=[[0,74],[31,51],[51,19],[58,-25],[43,-49],[0,-61],[-43,-49],[-58,-25],[-51,19],[-31,51]];
+  const sections=[[-65,.11,28],[-50,.76,9],[-8,1.14,0],[34,1,0],[53,.81,-3],[50,.74,-4]];
+  const anneaux=sections.map(([z,k,h])=>contourCapuche.map(([x,y])=>[x*k,y*k+h,z]));
+  for(let i=0;i<10;i++){
+    const j=(i+1)%10;
+    for(let k=1;k<anneaux.length;k++){
+      const a=anneaux[k-1],b=anneaux[k];
+      const couleur=k===5?lilas:k===4?0x723ea5:[0x502779,0x331853,0x27163d,0x643597,0x311748][i%5];
+      facette(tete,[a[i],a[j],b[j],b[i]],couleur);
+    }
+    const a=anneaux[5];
+    facette(tete,[[0,0,45],a[i],a[j]],0x070411);
+    facette(tete,[[0,25,-67],anneaux[0][i],anneaux[0][j]],ombre);
+  }
+  const oeil=groupe(tete,0,0,54);
+  for(const [z,r,h,c] of [[0,18,32,0x4c0a99],[3,12,25,0xaa40ff],[7,7,19,0xffdbff],[10,2.7,13,0x420366]])joyau(oeil,0,0,z,r,h,c);
+  // Couronne de fragments, inclinée pour rester lisible de dos et de face.
+  const halo=groupe(tete,0,82,-24);halo.rotation.x=.26;
+  const disque=groupe(halo,0,0,0);
+  for(let i=0;i<13;i++){
+    const a=i*Math.PI*2/13,b=a+.37+(i%3)*.024,h=(i%4-2)*3;
+    const p=(u,r,y)=>[Math.cos(u)*r,h+y,Math.sin(u)*r];
+    for(const [r,c] of [[94,0x402256],[73,0x9953f7]])facette(disque,[p(a,r,-6),p(a,r,6),p(b,r,6),p(b,r,-6)],c);
+    for(const y of [-6,6])facette(disque,[p(a,73,y),p(a,94,y),p(b,94,y),p(b,73,y)],y<0?0xc38cff:0x8454be);
+    for(const u of [a,b])facette(disque,[p(u,73,-6),p(u,94,-6),p(u,94,6),p(u,73,6)],lilas);
+  }
+  const pans=[],pierres=[];
+  for(const c of [-1,1]){
+    const miroir=groupe(corps,0,0,0);miroir.scale.x=c;
+    // Gorgerin, plaques superposées, pointes et galons.
+    for(let i=0;i<3;i++){
+      const a=groupe(miroir,0,260+i*17,0);
+      relief3D(a,[[35,13],[61,22],[82,9],[65,-10],[42,-6]],-21,47,[ombre,violet,nuit][i],0,{trait:1.6});
+      facette(a,[[39,9,27],[61,22,32],[85,9,27],[62,16,34]],i===2?argent:lilas);
+    }
+    joyau(miroir,61,305,4,10,26,0x8966ae);
+    joyau(miroir,77,290,8,7,18,0xcca9ff);
+    for(let i=0;i<3;i++){
+      const y=275-i*29;
+      facette(miroir,[[0,y-18,44],[44,y+8,26],[37,y-15,28],[0,y-29,42]],i%2?ombre:nuit);
+      facette(miroir,[[0,y-18,45],[44,y+8,27],[42,y+3,28],[0,y-22,45]],0x9775bc);
+    }
+    for(const z of [-1,1]){
+      facette(miroir,[[0,272,z*53],[62,311,z*20],[35,326,z*37],[0,310,z*53]],violet);
+      facette(miroir,[[0,282,z*55],[62,311,z*21],[0,292,z*55]],lilas);
+      joyau(miroir,0,276,z*55,9,18,0xb472ff);
+    }
+    // Longs lambeaux de cape articulés depuis les épaules.
+    for(let i=0;i<4;i++){
+      const pan=groupe(miroir,i*13,304,-39+i*4),l=[218,268,236,190][i];
+      const a=[-12,0,0],b=[16,0,0],d=[i*13+2,-126,-26],e=[i*14+38,-147,-31],f=[i*22+12,-l,-54];
+      facette(pan,[a,b,e,d],i%2?0x552582:0x371852);
+      facette(pan,[d,e,f],i%2?0x8744c8:0x6935ad);
+      facette(pan,[e,[e[0]+13,e[1]-45,-47],f],lilas);
+      facette(pan,[a,d,[d[0]+5,d[1],-30]],0xc288ff);
+      pans.push(pan);
+    }
+    const jupe=groupe(miroir,0,182,0);
+    facette(jupe,[[0,0,40],[43,2,24],[67,-91,38],[22,-128,52]],violet);
+    facette(jupe,[[10,0,41],[27,-105,54],[18,-72,53]],lilas);
+    facette(jupe,[[34,0,34],[43,0,25],[74,-112,41]],ombre);
+    const mollet=jambes[c<0?0:1].userData.genou;
+    joyau(mollet,0,-12,24,16,27,0x724b9c);joyau(mollet,0,-12,34,6,16,lilas);
+    for(let i=0;i<3;i++){
+      const a=groupe(tout,0,0,0),r=i===1?8:12;
+      joyau(a,0,0,0,r,2.15*r,0xa54cff);
+      facette(a,[[0,2.15*r,0],[-r,0,0],[0,0,.7*r]],0xf4caff);
+      facette(a,[[0,-2.15*r,0],[r,0,0],[0,0,.7*r]],0x752aff);
+      pierres.push({a,c,i});
+    }
+  }
+  joyau(corps,0,179,42,18,19,argent);joyau(corps,0,179,52,10,13,0xb053ff);
+  tout.animerSpectre=()=>{
+    const t=performance.now()/1000;
+    disque.rotation.y=.35*t;halo.position.y=86+Math.sin(2*t)*5;
+    oeil.scale.x=.94+.15*Math.sin(t*3);
+    pans.forEach((p,i)=>{p.rotation.x=.16+.08*Math.sin(t*2.6+i*.7);p.rotation.z=.055*Math.sin(t*2+i)});
+    for(const {a,c,i} of pierres){
+      const k=t*1.6+i*2.3+c;
+      a.position.set(c*(125+16*Math.sin(k)),124+i*105+17*Math.cos(k),-16+42*Math.cos(k*.7));
+      a.rotation.set(.1*Math.sin(k),k,.2*Math.cos(k));
+    }
+  };
+  tout.animerSpectre();
+}
+let moi=null;
+const estPhantom=()=>moi?.code==="HRFKYTF7AY";
+const monChasseur=()=>estPhantom()&&!s.masquerSpectre?SPECTRE:s.perso===MOI&&s.look?MOI:CHASSEURS[s.perso]?s.perso|0:0;
 function chasseur3D(n,natation=false){
   /* n : un des dix chasseurs, MOI (le personnage créé par le joueur) ou directement ses choix */
   const choix=typeof n==="object"?n:n===MOI?s.look:null;
-  const d={botte:0x33231a,large:1,haut:1,...(choix?definirPerso(choix):CHASSEURS[n])},femme=!!d.femme,L=d.large*(femme?.9:d.neutre?1:1.08);d.sourcils=d.sourcils??new THREE.Color(d.cheveux).multiplyScalar(.75).getHex();
+  const d={botte:0x33231a,large:1,haut:1,...(n===SPECTRE?teintesSpectre:choix?definirPerso(choix):CHASSEURS[n])},femme=!!d.femme,L=d.large*(femme?.9:d.neutre?1:1.08);d.sourcils=d.sourcils??new THREE.Color(d.cheveux).multiplyScalar(.75).getHex();
   const tout=new THREE.Group(),corps=new THREE.Group(),tete=new THREE.Group(),jambes=[],pieds=[],mains=[];
   /* jambes pliables : la hanche et le genou pivotent quand il monte en selle */
   for(const c of[-1,1]){
@@ -4509,6 +4614,8 @@ function chasseur3D(n,natation=false){
     b.add(poing);mains.push(poing);
   }
   tete.position.set(0,362,0);corps.add(tete);tete.scale.set(.92,1.05,.95);corps.scale.set(1.15,1,1.1);
+  if(n===SPECTRE)habillerSpectre(tout,corps,tete,jambes);
+  else{
   boule3D(tete,0,2,0,50,57,46,d.peau);
   for(const c of[-1,1])boule3D(tete,c*49,-4,-2,10,15,8,d.peau);
   const chauve=d.coiffe==="chauve";
@@ -4554,6 +4661,7 @@ function chasseur3D(n,natation=false){
   else if(d.chapeau)dessinerCoiffure(tete,d);
   if(d.extra)dessinerAccessoire(tete,corps,d);
   if(d.dos)dessinerDos(corps,d);
+  }
   tout.add(corps);tout.scale.setScalar(METRE*d.haut*1.08);
   return{tout,jambes,tete,pieds,teintes:d,largeur:L,poings:mains,hanche:170*METRE*d.haut*1.08,mains:[0,244*METRE*1.08*d.haut,77*METRE*1.08*d.haut]};
 }
@@ -4562,7 +4670,7 @@ function chasseurArme(n=monChasseur(),arme_=s.arme){
   const m=chasseur3D(n),g=new THREE.Group();g.add(m.tout);
   const mo=modeleDe(arme_),a=mo.g.clone();
   a.position.set(...m.mains);a.scale.setScalar(.85);a.visible=true;g.add(a);
-  g.userData={jambes:m.jambes,hanche:m.hanche,fusil:a,arme:arme_};return g;
+  g.animerSpectre=m.tout.animerSpectre;g.userData={jambes:m.jambes,hanche:m.hanche,fusil:a,arme:arme_,apparence:n};return g;
 }
 /* ---------- Le créateur de personnage ---------- */
 const PEAUX=[0xffe0c8,0xfad2b4,0xf5c4a0,0xf0b98f,0xe3ad86,0xc98e68,0xb07550,0x9a6040,0x8a5638,0x6a4028,0x4a2c1c,0x8ab86a,0x8a9ad8,0xc0a0d8];
@@ -5110,7 +5218,7 @@ function actionCreateur(quoi,k,val){
 const photosPerso={};
 function photoPerso(n){
   const cle=n+"|"+s.arme+"|"+nivArme(s.arme)+JSON.stringify(s.acc[s.arme]||"")+(n===MOI?JSON.stringify(s.look):"")+"|"+(s.peau[s.arme]||0);
-  if(photosPerso[cle]===undefined)try{const g=chasseurArme(n),h=new THREE.Group();g.rotation.y=.62;h.add(g);photosPerso[cle]=photoObjet(h,300,440)}catch(e){console.warn("portrait du chasseur",n,e);photosPerso[cle]=""}
+  if(photosPerso[cle]===undefined)try{const g=n===SPECTRE?chasseur3D(n).tout:chasseurArme(n),h=new THREE.Group();g.rotation.y=n===SPECTRE?.38:.62;h.add(g);photosPerso[cle]=photoObjet(h,300,440)}catch(e){console.warn("portrait du chasseur",n,e);photosPerso[cle]=""}
   return photosPerso[cle];
 }
 /* la couleur du nom : dix au choix pour tout le monde, des couleurs animées pour les fondateurs */
@@ -5320,16 +5428,17 @@ function creerRecolteur(){
     os3D(avant,[0,0,0],[0,56,0],15,11,d.manchesCourtes?d.peau:d.habit);
     g.add(haut,avant,main);bras.push({cote,haut,avant,main});
   }
-  return {m,g,pivot,bras,look:s.look,perso:s.perso};
+  return {m,g,pivot,bras,look:s.look,perso:monChasseur()};
 }
 const outils3D=new Map();
 function animerHache(externe){
   if(hache)hache.g.visible=false;
   if(!cibleHache||!coupRecolte||J.nage||passage||dedans||auMenu)return false;
-  if(!hache||hache.look!==s.look||hache.perso!==s.perso){
+  if(!hache||hache.look!==s.look||hache.perso!==monChasseur()){
     if(hache)hache.g.parent?.remove(hache.g);
     hache=creerRecolteur();
   }
+  hache.m.tout.animerSpectre?.();
   const {m,g,pivot,bras}=hache,{genre,i}=cibleHache,id=genre+i;
   if(!outils3D.has(id))outils3D.set(id,modeleOutil(genre,i));
   const outil=outils3D.get(id);
@@ -6266,8 +6375,10 @@ function personnage(){
 
     const couleurs=fondateur?COULEURS_FONDATEUR.map((c,i)=>`<button type="button" data-a="coulf:${i}" class="pastille anime${(s.couleurF||0)===i?" actif":""}" style="background-image:${c}" aria-label="${"Couleur"} ${i+1}"></button>`)
       :COULEURS_NOM.map((c,i)=>`<button type="button" data-a="coul:${i}" class="pastille${(s.couleur||0)===i?" actif":""}" style="background-color:${c}" aria-label="${"Couleur"} ${i+1}"></button>`);
-    h=`<button type="button" class="creer-perso${monChasseur()===MOI?" actif":""}" data-a="cr:ouvrir">${monChasseur()===MOI&&photoPerso(MOI)?`<img src="${photoPerso(MOI)}" alt="">`:"<i>✨</i>"}<span><strong>${monChasseur()===MOI?"Personnaliser mon personnage":"Créer mon personnage"}</strong><small>${"Sexe, visage, coiffure, 50 tenues, 50 chaussures…"}</small></span></button>
-      <h3>${"Couleur de ton nom"}</h3><div class="pastilles">${couleurs.join("")}</div>${fondateur?`<p>${"Couleurs animées réservées aux fondateurs."}</p>`:""}
+    const fantome=estPhantom()?`<button type="button" class="creer-perso ${s.masquerSpectre?"":"actif"}" data-a="spectre" aria-pressed="${!s.masquerSpectre}" style="background:linear-gradient(115deg,#492473,#181325);border-color:#b58dff">
+      <img src="${photoPerso(SPECTRE)}" alt=""><span><strong>Spectre du néant</strong><small>Phantom · 0001 · ${s.masquerSpectre?"Équiper":"Équipé · Retirer"}</small></span></button>`:"";
+    h=fantome+(monChasseur()===SPECTRE?"":`<button type="button" class="creer-perso${monChasseur()===MOI?" actif":""}" data-a="cr:ouvrir">${monChasseur()===MOI&&photoPerso(MOI)?`<img src="${photoPerso(MOI)}" alt="">`:"<i>✨</i>"}<span><strong>${monChasseur()===MOI?"Personnaliser mon personnage":"Créer mon personnage"}</strong><small>${"Sexe, visage, coiffure, 50 tenues, 50 chaussures…"}</small></span></button>
+      `)+`<h3>${"Couleur de ton nom"}</h3><div class="pastilles">${couleurs.join("")}</div>${fondateur?`<p>${"Couleurs animées réservées aux fondateurs."}</p>`:""}
       `;
   }else if(ongletP==="armes"){
     h=`<div class="arsenal">`+s.armes.slice().sort((x,y)=>x-y).map(i=>{const v=valeursArme(i);return`<div class="possedee${s.arme===i?" actif":""}">${vignette(i)}<strong>${ARMES[i].nom}</strong>
@@ -6821,6 +6932,9 @@ contenu.addEventListener("click",e=>{
 
   else if(a==="coul"){s.couleur=+v;personnage()}
   else if(a==="cr"){const[,quoi,k,val]=b.dataset.a.split(":");actionCreateur(quoi,k,val)}
+  else if(a==="spectre"&&estPhantom()){
+    s.masquerSpectre=!s.masquerSpectre;delete tetes.lecteur;sauver();personnage()
+  }
   else if(a==="coulf"){s.couleurF=+v;personnage()}
   else if(a==="cmain"){if(v[0]==="c"){s.couteau=+v.slice(1);s.main=2}else s.main=+v;J.rech=0;J.delai=Math.max(J.delai,.3);son("chargeurSort",.4);sauver();personnage()}
   else if(a==="pe"){s.arme=+v;J.balles=arme().charg;J.rech=0;son("chargeurEntre",.5);personnage()}
@@ -7818,8 +7932,8 @@ function majMonture(dt,sauf){
   const u=c.g.userData,sel=u.selle,ry=c.g.rotation.y,cy=Math.cos(ry),sy=Math.sin(ry);
   const sx=c.x+sel[2]*ech*sy,sz=c.z+sel[2]*ech*cy,sh=c.y+(sel[1]+u.corps.position.y)*ech-m.cav.userData.hanche;
   const cote=1.5*(1-saut),px=sx+cy*cote,pz=sz-sy*cote,py=(J.y||0)+(sh-(J.y||0))*saut+Math.sin(saut*Math.PI)*1.2;
-  if(m.cav.userData.arme!==armeEnMain()){scene.remove(m.cav);m.cav=cavalier();scene.add(m.cav)}
-  m.cav.position.set(px,py,pz);m.cav.rotation.y=ry-(1-saut)*1.2;m.cav.visible=m.k>.12;asseoir(m.cav,saut);
+  if(m.cav.userData.arme!==armeEnMain()||m.cav.userData.apparence!==monChasseur()){scene.remove(m.cav);m.cav=cavalier();scene.add(m.cav)}
+  m.cav.animerSpectre?.();m.cav.position.set(px,py,pz);m.cav.rotation.y=ry-(1-saut)*1.2;m.cav.visible=m.k>.12;asseoir(m.cav,saut);
   m.selle=(sel[1])*ech;
 }
 /* la vue recule derrière la monture pour qu'on voie les deux */
@@ -8263,7 +8377,7 @@ const RACINE="hunterevo/1/",CLE_SOCIAL="hunter-social",LONG_MSG=160;
 let soc={accepte:false,cles:null,amis:{},bloques:{},demandes:{},envoyees:{},fils:{},nonLus:{},general:true};
 try{Object.assign(soc,JSON.parse(localStorage.getItem(CLE_SOCIAL))||{})}catch(_){}
 const sauverSocial=()=>{try{localStorage.setItem(CLE_SOCIAL,JSON.stringify(soc))}catch(_){}};
-let moi=null,liens=[],salon=[],vus=new Set(),presents={},rythme={},tus={},cadence=[],dernierEnvoi=0;
+let liens=[],salon=[],vus=new Set(),presents={},rythme={},tus={},cadence=[],dernierEnvoi=0;
 let vueSoc="amis",filAvec="",retourSoc="jeu",noteSoc="";
 
 /* --- le strict nécessaire du protocole MQTT --- */
@@ -12037,12 +12151,12 @@ function vueEpaule(camera,monde,x,y,z,interieur,actif){
     q=t;
   }
   if(q*recul.length()<.86)return false;
-  if(!avatarVue||lookVue!==s.look||persoVue!==s.perso||avatarVue.userData.arme!==armeEnMain()){
+  if(!avatarVue||lookVue!==s.look||persoVue!==monChasseur()||avatarVue.userData.arme!==armeEnMain()){
     if(avatarVue)avatarVue.parent?.remove(avatarVue);
-    avatarVue=chasseurArme(monChasseur(),armeEnMain());lookVue=s.look;persoVue=s.perso;
+    avatarVue=chasseurArme(monChasseur(),armeEnMain());lookVue=s.look;persoVue=monChasseur();
   }
   if(avatarVue.parent!==monde)monde.add(avatarVue);
-  avatarVue.visible=true;avatarVue.position.set(x,y,z);avatarVue.rotation.y=J.yaw;
+  avatarVue.animerSpectre?.();avatarVue.visible=true;avatarVue.position.set(x,y,z);avatarVue.rotation.y=J.yaw;
   avatarVue.userData.fusil.visible=!interieur;
   avatarVue.userData.jambes.forEach((j,i)=>{
     const pas=Math.sin(J.marche+i*Math.PI)*(J.amp||0);
@@ -12068,17 +12182,18 @@ function creerNageur(){
   }
   const onde=new THREE.Mesh(new THREE.RingGeometry(.96,1,48),new THREE.MeshBasicMaterial({color:0xc2f8ff,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide}));
   onde.rotation.x=-Math.PI/2;g.add(onde);scene.add(g);
-  return {m,g,bras,onde,echelle,look:s.look,perso:s.perso};
+  return {m,g,bras,onde,echelle,look:s.look,perso:monChasseur()};
 }
 function dessinerNage(){
   if(!J.nage||auMenu||monture||passage||chroniques.dedans||dedans){
     if(nageur)nageur.g.visible=false;
     return;
   }
-  if(!nageur||nageur.look!==s.look||nageur.perso!==s.perso){
+  if(!nageur||nageur.look!==s.look||nageur.perso!==monChasseur()){
     if(nageur)scene.remove(nageur.g);
     nageur=creerNageur();
   }
+  nageur.m.tout.animerSpectre?.();
   const {m,g,bras,onde,echelle}=nageur,k=J.effortNage||0,t=J.brasse||0;
   const cycle=t/(Math.PI*2)%1,traction=Math.sin(t),pli=.5-.5*Math.cos(t);
   const respiration=Math.sin(t-.9),inclinaison=.14+k*(1.06+.13*Math.cos(t));
