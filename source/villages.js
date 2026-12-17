@@ -33,7 +33,7 @@ const villages=(()=>{
   // Chaque case de dix mètres donne sur une rue. X et Z sont en mètres.
   // Les jardins, les placettes et les croisements restent libres de maisons.
   function tracer(v){
-    const petit=v.n===4,grand=v.n===12;
+    const petit=v.n===4;
     const plans=[
       [[-5,5],[5,5],[5,-5],[-14,-5]],
       [[-5,5],[5,-5],[14,-5],[-5,14]],
@@ -78,19 +78,37 @@ const villages=(()=>{
       const a=carrefour(x,z),b=carrefour(u,w);
       a.voisins.push(b);b.voisins.push(a);v.rues.push({a,b,l});
     }
-    const bout=v.r-2;
+    const bout=20;
     for(const k of [-1,1]){
       rue(0,0,k*10,0,3.8);rue(k*10,0,k*bout,0,3.1);
       rue(0,0,0,k*10,2.85);rue(0,k*10,0,k*bout,2.45);
       for(const j of [-1,1]){
-        if(petit&&k===1&&j===-1)continue;
+
         rue(0,j*10,k*10,j*10,1.95);
         rue(k*10,0,k*10,j*10,2.2);
-        if(grand){
-          rue(k*10,j*10,k*19,j*10,2.5);
-          rue(k*10,j*10,k*10,j*19,2.2);
-        }
+        rue(k*10,j*10,k*20,j*10,2.5);
+        rue(k*10,j*10,k*10,j*20,2.2);
       }
+    }
+    // Faubourgs et quais. Laisser des trouées différentes dans chaque bourg.
+    for(const k of [-1,1]){
+      rue(0,20*k,0,31*k,3);
+      rue(20*k,0,31*k,0,3);
+      for(const j of [-1,1]){
+        rue(k*10,j*20,0,j*20,2.4);
+        rue(-20*k,j*10,-30*k,j*10,2.5);
+        if(k<0)rue(-20,j*10,-20,0,2.4);
+        rue(k*10,j*20,k*10,j*30,2.1);
+      }
+    }
+    let libres=0;
+    for(const x of [-25,-15,-5,5,15,25])for(const z of [-25,-15,-5,5,15,25]){
+      const [X,Z]=point(x,z);
+      if(Math.hypot(x,z)>29.5||Math.hypot(X-v.place[0],Z-v.place[1])<6||
+         v.maisons.some(([u,w])=>Math.hypot(u-X,w-Z)<6))continue;
+      if(rng(0,1)<.25&&libres<5){libres++;continue}
+      const a=x===25?Math.PI/2:Math.abs(x)===25?-Math.sign(x)*Math.PI/2:z<0?0:Math.PI;
+      v.maisons.push([...point(x+rng(-.46,.46),z+rng(-.46,.46)),rotation+a*signe+rng(-.14,.14)]);
     }
     // Vergers et potagers dans les parcelles libres, sans empiéter sur les rues.
     const jardins=v.jardins=[];
@@ -209,23 +227,117 @@ const villages=(()=>{
     const cible=interpelle?Math.atan2(J.x-g.position.x,J.z-g.position.z):angle;
     g.rotation.y=p.place?g.rotation.y+angleCourt(cible-g.rotation.y)*Math.min(1,dt*9):cible;
     p.place=true;
+    p.tete.rotation.y=.13*Math.sin(temps*1.6+p.id);
+    if(p.v.id===5){
+      g.position.y+=.4+.064*Math.sin(temps*3+p.id);
+      for(const k of [0,1])g.children[6+k].rotation.y=(k?1:-1)*(.49+.43*Math.sin(temps*10+p.id));
+    }
+    if(p.v.id===9)for(const k of [0,1])g.children[6+k].rotation.x=(k?-1:1)*pas*.39;
     p.jambes.forEach((j,i)=>{
       const sens=i?1:-1;
       j.rotation.x=sens*pas*.43;p.bras[i].rotation.x=-sens*pas*.34;
     });
   }
+  // Repères des quartiers. Le pied du bâtiment reste dans son emprise de collision.
+  function couronner(h,v,i,y){
+    const c=v.toit,style=v.id,tour=i%6===0;
+    const rond=(m,x,z,t,r,H)=>piece(h,gCyl,m,r,H,r,x,t,z);
+    const fleche=(m,t,r,H)=>piece(h,gCone,m,r,H,r,0,t,0);
+    const courbe=[1,3,4,5,7,9,10].includes(style);
+    if(courbe){
+      bloc(h,bois,0,y,0,5.25,.25,4.96);
+      const H=style===4?1.7:style===9?3:2.35;
+      if([3,7,10].includes(style)){
+        rond(pierre,0,0,y+.34,2.38,.68);
+        piece(h,gBoule,i%3===0?or:c,2.56,H,2.56,0,y+.61,0);
+        rond(or,0,0,y+.62,2.62,.16);
+      }else{
+        fleche(c,y+H/2,3.8,H);
+        fleche(style===5?0xd586bc:c,y+H*.79,2.8,H*.82);
+        if(style===1||style===5)for(let k=0;k<8;k++){
+          const a=k*Math.PI/4,f=groupe(h,0,y,0,a);
+          piece(f,gBoule,k%2?c:style===1?0x569b54:0xbb87cc,.79,.24,1.98,0,1.06,1.52).rotation.x=.55;
+        }
+      }
+      rond(or,0,0,y+H+.74,.075,1.28);
+      piece(h,gBoule,or,.225,.32,.225,0,y+H+1.24,0);
+    }else{
+      for(let j=0;j<6;j++)bloc(h,bois,0,y+j*.21,0,4.8-j*.68,.23,4.38);
+      toit(h,c,y+.69,5.7,5.32);
+      for(const k of [-1,1]){
+        for(let l=1;l<5;l++)bloc(h,style===8?0x512327:bois,k*l*.596,y+1.58-l*.364,0,.066,.071,5.37);
+        if(style===6||style===11)bloc(h,bois,k*1.14,y+.91,2.72,4.39,.19,.16).rotation.z=-k*.55;
+        if(style===8)bloc(h,0xab2822,k*1.96,y*.5,2.55,.18,y,.2);
+      }
+      if(style===8)toit(h,0x443446,y+1.79,4.38,4.39);
+      else{
+        bloc(h,pierre,1.52,y+1.12,-1,.64,2.1,.64);
+        bloc(h,bois,1.52,y+2.16,-1,.8,.2,.8);
+      }
+    }
+    if(tour){
+      const t=y+3.45;
+      rond(style===1?bois:pierre,0,0,y+1.7,1.26,3.4);
+      rond(bois,0,0,t,1.58,.22);
+      for(let j=0;j<8;j++){
+        const a=j*Math.PI/4;
+        rond(bois,Math.sin(a)*1.24,Math.cos(a)*1.24,t+.8,.094,1.66);
+      }
+      piece(h,gBoule,or,.72,.74,.72,0,t+.82,0);
+      fleche(c,t+2.95,2.09,2.96);
+      rond(or,0,0,t+4.43,.07,1.5);
+      bloc(h,c,.58,t+4.91,0,1.18,.61,.09);
+      if(style===0||style===4){
+        for(let j=0;j<4;j++){
+          const a=groupe(h,0,y+2.78,2.95);a.rotation.z=j*Math.PI/2+.48;
+          bloc(a,bois,0,1.86,0,.15,3.72,.15);
+          bloc(a,0xffe6b4,.37,2.31,0,.65,2.68,.1);
+        }
+      }
+    }
+  }
   function batir(v){
-    const g=v.decor=groupe(scene,v.x,v.y,v.z);
-    for(let i=0;i<v.n;i++){
+    const g=v.decor=groupe(scene,v.x,v.y,v.z),verger=[];
+    const quai=groupe(g,20*v.signe*Math.cos(v.rotation),0,-20*v.signe*Math.sin(v.rotation),v.rotation);
+    bloc(quai,eauxClaires.lit,0,.051,0,3.8,.01,28);
+    piece(quai,new THREE.PlaneGeometry(3.8,28).rotateX(-Math.PI/2),eauxClaires.canal,1,1,1,0,.077,0);
+    for(const k of [-1,1]){
+      bloc(quai,pierre,k*2,.09,0,.3,.16,28);
+
+    }
+    for(const z of [-10,0,10]){
+      const pont=groupe(quai,0,0,z);
+      for(let t=-7;t<=7;t++)bloc(pont,t%2?bois:0x98603c,t*.36,.08,0,.35,.08,3.5);
+      for(const k of [-1,1]){
+        for(let t=-2;t<=2;t++){
+          bloc(pont,bois,t*1.24,.54,k*1.69,.16,1.08,.16);
+          bloc(pont,or,t*1.24,1.08,k*1.69,.2,.1,.2);
+        }
+        for(const y of [.5,.94])bloc(pont,bois,0,y,k*1.69,5.1,.11,.14);
+      }
+    }
+    for(let i=0;i<v.maisons.length;i++){
       const [x,z,a]=v.maisons[i];
       const h=groupe(g,x,0,z,a),mur=[0xffe6b4,0xe6bc91,0xf1d4ad][(v.id+i)%3];
-      const y=3.1+(i%3)*.26+(v.n===12&&i%2?.85:0);
+      const y=3.1+((i*7+v.id)%5)*.24+(i%4===2?1.28:0);
+      if(i<20){
+        bloc(h,bois,0,.036,0,4.8,.07,4.4);
+        bloc(h,mur,0,y/2,-2.13,4.8,y,.14);
+        for(const k of [-1,1]){
+          bloc(h,mur,k*2.33,y/2,0,.14,y,4.4);
+          bloc(h,mur,k*1.68,y/2,2.13,1.44,y,.14);
+          bloc(h,bois,k*.95,1.25,2.14,.13,2.5,.24);
+          bloc(h,bois,k*1.4,.51,-1.47,1.32,1,.84);
+          for(let t=0;t<4;t++)piece(h,gCyl,t%2?or:v.toit,.1,.3,.1,k*(1+t*.25),1.17,-1.44);
+        }
+        bloc(h,mur,0,(y+2.5)/2,2.13,2,y-2.5,.14);
+        bloc(h,v.toit,0,.08,.2,1.6,.02,2.8);
+        bloc(h,or,0,y-.48,0,.33,.41,.33);
+      }else{
       bloc(h,pierre,0,.23,0,5,.46,4.6);
       bloc(h,mur,0,y/2,0,4.8,y,4.4);
-      for(let j=0;j<6;j++)bloc(h,mur,0,y+j*.21,0,4.8-j*.68,.23,4.38);
-      toit(h,v.toit,y+.69,5.7,5.32);
-      bloc(h,pierre,1.52,y+1.12,-1,.64,2.1,.64);
-      bloc(h,bois,1.52,y+2.16,-1,.8,.2,.8);
+      }
+      couronner(h,v,i,y);
       for(const k of [-1,1]){
         for(const t of [-1,1])bloc(h,bois,k*2.35,y/2,t*2.18,.2,y,.2);
         bloc(h,bois,0,y-.14,k*2.21,4.8,.22,.14);
@@ -238,16 +350,21 @@ const villages=(()=>{
         bloc(h,or,k*2.47,1.66,0,.06,1.27,1.06);
         bloc(h,bois,k*2.52,1.66,0,.06,1.29,.1);
       }
+      if(i>=20){
       bloc(h,bois,0,1.2,2.24,1.53,2.4,.19);
       bloc(h,v.toit,0,1.14,2.36,1.23,2.27,.1);
       bloc(h,or,.4,1.15,2.45,.14,.14,.1);
       bloc(h,pierre,0,.12,2.58,1.9,.24,.8);
+      }
       bloc(h,0xc79962,0,.022,4.4,1.8,.035,3.8);
       // Jardinières et volets sur les façades, colombages au dos.
       for(const k of [-1,1]){
         bloc(h,bois,k*1.1,y*.55,-2.25,.15,y*.96,.14).rotation.z=k*.49;
         bloc(h,bois,k*2.23,1.8,2.29,.21,1.36,.1);
         for(let t=-1;t<=1;t++)bloc(h,t===0?0xffdc62:0xd54a64,k*1.52+t*.29,1.26,2.54,.18,.22,.15);
+      }
+      if(i%3!==1){
+        verger.push([x-2.97*Math.cos(a)-1.7*Math.sin(a),z+2.97*Math.sin(a)-1.7*Math.cos(a),a]);
       }
       if(i%3===1){
         for(let t=-3;t<=3;t++)bloc(h,t%2?mur:v.toit,t*.43,2.67,2.87,.43,.09,1.45).rotation.x=.26;
@@ -273,14 +390,28 @@ const villages=(()=>{
           if(j!==1)piece(h,gBoule,0xe89e35,.16,.13,.16,1.1+j*.72,.41,l*.64-.65);
         }
       }
-      piece(h,gCyl,bois,.24,3.5,.24,-1.36,1.75,0);
-      for(let j=0;j<4;j++){
-        const a=j*2.09;
-        piece(h,gBoule,[0x548732,0x699e3b,0x73a744,0x93b94a][j],1.51,1.68,1.43,-1.36+Math.sin(a),3.37+j*.48,Math.cos(a));
-      }
+      verger.push([x-1.36*Math.cos(v.rotation),z+1.36*Math.sin(v.rotation),v.rotation]);
     }
     place(v,g);
-    reunir(g);solVillage(v,g);
+    for(const z of [-10,0,10])for(const side of [-1,1]){
+      for(let i=0;i<4;i++)for(const k of [-1,1])bloc(quai,bois,-1.86+i*1.24,.704,z+side*1.69,1.26,.075,.09).rotation.z=k*.34;
+      for(const x of [-2.47,2.47]){
+        const f=groupe(quai,x,1.08,z+side*1.69);
+        piece(f,gCyl,bois,.076,.61,.076,0,.305,0);
+        piece(f,gCyl,patine.lampe,.113,.265,.113,0,.738,0);
+        piece(f,gCone,bois,.186,.19,.186,0,.956,0);
+      }
+    }
+    reunir(g);solVillage(v,g);patine.decor(g,v.toit);
+    const A=ARBRES(0)[[1,2,0,2,1,2,0,1,2,1,2,0][v.id]];
+    for(const [geo,m] of [[A.tronc,A.mt],[A.cime,A.mc]]){
+      const o=new THREE.InstancedMesh(geo,m.clone(),verger.length),u=new THREE.Object3D();
+      verger.forEach(([x,z,a],i)=>{
+        u.position.set(x,0,z);u.rotation.y=a+i*1.7;u.scale.setScalar(.71+.08*(i%4));u.updateMatrix();o.setMatrixAt(i,u.matrix);
+        if(geo===A.cime)o.setColorAt(i,new THREE.Color([0xffffff,0x81ffc3,0xbed0fc,0xffbb60,0xffe691,0xffb7e0,0x89ac77,0x87fcb3,0xff9689,0xffc48a,0xb5b7ff,0xaacccd][v.id]))
+      });
+      o.castShadow=o.receiveShadow=true;o.frustumCulled=false;g.add(o)
+    }
     if(v.fontaine){
       v.gouttes=Array.from({length:18},(_,i)=>{
         const a=i*Math.PI/3-v.rotation;
@@ -298,47 +429,30 @@ const villages=(()=>{
   }
   const icone=insigne();
   function creer(p){
-    const g=p.g=groupe(scene,0,0,0),b=groupe(g,0,0,0),i=p.id;
-    const habit=couleurs[i%6],peau=[0xffc599,0xad633c,0xcf8655,0xf3b080,0x915239][i%5];
-    const cheveux=[0x49271b,0xcd643b,0xeac079,0x312132,0x8e5732,0xcfc4ae,0x663223][i%7];
-    g.scale.setScalar(.91+i%5*.04);
-    bloc(b,habit,0,.96,0,.57,.72,.36);
-    bloc(b,bois,0,.72,0,.61,.12,.4);
-    bloc(b,or,0,.72,.22,.13,.1,.05);
-    bloc(b,peau,0,1.58,0,.53,.52,.5);
-    bloc(b,cheveux,0,1.87,-.04,.61,.2,.61);
-    bloc(b,cheveux,0,1.61,-.23,.57,i%2?.78:.38,.19);
-    bloc(b,cheveux,-.18,1.75,.25,.23,.19,.09);
-    for(const k of [-1,1]){
-      bloc(b,0xfff0d7,k*.123,1.59,.257,.107,.095,.025);
-      bloc(b,0x20182a,k*.113,1.59,.276,.061,.092,.02);
-      bloc(b,cheveux,k*.118,1.675,.261,.119,.022,.03).rotation.z=k*.1;
-      bloc(b,0x8c4332,k*.079,1.458,.268,.035,.025,.02);
-      bloc(b,cheveux,k*.253,1.716,.04,.087,.22,.46);
-      if(i%4===0)bloc(b,or,k*.285,1.49,.07,.07,.102,.069);
-      const bras=groupe(g,k*.35,1.29,0);
-      (p.bras??=[]).push(bras);
-      bloc(bras,habit,0,-.21,0,.15,.42,.3);bloc(bras,peau,0,-.49,0,.14,.22,.21);
-    }
-    bloc(b,0x793f30,0,1.447,.263,.14,.031,.02);
-    bloc(b,p.v.toit,0,1.29,0,.64,.14,.43);
-    bloc(b,0xf6e2b9,0,1.08,.192,.075,.41,.035);
-    for(const k of [-1,1])bloc(b,or,k*.076,1.185,.222,.071,.26,.038).rotation.z=k*-.52;
-    if(i%3===0){
-      piece(b,gCyl,0xd99648,.48,.06,.48,0,1.98,0);
-      piece(b,gCyl,0xe0aa54,.31,.24,.31,0,2.1,0);
-    }else if(i%3===1)piece(b,gBoule,cheveux,.18,.2,.19,0,1.96,-.19);
-    else bloc(b,cheveux,0,1.34,.14,.48,.17,.28);
-    reunir(b);
-    p.jambes=[-1,1].map(k=>{
-      const j=groupe(g,k*.145,.68,0);
-      bloc(j,0x343448,0,-.26,0,.23,.52,.27);bloc(j,bois,0,-.57,.05,.24,.22,.37);return j;
+    const {g,bras,pieds,tete}=peuples.acteur(scene,p.j,false,p.v.id);
+    // Garder les accessoires et les couleurs individuels, patiner le cuir et le métal.
+    g.traverse(o=>{
+      if(!o.isMesh)return;
+      if(o.material===mat(0x472934))o.material=mat(0x995c36,patine.maps.weathered);
+      else if(o.material===mat(0xf4af44))o.material=mat(0xd29b50,null,.28);
     });
+    p.tete=tete;
+    p.g=g;p.bras=bras;p.jambes=pieds;
+    const taille=[1,1.08,1.01,1.17,.71,.64,1.12,.93,.91,1.12,1.07,1.08][p.v.id];
+    g.scale.setScalar(taille*(.97+(p.j%5)*.021));
+    g.scale.x*=.95+(p.j%4)*.04;
+    tete.scale.multiplyScalar(.87);
+    tete.position.y-=.036;
     if(p.donneur){p.info=new THREE.Sprite(icone);p.info.scale.setScalar(.66);g.add(p.info)}
   }
   for(const v of bourgs){
     tracer(v);v.gens=[];
     const obstacle=([x,z],r)=>bloquer(v.x+x,v.z+z,r);
+    // Laisser les trois tabliers libres, protéger uniquement les garde-corps.
+    for(const z of [-10,0,10])for(const k of [-1,1])for(let t=-4;t<=4;t++){
+      const u=20*v.signe+t*.61,w=z+k*1.69;
+      obstacle([u*Math.cos(v.rotation)+w*Math.sin(v.rotation),w*Math.cos(v.rotation)-u*Math.sin(v.rotation)],.13);
+    }
     obstacle(v.place,v.fontaine?1.99:1.25);
     for(const k of [-1,1]){
       const ax=Math.sin(v.rotation),az=Math.cos(v.rotation);
@@ -347,7 +461,18 @@ const villages=(()=>{
         if(v.etal)obstacle([v.etal[0]+j*ax,v.etal[1]+j*az],.71);
       }
     }
-    for(const [x,z,a] of v.maisons){
+    for(const [i,[x,z,a]] of v.maisons.entries()){
+      if(i%3!==1)obstacle([x-2.97*Math.cos(a)-1.7*Math.sin(a),z+2.97*Math.sin(a)-1.7*Math.cos(a)],.23);
+      if(i<20){
+        const mur=(u,w,r=.31)=>obstacle([x+Math.sin(a)*w+Math.cos(a)*u,z+Math.cos(a)*w-Math.sin(a)*u],r);
+        for(let t=-4;t<=4;t++){
+          mur(t*.54,-2.13);
+          for(const k of [-1,1])mur(k*2.33,t*.51);
+          if(Math.abs(t)>=2)mur(t*.54,2.13);
+        }
+        for(const k of [-1,1])mur(k*1.4,-1.47,.69);
+        continue;
+      }
       for(const dx of [-1.22,1.22])for(const dz of [-1,1]){
         obstacle([x+Math.sin(a)*dz+Math.cos(a)*dx,z+Math.cos(a)*dz-Math.sin(a)*dx],1.53);
       }
@@ -574,7 +699,7 @@ const villages=(()=>{
   const portrait=new THREE.DirectionalLight(0xffeed9,1.25);
   function fin(){
     if(!plan)return;
-    plan.p.g.scale.y=plan.p.g.scale.x;plan=null;$("jeu").classList.remove("dialogueVillage");
+    plan.p.g.scale.y=plan.p.g.scale.z;plan=null;$("jeu").classList.remove("dialogueVillage");
   }
   function cinema(t){
     if(!plan)return false;
@@ -583,12 +708,12 @@ const villages=(()=>{
     const k=matchMedia("(prefers-reduced-motion: reduce)").matches?1:doux(0,1.1,dt);
     const cap=plan.angle+.19*(1-k);
     const vertical=cam.aspect<.94,d=2.88+(1-k)*.9+(vertical?.8:0);
-    g.rotation.y=cap;g.scale.y=g.scale.x*(1+.012*Math.sin(5*dt));
+    g.rotation.y=cap;g.scale.y=g.scale.z*(1+.012*Math.sin(5*dt));
     camera.aspect=cam.aspect;
     camera.position.set(g.position.x+d*Math.sin(cap),g.position.y+1.6+.3*(1-k),g.position.z+d*Math.cos(cap));
-    camera.lookAt(g.position.x,g.position.y+(vertical?.83:1.26),g.position.z);
+    camera.lookAt(g.position.x,g.position.y+g.scale.z*(vertical?.83:1.26),g.position.z);
     camera.setViewOffset(innerWidth,innerHeight,vertical?0:innerWidth*.26,vertical?-innerHeight*.09:0,innerWidth,innerHeight);
-    const caches=[p.info,avatarVue,...p.v.gens.filter(q=>q!==p).map(q=>q.g)].filter(o=>o?.visible);
+    const caches=[arsenal,p.info,avatarVue,...p.v.gens.filter(q=>q!==p).map(q=>q.g)].filter(o=>o?.visible);
     portrait.position.copy(camera.position);portrait.position.y+=1;
     portrait.target=g;scene.add(portrait);
     caches.forEach(o=>o.visible=false);

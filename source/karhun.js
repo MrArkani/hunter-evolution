@@ -55,6 +55,7 @@ const karhun=(()=>{
     if(i%3===0)banniere(h,0,3,-3);
   }
   function nain(parent,id,statue=false){
+    if(!statue)return peuples.acteur(parent,id,true);
     const royal=id===0,g=G(parent,0,0,0),corps=G(g,0,0,0);
     const teint=statue?pierre:[0xe2a273,0xbe704a,0xffcb98,0xb87e59][id%4],
       cheveux=statue?granit:[0xf4eee2,0x96401d,0x6a371c,0xbdb6a4,0xdf9030][id%5],
@@ -95,12 +96,21 @@ const karhun=(()=>{
     const pieds=[-1,1].map(k=>B(g,statue?granit:bois,k*.23,.21,0,.36,.42,.47));
     return {g,pieds,corps};
   }
+  function effigie(g){
+    const statue=peuples.acteur(g,0,true).g;
+    statue.traverse(o=>{
+      if(!o.isMesh)return;
+      o.material=o.material===mat(0xe3aa52)?mat(or):o.material===mat(0x59e5fc)?cristal:
+        o.material===mat(0x21395e)?mat(ardoise):mat(pierre);
+    });
+    return statue;
+  }
   function montagne(g){
     const rng=semence(172,100);
     // Enveloppe continue, tunnel au sud et salle de 100 mètres.
     B(g,nuit,0,45,-20,112,9,90);
     B(g,nuit,0,20,-62,112,49,6);
-    B(g,ardoise,0,-.08,-19,101,.2,80);
+    B(g,ardoise,0,-.085,-19,101,.19,80);
     for(let x=-50;x<=50;x+=2)obstacle(x,-59,1.3);
     for(const k of [-1,1]){
       B(g,nuit,k*53,20,-20,6,49,86);
@@ -153,7 +163,7 @@ const karhun=(()=>{
         banniere(g,x,7,z+4.3);
         for(let j of [-2,2])for(let t of [-2,2])obstacle(x+j,z+t,2.65);
       }
-      const statue=nain(g,0,true).g;
+      const statue=effigie(g);
       statue.position.set(k*7,1,-37);statue.scale.setScalar(5);
       B(g,cuivre,k*7,.55,-37,6,1.1,5);obstacle(k*7,-37,3.2);
     }
@@ -169,7 +179,7 @@ const karhun=(()=>{
       B(g,nuit,k*10,7,12,12,14,7);
       B(g,pierre,k*3.66,11.87,17.4,1.3,6,1).rotation.z=-k*.77;
       B(g,granit,k*10,1.3,20,6.6,2.6,5.6);B(g,cuivre,k*10,2.7,20,6.8,.3,5.9);
-      const gardien=nain(g,0,true).g;gardien.scale.setScalar(5.2);gardien.position.set(k*10,2.87,20);
+      const gardien=effigie(g);gardien.scale.setScalar(5.2);gardien.position.set(k*10,2.87,20);
       for(let x=8;x<=12;x+=2)for(let z=18;z<=22;z+=2)obstacle(k*x,z,1.47);
       banniere(g,k*6.4,8.3,18.3);
       brasier(g,k*4.85,21);obstacle(k*4.85,21,.78);
@@ -182,15 +192,15 @@ const karhun=(()=>{
   function batir(){
     ville=G(scene,X,Y,Z);
     const g=G(ville,0,0,0);
-    montagne(g);porte(g);palais(g);
+    montagne(g);porte(g);palais(g);heritage.quartier(g,obstacle);
     for(let i=0;i<51;i++){
       const z=49-i*2;
       for(let j=-1;j<=1;j++)B(g,(i+j)%2?granit:ardoise,j*2.35,.03,z,2.32,.08,1.97);
-      for(const k of [-1,1])B(g,cuivre,k*3.35,.08,z,.12,.04,2);
+      for(const k of [-1,1])B(g,cuivre,k*3.35,.09,z,.12,.026,2);
     }
-    B(g,bleu,0,.09,-25,3,.06,47);
+    B(g,bleu,0,.111,-25,3,.054,47);
     for(const k of [-1,1]){
-      for(const x of [17,29,41])for(const z of [-36,-24,-12,0,12])if(z!==12||x===41)maison(g,k*x,z,k,lieux.length);
+      for(const x of [17,29,41])for(const z of [-36,-24,-12,0,12])if((z!==12||x===41)&&!(x===29&&z<=0)&&!(x===41&&z===-36))maison(g,k*x,z,k,lieux.length);
       for(const z of [-24,-8]){
         const x=k*6;
         B(g,ardoise,x,8,z,2.4,16,2.4);
@@ -199,10 +209,14 @@ const karhun=(()=>{
       }
       for(let i=0;i<5;i++)diamant(g,cristal,k*(4+i*1.6),2,-52,.97,9-i);
       banniere(g,k*3.4,7,-51);
-      B(g,or,k*1.5,.14,-25,.08,.04,47);
+      B(g,or,k*1.5,.16,-25,.08,.04,47);
     }
-    B(g,nuit,0,4,-52,6,8,2);embleme(g,0,6,-50.8,1.94);
-    B(g,cuivre,0,1.9,-50,2.7,3.8,.7);B(g,bleu,0,1.8,-49.6,2.3,3.4,.2);
+    B(g,nuit,0,4,-52,6,8,2);embleme(g,0,6,-50.74,1.94);
+    for(const k of [-1,1]){
+      B(g,or,k*1.39,2.07,-49.42,.16,4.14,.2);
+      diamant(g,cristal,k*1.39,4.27,-49.42,.24,.63);
+    }
+    B(g,cuivre,0,1.9,-50,2.7,3.8,.7);B(g,bleu,0,1.8,-49.48,2.3,3.4,.2);
     obstacle(0,-51,2.1);
     for(const z of [-32,-16,0]){
       B(g,cuivre,0,24,z,.16,29,.16);
@@ -213,7 +227,7 @@ const karhun=(()=>{
       }
       diamant(g,cristal,0,9,z,.61,1.5);
     }
-    reunir(g);
+    reunir(g);patine.decor(g,ardoise,granit);
     roi=nain(ville,0);roi.g.position.set(0,.14,-48);roi.g.scale.setScalar(1.45);
     icone=new THREE.Sprite(villages.insigne());icone.position.set(0,3.6,-48);ville.add(icone);
     indice=G(ville,5,0,33);
@@ -245,6 +259,7 @@ const karhun=(()=>{
       p.g.position.set(p.x,.08,p.min+(b+1)*12);
       p.g.rotation.y=a>0?0:Math.PI;
       p.pieds.forEach((f,i)=>f.rotation.x=(i?1:-1)*Math.sin(horloge*8+p.phase)*.58*Math.abs(a));
+      p.bras.forEach((f,i)=>f.rotation.x=-p.pieds[i].rotation.x*.7);
       const r=Math.hypot(x-p.x,z-p.g.position.z);
       if(r<distance){distance=r;action={p,texte:"Parler à un habitant"}}
     }
@@ -253,14 +268,15 @@ const karhun=(()=>{
   }
   function proximite(){return !enPause&&!dedans&&!passage&&!chroniques.dedans&&action}
   const memoire=[
-    "Tu vois cette porte ? Mon père avait juré que jamais elle ne se fermerait devant un voyageur.",
-    "Quand la météorite a frappé la crête, vingt mille nains ont pris la route. La neige a englouti la vallée derrière nous.",
+    "Tu viens d’entendre la voix de mon ancêtre. Sa promesse est gravée sur cette porte. Je dois maintenant te raconter ce qu’elle nous a coûté.",
+    "Des générations après la chute de la météorite, la corruption a atteint nos galeries. Vingt mille nains ont fui.",
     "Trois mille ont franchi le seuil. J’ai donné l’ordre de fermer les portes. Puis j’ai cherché ma fille parmi les survivants.",
     "Elle portait deux moufles rouges. Un guetteur a vu une tache écarlate dans la glace, à gauche de la route en sortant vers le sud. Va voir pour moi."
   ];
   function parler(p,lignes,n=0){
     taire();
     ouvrir('<strong>'+(p===roi?'Durgan Brise-Givre · Roi de Karhûn':'Habitant de Karhûn')+'</strong><p>'+lignes[n]+'</p><div>'+bouton("kar:suivant",n+1<lignes.length?"Suite":lignes===memoire?"Chercher la princesse":"Terminer",false,"go")+bouton("fermer","Retour")+'</div>');
+    if(p===roi)contenu.insertAdjacentHTML("beforeend",bouton("revoir:glace","Revoir le souvenir"));
     contenu.className="conteKar";$("jeu").classList.add("dialogueVillage");
     plan={p,lignes,n,debut:performance.now()};
   }
@@ -270,7 +286,7 @@ const karhun=(()=>{
     if(!a.p){
       if(m.etape===1){m.etape=2;s.guidage=-172;indice.visible=false;dire("Moufle retrouvée · Retourne voir Durgan",4);sauver()}
     }else if(a.p!==roi){
-      parler(a.p,[[ "Nous gardons une lampe allumée à chaque fenêtre pour ceux qui cherchent encore le chemin.",
+      parler(a.p,[[ "À l’ouest, le feu des fondeurs brûle encore. À l’est, la mine est rongée par les cristaux violets.",
         "On entend parfois trois coups sous la glace. C’était le signal des mineurs perdus.",
         "Le roi t’attend au nord, au bout du tapis bleu." ][habitants.indexOf(a.p)%3]]);
     }else if(m.etape===2){
@@ -278,6 +294,7 @@ const karhun=(()=>{
       s.argent+=120;gagnerXp(100);sauver();
       parler(roi,["Cette couture… Je l’ai faite moi-même. Et cette poussière noire vient des mines de l’Est. Elle a donc quitté la route ! Merci, chasseur. · +120 lunes, +100 XP"]);
     }else parler(roi,m.etape===0?memoire:m.etape===1?[memoire[3]]:["Je garde sa moufle près du trône. Un jour, je la lui rendrai."]);
+    if(a.p===roi&&!m.souvenir){m.souvenir=true;sauver();souvenirs.lancer(false)}
     return true;
   }
   function clic(v){
@@ -304,7 +321,7 @@ const karhun=(()=>{
       camera.position.set(X+x+(.75-k)*e,Y+y+1.55*e,Z+z+dir*(2.86+.6*(1-k))*e);
       camera.lookAt(X+x,Y+y+1.12*e,Z+z);
     }
-    const caches=[icone,avatarVue,...habitants.filter(q=>q!==p&&n===0).map(q=>q.g)].filter(o=>o?.visible);
+    const caches=[arsenal,icone,avatarVue,...habitants.filter(q=>q!==p&&n===0).map(q=>q.g)].filter(o=>o?.visible);
     caches.forEach(o=>o.visible=false);
     try{rendu.render(scene,camera)}finally{caches.forEach(o=>o.visible=true)}
     return true;

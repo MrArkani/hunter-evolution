@@ -1622,7 +1622,13 @@ function bourgProche(x,z,marge=0){
   if(nordPret&&Math.abs(z)>150){const c=cites.find(q=>Math.abs(x-q.x)<q.r+marge&&distanceBourg(q,x,z)<q.r+marge);if(c)return c}
   if(nordPret&&z<-570&&distanceBourg(KAR,x,z)<KAR.r+marge)return KAR;
   if(Math.abs(z)>90+marge||Math.abs(x)<215-marge)return;
-  return bourgs.find(v=>Math.abs(v.x-x)<v.r+marge&&Math.hypot(x-v.x,z-v.z)<v.r+marge);
+  let proche,minimum=Infinity;
+  for(const v of bourgs){
+    if(Math.abs(v.x-x)>=v.r+marge)continue;
+    const d=Math.hypot(x-v.x,z-v.z)-v.r;
+    if(d<marge&&d<minimum){proche=v;minimum=d}
+  }
+  return proche;
 }
 const PLATS=[[VILLAGE,34],[RUINES,19],[GROTTE,15],[ARENE,19],...CAMPS.map(c=>[c,11])];
 const riviere=x=>62+13*Math.sin(x/37)+5*Math.sin(x/14),EAU=-.55;
@@ -1867,7 +1873,9 @@ const PORTES_TOUTES=PORTES.flat();
   ["Les Genêts",-489,4,4,0xce7f31],["Courtil",-565,9,7,0x963c49],
   ["Clairdelune",-640,2,12,0x514985],["Le Dernier Pin",-706,-37,4,0x2a7662]
 ].forEach(([nom,x,z,n,toit],id)=>{
-  const r=n===4?19:n===7?22:26;
+  // Décaler les berges habitées en retrait du lit de la rivière.
+  const r=33;
+  z=Math.min(z,1);
   bourgs.push({id,nom,x,z,n,toit,r,y:Math.max(.4,Math.min(4,relief(x,z)))});
 });
 // Les cités conservent leurs coordonnées indépendamment de la sauvegarde.
@@ -1961,7 +1969,147 @@ const gBouleauF=(()=>{const l=[];
   return teinter(fusion(l),(x,y,z)=>{const v=.7+.4*Math.min(1,Math.max(0,(y-4.8)/3));return[v,v,v*.85]})})();
 const mkMats=()=>({tr:uni(0x8a5a34,{vertexColors:true}),sa:uni(0x2f8f5a,{vertexColors:true}),ho:uni(0x6cbf45,{vertexColors:true}),bt:uni(0xe8e2d2,{vertexColors:true}),bf:uni(0x9fd45a,{vertexColors:true})});
 const MATS=[mkMats(),mkMats(),mkMats()];
-const ARBRES=r=>[{tronc:gFut,mt:MATS[r].tr,cime:gSapinRond,mc:MATS[r].sa},{tronc:gChene,mt:MATS[r].tr,cime:gHouppier,mc:MATS[r].ho},{tronc:gBouleau,mt:MATS[r].bt,cime:gBouleauF,mc:MATS[r].bf}];
+// Géométries partagées. Même liste de positions, instances et collisions que le jeu.
+const patine=(()=>{
+ const maps={};
+ for(const [nom,url] of Object.entries(__TEXTURES_MONDE__)){
+  const t=new THREE.TextureLoader().load(url);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;maps[nom]=t;
+ }
+ maps.forest.repeat.set(12,12);
+ matSol.onBeforeCompile=shader=>{
+  shader.uniforms.humus={value:maps.forest};
+  shader.fragmentShader='uniform sampler2D humus;\n'+shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb*=mix(vec3(1.),texture2D(humus,vUv).rgb*1.65,clamp((vColor.g-vColor.b)*4.,0.,.78));');
+ };
+ function ramure(pin){
+  const rand=semence(41,pin?17:8);
+  return texture(512,(c,n)=>{
+   function trait(x,y,u,v,r,col){
+    c.strokeStyle=col;c.lineWidth=r;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()
+   }
+   for(let j=0;j<12;j++){
+    const x=256,y=500-j*34,k=j%2?1:-1,a=x+k*(210-j*10),h=y-132;
+    trait(x,y,a,h,6-j*.36,'#6e5940');
+    for(let i=0;i<32;i++){
+     let t=i/32,u=x+(a-x)*t,v=y+(h-y)*t;
+     const X=u+rand(-43,43),Y=v-rand(18,73);
+     trait(u,v,X,Y,1.9,'#a4a27c');
+     for(let q=0;q<7;q++){
+      const l=rand(0,1),b=rand(130,250);
+      c.fillStyle='rgb('+b+','+b+','+(b*.88)+')';
+      c.beginPath();c.ellipse(u+(X-u)*l,v+(Y-v)*l,pin?3:rand(7,14),pin?24:rand(14,24),rand(-1.3,1.3),0,7);c.fill();
+     }
+    }
+   }
+   trait(256,512,256,99,5,'#746448')
+  })
+ }
+ const pins=ramure(true),feuilles=ramure(false);
+ function modele(k){
+  const rnd=semence(12,k),pin=k===0,fin=k===2,bois=[],rameaux=[];
+  bois.push(brancheA(fin?.235:.39,.048,7.85,0,0,0,0,0));
+  for(let i=0;i<7;i++)bois.push(brancheA(.16,.025,.89,0,.32,0,1.98,i*.898));
+  const n=pin?61:38;
+  for(let i=0;i<n;i++){
+   const t=i/n,a=i*2.399+rnd(-.19,.19),y=pin?2.16+t*5.7:2.86+t*4.68;
+   const L=(pin?2.62*(1-t)+.32:(fin?1.32:2.4)*(.64+.46*Math.sin(t*4.1)))*rnd(.79,1.19);
+   const p=pin?1.79-t*.88:1.04-t*.53+rnd(-.2,.19);
+   bois.push(brancheA(.085*(1-t)+.018,.012,L,0,y,0,-p,a));
+   for(let j=0;j<3;j++){
+    const h=(pin?1.16:1.67)*rnd(.82,1.29)*(1-.37*t);
+    const g=new THREE.PlaneGeometry(h*1.26,h);
+    g.translate(0,h*.5,0);g.rotateY(j*1.06);
+    g.rotateZ(-p+(j-1)*.52);g.translate(Math.sin(p)*L*.68,y+Math.cos(p)*L*.68,0);g.rotateY(a);
+    rameaux.push(g);
+   }
+  }
+  return {tronc:ecorce(fusion(bois),8),cime:teinter(fusion(rameaux),(x,y,z)=>{let v=.45+y*.083;return[v,v,v]})}
+ }
+ const arbres=[0,1,2].map(modele);
+ MATS.forEach(m=>{
+  for(const a of [m.tr,m.bt]){a.map=maps.weathered;a.flatShading=false}
+  for(const a of [m.sa,m.ho,m.bf]){a.map=a===m.sa?pins:feuilles;a.side=THREE.DoubleSide;a.alphaTest=.38;a.flatShading=false}
+ });
+ const textures=new Map();
+ function parement(o,nom,teinte){
+  const k=nom+teinte;
+  if(!textures.has(k))textures.set(k,new THREE.MeshStandardMaterial({map:maps[nom],bumpMap:maps[nom],bumpScale:.043,color:lin(teinte),roughness:.79}));
+  o.material=textures.get(k)
+ }
+ const lampe=new THREE.MeshBasicMaterial({color:lin(0xffbf67)});
+ function decor(g,toit,mur,feu=false){
+  g.traverse(o=>{
+   if(!o.isMesh)return;
+   const is=c=>o.material===mat(c);
+   if(is(toit))parement(o,'roof',mur?(feu?0x875462:0x7d99bd):new THREE.Color(toit).lerp(new THREE.Color(0x877b72),.48).getHex());
+   else if([0x613720,0x98603c].some(is))parement(o,'weathered',0x886345);
+   else if([0xffe6b4,0xe6bc91,0xf1d4ad,0x867971,0x475975,mur].filter(Boolean).some(is))parement(o,'stone',mur?(feu?0xa35b53:0xa6c0d8):0xe9c9a6);
+   else if(is(0xffc25a))o.material=lampe;
+   else if(is(0x378fa1)||is(0x84cfc9))o.material=mat(is(0x378fa1)?0x264955:0x52747a);
+   else if(o.material.transparent&&o.material.map?.isCanvasTexture){
+    o.material.onBeforeCompile=shader=>{
+     shader.uniforms.paves={value:maps.cobblestone};
+     shader.fragmentShader='uniform sampler2D paves;\n'+shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb=pow(texture2D(paves,vUv*19.).rgb,vec3(2.2))*.78;')
+    }
+   }
+  })
+ }
+ return {arbres,decor,lampe,maps}
+})();
+const ARBRES=r=>patine.arbres.map((a,k)=>({...a,mt:k===2?MATS[r].bt:MATS[r].tr,mc:[MATS[r].sa,MATS[r].ho,MATS[r].bf][k]}));
+// Les deux surfaces partagent le temps du monde. Le canal conserve un fond local.
+const eauxClaires=(()=>{
+ const temps={value:0},force={value:1},jour={value:1},galets=patine.maps.galets;
+ const canal=new THREE.MeshPhongMaterial({transparent:true,depthWrite:false,shininess:84});
+ const lit=new THREE.MeshLambertMaterial({map:galets,color:0x66b7b1});
+ lit.onBeforeCompile=s=>{
+  s.vertexShader='varying vec3 litPos;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n litPos=(modelMatrix*vec4(position,1.)).xyz;');
+  s.fragmentShader='varying vec3 litPos;\n'+s.fragmentShader.replace('#include <map_fragment>','diffuseColor.rgb*=mapTexelToLinear(texture2D(map,litPos.xz*.38)).rgb;');
+ };
+ const ancien=matSol.onBeforeCompile;
+ matSol.onBeforeCompile=s=>{
+  ancien(s);
+  s.uniforms.graviers={value:galets};s.uniforms.horloge=temps;s.uniforms.fraicheur=force;
+  s.vertexShader='varying vec3 solMonde;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n solMonde=(modelMatrix*vec4(position,1.)).xyz;');
+  s.fragmentShader='varying vec3 solMonde;uniform sampler2D graviers;uniform float horloge,fraicheur;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  float fond=fraicheur*(1.-smoothstep(-.75,-.39,solMonde.y));
+  if(fond>.001){
+   vec2 uvLit=solMonde.xz;
+   vec3 grains=texture2D(graviers,uvLit*.32).rgb;
+   float caustique=sin(uvLit.x*4.+sin(uvLit.y*5.+horloge))+sin(uvLit.y*6.+sin(uvLit.x*3.-horloge*.84));
+   float lueur=pow(max(0.,1.-abs(caustique)),9.);
+   vec3 sable=grains*grains*mix(vec3(.29,.83,.76),vec3(1.,1.,.88),smoothstep(-3.,-.55,solMonde.y));
+   diffuseColor.rgb=mix(diffuseColor.rgb,sable*(1.12+.31*lueur),fond);
+  }`);
+ };
+ function surface(m,local){
+  m.onBeforeCompile=s=>{
+   s.uniforms.horloge=temps;s.uniforms.limpide=local?{value:1}:force;s.uniforms.clarte=jour;
+   s.vertexShader='varying vec3 ondePos;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n ondePos=(modelMatrix*vec4(position,1.)).xyz;');
+   s.fragmentShader='varying vec3 ondePos;uniform float horloge,limpide,clarte;\n'+s.fragmentShader.replace('#include <tonemapping_fragment>',`
+   if(limpide>.001){
+    vec2 p=ondePos.xz;
+    float t=horloge;
+    vec2 q=p; p+=.22*vec2(sin(q.y*1.83+t*.47)+cos(q.x*1.41-t*.32),cos(q.x*2.15+t*.28)+sin(q.y*1.1-t*.37));
+    float a=sin(dot(p,vec2(4.,2.))+t+sin(2.6*p.y-t*.6));
+    float b=sin(dot(p,vec2(-3.,7.))-1.22*t+.61*sin(p.x*6.+t));
+    float c=sin(p.x*13.+p.y*9.+t*1.7);
+    vec3 n=normalize(vec3(a*.039+c*.014,1.,b*.047+a*.02+c*.017));
+    vec3 regard=normalize(cameraPosition-ondePos);
+    float f=pow(1.-clamp(dot(n,regard),0.,1.),3.);
+    vec3 ref=reflect(-regard,n);
+    float eclat=pow(max(dot(ref,normalize(vec3(.34,.55,-.77))),0.),340.);
+    vec3 cielClair=mix(vec3(.55,.69,.74),vec3(.16,.36,.53),smoothstep(.0,.4,ref.y));
+    vec3 couleur=mix(vec3(.018,.40,.48),cielClair,.14+.82*f)+eclat*vec3(1.26,1.18,1.04);
+    float alpha=clamp(.19+.64*f+.34*eclat+.025*(a+b),.14,.92);
+    gl_FragColor=mix(gl_FragColor,vec4(couleur*clarte,alpha),limpide);
+   }
+   #include <tonemapping_fragment>`);
+  };
+ }
+ surface(matEau,false);surface(canal,true);
+ return {canal,lit,temps,force,jour}
+})();
+
 const typeArbre=p=>Math.floor((Math.sin(p[0]*12.9898+p[1]*78.233)*43758.5453%1+1)%1*3);
 function planterArbres(liste,cote){const res=[];
   for(let r=0;r<3;r++)for(let k=0;k<3;k++){const l=liste.filter(p=>regionDe(p[0],p[1])===r&&typeArbre(p)===k);if(!l.length)continue;const A=ARBRES(r)[k];
@@ -2178,7 +2326,7 @@ function maison(x,z,l,p,h,mur,toit){
  for(const[x,z]of[[3,12],[-3,-12],[11,-4],[-12,6],[3,27],[-3,-30],[27,3],[-22,-18]]){piece(scene,gCyl,bois,.08,2.6,.08,x,1.3,z);piece(scene,gBoite,lumiere,.24,.32,.24,x,2.7,z);piece(scene,gCone,bois,.28,.22,.28,x,3,z);bloquer(x,z,.2)}
 }
 /* ---------- Les ponts ---------- */
-{const bois=mat(0xb07a48);
+{const bois=mat(0x94613e,patine.maps.weathered);
  for(const p of PONTS){
    for(let k=-10;k<=10;k++)piece(scene,gBoite,bois,4.6,.14,.92,p.x,HAUT_PONT-.07,p.z+k);
    for(const c of[-2.2,2.2]){for(let k=-10;k<=10;k+=2.5)piece(scene,gBoite,bois,.18,1.1,.18,p.x+c,.75,p.z+k);piece(scene,gBoite,bois,.14,.14,20.5,p.x+c,1.3,p.z);
@@ -2186,7 +2334,7 @@ function maison(x,z,l,p,h,mur,toit){
  }
 }
 /* ---------- Les ruines ---------- */
-{const pierre=mat(0xd8ccae),mousse=mat(0x86a858),R_=RUINES;
+{const pierre=mat(0xd8ccae,patine.maps.stone),mousse=mat(0x729055,patine.maps.stone),R_=RUINES;
  const mur=(dx,dz,l,h,ry)=>{const m=piece(scene,gBoite,pierre,l,h,1,R_.x+dx,h/2,R_.z+dz);m.rotation.y=ry;for(let k=-l/2+.6;k<l/2;k+=1.2)bloquer(R_.x+dx+Math.cos(ry)*k,R_.z+dz-Math.sin(ry)*k,.7);
    for(let k=0;k<4;k++)piece(scene,gBoite,k%2?mousse:pierre,fixe(.5,1.2),fixe(.3,.8),1.05,R_.x+dx+Math.cos(ry)*fixe(-l/2,l/2),h+.15,R_.z+dz-Math.sin(ry)*fixe(-l/2,l/2)).rotation.y=ry};
  mur(-10,-12,9,3.6,0);mur(8,-12,7,2.4,0);mur(-13,-3,8,2.8,Math.PI/2);mur(13,2,11,3.2,Math.PI/2);mur(-8,12,6,1.6,0);
@@ -2390,7 +2538,7 @@ const neige=(()=>{const n=900,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3
   const m=new THREE.Points(g,new THREE.PointsMaterial({map:txPoint,size:.12,transparent:true,depthWrite:false}));m.frustumCulled=false;scene.add(m);return m})();
 function tomberNeige(dt){
   ventU.value+=dt;ciel.material.uniforms.temps.value+=dt;ambianceRegion();
-  matEau.map.offset.x+=dt*.03;matEau.map.offset.y+=dt*.018;
+  eauxClaires.temps.value+=dt;matEau.map.offset.x+=dt*.03;matEau.map.offset.y+=dt*.018;
   if(!neige.visible)return;
   const p=neige.geometry.attributes.position,v=(AMB.meteo||[0,1])[1];
   for(let i=0;i<p.count;i++){let y=p.getY(i)-dt*v;if(y<0)y+=12;else if(y>12)y-=12;p.setY(i,y)}
@@ -2420,6 +2568,10 @@ const EAUX=[[0x38b8e8,.82],[0x5fc030,.85],[0x9fd0e8,.82],[0x33603a,.88],[0xff5a1
 function teinterRegions(){
   REGIONS.forEach((zi,r)=>{const p=PALETTES[zi],M=MATS[r];
     M.sa.color.copy(lin(p[9]));M.ho.color.copy(lin(p[10]));M.tr.color.copy(lin(p[11]));M.bf.color.copy(lin(p[10])).multiplyScalar(1.3);M.bt.color.copy(lin(p[11])).lerp(new THREE.Color(1,1,1),.75);
+    M.sa.color.copy(lin([0x326141,0xc0d5da,0x843423][r]));
+    M.ho.color.copy(lin([0x699043,0xa5bed2,0xa44722][r]));
+    M.bf.color.copy(lin([0x9ca548,0xdbe3e7,0xc47631][r]));
+    ROCHES[r].map=patine.maps.stone;
     ROCHES[r].color.copy(lin(p[12]));PIERRES_D[r].color.copy(lin(p[12])).multiplyScalar(1.7)});
   herbe.material.color.copy(lin(PALETTES[0][8]));
 }
@@ -2482,7 +2634,10 @@ function appliquerMeteo(w){
   hemi.color.lerp(HEMI_NUIT,nuit*.8);hemi.groundColor.lerp(SOL_NUIT,nuit*.7);
   scene.fog.color.lerp(BRUME_ORAGE,couv*.5*(1-nuit)).lerp(BRUME_NUIT,nuit*.92);
   scene.fog.density=QUALITES[niveauQ].brume*(1+.9*pl+.35*couv+.25*nuit);
-  u.nuitT.value=nuit;u.crep.value=crep;u.couv.value=couv;u.sombre.value=sombre;u.eclair.value=METEO.flash*.9;u.bolt.value=METEO.bolt||0;
+  scene.fog.color.lerp(lin(w[2]>.5?0x9b6551:w[1]>.5?0xa4b4c7:0x87969a),.56*(1-nuit));
+  u.haut.value.multiplyScalar(.74);u.bas.value.multiplyScalar(.84);
+  soleil.color.lerp(lin(0xffca90),.34*(1-nuit));hemi.intensity*=.88;
+  eauxClaires.jour.value=.16+.84*(1-nuit)*(1-couv*.38);u.nuitT.value=nuit;u.crep.value=crep;u.couv.value=couv;u.sombre.value=sombre;u.eclair.value=METEO.flash*.9;u.bolt.value=METEO.bolt||0;
   /* l'annonce du jour qui se lève et de la nuit qui tombe */
   const estNuit=nuit>.6;if(estNuit!==METEO.nuit){METEO.nuit=estNuit;if(!dedans)dire(estNuit?"La nuit tombe… Les bêtes deviennent plus féroces.":"Le jour se lève.",3.2)}
 }
@@ -2503,8 +2658,8 @@ function ambianceRegion(){
   const c=mixerRegions(w,r=>rvb(zn(r).ciel));cAmb.setRGB(c[0],c[1],c[2]);hemi.color.copy(lin(cAmb.getHex()));
   const g=mixerRegions(w,r=>rvb(pal(r)[1]));cAmb.setRGB(g[0],g[1],g[2]);hemi.groundColor.copy(lin(cAmb.getHex()));
   /* eau, glace ou lave */
-  const e=mixerRegions(w,r=>rvb(EAUX[REGIONS[r]][0]));cAmb.setRGB(e[0],e[1],e[2]);matEau.color.copy(lin(cAmb.getHex()));
-  matEau.emissive.copy(lin(0xff3a08)).multiplyScalar(w[2]>.5?w[2]:0);
+  const e=mixerRegions(w,r=>rvb(EAUX[REGIONS[r]][0]));cAmb.setRGB(e[0],e[1],e[2]);matEau.color.copy(lin(cAmb.getHex())).lerp(lin(0x234750),.77*w[0]);
+  eauxClaires.force.value=w[0];matEau.emissive.copy(lin(0xff3a08)).multiplyScalar(w[2]>.5?w[2]:0);
   /* météo : neige au nord, braises au sud */
   const m=w[1]>.25?ZONES[2].meteo:w[2]>.25?ZONES[4].meteo:null;AMB.meteo=m;neige.visible=!!m&&!(Math.abs(J.x-KAR.x)<50&&J.z>KAR.z-60&&J.z<KAR.z+44&&(J.z<KAR.z+20||Math.abs(J.x-KAR.x)<6));if(m){neige.material.color.set(m[0]);neige.material.size=m[2]}
   herbe.visible=w[0]>.6;herbeLoin.visible=w[0]>.2;for(const f of[fleurs,fleursC,fleursT])f.visible=w[0]>.6;
@@ -6357,7 +6512,7 @@ document.addEventListener("pointerlockerror",()=>{captureEnCours=false});
 let dernierMouv=0,dernierEchap=-1e9,clicDroit=false;
 let ignorerSouris=0;
 function fermer(sansCapture){
-  royaumes.fin();karhun.fin();villages.fin();
+  souvenirs.fin();royaumes.fin();karhun.fin();villages.fin();
   if(enPause&&contenu.className==="atlas"&&atlas?.choix)suivrePoint(atlas.choix);
   quitterPresentation();taire();ignorerSouris=performance.now()+200;auMenu=false;$("jeu").classList.remove("au-menu");attente=null;dansReglages=false;enPause=false;panneau.hidden=true;ajusterStock(armeEnMain());if(!sansCapture)capturer()}
 const ligne=(titre,detail,bouton)=>`<div class="ligne"><span>${titre}<small>${detail}</small></span>${bouton}</div>`;
@@ -6966,6 +7121,8 @@ contenu.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   const[a,v]=(b.dataset.a||"").split(":");
   if(a!=="effacer")confirmeEffacer=false;
+  if(a==="revoir"){souvenirs.lancer(v==="feu");return}
+  if(a==="souvenir"){souvenirs.fin();return}
   if(a==="cite"){royaumes.clic(v);return}
   if(a==="kar"){karhun.clic(v);return}
   if(a==="bourg"){villages.clic(v,+b.dataset.a.split(":")[2]);return}
@@ -10374,7 +10531,10 @@ function facade(id){
   const enduit=phong(2,2,(c,t)=>grain(c,t,"#fff2d6",["#f6e6c4","#fffaec","#efdcb8"],900,7,7));enduit.emissive.setHex(0x3a2e1c);enduit.emissiveMap=enduit.map;
   const tuiles=phong(.9,.9,(c,t)=>appareil(c,t,feu?"#2a0e0a":"#0e1830",feu?["#9a3222","#86281c","#b0402a","#7a2018"]:herbeId?["#216e57","#32805d","#1c513a","#2c7241"]:qu?["#c8742a","#b0621e","#dc8a3a","#9a5018"]:negoce?["#2f6a4a","#27593e","#3a7c58","#1f4a34"]:troc?["#6a3a8a","#5a2e78","#7a48a0","#4a2466"]:art?["#d84a86","#b83a72","#ee62a0","#9a2e60"]:["#2e4a86","#263e74","#3a5a9c","#1f3460"],6,8));
   const mur=feu?pierre:enduit,bois=feu?mat(0x4e2e1a,txBois):qu?mat(0x5a3418,txBois):negoce?mat(0x6a4226,txBois):mat(0x24386a),boisS=mat(0x3e2616),rocher=mat(0x6a6660),teinte=feu?"#8a2a20":qu?"#c8742a":negoce?"#1f4a34":troc?"#4a2a68":art?"#b0306a":"#24406a";
-  /* les murs, la charpente apparente et le soubassement */
+  pierre.map=soubassement.map=patine.maps.stone;
+  tuiles.map=patine.maps.roof;tuiles.color.copy(lin(feu?0x985e43:herbeId?0x417560:0x615e60));
+  enduit.map=patine.maps.stone;enduit.emissiveMap=null;enduit.emissive.setHex(0x080502);
+
   boite(d,mur,W*2,H,D*2,0,H/2,0);/* le soubassement s'arrête de chaque côté de la porte : rien ne barre l'entrée */
   {const h_=feu?.6:1.1;boite(d,soubassement,W*2+.24,h_,.14,0,h_/2,-D-.05);for(const s of[-1,1])boite(d,soubassement,.14,h_,D*2+.11,s*(W+.05),h_/2,-.065);for(const s of[-1,1])boite(d,soubassement,W-.78,h_,.13,s*(W+1.02)/2,h_/2,D+.055)}
   for(const x of[-W,W])for(const z of[-D,D])boite(d,bois,.34,H+.1,.34,x,H/2,z);
@@ -12527,7 +12687,7 @@ function boucle(t){
   if(!monture)boutonMonture();
   if(invocation){dessinerInvocation(dt);requestAnimationFrame(boucle);return}
   if(intro&&intro.plan>=0){dessinerIntro();requestAnimationFrame(boucle);return}
-  if(royaumes.cinema(t)||karhun.cinema(t)||villages.cinema(t)){requestAnimationFrame(boucle);return}
+  if(souvenirs.cinema(t)||royaumes.cinema(t)||karhun.cinema(t)||villages.cinema(t)){requestAnimationFrame(boucle);return}
   placerParole();
   if(passage){
     if(auMenu||J.vie<=0)annulerPassage();
@@ -12554,9 +12714,12 @@ function boucle(t){
 <script src="chroniques.js"></script>
 <script src="cimetiere.js"></script>
 <script src="quetes.js"></script>
+<script src="peuples.js"></script>
 <script src="villages.js"></script>
 <script src="karhun.js"></script>
 <script src="royaumes.js"></script>
+<script src="heritage.js"></script>
+<script src="souvenirs.js"></script>
 <script src="titre.js"></script>
 <script>
 "use strict";

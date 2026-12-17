@@ -1,9 +1,11 @@
 {
-  "version": 172,
-  "taille": 23044271,
-  "sha256": "a9f3ae2a7baca149694ced6c8f1c7a7cb664200f2a1b405dbdc71ca4c49ec1c2",
+  "version": 173,
+  "taille": 31502862,
+  "sha256": "02efaea061885b54841bed127102727710f34c5c17498c2f86a79fec76dd15d4",
   "nouveautes": [
-    "Karhûn et Varkhéria · 19 cités de glace et de feu, récits et contrats de chasse."
+    "Les douze peuples des prairies et leurs villages agrandis, avec 240 maisons accessibles.",
+    "Forêts, ponts et cités retravaillés, eaux plus claires dans les prairies.",
+    "Souvenirs de Durgan et de Vhaëron."
   ],
   "lanceur": {
     "taille": 25539484,

@@ -40,6 +40,7 @@ with sync_playwright() as pw:
     for(const c of cites){
       visite(c,0);visite(c,6-c.lim);
       if(!royaumes.agir())throw Error(c.nom);
+      souvenirs.fin();
       for(let i=0;i<3;i++)royaumes.clic("suite");
       const m=s.cites[c.nom];if(!m.actif)throw Error('offre '+c.nom);
       m.r=8;m.k='casque';METEO.nuit=false;

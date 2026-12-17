@@ -63,7 +63,13 @@ def traduisible(code):
     assert r.returncode == 0, "traduction impossible :\n" + r.stderr
     return r.stdout
 h = re.sub(r"<script>([\s\S]*?)</script>", lambda m: "<script>" + traduisible(m.group(1)) + "</script>", h)
-for f in ("anime.js", "scenes.js", "chroniques.js", "cimetiere.js", "quetes.js", "villages.js", "karhun.js", "royaumes.js"):
+# Les clients mobile et PC téléchargent un seul fichier autonome.
+textures = {
+    fichier.stem.split("_")[0]: "data:image/jpeg;base64," + base64.b64encode(fichier.read_bytes()).decode()
+    for fichier in sorted((src / "textures").glob("*.jpg"))
+}
+remplacer("__TEXTURES_MONDE__", json.dumps(textures))
+for f in ("anime.js", "scenes.js", "chroniques.js", "cimetiere.js", "quetes.js", "peuples.js", "villages.js", "karhun.js", "royaumes.js", "heritage.js", "souvenirs.js"):
     remplacer(f'<script src="{f}"></script>', "<script>" + traduisible((src / f).read_text(encoding="utf-8")) + "</script>")
 remplacer("const TRADUCTIONS={}", "const TRADUCTIONS=" + json.dumps({code: json.loads((src / "langues" / nom).read_text(encoding="utf-8")) for code, nom in (("en", "anglais.json"), ("es", "espagnol.json"))}, ensure_ascii=False, separators=(",", ":")))
 # l'écran titre et la tête du loup en 3D
@@ -76,6 +82,8 @@ for f in sorted((src / "sons").glob("*.mp3")):
     cris.setdefault(f.stem.rsplit("-", 1)[0], []).append(base64.b64encode(f.read_bytes()).decode())
 remplacer("url(NOXIRA_IMG)", "url(data:image/jpeg;base64," + base64.b64encode((src / "partenaires" / "noxira.jpg").read_bytes()).decode() + ")")
 remplacer("const ENREGISTREMENTS={}", "const ENREGISTREMENTS=" + json.dumps(cris, separators=(",", ":")))
+remplacer("HERITAGE_TIMING", (src / "voix" / "heritage.json").read_text(encoding="utf-8"))
+remplacer("HERITAGE_VOIX", "data:audio/mpeg;base64," + base64.b64encode((src / "voix" / "heritage.mp3").read_bytes()).decode())
 # les voix enregistrées et les bruitages
 # réserves de voix par personnage : l'empreinte sert de numéro de version pour le cache de l'appareil
 import hashlib

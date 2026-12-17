@@ -35,6 +35,7 @@ with sync_playwright() as pw:
   assert page.evaluate('royaumes.agir()&&royaumes.cinema(performance.now()+1600)')
   page.screenshot(path='/tmp/roi-demons.png')
   assert page.evaluate("""()=>{
+    souvenirs.fin();
     for(let i=0;i<3;i++)royaumes.clic('suite');
     const c=cites[9];
     for(let j=1;j<=6;j++){

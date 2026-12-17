@@ -23,6 +23,18 @@ with sync_playwright() as pw:
     window.visite=go;
     for(const v of bourgs){
       go(v);
+      if(v.maisons.length<25)throw Error(v.nom+" trop petit");
+      function traverser(x,z,a,d){
+        const o={x:x+v.x,z:z+v.z};
+        for(let t=0;t<d;t+=.1)deplacer(o,.1*Math.sin(a),.1*Math.cos(a),.5);
+        if(Math.hypot(o.x-x-v.x-d*Math.sin(a),o.z-z-v.z-d*Math.cos(a))>.18)
+          throw Error("passage "+[v.nom,x,z]);
+      }
+      for(const [x,z,a] of v.maisons.slice(0,20))traverser(x,z,a,3.8);
+      for(const z of [-10,0,10]){
+        const u=20*v.signe-3,a=v.rotation;
+        traverser(u*Math.cos(a)+z*Math.sin(a),z*Math.cos(a)-u*Math.sin(a),a+Math.PI/2,6);
+      }
       J.x=v.x+v.r+4;J.z=v.z;
       const origine=v.gens.map(p=>p.route.pas);
       for(let t=0;t<450;t++){

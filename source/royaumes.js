@@ -24,7 +24,7 @@ const royaumes=(()=>{
   const camera=new THREE.PerspectiveCamera(48,1,.05,300);
   const braise=lueurMat(0xff9a34),glace=lueurMat(0x9feaff);
   // Un modèle partagé par caste. Les ailes et les jambes restent articulées.
-  const modeles=new Map(),facette=new THREE.DodecahedronGeometry(1),pointe=new THREE.OctahedronGeometry(1);
+  const modeles=new Map(),facette=new THREE.SphereGeometry(1,14,10),pointe=new THREE.OctahedronGeometry(1);
   const iris=lueurMat(0xffed86),lave=lueurMat(0xff3715),spectre=lueurMat(0xea8bff);
   function demon(parent,j){
     const type=j===0?0:1+Math.floor((j-1)/2)%3;
@@ -106,7 +106,7 @@ const royaumes=(()=>{
     const basalte=0x291e32,rouge=0x972d28,or=0xe99938,obsidienne=0x452a40;
     const gemme=new THREE.OctahedronGeometry(1),rng=semence(172,9);
     // Pont du Couronnement, bassins décoratifs protégés par des parapets.
-    B(g,basalte,0,0,44,10,.24,24);
+    B(g,basalte,0,0,45.55,10,.24,23);
     for(const k of [-1,1]){
       B(g,braise,k*18,.1,45,26,.21,16);
       for(let j=0;j<90;j++)B(g,j%3?rouge:basalte,k*rng(6,30),.22,rng(38,52),rng(.4,2),.12,rng(.3,1.3));
@@ -143,8 +143,16 @@ const royaumes=(()=>{
     B(g,obsidienne,0,12,-53,73,25,5);
     for(let x=-36;x<=36;x+=2)blocage(x,-52,1.6);
     B(g,rouge,0,14,-48,10,28,4);
+    // Dossier en retrait et nervures en relief séparées de la tenture.
     B(g,or,0,2,-44,3.6,4,.65);
-    B(g,rouge,0,2,-43.6,3,3.5,.4);
+    for(const k of [-1,1]){
+      B(g,or,k*1.76,3.1,-43.32,.19,6.2,.26);
+      piece(g,gemme,braise,.34,.86,.34,k*1.76,6.44,-43.32);
+      B(g,or,k*.93,5.77,-43.32,2.52,.16,.28).rotation.z=-k*.67;
+    }
+    B(g,rouge,0,4.2,-43.74,3.35,2.1,.2);
+    piece(g,gemme,or,.64,1,.28,0,5,-43.3);
+    B(g,rouge,0,2,-43.35,3,3.5,.4);
     blocage(0,-45,1.65);
     const soleil=new THREE.TorusGeometry(3,.33,8,36);
     piece(g,soleil,braise,1,1,1,0,17,-37);
@@ -160,8 +168,8 @@ const royaumes=(()=>{
     const rng=semence(c.id,702),lim=cap?45:feu?27:21;
     const blocage=(x,z,r)=>bloquer(c.x+x,c.z+z,r);
     for(let i=-lim;i<=lim;i+=2){
-      B(d,toit,0,.03,i,7,.1,1.96);
-      for(const k of [-1,1])B(d,or,k*3,.095,i,.12,.04,2);
+      B(d,toit,0,.055,i,7,.09,1.96);
+      for(const k of [-1,1])B(d,or,k*3,.135,i,.12,.04,2);
     }
     const cote=c.i%2?1:-1;
     const rangs=cap?4:feu?3:2;
@@ -236,16 +244,11 @@ const royaumes=(()=>{
     B(d,or,0,8,-lim,10,.3,2.4);
     B(d,l,0,7,-lim+1.15,1.8,1.8,.34).rotation.z=Math.PI/4;
     }
-    reunir(d);
+    reunir(d);patine.decor(d,toit,mur,feu);
     c.gens=[];
     for(let j=0;j<=(cap?52:feu?26:16);j++){
-      const p=cap?demon(g,j):karhun.nain(g,feu?1+3*(j%5):j);
-      if(feu&&!cap){
-        for(const k of [-1,1])piece(p.g,gCone,or,.15,.68,.15,k*.33,1.98,0).rotation.z=-k*.32;
-        B(p.g,j?0x982e1c:or,0,.87,-.37,1,1.12,.13);
-        p.g.scale.y=1.22;
-      }
-      if(!j){p.g.position.set(0,.1,-lim+4);if(!cap)p.g.scale.multiplyScalar(1.3)}
+      const p=feu?demon(g,cap?j:j+1):karhun.nain(g,j||c.i+13);
+      if(!j){p.g.position.set(0,.115,-lim+4);if(!cap)p.g.scale.multiplyScalar(1.15)}
       c.gens.push(p);
     }
     c.info=new THREE.Sprite(insigne);g.add(c.info);c.info.position.set(0,3.8,-lim+4);
@@ -265,7 +268,7 @@ const royaumes=(()=>{
       c.info.position.y=(c.gens[0].roi?6.6:3.8)+.14*Math.sin(c.t*3);
       c.gens.forEach((p,j)=>{
         if(p.ailes)souffle(p,c.t+j);
-        if(p.nom&&j&&j<=6){
+        if(c.feu&&!c.i&&j&&j<=6){
           const rang=Math.floor((j-1)/2),k=j%2?1:-1;
           p.g.position.set(k*(3.25+rang*.36),.1,-38.5+rang*3.4);
           p.g.rotation.y=-k*.42;
@@ -273,6 +276,7 @@ const royaumes=(()=>{
           const a=c.t*.09+2.4*j;
           p.g.position.set((j%2?1:-1)*[2,5.1,15,2.6,feuRue(c)][Math.floor(j/2)%5],.09,(c.feu&&!c.i?25:c.lim-4)*Math.sin(a));
           p.g.rotation.y=Math.cos(a)>0?0:Math.PI;
+          p.bras?.forEach((f,i)=>f.rotation.x=-p.pieds[i].rotation.x*.66);
           p.pieds.forEach((f,i)=>f.rotation.x=(i?1:-1)*Math.sin(c.t*7+j)*.5*Math.abs(Math.cos(a)));
         }
         if(Math.hypot(x-p.g.position.x,z-p.g.position.z)<(j?1.9:3.3)&&!proche)
@@ -287,6 +291,7 @@ const royaumes=(()=>{
   function afficher(){
     const {c,j,n,texte}=plan;
     ouvrir('<strong>'+c.nom+" · "+(j?plan.p.nom||"Habitant":histoires[c.id][0])+'</strong><p>'+texte[n]+'</p>'+bouton("cite:suite",n+1<texte.length?"Suite":plan.offre?"Accepter":"Terminer",false,"go")+bouton("fermer","Retour"));
+    if(!j&&c.feu&&!c.i)contenu.insertAdjacentHTML("beforeend",bouton("revoir:feu","Revoir le souvenir"));
     contenu.className="conteKar";$("jeu").classList.add("dialogueVillage");
     plan.debut=performance.now();taire();
   }
@@ -294,7 +299,7 @@ const royaumes=(()=>{
     if(!proximite())return false;
     const {c,p,j}=proche,[nom,a,b]=histoires[c.id],m=s.cites[c.nom];
     plan={c,p,j,n:0,texte:j?["Pour entendre l’histoire de "+c.nom+", rejoins "+nom+" au bout de la grande avenue."]:[a,b]};
-    if(j&&p.nom)plan.texte=[[
+    if(j&&p.nom&&!c.i)plan.texte=[[
       "Le roi sent chaque pas sur le pont. Approche sans crainte si tu viens demander asile.",
       "Mes ailes portent la cendre des neuf clans. À chaque battement, je me souviens de leur serment.",
       "Le basalte a pris ma peau. Il n’a pas pris ma mémoire. J’ai vu le roi ouvrir les portes aux mortels."
@@ -310,7 +315,9 @@ const royaumes=(()=>{
         }
       }else{plan.texte.push(objectif(c,m));plan.offre=!m.actif}
     }
-    afficher();return true;
+    afficher();
+    if(!j&&c.feu&&!c.i&&!m.souvenir){m.souvenir=true;sauver();souvenirs.lancer(true)}
+    return true;
   }
   function clic(v){
     if(!plan||v!=="suite")return;
@@ -332,10 +339,10 @@ const royaumes=(()=>{
     }else if(n===1){
       camera.position.set(c.x+3-6*k,c.y+7,c.z+c.lim-5*k);camera.lookAt(c.x,c.y+4,c.z-c.lim);
     }else{
-      camera.position.set(c.x+x+.5-k,c.y+y+1.6*p.g.scale.y,c.z+z+3*p.g.scale.y*Math.cos(p.g.rotation.y));
-      camera.lookAt(c.x+x,c.y+y+1.1*p.g.scale.y,c.z+z);
+      camera.position.set(c.x+x+.5-k,c.y+y+1.6*p.g.scale.y,c.z+z+(p.nom?3.9:3)*p.g.scale.y*Math.cos(p.g.rotation.y));
+      camera.lookAt(c.x+x,c.y+y+(p.nom?1.32:1.1)*p.g.scale.y,c.z+z);
     }
-    const caches=[avatarVue,c.info,...(n===1?[]:c.gens.filter((q,i)=>q!==p&&(!p.roi||i>2)).map(q=>q.g))].filter(o=>o?.visible);
+    const caches=[arsenal,avatarVue,c.info,...(n===1?[]:c.gens.filter((q,i)=>q!==p&&(!p.roi||i>2)).map(q=>q.g))].filter(o=>o?.visible);
     caches.forEach(o=>o.visible=false);
     try{rendu.render(scene,camera)}finally{caches.forEach(o=>o.visible=true)}
     return true;
@@ -351,5 +358,5 @@ const royaumes=(()=>{
       .sort((a,b)=>s.cites[b.nom].r-s.cites[a.nom].r)
       .map(c=>{const m=s.cites[c.nom];return ligne(c.nom,m.n>=besoin(m)?"Retourne voir "+histoires[c.id][0]+" au bout de la grande avenue.":objectif(c,m),"")}).join("");
   }
-  return {maj,proximite,agir,clic,fin,cinema,chasse,journal};
+  return {demon,souffle,maj,proximite,agir,clic,fin,cinema,chasse,journal};
 })();
