@@ -1,91 +1,44 @@
 <!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Installer Hunter Evolution</title>
-<meta name="description" content="Jeu de chasse aux monstres en 3D pour Windows, Android et iPhone. Bêta privée.">
-<meta property="og:title" content="Hunter Evolution">
-<meta property="og:description" content="La forêt a faim. Jeu de chasse aux monstres en 3D, pour Windows, Android et iPhone.">
-<meta property="og:image" content="https://mrarkani.github.io/hunter-evolution/installer/menu.jpg">
-<link rel="icon" type="image/png" href="../favicon.png?v=52">
-<style>
-:root{color-scheme:dark;--fond:#0b0a10;--carte:#15131d;--trait:#2b2736;--texte:#f1ece2;--doux:#aaa3b5;--or:#f2c14e;--rouge:#c93a3a}
-*{box-sizing:border-box}
-body{margin:0;background:var(--fond);color:var(--texte);font:17px/1.55 system-ui,"Segoe UI",sans-serif}
-main{max-width:920px;margin:0 auto;padding:0 18px 48px}
-header{text-align:center;padding:12px 0 8px}
-header img{width:min(68vw,300px);display:block;margin:0 auto;-webkit-mask-image:radial-gradient(ellipse,#000 58%,transparent 74%);mask-image:radial-gradient(ellipse,#000 58%,transparent 74%)}
-h1{font-size:clamp(24px,5vw,36px);margin:0 0 4px;line-height:1.2;text-wrap:balance}
-h2{font-size:23px;margin:44px 0 14px;color:var(--or)}
-p{margin:0 0 10px}.doux{color:var(--doux)}
-.badge{display:inline-block;border:1px solid var(--rouge);color:#ff9b9b;border-radius:99px;padding:3px 14px;font-size:14px;margin-bottom:12px}
-.boutons{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:20px 0 8px}
-.bouton{display:inline-block;background:var(--or);color:#1d1606;font-weight:800;text-decoration:none;border-radius:10px;padding:15px 26px}
-.bouton.second{background:transparent;color:var(--texte);border:1px solid var(--trait)}
-.bouton:focus-visible{outline:3px solid #fff;outline-offset:2px}
-figure{margin:0;background:var(--carte);border:1px solid var(--trait);border-radius:12px;overflow:hidden}
-figure img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
-figcaption{padding:9px 13px;font-size:15px;color:var(--doux)}
-.grande{margin-top:26px}
-.galerie{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-ol{list-style:none;counter-reset:e;margin:0;padding:0;display:grid;gap:12px}
-li{counter-increment:e;background:var(--carte);border:1px solid var(--trait);border-radius:12px;padding:15px 16px 15px 62px;position:relative;min-width:0}
-li::before{content:counter(e);position:absolute;left:15px;top:15px;width:32px;height:32px;border-radius:50%;background:var(--or);color:#1d1606;font-weight:800;display:grid;place-items:center}
-li b{display:block}
-.alerte{display:block;margin-top:8px;border:1px dashed var(--trait);border-radius:8px;padding:9px 12px;font-size:15px;color:var(--doux)}
-.alerte strong{color:var(--texte)}
-footer{margin-top:40px;text-align:center;font-size:14px;color:var(--doux)}
-</style>
-</head>
-<body>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hunter Evolution — Le jeu officiel de MrArkani</title>
+<meta name="description" content="Explore les prairies, les montagnes glacées et les terres de feu de Hunter Evolution. Installe le RPG de chasse sur PC ou mobile.">
+<meta name="theme-color" content="#0e0e10">
+<link rel="icon" href="../favicon.png"><link rel="stylesheet" href="style.css">
+<meta property="og:title" content="Hunter Evolution"><meta property="og:image" content="https://mrarkani.github.io/hunter-evolution/installer/art/34-1.jpg">
+</head><body>
+<header><a class="brand" href="#accueil" aria-label="Hunter Evolution, accueil">
+<svg width="44" height="48" viewBox="0 0 52 54" fill="currentColor" aria-hidden="true"><path d="M2 1L18 12 26 9 34 12 50 1 46 21 51 35 41 30 44 39 34 36 26 53 18 36 8 39 11 30 1 35 6 21ZM8 10L13 24 20 26 12 27 21 33 26 46 31 33 40 27 32 26 39 24 44 10 34 19 26 14 18 19Z" fill-rule="evenodd"/><path d="M17 21L24 24 23 27 19 25ZM35 21L28 24 29 27 33 25ZM22 34H30L26 39Z"/></svg>
+<span>Hunter<small>Evolution</small></span></a>
+<nav id="links"><a href="#accueil">Accueil</a><a href="#galerie">Paysages</a><a href="#installation">Installation</a></nav>
+<a class="edge" href="#installation">Installer le jeu</a><button id="menu" aria-controls="links" aria-expanded="false" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button></header>
 <main>
-<header>
-  <img src="../logo-v52.jpg" alt="Hunter Evolution">
-  <span class="badge">Bêta privée</span>
-  <h1>La forêt a faim. À toi de chasser.</h1>
-  <p class="doux">Un jeu de chasse aux monstres en 3D, créé par MrArkani.</p>
-  <div class="boutons">
-    <a class="bouton" href="https://raw.githubusercontent.com/MrArkani/hunter-evolution/installateur/Hunter-Evolution-Installation.exe">Télécharger pour Windows (98 Mo)</a>
-    <a class="bouton second" href="#android">Jouer sur Android</a>
-    <a class="bouton second" href="#iphone">Jouer sur iPhone</a>
-  </div>
-</header>
-
-<figure class="grande"><img src="menu.jpg" alt="Le menu du jeu : le village, la nuit, avec un loup-garou près du feu"></figure>
-
-<h2>Installer sur ton PC</h2>
-<ol>
-  <li><b>Télécharge le fichier</b>Clique sur le bouton jaune. Tu obtiens « Hunter-Evolution-Installation.exe ».</li>
-  <li><b>Ouvre-le</b>Double-clique dessus dans ton dossier Téléchargements.
-    <span class="alerte">Si Windows affiche <strong>« Windows a protégé votre ordinateur »</strong>, clique sur <strong>Informations complémentaires</strong>, puis <strong>Exécuter quand même</strong>. Ce message apparaît parce que le jeu n'a pas de signature payante.</span></li>
-  <li><b>Laisse l'installation se terminer</b>Une icône « Hunter Evolution » apparaît sur ton bureau. Les mises à jour se font ensuite toutes seules.</li>
-  <li><b>Demande ton accès</b>Lance le jeu, écris ton pseudo, puis copie ton <strong>ID</strong> et envoie-le à MrArkani. Dès qu'il t'a invité, tu peux jouer.</li>
-</ol>
-
-<h2 id="android">Sur Android</h2>
-<p class="doux">Rien à télécharger : le jeu se lance dans le navigateur.</p>
-<ol>
-  <li><b>Ouvre le jeu dans Chrome</b><a class="bouton" style="margin-top:8px" href="../">Ouvrir Hunter Evolution</a>
-    <span class="alerte">Si tu as reçu le lien par <strong>Discord</strong> ou une autre messagerie, choisis <strong>Ouvrir dans Chrome</strong> (menu en haut à droite). Le premier chargement prend un moment.</span></li>
-  <li><b>Ajoute-le à ton écran d'accueil</b>Dans Chrome, touche les trois points en haut à droite, puis « Ajouter à l'écran d'accueil » ou « Installer l'application ».</li>
-  <li><b>Demande ton accès</b>Lance le jeu depuis l'icône, écris ton pseudo et envoie ton ID à MrArkani.</li>
-</ol>
-
-<h2 id="iphone">Sur iPhone</h2>
-<ol>
-  <li><b>Ouvre le jeu dans Safari</b><a class="bouton" style="margin-top:8px" href="../">Ouvrir Hunter Evolution</a></li>
-  <li><b>Ajoute-le à ton écran d'accueil</b>Touche le bouton Partager, puis « Sur l'écran d'accueil ».</li>
-  <li><b>Demande ton accès</b>Lance le jeu depuis l'icône, écris ton pseudo et envoie ton ID à MrArkani.</li>
-</ol>
-
-<h2>Ce qui t'attend</h2>
-<div class="galerie">
-  <figure><img src="passeur.jpg" alt="Le Passeur au volant, sous la lune" loading="lazy"><figcaption>Le Passeur te conduit au village.</figcaption></figure>
-  <figure><img src="village.jpg" alt="Les habitants réunis autour du feu" loading="lazy"><figcaption>Les habitants comptent sur toi.</figcaption></figure>
-  <figure><img src="gaspard.jpg" alt="Gaspard à son étal" loading="lazy"><figcaption>Gaspard achète ton butin.</figcaption></figure>
+<section id="accueil">
+<div class="land fire"></div><div class="land ice"></div><div id="ash" aria-hidden="true"></div>
+<div class="hero">
+<div class="tag"><i></i> RPG de chasse en monde ouvert</div>
+<h1>Hunter<span>Evolution</span></h1>
+<p>Traque les monstres, forge tes armes et découvre ce qui se cache derrière la chute de la météorite.</p>
+<div class="actions"><a class="gold" href="#installation"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2V16M6 10l6 6 6-6M3 16v5h18v-5"/></svg>Installer le jeu</a><a class="text" href="#galerie">Voir le jeu <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 5l14 14M19 7v12H7"/></svg></span></a></div>
+<small class="status">Bêta privée · Accès temporairement fermé</small>
 </div>
-<footer>Pour Windows 10 et 11, Android et iPhone.</footer>
-</main>
-</body>
-</html>
+<div class="bottom"><button id="motion" aria-pressed="false" aria-label="Suspendre les animations"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg></button>
+<a class="scroll" href="#galerie">Explorer <span>↓</span></a>
+<div class="controls"><div aria-live="polite"><small id="number">Vue　01 / 02</small><strong id="realm">Le pont de bois</strong></div><button aria-label="Vue précédente" id="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12H3M11 4l-8 8 8 8"/></svg></button><button aria-label="Vue suivante" id="forward"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12h18M13 4l8 8-8 8"/></svg></button></div></div>
+</section>
+<section class="block" id="galerie"><div class="tag"><i></i> Captures du jeu · V173</div>
+<h2>Paysages de Hunter Evolution</h2>
+<div id="gallery"></div>
+</section>
+<section id="installation" class="block">
+<div class="tag"><i></i> PC et mobile</div><h2>Installer Hunter Evolution</h2>
+<p class="status">Bêta privée · Accès temporairement fermé</p>
+<p>Tu peux préparer l’installation. Si tu as déjà une partie, conserve tes données pour retrouver ta progression à la réouverture.</p>
+<div class="platforms"><a href="#windows">Windows</a><a href="#android">Android</a><a href="#iphone">iPhone</a></div>
+<article id="windows"><h3>Windows 10 et 11</h3><p>Télécharge le programme d’installation, puis ouvre Hunter-Evolution-Installation.exe. Le lanceur récupère ensuite les mises à jour automatiquement.</p><a class="gold" href="https://raw.githubusercontent.com/MrArkani/hunter-evolution/installateur/Hunter-Evolution-Installation.exe">Télécharger pour Windows</a></article>
+<article id="android"><h3>Android</h3><p>Ouvre le jeu dans Chrome. Dans le menu ⋮, choisis « Ajouter à l’écran d’accueil », puis confirme. Si tu viens de Discord, ouvre d’abord le lien dans le navigateur externe.</p><a class="gold" href="../">Ouvrir sur Android</a></article>
+<article id="iphone"><h3>iPhone</h3><p>Ouvre le jeu dans Safari. Appuie sur Partager, puis sur « Sur l’écran d’accueil » et enfin « Ajouter ».</p><a class="gold" href="../">Ouvrir sur iPhone</a></article>
+</section></main>
+<footer>Hunter Evolution　·　Créé par MrArkani<a href="#accueil">Retour en haut ↑</a></footer>
+<dialog aria-label="Capture agrandie"><button aria-label="Fermer">×</button><img alt=""><p></p></dialog>
+<script src="site.js"></script></body></html>
