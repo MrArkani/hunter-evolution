@@ -73,6 +73,18 @@ with sync_playwright() as pw:
           sceneInvo.eclats[0].userData.relique.material.map===sceneInvo.texturesReliques[0]
         """)
         assert page.evaluate("verifierRelique(1,1)")
+        assert page.evaluate("""
+          ()=>{
+            invocation.t=4.95;dessinerInvocation(0);
+            const creature=invocation.g,depart=creature.position.z;
+            if(!sceneInvo.passageInvo.visible||!creature.visible||!sceneInvo.ombreAllie.visible)return false;
+            invocation.t=5.85;dessinerInvocation(0);
+            return creature.position.z>depart&&creature.scale.x===invocation.ech&&
+              sceneInvo.jambesInvo.length===2;
+          }
+        """)
+        page.evaluate("passerInvocation();dessinerInvocation(0)")
+        assert page.locator("#invoFiche").is_visible()
         assert page.evaluate("verifierRelique(2,10)")
         assert page.evaluate("""
           invocation.t=4.8;dessinerInvocation(0);

@@ -8706,7 +8706,7 @@ function creerSceneInvo(){
         c=mix(c,vec3(.13,.15,.24),smoothstep(.35,.75,m));
         c+=teinte*smoothstep(.45,.85,m)*(.18+force*.8);
         c+=teinte*pow(h,5.)*force*.9;
-        c+=vec3(.55,.62,.85)*flash*(.25+smoothstep(.3,.8,m));
+        c+=vec3(.32,.39,.56)*flash*(.15+smoothstep(.3,.8,m));
         gl_FragColor=vec4(c,1.);}`})));
   /* le sol et l'autel de pierre */
   const pierre=new THREE.MeshPhongMaterial({color:lin(0x5c5a66),map:txPierre,shininess:18,specular:0x222230});
@@ -8717,6 +8717,18 @@ function creerSceneInvo(){
   solide(new THREE.CylinderGeometry(3.5,3.75,.3,56),pierre,0,-.14,0);
   const caillou=new THREE.DodecahedronGeometry(1,0);
   for(let i=0;i<70;i++){const a=i*2.39,d=4+(i%11)*1.05,o=solide(caillou,sombre,Math.sin(a)*d,-.3,Math.cos(a)*d,.1+(i%5)*.07,.08+(i%3)*.06,.12+(i%4)*.07);o.rotation.set(i,i*2,i*.5)}
+  /* Flaques peu profondes autour de l'autel, illuminées par les éclairs. */
+  const eau=new THREE.MeshPhongMaterial({color:0x202838,shininess:85,specular:0x838fb2,transparent:true,opacity:.64,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
+  const flaque=new THREE.CircleGeometry(1,16);
+  for(let i=0;i<18;i++){
+    const a=i*2.39,d=3.85+(i%6)*.34,o=add(new THREE.Mesh(flaque,eau));
+    o.position.set(Math.sin(a)*d,-.112,Math.cos(a)*d);
+    o.rotation.set(-Math.PI/2,0,i*1.17);
+    o.scale.set(.32+(i%4)*.24,.14+(i%5)*.11,1);
+  }
+  const ombreAllie=add(new THREE.Mesh(new THREE.PlaneGeometry(3.2,2.4),
+    new THREE.MeshBasicMaterial({map:txPoint,color:0x010207,transparent:true,opacity:0,depthWrite:false})));
+  ombreAllie.rotation.x=-Math.PI/2;ombreAllie.position.y=.021;
   /* le cercle de runes, dessiné */
   const runes=texture(1024,(g,t)=>{const c=t/2;g.clearRect(0,0,t,t);g.strokeStyle="#fff";g.fillStyle="#fff";g.lineCap="round";
     const rond=(r,l)=>{g.lineWidth=l;g.beginPath();g.arc(c,c,r,0,6.2832);g.stroke()};
@@ -8729,6 +8741,21 @@ function creerSceneInvo(){
   });
   const additif=(o={})=>new THREE.MeshBasicMaterial(Object.assign({color:0xffffff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,toneMapped:false,fog:false},o));
   const cercle=add(new THREE.Mesh(new THREE.PlaneGeometry(6.8,6.8),additif({map:runes})));cercle.rotation.x=-Math.PI/2;cercle.position.y=.03;
+  const passageInvo=add(new THREE.Mesh(new THREE.PlaneGeometry(3.9,3.8),new THREE.ShaderMaterial({
+    transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,
+    uniforms:{temps:{value:0},ouverture:{value:0},teinte:{value:new THREE.Color()}},
+    vertexShader:`varying vec2 p;void main(){p=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec2 p;uniform vec3 teinte;uniform float temps,ouverture;
+      void main(){
+        float r=length(p),a=atan(p.y,p.x);
+        float bord=.78+sin(a*8.+temps*3.)*.03+sin(a*17.-temps*4.4)*.017;
+        float fil=exp(-abs(r-bord)*33.),halo=exp(-abs(r-bord)*10.);
+        float voile=.52+.19*sin(a*7.+temps*2.8-r*27.)+.14*sin(a*11.-temps*1.7+r*19.);
+        float alpha=(fil*.77+halo*.23+voile*.18*(1.-smoothstep(.15,.83,r)))*ouverture;
+        gl_FragColor=vec4(teinte*(.48+voile*.65)+vec3(fil*.31),alpha);
+      }`
+  })));
+  passageInvo.position.set(0,1.75,-1.27);passageInvo.visible=false;
   /* les pierres dressées, chacune avec sa rune allumée */
   const runeMat=additif();
   for(let i=0;i<7;i++){const a=2.0+i*.72,d=5.9,h=2.3+(i*37%10)*.16,g=new THREE.Group();
@@ -8743,8 +8770,16 @@ function creerSceneInvo(){
   /* le chasseur, encapuchonné, face à l'autel */
   const chasseur=add(new THREE.Group()),buste_=new THREE.Group();chasseur.add(buste_);
   const cuir=mat(0x4a3020,txEcorce,.7),tissu=mat(0x243a36,txTissu),noirT=mat(0x161412,txTissu),peau=mat(0xb8805c,null,.6),fer=mat(0x8a929c,null,.3),or=mat(0xd0a84a,null,.3);
-  for(const x of[-.18,.18]){segment(chasseur,noirT,P(x,.98,0),P(x*1.15,.52,x>0?.1:-.12),.14);segment(chasseur,noirT,P(x*1.15,.52,x>0?.1:-.12),P(x*1.3,.12,x>0?.14:-.24),.11);
-    piece(chasseur,gCyl,cuir,.13,.34,.13,x*1.3,.26,x>0?.14:-.24);piece(chasseur,gBoule,cuir,.14,.11,.24,x*1.3,.1,(x>0?.14:-.24)+.08)}
+  const jambesInvo=[-.18,.18].map(x=>{
+    const fente=x>0?.1:-.12,hanche=new THREE.Group(),genou=new THREE.Group();
+    chasseur.add(hanche);hanche.add(genou);
+    hanche.position.set(x,.98,0);genou.position.set(x*.15,-.46,fente);
+    segment(hanche,noirT,P(0,0,0),P(x*.15,-.46,fente),.14);
+    segment(genou,noirT,P(0,0,0),P(x*.15,-.40,fente*.65),.11);
+    piece(genou,gCyl,cuir,.13,.34,.13,x*.15,-.26,fente*.65);
+    piece(genou,gBoule,cuir,.14,.11,.24,x*.15,-.42,fente*.65+.08);
+    return {hanche,genou};
+  });
   const tronc=new THREE.Mesh(new THREE.LatheGeometry([[.001,.92],[.3,.95],[.27,1.12],[.3,1.32],[.4,1.58],[.38,1.7],[.22,1.82],[.001,1.84]].map(p=>new THREE.Vector2(...p)),24),tissu);tronc.scale.z=.7;tronc.castShadow=true;buste_.add(tronc);
   piece(buste_,gBoite,cuir,.42,.5,.05,0,1.42,.25);piece(buste_,gCyl,cuir,.31,.1,.23,0,1.1,0);piece(buste_,gBoite,or,.1,.09,.04,0,1.1,.24);
   for(const x of[-.4,.4]){piece(buste_,gBoule,cuir,.19,.13,.2,x,1.68,0);piece(buste_,gCone,fer,.07,.18,.07,x*1.18,1.8,0).rotation.z=-x*1.6}
@@ -8803,7 +8838,7 @@ function creerSceneInvo(){
   const debris=Array.from({length:30},()=>add(new THREE.Mesh(gCristal,me)));
   const ondes=[0,1,2].map(()=>{const o=add(new THREE.Mesh(gAnneau,additif()));o.rotation.x=Math.PI/2;return o});
   const colonne=add(new THREE.Mesh(new THREE.CylinderGeometry(1,1,16,28,1,true),additif()));colonne.position.y=8;
-  return{sc,cam:cam_,ciel:ciel_,hemi:hemi_,eclairLum:eclairLum_,coeurLum,cercle,runeMat,braises,chasseur,buste:buste_,tete:tete_,cape,forme:forme_,jet,autre,me,eclats,texturesReliques,trainee,blancF,couleurF,segments,gPluie,etincelles,fumee,debris,ondes,colonne};
+  return{sc,cam:cam_,ciel:ciel_,hemi:hemi_,eclairLum:eclairLum_,coeurLum,cercle,runeMat,passageInvo,ombreAllie,braises,chasseur,jambesInvo,buste:buste_,tete:tete_,cape,forme:forme_,jet,autre,me,eclats,texturesReliques,trainee,blancF,couleurF,segments,gPluie,etincelles,fumee,debris,ondes,colonne};
 }
 /* un éclair en zigzag entre deux points, avec quelques branches */
 function tracerEclair(de,vers,largeur,ramifie){
@@ -8821,6 +8856,7 @@ function teinterInvo(rang){
   for(const m of[S.cercle.material,S.runeMat,S.couleurF,S.me,S.colonne.material,...S.ondes.map(o=>o.material)])m.color.copy(couleur);
   S.me.emissive.copy(couleur).multiplyScalar(.6);S.coeurLum.color.copy(couleur);S.eclairLum.color.copy(couleur).lerp(new THREE.Color(0xffffff),.55);
   S.ciel.material.uniforms.teinte.value.copy(couleur);
+  S.passageInvo.material.uniforms.teinte.value.copy(couleur);
   S.eclats.forEach(e=>e.userData.h.material.color.copy(couleur));S.trainee.forEach(h=>h.material.color.copy(couleur));
   S.etincelles.forEach((e,i)=>e.s.material.color.copy(i%4?couleur:new THREE.Color(0xffffff)));
 }
@@ -8830,17 +8866,14 @@ const T_LANCE=1.5,T_ORAGE=2.5,T_BRISE=4.6;
 function jouerInvocation(eclat,lots){
   if(!sceneInvo)sceneInvo=creerSceneInvo();
   const S=sceneInvo,seul=lots.length===1,meilleur=Math.max(...lots.map(l=>l.rang));
-  let g=null,ech=1,bas=0;const peints=[];
+  let g=null,ech=1,bas=0;
   if(seul){
     g=fabriquerAllie(lots[0].id);animerAllie(g,0,0,0);g.updateMatrixWorld(true);
     const boite=new THREE.Box3();g.traverse(o=>{if(o.isMesh)boite.expandByObject(o)});
     const t=boite.getSize(new THREE.Vector3());ech=Math.min(2.8/t.y,3.8/Math.max(t.x,t.z));bas=boite.min.y;
     g.visible=false;S.sc.add(g);
-    /* d'abord une silhouette noire, où seules les parties lumineuses brillent */
-    const noir_=new THREE.MeshBasicMaterial({color:0x020205,fog:false});
-    g.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial)peints.push([o,o.material,noir_])});
   }else lots.forEach(l=>vignetteAllie(l.id));
-  const suivante={eclat,lots,seul,g,ech,bas,peints,meilleur,t:0,fini:false,eclairs:[],faits:{},flash:0,secousse:0};
+  const suivante={eclat,lots,seul,g,ech,bas,meilleur,t:0,fini:false,eclairs:[],faits:{},flash:0,secousse:0};
   ouvrir( TR`<div class="invo-titre" style="color:${RANGS[eclat].css}">Éclat ${RANGS[eclat].nom.toLowerCase()}${seul?"":" × "+lots.length}</div><div id="invoFlash"></div>
     <div id="invoFiche" hidden></div><div id="invoResultats" hidden></div>
     <div class="invo-boutons">${bouton("invoPasser", TR("Passer"),false)}</div>`);
@@ -8854,7 +8887,7 @@ function flasherInvo(force){
 }
 function frapper(de,vers,largeur,duree,ramifie=true){
   invocation.eclairs.push({de,vers,largeur,ramifie,t:duree,age:0,lignes:null});
-  flasherInvo(.55);invocation.secousse=Math.max(invocation.secousse,.06);son("foudre",.45,{varie:.25});
+  flasherInvo(.26);invocation.secousse=Math.max(invocation.secousse,.045);son("foudre",.36,{varie:.18});
 }
 function cartesResultats(){
   const I=invocation,e=I.eclat,reste=Math.min(10,s.eclats[e]);
@@ -8875,7 +8908,7 @@ function finInvocation(){
 /* « Passer » saute directement à l'apparition */
 function passerInvocation(){
   const I=invocation;if(!I||I.fini)return;
-  I.t=Math.max(I.t,I.seul?T_BRISE+1.7:T_BRISE+1.1);I.eclairs.length=0;
+  I.t=Math.max(I.t,I.seul?T_BRISE+2.25:T_BRISE+1.25);I.eclairs.length=0;
 }
 function quitterInvocation(){
   if(!invocation)return;if(invocation.g)sceneInvo.sc.remove(invocation.g);invocation=null;panneau.classList.remove("invo");
@@ -8884,49 +8917,79 @@ const V=(x,y,z)=>new THREE.Vector3(x,y,z),doux_=x=>{x=Math.max(0,Math.min(1,x));
 function dessinerInvocation(dt){
   const I=invocation,S=sceneInvo,w=$("jeu").clientWidth,h=$("jeu").clientHeight;
   I.t+=dt;const t=I.t,apres=t-T_BRISE,n=I.lots.length;
-  const une=(cle,quand,f)=>{if(t>=quand&&!I.faits[cle]){I.faits[cle]=1;f()}};
+  const une=(cle,quand,f)=>{
+    if(t<quand||I.faits[cle])return;
+    I.faits[cle]=1;
+    if(t-quand<Math.max(.28,dt+.02))f();
+  };
   /* l'endroit où chaque éclat s'arrête, en l'air au-dessus de l'autel */
   const perchoir=i=>I.seul?V(0,3,0):V(Math.sin(i/n*6.283)*2.1,2.4+(i%2)*.55,Math.cos(i/n*6.283)*2.1);
-  /* le chasseur arme son bras puis lance */
-  const prise=doux_(t/(T_LANCE*.8)),lancer=doux_((t-T_LANCE)/.28),repos=doux_((t-T_LANCE-.7)/.8);
-  const epaule=-.7+prise*3.3+lancer*2.1-repos*.5,coude=-1.5-prise*.5+lancer*1.8-repos*.4;
-  S.jet.e.rotation.set(epaule,0,-.18*(1-lancer));S.jet.c.rotation.x=coude;
-  S.autre.e.rotation.set(-.3-prise*.8+lancer*1,0,.3);S.autre.c.rotation.x=-.7;
-  S.buste.rotation.y=-prise*.5+lancer*.85-repos*.35;S.buste.rotation.x=-prise*.12+lancer*.34-repos*.2;
-  S.tete.rotation.x=-doux_((t-T_ORAGE)/1)*.25;
-  {const p=S.cape.geometry.attributes.position,f=S.forme,vent=.5+doux_((t-T_ORAGE)/2);
-    for(let i=0;i<p.count;i++){const x=f[i*3],y=f[i*3+1],k=-y/1.45;p.setXYZ(i,x*(1+k*.25),y+k*k*.18*vent,f[i*3+2]-k*k*.45*vent+Math.sin(t*7+y*4+x*5)*.09*k*vent)}
+  /* Appui arrière, transfert de poids, puis rattrapage du geste. */
+  const prise=doux(.18,1.16,t),lancer=doux(1.37,1.73,t),repos=doux(1.83,2.6,t);
+  const charge=prise*(1-lancer),projection=lancer*(1-repos),reculOrage=doux(2.85,4.35,t);
+  const souffle=Math.sin(t*2.8)*.018*(1-projection);
+  const retraite=doux(2.54,4.71,t);
+  const pasRecul=(doux(2.55,2.93,t)-doux(4.32,4.68,t))*.22;
+  S.chasseur.position.x=-2.8*retraite;
+  S.chasseur.position.z=5.3+.21*charge-.32*projection+.47*reculOrage;
+  S.chasseur.rotation.y=Math.PI-.54*retraite;
+  S.chasseur.position.y=-.095*charge-.054*projection;
+  S.jet.e.rotation.set(-.66+3.18*charge-1.11*projection+souffle,.25*charge,-.23+.40*lancer);
+  S.jet.c.rotation.x=-1.34-.50*charge+.89*lancer-.29*repos;
+  S.autre.e.rotation.set(-.31-.54*charge+.82*projection,0,.26+.32*projection);S.autre.c.rotation.x=-.58-.18*charge;
+  S.buste.position.y=souffle;
+  S.buste.rotation.y=-.59*charge+.67*projection+.10*repos;
+  S.buste.rotation.x=-.18*charge+.32*projection-.16*reculOrage;
+  S.buste.rotation.z=.12*charge-.11*projection;
+  S.tete.rotation.x=.24*charge-.22*reculOrage+.85*souffle;
+  for(const [i,{hanche,genou}] of S.jambesInvo.entries()){
+    const appui=i?charge:projection;
+    const marche=Math.sin(t*7.9+i*Math.PI)*pasRecul;
+    hanche.rotation.x=.41*appui-.18*(i?projection:charge)+marche;
+    genou.rotation.x=-.58*appui-Math.max(0,marche)*.82;
+  }
+  {const p=S.cape.geometry.attributes.position,f=S.forme,vent=.36+.80*reculOrage;
+    for(let i=0;i<p.count;i++){
+      const x=f[i*3],y=f[i*3+1],k=-y/1.45;
+      const rafale=Math.sin(t*5.8+y*5+x*4)*.09+Math.sin(t*10+y*8)*.027;
+      p.setXYZ(i,x*(1+k*.11)+rafale*k*vent,y+k*k*(.09*vent+.16*projection),f[i*3+2]-k*k*(.32*vent+.42*projection)+rafale*k*vent)
+    }
     p.needsUpdate=true;S.cape.geometry.computeVertexNormals()}
-  une("jet",T_LANCE+.08,()=>son("jet",.6));
+  une("appui",1.66,()=>jouerPas(false,.8,"Pie"+"rre"));
+  une("jet",T_LANCE+.08,()=>son("jet",.45));
   /* l'éclat : dans la main, puis en vol, puis suspendu */
-  S.chasseur.visible=apres<.06;S.chasseur.updateMatrixWorld(true);
+  S.chasseur.visible=true;S.chasseur.updateMatrixWorld(true);
   const main=S.jet.c.localToWorld(V(0,-.47,0)),vol=Math.max(0,Math.min(1,(t-T_LANCE-.14)/.85));
+  // Le projectile part du point de lâcher, même lorsqu'on voit le bras finir son geste.
+  if(vol>0&&!I.lacher)I.lacher=main.clone();
+  const origine=I.lacher||main;
   S.eclats.forEach((e,i)=>{
     e.visible=i<n&&apres<0;if(!e.visible)return;
     if(vol<=0)e.position.copy(main).add(V((i%5-2)*.05*(n>1),(i>4?.09:0),0));
-    else{const but=perchoir(i);e.position.lerpVectors(main,but,doux_(vol));e.position.y+=Math.sin(vol*Math.PI)*1.3}
+    else{const but=perchoir(i);e.position.lerpVectors(origine,but,doux_(vol));e.position.y+=4*vol*(1-vol)*.94}
     const monte=doux_((t-T_ORAGE)/(T_BRISE-T_ORAGE));
-    if(vol>=1){e.position.y+=Math.sin(t*3+i)*.08+monte*.35;e.position.x+=hasard(-1,1)*monte*.05}
+    if(vol>=1){e.position.y+=Math.sin(t*3+i)*.08+monte*.35;e.position.x+=Math.sin(t*4.3+i*1.31)*monte*.058}
     e.userData.relique.material.rotation=Math.sin(t*(vol<1?8:3)+i)*(vol<1?.26:.08);
     e.scale.setScalar(vol<=0?.75:1+monte*(I.seul?1.3:.3));
     e.userData.h.material.opacity=.35+prise*.3+monte*.35;e.userData.h.scale.setScalar(.8+prise*.5+monte*1.2);
   });
   S.trainee.forEach((q,i)=>{const k=vol-i*.022;q.visible=vol>0&&vol<1&&k>0&&apres<0;if(!q.visible)return;
-    q.position.lerpVectors(main,perchoir(0),doux_(k));q.position.y+=Math.sin(k*Math.PI)*1.3;q.material.opacity=(1-i/26)*.8;q.scale.setScalar(.5*(1-i/30))});
+    q.position.lerpVectors(origine,perchoir(0),doux_(k));q.position.y+=4*k*(1-k)*.94;q.material.opacity=(1-i/26)*.8;q.scale.setScalar(.5*(1-i/30))});
   /* l'orage monte */
   une("montee",T_ORAGE,()=>sonEclat("Montee",I.eclat,.45));
   const orage=doux_((t-T_ORAGE)/(T_BRISE-T_ORAGE));
   if(I.seul){
     [2.75,3.3,3.75,4.05,4.3].forEach((q,i)=>une("f"+i,q,()=>{
-      frapper(V(hasard(-6,6),15,hasard(-6,3)),perchoir(0).add(V(0,orage*.35,0)),.035+i*.008,.22);
+      frapper(V(hasard(-6,6),15,hasard(-6,3)),perchoir(0).add(V(0,orage*.35,0)),.021+i*.006,.18);
       if(i>1){const a=hasard(0,6.283);frapper(V(Math.sin(a)*6,14,Math.cos(a)*6-2),V(Math.sin(a)*3.2,0,Math.cos(a)*3.2),.03,.2,false)}
     }));
-  }else for(let i=0;i<n;i++)une("f"+i,2.75+i*(1.55/n),()=>frapper(V(hasard(-7,7),15,hasard(-7,3)),perchoir(i),.04,.24,i%2===0));
+  }else for(let i=0;i<n;i++)une("f"+i,2.75+i*(1.55/n),()=>frapper(V(hasard(-7,7),15,hasard(-7,3)),perchoir(i),.028,.19,i%2===0));
   /* la couleur de la meilleure créature se dévoile en plein orage */
-  une("couleur",3.85,()=>{teinterInvo(I.meilleur);if(I.meilleur>I.eclat||I.meilleur===2){flasherInvo(1);son("niveau",.3,{echo:.5,varie:0})}});
+  if(t>=3.85&&!I.teinteResultat){teinterInvo(I.meilleur);I.teinteResultat=true}
+  une("couleur",3.85,()=>{if(I.meilleur>I.eclat||I.meilleur===2){flasherInvo(.38);son("niveau",.3,{echo:.5,varie:0})}});
   une("brise",T_BRISE,()=>{
-    teinterInvo(I.meilleur);flasherInvo(1);I.secousse=I.meilleur===2?.22:.12;sonEclat("Brise",I.meilleur,.8);son("tonnerre",.45+I.meilleur*.18);
-    for(const q of[-1.5,0,1.5])frapper(V(q*3,16,-2),V(q*.3,0,0),.09,.5);
+    flasherInvo(.74);I.secousse=I.meilleur===2?.15:.10;sonEclat("Brise",I.meilleur,.8);son("tonnerre",.43+I.meilleur*.14);
+    frapper(V(-1.7,16,-2),V(0,.35,0),.041,.28);
     if(I.seul)S.debris.forEach(o=>o.userData={o:perchoir(0).add(V(0,.35,0)),v:V(hasard(-1,1),hasard(-.3,1.2),hasard(-1,1)).normalize().multiplyScalar(hasard(3,8)),t:hasard(.05,.16)});
     else S.debris.forEach((o,i)=>o.userData={o:perchoir(i%n),v:V(hasard(-1,1),hasard(-.3,1),hasard(-1,1)).normalize().multiplyScalar(hasard(2,5)),t:hasard(.05,.1)});
   });
@@ -8941,8 +9004,15 @@ function dessinerInvocation(dt){
   for(;k<S.segments.length;k++)S.segments[k].visible=false;
   I.flash=Math.max(0,I.flash-dt*3.2);I.secousse=Math.max(0,I.secousse-dt*.35);
   const U=S.ciel.material.uniforms;U.temps.value+=dt;U.flash.value=I.flash;U.force.value=apres<0?orage*.75:Math.max(.35,1-apres*.35);
-  S.eclairLum.intensity=I.flash*3.4;S.hemi.intensity=.55+I.flash*.7;
-  S.coeurLum.intensity=apres<0?vol*(.6+orage*2):Math.max(1.3,4-apres*3);S.coeurLum.position.y=apres<0?3:2;
+  S.eclairLum.intensity=I.flash*2.7;S.hemi.intensity=.55+I.flash*.34;
+  const ouverture=doux(-.22,.42,apres)*(1-doux(1.35,2.58,apres));
+  const portail=S.passageInvo;
+  portail.visible=ouverture>.01;
+  portail.scale.set(.36+.64*ouverture,.43+.57*ouverture,1);
+  portail.material.uniforms.ouverture.value=ouverture;
+  portail.material.uniforms.temps.value=t;
+  S.coeurLum.intensity=apres<0?vol*(.54+orage*1.5):1.47+ouverture*(2.45+.22*Math.sin(t*18));
+  S.coeurLum.position.set(0,apres<0?2.65:1.75,apres<0?0:-.6);
   S.cercle.material.opacity=Math.min(1,.12+vol*.25+orage*.65);S.cercle.rotation.z=t*(.12+orage*.7);
   S.runeMat.opacity=.2+orage*.8+Math.sin(t*5)*.08;
   for(const b of S.braises){const p=(t*1.3+b.p)%1;b.s.position.set(b.x+Math.sin(p*9+b.p*20)*.12*p,1.25+p*.95,2.4+Math.cos(p*7+b.p*9)*.1*p);b.s.scale.setScalar(.55*(1-p)+.08);b.s.material.opacity=1-p;b.l.intensity=.9+Math.sin(t*17+b.x)*.15}
@@ -8952,25 +9022,43 @@ function dessinerInvocation(dt){
     if(apres<0){const q=(e.h/3.6+t*e.v*.3)%1,r=e.r*(1-q*orage*.8);e.s.position.set(Math.cos(a)*r,q*3.2,Math.sin(a)*r);e.s.material.opacity=orage*(1-q*.4)}
     else{e.s.position.set(Math.cos(e.a+t*.35)*(e.r+Math.max(0,.6-apres)*3),(e.h+t*e.v*.5)%4,Math.sin(e.a+t*.35)*e.r);e.s.material.opacity=.65}
   }
-  for(const f of S.fumee){const q=(t*f.v*.5+f.a)%1,sort=apres>0?Math.min(1,apres*3):0,d=f.d*(.6+(apres>0?Math.min(1.2,apres):0));
-    f.s.position.set(Math.cos(f.a+t*.15)*d,.15+q*(.5+sort*.8),Math.sin(f.a+t*.15)*d);f.s.scale.setScalar(f.t*(.7+q*.7));
-    f.s.material.opacity=apres<0?.14+orage*.2:Math.max(.12,.75-apres*.45)*(1-q*.6)}
+  for(const f of S.fumee){
+    const age=(t*f.v*.34+f.a)%1,vent=doux(-.12,.8,apres),pousse=doux(.4,2.15,apres);
+    const angle=f.a+t*(.16+orage*.11),d=f.d*(.48+.38*age+1.03*pousse);
+    f.s.position.set(Math.cos(angle)*d+age*.30,.11+age*(.49+vent*.67),Math.sin(angle)*d-.24*age);
+    f.s.scale.setScalar(f.t*(.58+age*.92+vent*.36));
+    f.s.material.rotation=angle*.12;
+    f.s.material.opacity=Math.sin(age*Math.PI)*(.13+.21*orage+.28*vent*(1-pousse));
+  }
   for(const o of S.debris){const u=o.userData;o.visible=apres>0&&apres<1.5&&!!u.v;if(!o.visible)continue;o.position.set(u.o.x+u.v.x*apres,u.o.y+u.v.y*apres-4.5*apres*apres,u.o.z+u.v.z*apres);o.rotation.set(apres*8,apres*5,0);o.scale.setScalar(u.t*Math.max(0,1-apres/1.5))}
   S.ondes.forEach((o,i)=>{const q=apres-i*.2;o.visible=q>0&&q<1.2&&(i<=I.meilleur);o.position.y=.12;o.scale.setScalar(.4+q*6);o.material.opacity=Math.max(0,1-q/1.2)});
-  S.colonne.visible=apres>0&&apres<2;const col=Math.max(0,1-apres/2);S.colonne.scale.set(.2+col*1.6,1,.2+col*1.6);S.colonne.material.opacity=col*.5;
-  /* la créature : silhouette qui monte de la fumée, puis ses couleurs */
+  S.colonne.visible=apres>0&&apres<2;const col=Math.max(0,1-apres/2);S.colonne.scale.set(.2+col*1.6,1,.2+col*1.6);S.colonne.material.opacity=col*.15;
+  /* La créature franchit la brume à sa taille finale, puis prend appui. */
+  S.ombreAllie.visible=!!I.g&&apres>.16;
   if(I.g){
-    I.g.visible=apres>.12;
-    if(apres>.12){
-      const q=doux_((apres-.12)/1),revele=apres>1.35;
-      if(revele!==I.revele){I.revele=revele;for(const[o,vrai,noir_]of I.peints)o.material=revele?vrai:noir_;if(I.g.userData.aura)I.g.userData.aura.visible=revele}
-      I.g.scale.setScalar(I.ech*(.7+.3*q));I.g.position.set(0,.05-I.bas*I.ech*(.7+.3*q)-(1-q)*1.6,0);
-      I.g.rotation.y=apres<1.35?0:Math.sin((apres-1.35)*.5)*.55;
-      animerAllie(I.g,t,0,apres>1.5&&apres<2.2?1-(apres-1.5)/.7:0);
+    I.g.visible=apres>.16;
+    if(I.g.visible){
+      const u=I.g.userData,sortie=doux(.16,1.36,apres),appui=doux(.78,1.1,apres)*(1-doux(1.11,1.51,apres));
+      const elan=doux(.17,.55,apres)*(1-doux(.84,1.22,apres));
+      const vit=(doux(.18,.37,apres)-doux(1,1.52,apres))*1.68;
+      I.g.scale.setScalar(I.ech);
+      I.g.position.set(0,.045-I.bas*I.ech+.42*elan*(u.vole?1:.48)-appui*.068,-.98+1.48*sortie);
+      I.g.rotation.y=-.19*(1-sortie)+Math.sin(Math.max(0,apres-1.5)*1.15)*.29*sortie;
+      animerAllie(I.g,t,vit,0);
+      u.corps.rotation.x+=(-.13*elan+.27*appui)*(u.vole?.65:1);
+      u.corps.position.y-=appui*.12;
+      if(u.tete){u.tete.rotation.x+=.22*appui-.18*elan;u.tete.rotation.y+=Math.sin(t*1.52)*.19*sortie}
+      if(u.aura)u.aura.material.opacity*=doux(.8,2.15,apres)*.72;
+      S.ombreAllie.position.z=I.g.position.z;
+      S.ombreAllie.material.opacity=sortie*(u.vole?.20:.43)*(.88+appui*.12);
     }
-    une("revele",T_BRISE+1.35,()=>{flasherInvo(1);I.secousse=.1;son(I.meilleur===2?"niveau":"butin",.5,{varie:0})});
+    une("appuiAllie",T_BRISE+1.05,()=>{
+      if(I.g.userData.vole)son("jet",.29,{ton:.77});
+      else jouerPas(false,1.19,"Pie"+"rre");
+    });
+    une("revele",T_BRISE+1.48,()=>son(I.meilleur===2?"niveau":"butin",.38,{varie:0}));
   }
-  if(apres>(I.seul?1.6:1))finInvocation();
+  if(apres>(I.seul?2.15:1.18))finInvocation();
   /* la caméra : par-dessus l'épaule, puis elle suit l'éclat, puis elle regarde le ciel s'ouvrir */
   S.cam.aspect=w/h;S.cam.clearViewOffset();
   const etroit=Math.max(1,1.35/(w/h));
@@ -8980,7 +9068,9 @@ function dessinerInvocation(dt){
   else if(apres<0){pos=I.seul?V(3.6,1.2,4.9).lerp(V(1.3,.8,4.9),orage):V(4.6,2,7).lerp(V(5,1.8,6.8),orage);vise=V(0,2.6+orage*.4,0)}
   else{const q=doux_(apres/1.8),a=-.25+q*.25+Math.max(0,apres-1.8)*.03;pos=V(Math.sin(a)*(7.8-q*.6),2.1,Math.cos(a)*(7.8-q*.6));vise=V(0,3-q*1.6,0)}
   pos.multiplyScalar(etroit);
-  S.cam.position.set(pos.x+hasard(-1,1)*I.secousse,pos.y+hasard(-1,1)*I.secousse,pos.z);S.cam.lookAt(vise);
+  const cadence=matchMedia("(prefers-reduced-motion: reduce)").matches?0:I.secousse;
+  S.cam.position.set(pos.x+Math.sin(t*53)*cadence*.7,pos.y+Math.cos(t*39)*cadence*.44,pos.z);
+  S.cam.lookAt(vise);
   /* sur un écran large et peu haut, la créature se place à droite de sa fiche */
   if(I.seul&&w/h>1.6&&apres>.8)S.cam.setViewOffset(w,h,-w*.13*doux_((apres-.8)/.8),0,w,h);
   S.cam.updateProjectionMatrix();

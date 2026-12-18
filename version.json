@@ -1,9 +1,9 @@
 {
-  "version": 184,
-  "taille": 32167265,
-  "sha256": "5eda2766a348aa9150a271765a855cc6021acb4a53c614f83029509192decf2a",
+  "version": 185,
+  "taille": 32171495,
+  "sha256": "7bf95bcae55b85034837a6a3f977a04290b6b0ce8d1d35246063d89370aab9fd",
   "nouveautes": [
-    "Reliques d’invocation et nouveaux prix au niveau 50"
+    "Animation d’invocation retravaillée"
   ],
   "lanceur": {
     "taille": 25539484,

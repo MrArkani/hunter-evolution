@@ -1,10 +1,10 @@
 {
-  "version": 184,
-  "titre": "Reliques d’invocation · Summoning relics · Reliquias de invocación",
+  "version": 185,
+  "titre": "Le rituel d’invocation · The summoning ritual · El ritual de invocación",
   "texte": [
-    "🇫🇷 Trois reliques scellées remplacent les icônes des éclats d’invocation. À partir du niveau 50, Gaspard vend les éclats Rare, Épique et Légendaire à 6 000, 24 000 et 90 000 lunes. La relique correspondante apparaît aussi pendant l’invocation.",
-    "🇬🇧 Three sealed relics replace the summoning shard icons. Starting at level 50, Gaspard sells Rare, Epic and Legendary shards for 6,000, 24,000 and 90,000 moons. The matching relic also appears during summoning.",
-    "🇪🇸 Tres reliquias selladas sustituyen los iconos de los fragmentos de invocación. Desde el nivel 50, Gaspard vende los fragmentos Raro, Épico y Legendario por 6 000, 24 000 y 90 000 lunas. La reliquia correspondiente también aparece durante la invocación."
+    "🇫🇷 Les gestes du chasseur, le lancer des reliques et l’orage ont été retravaillés. Une ouverture se forme dans la brume et la créature la franchit avant de prendre appui sur l’autel.",
+    "🇬🇧 The hunter’s movements, the relic throw, and the storm have been reworked. A rift forms in the mist and the creature steps through before landing on the altar.",
+    "🇪🇸 Se han renovado los movimientos del cazador, el lanzamiento de las reliquias y la tormenta. Se abre una grieta en la bruma y la criatura la atraviesa antes de posarse sobre el altar."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",
