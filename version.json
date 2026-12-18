@@ -1,9 +1,9 @@
 {
-  "version": 182,
-  "taille": 32133905,
-  "sha256": "97ddd587e4a0fb03b157de7ceb78fad97ea0fff9af2235f72135f12d373a190b",
+  "version": 183,
+  "taille": 32134287,
+  "sha256": "106dd64e06260a05c2b0286d37a3e914a1e4b51ad65d6712727645a0bb591874",
   "nouveautes": [
-    "Karhûn · Neige stabilisée et vrais pas sur la pierre"
+    "Village de départ · Passage fluide aux huit portes, à l’entrée et à la sortie"
   ],
   "lanceur": {
     "taille": 25539484,

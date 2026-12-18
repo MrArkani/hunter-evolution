@@ -1,10 +1,10 @@
 {
-  "version": 182,
-  "titre": "Les rues de Karhûn · The streets of Karhûn · Las calles de Karhûn",
+  "version": 183,
+  "titre": "Les portes du village · Village doors · Las puertas del pueblo",
   "texte": [
-    "🇫🇷 À Karhûn, la neige ne clignote plus et laisse les chemins dégagés. De la grande porte jusqu’au palais, de vrais pas enregistrés sur la pierre accompagnent la traversée. En quittant les dalles, on entend à nouveau la neige craquer.",
-    "🇬🇧 In Karhûn, the snow no longer flickers or covers the paths. From the great gate to the palace, you’ll hear real footsteps recorded on stone. Step off the paving and the snow crunches underfoot again.",
-    "🇪🇸 En Karhûn, la nieve ya no parpadea ni cubre los caminos. Desde la gran puerta hasta el palacio se oyen pasos reales grabados sobre piedra. Al salir del empedrado, la nieve vuelve a crujir bajo tus pies."
+    "🇫🇷 Dans les huit bâtiments du village de départ, la porte ne réapparaît plus sur le côté quand tu passes le seuil. La caméra reste à la même hauteur pendant la traversée, à l’entrée comme à la sortie.",
+    "🇬🇧 In all eight buildings in the starting village, the door no longer pops back into view at the side of the screen. The camera stays level as you cross the threshold in either direction.",
+    "🇪🇸 En los ocho edificios del pueblo inicial, la puerta ya no reaparece en un lateral de la pantalla. La cámara mantiene la misma altura al cruzar el umbral, tanto al entrar como al salir."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

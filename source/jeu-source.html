@@ -10221,7 +10221,7 @@ for(const id in LIEUX){
 /* --- l'intérieur : une grande salle à part, avec son comptoir, son personnage et tout son décor --- */
 const salles={};let dedans=null,pieds={x:0,z:4.6},dehorsAvant=null,passage=null;
 /* les dimensions : demi-largeur, fond, entrée, hauteur */
-const SALLE={w:7,fond:-7,avant:6,h:5.2};
+const SALLE={w:7,fond:-7,avant:6,h:5.2,oeil:1.72};
 
 /* textures dessinées par le code : pierre de taille, dalles, lames de bois, papier peint */
 const peindre=(t,rx,ry,dessin)=>{const x=texture(t,dessin,1);x.repeat.set(rx,ry);return x};
@@ -11107,20 +11107,26 @@ function majPassage(dt){
   const m=porteDouce((t-.91)/1.48),fini=t>=2.67;
   if(t>.25&&!P.grince){P.grince=true;jouerCri("porte-ouvre",J.x,J.z,.85,1)}
   if(t>2.43&&!P.ferme){P.ferme=true;jouerCri("porte-ferme",J.x,J.z,.56,1)}
-  L.vantail.rotation.y=-1.95*ouvre;S.porte.rotation.y=1.9*ouvre;
+  // Les deux décors ont leur propre battant, qui pivote vers le joueur.
+  // Seul celui du départ s'ouvre. L'autre reste caché jusqu'à la fin du passage.
+  L.vantail.visible=P.entree;S.porte.visible=!P.entree;
+  L.vantail.rotation.y=P.entree?-1.95*ouvre:0;
+  S.porte.rotation.y=P.entree?0:1.9*ouvre;
+  // Raccorder les hauteurs de caméra avant de voir la salle et après en être sorti.
+  P.hauteur=porteMel((J.oeil||1.65)+(J.h||0),SALLE.oeil,P.entree?k:1-porteDouce((m-.5)*2));
   if(P.entree){
     /* z compté depuis la maison : devant la porte, puis de plus en plus à l'intérieur */
     const x=porteMel(porteMel(P.x,0,k),0,m),z=porteMel(porteMel(P.z,plan+2.4,k),plan-1.9,m),cap=porteCap(P.yaw,Math.PI,k),pitch=porteMel(porteMel(P.pitch,-.08,k),-.04,m),dans=fond+z-plan;
     S.jour.visible=false;
-    if(!dedans&&z>plan+.10){
+    if(!dedans&&z>plan+cam.near+.04){
       const v=auVillage(L,x,z);J.x=v.x;J.z=v.z;J.y=sol(v.x,v.z);J.yaw=L.ry+cap;J.pitch=pitch;J.marche+=m>0&&m<1?dt*9:0;
-      S.devant.visible=false;S.porte.visible=false;
+      S.devant.visible=false;
       dessinerAutreCote(()=>dessinerSalle(S,x,dans,cap,pitch));
       L.seuil.material=portail.mat;
       try{dessiner(0)}finally{L.seuil.material=seuil}
     }else{
       if(!dedans){const v=auVillage(L,0,plan+1.2);J.x=v.x;J.z=v.z;entrer(P.id)}
-      S.devant.visible=true;S.porte.visible=true;S.porte.rotation.y=1.9*ouvre;
+      S.devant.visible=true;
       pieds={x,z:dans};J.yaw=cap;J.pitch=pitch;dessinerSalle(S,x,dans,cap,pitch);
     }
   }else{
@@ -11128,8 +11134,7 @@ function majPassage(dt){
     if(dedans&&z<fond-.10){
       pieds={x,z};
       J.x=v.x;J.z=v.z;J.y=sol(v.x,v.z);J.yaw=L.ry+cap;J.pitch=pitch;
-      L.vantail.visible=false;
-      try{dessinerAutreCote(()=>dessiner(0))}finally{L.vantail.visible=true}
+      dessinerAutreCote(()=>dessiner(0));
       J.yaw=cap;S.jour.material=portail.mat;
       try{dessinerSalle(S,x,z,cap,pitch)}finally{S.jour.material=S.ciel}
     }else{
@@ -11170,8 +11175,8 @@ function marcherDedans(x,z){
 function dessinerSalle(S,x,z,yaw,pitch,joueur=false){
   const t=performance.now()/1000;
   if(S.cam.aspect!==cam.aspect||S.cam.fov!==cam.fov){S.cam.aspect=cam.aspect;S.cam.fov=cam.fov;S.cam.updateProjectionMatrix()}
-  S.cam.position.set(x,1.72,z);const ct=Math.cos(pitch);
-  S.cam.lookAt(x+Math.sin(yaw)*ct,1.72+Math.sin(pitch),z+Math.cos(yaw)*ct);
+  S.cam.position.set(x,SALLE.oeil,z);const ct=Math.cos(pitch);
+  S.cam.lookAt(x+Math.sin(yaw)*ct,SALLE.oeil+Math.sin(pitch),z+Math.cos(yaw)*ct);
   if(joueur)vueEpaule(S.cam,S.sc,x,0,z,true,true);
   else if(avatarVue?.parent===S.sc)avatarVue.visible=false;
   dessinerHabitant(S.perso,S.cam);
@@ -11184,7 +11189,7 @@ function dessinerDedans(dt){
 
   const S=salles[dedans],ct=Math.cos(J.pitch);
   if(S.cam.aspect!==cam.aspect||S.cam.fov!==cam.fov){S.cam.aspect=cam.aspect;S.cam.fov=cam.fov;S.cam.updateProjectionMatrix()}
-  S.cam.position.set(pieds.x,1.72,pieds.z);S.cam.lookAt(pieds.x+Math.sin(J.yaw)*ct,1.72+Math.sin(J.pitch),pieds.z+Math.cos(J.yaw)*ct);
+  S.cam.position.set(pieds.x,SALLE.oeil,pieds.z);S.cam.lookAt(pieds.x+Math.sin(J.yaw)*ct,SALLE.oeil+Math.sin(J.pitch),pieds.z+Math.cos(J.yaw)*ct);
   majFenetres(S,dedans);
   dessinerSalle(S,pieds.x,pieds.z,J.yaw,J.pitch,true);
 }
@@ -11243,7 +11248,7 @@ function portailMonde(L,S,f){
   const sv={x:J.x,y:J.y,z:J.z,yaw:J.yaw,pitch:J.pitch,h:J.h,oeil:J.oeil,pas:passage};
   const dd=f.front?Math.abs(pieds.z-f.zw):Math.abs(pieds.x-f.s*6.98),k=dd>2.4?(2.4+(dd-2.4)*.25)/dd:1,D=L.p/2+.125;
   const p=f.front?auVillage(L,pieds.x*.6,D+(pieds.z-f.zw)*k):auVillage(L,f.s*4.01+(pieds.x-f.s*6.98)*k,(pieds.z-f.zw)*k);
-  J.x=p.x;J.z=p.z;J.y=sol(p.x,p.z);J.h=0;J.oeil=1.72;J.yaw=sv.yaw+L.ry;
+  J.x=p.x;J.z=p.z;J.y=sol(p.x,p.z);J.h=0;J.oeil=SALLE.oeil;J.yaw=sv.yaw+L.ry;
   const nx=f.front?Math.sin(L.ry):f.s*Math.cos(L.ry),nz=f.front?Math.cos(L.ry):-f.s*Math.sin(L.ry),w=f.front?auVillage(L,0,D):auVillage(L,f.s*4.01,0);
   PLAN.set(V3b.set(nx,0,nz),-(nx*w.x+nz*w.z));
   const au=rendu.shadowMap.autoUpdate;rendu.shadowMap.autoUpdate=false;
@@ -13104,7 +13109,8 @@ function dessiner(dt){
   const sy=Math.sin(J.yaw),cy=Math.cos(J.yaw),tang=J.pitch+recul*.12,ct=Math.cos(tang);
   if(auMenu||enPause)J.y=sol(J.x,J.z)+(auMenu?0:villages.hauteurMaison(J.x,J.z,J.hauteurMaison||0));
   if(herbe.visible)semerHerbe(J.x,J.z);if(herbeLoin.visible)semerLoin(J.x,J.z);majDeco(dt);afficherFrontiereFeu();
-  cam.position.set(J.x,(J.y||0)+(J.h||0)+(J.oeil||1.65)+Math.abs(Math.cos(J.marche))*.05*J.amp,J.z);
+  const hauteurVue=passage?.hauteur??((J.h||0)+(J.oeil||1.65)+Math.abs(Math.cos(J.marche))*.05*J.amp);
+  cam.position.set(J.x,(J.y||0)+hauteurVue,J.z);
   cam.lookAt(J.x+sy*ct,cam.position.y+Math.sin(tang),J.z+cy*ct);
   if(monture&&!auMenu)camMonture();
   boutonMonture();

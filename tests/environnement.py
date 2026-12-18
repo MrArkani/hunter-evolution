@@ -47,21 +47,35 @@ with sync_playwright() as pw:
    fermer(true);
    const renduMonde=dessiner,renduSalle=dessinerSalle;
    try{
-     dessiner=()=>{};dessinerSalle=()=>{};
+     // Vérifier aussi les images du portail et le premier rendu après la bascule.
+     dessiner=dessinerSalle=()=>{
+       const {id,entree,t,hauteur}=passage,L=LIEUX[id],S=salles[id];
+       if(L.vantail.visible!==entree||S.porte.visible===entree)throw Error("Deuxième battant "+[id,entree,t]);
+       if(t>=1.55&&t<=1.65&&Math.abs(hauteur-SALLE.oeil)>.001)throw Error("Saut de caméra "+id);
+     };
+     const verifierRepos=id=>{
+       const L=LIEUX[id],S=salles[id];
+       if(passage||!L.vantail.visible||L.vantail.rotation.y||!S.porte.visible||S.porte.rotation.y||
+          !S.devant.visible||!S.jour.visible||S.jour.material!==S.ciel||L.seuil.material!==seuil)
+         throw Error("Porte ou portail mal réinitialisé "+id);
+     };
      for(const [id,L] of Object.entries(LIEUX)){
        const devant=auVillage(L,.38,L.p/2+1.6);
        Object.assign(J,devant,{yaw:L.ry+Math.PI,pitch:.03});
        franchirEntree(id);
        majPassage(.72);
        if(L.vantail.rotation.y>-.6)throw Error("ouverture "+id);
-       majPassage(1.38);majPassage(.62);
-       if(dedans!==id||passage||!salles[id].porte.visible)throw Error("entrée "+id);
+       for(let i=0;i<120&&passage;i++)majPassage(1/60);
+       verifierRepos(id);
+       if(dedans!==id)throw Error("entrée "+id);
        pieds={x:.25,z:5.25};
        franchirSortie();
        majPassage(.72);
        if(salles[id].porte.rotation.y<.6)throw Error("ouverture intérieure "+id);
-       majPassage(1.38);majPassage(.62);
-       if(dedans||passage||L.vantail.rotation.y!==0||!L.vantail.visible)throw Error("sortie "+id);
+       for(let i=0;i<120&&passage;i++)majPassage(1/60);
+       verifierRepos(id);
+       if(dedans)throw Error("sortie "+id);
+       franchirEntree(id);majPassage(1.4);annulerPassage();verifierRepos(id);
      }
    }finally{dessiner=renduMonde;dessinerSalle=renduSalle;taire()}
    const v=bourgs[0], [x,z,a]=v.maisons[0];
