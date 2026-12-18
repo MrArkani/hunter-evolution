@@ -1,9 +1,9 @@
 {
-  "version": 179,
-  "taille": 76576663,
-  "sha256": "5b6e65c1ecaf6af774b66f508784e9aa4fefb827d9133562d58faafa2b52ad5a",
+  "version": 180,
+  "taille": 32079341,
+  "sha256": "3462775289867323c62ee44586a1e2d36b82408283d3077c85054f86056d3094",
   "nouveautes": [
-    "Karhûn plein écran, neige et duel, Terres de feu bientôt disponibles"
+    "Téléchargement allégé · Le générique de Karhûn se charge à part"
   ],
   "lanceur": {
     "taille": 25539484,

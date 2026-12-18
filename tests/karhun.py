@@ -4,6 +4,21 @@ with sync_playwright() as pw:
  for mobile,w,h in [(False,1280,720)]:
   page=b.new_page(viewport=dict(width=w,height=h),has_touch=mobile)
   page.route('**/*',lambda r:r.fulfill(path='jeu.html') if r.request.url=='https://test.invalid/' else r.abort())
+  import re
+  from pathlib import Path
+  film=Path("source/films/karhun.mp4").read_bytes()
+  def servir_film(r):
+   total=len(film)
+   m=re.fullmatch(r"bytes=(\d+)-(\d*)",r.request.headers.get("range",""))
+   headers={"Content-Type":"application/octet-stream","Accept-Ranges":"bytes","Access-Control-Allow-Origin":"*"}
+   if not m:
+    return r.fulfill(body=film,headers=headers)
+   debut=int(m[1])
+   fin=min(total-1,int(m[2])) if m[2] else total-1
+   if debut>fin:
+    return r.fulfill(status=416,headers={**headers,"Content-Range":f"bytes */{total}"})
+   return r.fulfill(status=206,body=film[debut:fin+1],headers={**headers,"Content-Range":f"bytes {debut}-{fin}/{total}"})
+  page.route("**/source/films/karhun.mp4*",servir_film)
   page.add_init_script('window.requestAnimationFrame=()=>0;sessionStorage.setItem("hunter-sans-ouverture","1")')
   acces={"ouvert":True,"zones":1}
   page.route("**/acces.json*",lambda r:r.fulfill(json=acces,headers={"access-control-allow-origin":"*"}))

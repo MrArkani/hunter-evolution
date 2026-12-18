@@ -1,10 +1,10 @@
 {
-  "version": 179,
-  "titre": "Le premier passage à Karhûn · First passage into Karhûn · Primera entrada en Karhûn",
+  "version": 180,
+  "titre": "Mise à jour plus légère · Smaller update · Actualización más ligera",
   "texte": [
-    "🇫🇷 Le générique de Karhûn démarre en plein écran au premier passage. Les sols du château sont plus doux, les pas sur la neige utilisent de vrais enregistrements et un public encourage les duellistes. La frontière des Terres de feu indique « Bientôt disponible ».",
-    "🇬🇧 Karhûn’s opening film plays in fullscreen on your first visit. The castle floors are softer, snowy footsteps use real recordings, and spectators cheer on the duel. Signs along the Firelands border read “Coming soon”.",
-    "🇪🇸 El vídeo de Karhûn se reproduce a pantalla completa en la primera visita. Los suelos del castillo son más suaves, los pasos en la nieve usan grabaciones reales y el público anima a los duelistas. La frontera de las Tierras de fuego indica «Próximamente»."
+    "🇫🇷 Le lanceur télécharge un fichier de jeu plus léger. Le générique de Karhûn se charge séparément à l’arrivée devant la grande porte.",
+    "🇬🇧 The launcher downloads a smaller game file. Karhûn’s opening film loads separately when you approach the main gate.",
+    "🇪🇸 El lanzador descarga un archivo de juego más ligero. El vídeo de presentación de Karhûn se carga por separado al acercarte a la gran puerta."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

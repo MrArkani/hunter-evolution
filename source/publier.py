@@ -69,9 +69,13 @@ textures = {
     for fichier in sorted((src / "textures").glob("*.jpg"))
 }
 remplacer("__TEXTURES_MONDE__", json.dumps(textures))
+# La vidéo est servie à part pour limiter la taille de chaque mise à jour du jeu.
 generique_karhun = src / "films" / "karhun.mp4"
-video_karhun = ("data:video/mp4;base64," + base64.b64encode(generique_karhun.read_bytes()).decode()
-                if generique_karhun.is_file() else "")
+video_karhun = ""
+if generique_karhun.is_file():
+    empreinte_video = hashlib.sha256(generique_karhun.read_bytes()).hexdigest()[:16]
+    video_karhun = ("https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/"
+                    f"source/films/karhun.mp4?v={empreinte_video}")
 for f in ("anime.js", "scenes.js", "chroniques.js", "cimetiere.js", "quetes.js", "peuples.js", "villages.js", "karhun.js", "royaumes.js", "heritage.js", "souvenirs.js"):
     code = traduisible((src / f).read_text(encoding="utf-8"))
     if f == "karhun.js":

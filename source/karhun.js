@@ -857,7 +857,7 @@ const karhun=(()=>{
   const depotCarte={x:148,z:-555};
   const generiqueKarhun="__GENERIQUE_KARHUN__";
   const niveauKarhun=NIVEAU_REGION[1];
-  let cacheCarte,paroleGarde,ouvertureRoyale,filmEntree;
+  let cacheCarte,paroleGarde,ouvertureRoyale,filmEntree,videoEnAttente;
 
   function lancerRecherche(m){
     if(m.laissezPasser||m.admis)return;
@@ -897,6 +897,7 @@ const karhun=(()=>{
     for(const {g,k} of battants)g.rotation.y=-k*1.5*doux(0,1,ouverturePorte);
   }
   function commencerOuverture(){
+    preparerGenerique("auto");
     annulerMonture();
     ouvrir("<strong>"+"Garde de Karhûn"+"</strong><p>"+"Le sceau est intact. Ouvrons la porte."+"</p>");
     contenu.className="conteKar";$("jeu").classList.add("dialogueVillage");
@@ -940,39 +941,71 @@ const karhun=(()=>{
     try{rendu.render(scene,camera)}finally{caches.forEach(o=>o.visible=true)}
     return true;
   }
+  function preparerGenerique(chargement){
+    if(!generiqueKarhun||filmEntree||s.kar?.generiqueVu)return null;
+    if(!videoEnAttente||videoEnAttente.error){
+      videoEnAttente=document.createElement("video");
+      videoEnAttente.playsInline=true;
+      videoEnAttente.disablePictureInPicture=true;
+      videoEnAttente.disableRemotePlayback=true;
+      videoEnAttente.setAttribute("aria-label",KAR.nom);
+      videoEnAttente.preload=chargement;
+      videoEnAttente.src=generiqueKarhun;
+    }else if(chargement==="auto"&&videoEnAttente.preload!=="auto"){
+      videoEnAttente.preload="auto";
+    }
+    return videoEnAttente;
+  }
   function franchir(x0,z0){
     if(!generiqueKarhun||filmEntree||!s.kar?.admis||s.kar.generiqueVu||enPause)return;
     const seuil=Z+avant-3.1;
     if(!Number.isFinite(x0)||!Number.isFinite(z0)||z0<seuil||J.z>=seuil)return;
     const q=(z0-seuil)/(z0-J.z),x=x0+(J.x-x0)*q;
     if(Math.abs(x-X)>=portail.demi||!dedansCite(J.x,J.z))return;
-    ouvrir('<video autoplay playsinline disablepictureinpicture disableremoteplayback preload="auto" aria-label="Karhûn"></video><p class="lectureKar" role="status" hidden></p>');
+    const video=preparerGenerique("auto");
+    videoEnAttente=null;
+    ouvrir('<p class="lectureKar" role="status" hidden></p>');
     contenu.className="generiqueKar";$("jeu").classList.add("generiqueKarActif");
-    const video=contenu.querySelector("video"),message=contenu.querySelector(".lectureKar");
+    contenu.prepend(video);
+    const message=contenu.querySelector(".lectureKar");
     filmEntree={video,message};
     taire();audioGenerique=true;reglerVolumes();
     video.volume=Math.max(0,Math.min(1,R.general));
     video.muted=muet;
-    video.onplaying=()=>{message.hidden=true};
+    video.onplaying=()=>{
+      if(filmEntree?.video!==video)return;
+      clearTimeout(filmEntree.delai);filmEntree.delai=null;
+      message.hidden=true;
+    };
+    video.onwaiting=attendreGenerique;
     video.onended=()=>terminerGenerique(true);
     video.onerror=()=>terminerGenerique(false);
     video.onpause=()=>{
       if(!video.ended&&document.visibilityState==="visible")lireGenerique();
     };
     contenu.onpointerup=reprendreGenerique;
-    video.src=generiqueKarhun;
     lireGenerique();
     if(!document.fullscreenElement&&navigator.userActivation?.isActive&&document.fullscreenEnabled){
       panneau.requestFullscreen?.().catch(()=>{});
     }
   }
+  function attendreGenerique(){
+    if(!filmEntree||filmEntree.delai||document.hidden)return;
+    const film=filmEntree;
+    film.delai=setTimeout(()=>{
+      film.delai=null;
+      if(filmEntree===film&&!document.hidden)terminerGenerique(false);
+    },35000);
+  }
   function lireGenerique(){
     if(!filmEntree)return;
+    attendreGenerique();
     const {video,message}=filmEntree;
     video.play().catch(e=>{
       if(filmEntree?.video!==video||e.name==="AbortError")return;
       if(e.name!=="NotAllowedError"){terminerGenerique(false);return}
       if(!video.muted){video.muted=true;lireGenerique();return}
+      clearTimeout(filmEntree.delai);filmEntree.delai=null;
       message.textContent="Touche l’écran pour lancer la lecture.";
       message.hidden=false;
     });
@@ -982,10 +1015,10 @@ const karhun=(()=>{
   }
   function terminerGenerique(termine){
     if(!filmEntree)return;
-    const {video}=filmEntree;filmEntree=null;
-    contenu.onpointerup=null;
+    const {video,delai}=filmEntree;filmEntree=null;
+    clearTimeout(delai);contenu.onpointerup=null;
     $("jeu").classList.remove("generiqueKarActif");
-    video.onended=video.onerror=video.onplaying=video.onpause=null;
+    video.onended=video.onerror=video.onplaying=video.onpause=video.onwaiting=null;
     video.pause();video.removeAttribute("src");video.load();video.remove();
     audioGenerique=false;reglerVolumes();
     if(termine){ic().generiqueVu=true;sauver()}
@@ -1086,6 +1119,7 @@ const karhun=(()=>{
     if(Math.hypot(x,z-roiZ)<4.4)action={p:roi,texte:"Parler au roi Durgan"};
     if(indice.visible&&Math.hypot(x-5,z-33)<2.6)action={texte:"Ramasser la moufle rouge"};
     const devant=z>avant+2.1&&z<avant+16&&Math.abs(x)<9.2;
+    if(devant&&m?.admis&&!m.generiqueVu&&!videoEnAttente)preparerGenerique("auto");
     if(!m?.admis&&devant){
       paroleGarde="Stop. Est-ce que vous avez le laissez-passer ?";
       action={controle:true,texte:m?.laissezPasser?"Présenter le laissez-passer":"Parler au garde"};
@@ -1122,6 +1156,7 @@ const karhun=(()=>{
         dire("Retrouve la carte cachetée à l’est du Camp du Nord.",5);
       }
     }else if(a.carte){
+      preparerGenerique("metadata");
       m.laissezPasser=true;cacheCarte.visible=false;s.guidage=-173;
       dire("Laissez-passer obtenu · Présente-le au garde de Karhûn.",5);sauver();
     }else if(a.magasin)commerce(a.magasin);
