@@ -270,7 +270,7 @@ const paysage=(()=>{
     const v=await fetch(base+"version.json?t="+Date.now(),{cache:"no-store",signal:attente(12000)});
     if(!v.ok)throw new Error(v.status);
     const infos=await v.json();
-    if(locale&&(locale.sha===infos.sha256||locale.version>infos.version))return new TextDecoder().decode(locale.tout);
+    if(locale&&locale.sha===infos.sha256)return new TextDecoder().decode(locale.tout);
     etat("Téléchargement de la version "+infos.version+"…");
     const r=await fetch(base+"jeu.html?t="+Date.now(),{cache:"no-store",signal:attente(120000)});
     if(!r.ok)throw new Error(r.status);
@@ -284,14 +284,102 @@ const paysage=(()=>{
   }
   let page=null;
   try{page=await dernier()}
-  catch(e){if(locale)page=new TextDecoder().decode(locale.tout)}
+  catch(e){console.warn("Vérification de la version impossible",e)}
   if(!page){
     etat("Impossible de télécharger le jeu. Vérifie ta connexion.");
     const b=document.getElementById("encore");b.hidden=false;b.onclick=()=>location.reload();return;
   }
   barre(1);etat("Lancement…");
   /* le jeu a son propre cadre : il s'y voit toujours en largeur, et les doigts tombent au bon endroit */
-  const cadre=document.createElement("iframe");cadre.id="cadre";cadre.title="Hunter Evolution";cadre.allow="autoplay; fullscreen";cadre.allowFullscreen=true;
+  // Un cadre n'est visible qu'après une décision d'accès pour cette session.
+  const cadre=document.createElement("iframe");
+  cadre.id="cadre";cadre.title="Hunter Evolution";cadre.allow="autoplay; fullscreen";cadre.allowFullscreen=true;
+  const retry=document.getElementById("encore");
+  retry.onclick=()=>location.reload();
+  function verrouiller(){
+    cadre.inert=true;cadre.style.visibility="hidden";
+    etat("Vérification de l’accès…");retry.hidden=false;
+  }
+  verrouiller();
+  addEventListener("pagehide",verrouiller);
+  addEventListener("offline",verrouiller);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)verrouiller()});
+  // Le jeu garde ses contrôles éditeur et invitations. Une copie incompatible
+  // ne peut pas retirer le verrou si le contrôle ne s'exécute pas.
+  window.decisionHunter=(source,ok)=>{
+    if(source!==cadre.contentWindow||document.hidden||!navigator.onLine)return;
+    const d=cadre.contentDocument,bloc=d.getElementById("barriere");
+    if(!ok&&!bloc)return;
+    if(bloc){
+      bloc.style.zIndex="2147483001";
+    }
+    cadre.inert=false;cadre.style.visibility="visible";retry.hidden=true;
+  };
+  if(!page.includes("montrerBarriere();controlerAcces();")||
+     !page.includes("const r=await verifierAcces();")||
+     !page.includes("if(numero!==verificationAcces)return;")){
+    etat("Mise à jour nécessaire. Réessaie dans un instant.");return;
+  }
+  page=page.replace("const r=await verifierAcces();",
+    "const r=await verifierAcces();if(document.hidden||!navigator.onLine)return;")
+    .replace("if(r.indisponible&&!barriere&&Date.now()-dernierAccesValide<15000)return;","")
+    .replace("if(barriere){barriere.remove();barriere=null}",
+      "if(barriere){barriere.remove();barriere=null}parent.decisionHunter(window,true);")
+    .replace('if($("bCorps").hidden){','parent.decisionHunter(window,false);if($("bCorps").hidden){')
+    .replace("montrerBarriere();controlerAcces();",`
+      const suspendre=()=>{
+        ++verificationAcces;clearTimeout(prochainAcces);accesRang=false;
+        if(!barriere){montrerBarriere();lacher();sauver();taire()}
+      };
+      parent.addEventListener("pagehide",suspendre);
+      parent.addEventListener("offline",suspendre);
+      parent.addEventListener("pageshow",e=>{if(e.persisted)controlerAcces()});
+      parent.document.addEventListener("visibilitychange",()=>{
+        if(parent.document.hidden)suspendre();else controlerAcces()
+      });
+      montrerBarriere();controlerAcces();`);
+  // URL publique du registre HTTPS. Sans registre, ne jamais inventer un numéro.
+  const registreID="";
+  function installerNumeros(){
+    let enCours=null;
+    async function numero(){
+      const m=await identite();
+      if(SPECIAUX[m.code])return SPECIAUX[m.code];
+      if(!enCours){
+        const {s,d}=m.k,t=Date.now();
+        enCours=(async()=>{
+          const signature=b64(await crypto.subtle.sign(H,m.sp,octets("hunter-id-v1|"+s+"|"+d+"|"+t)));
+          const r=await fetch(parent.registreHunter,{method:"POST",body:JSON.stringify({s,d,t,signature}),cache:"no-store",signal:AbortSignal.timeout(8000)});
+          const n=await r.text();
+          if(!r.ok||!/^([0-9]{4}|[1-9][0-9]{4,})$/.test(n)||Number(n)<3)throw Error("Numéro indisponible");
+          return n;
+        })().catch(e=>{enCours=null;throw e});
+      }
+      return enCours;
+    }
+    const afficher=async()=>{
+      const cible=document.getElementById("bID");
+      if(cible){
+        cible.textContent="…";
+        const aide=document.querySelector("#barriere .aideB");
+        if(aide)aide.textContent="Code d’invitation à transmettre au créateur : "+joli((await identite()).code);
+      }
+      try{
+        const n=await numero();
+        if(cible)cible.textContent=n;
+      }catch{if(cible)cible.textContent="Indisponible"}
+    };
+    const appliquer=appliquerAcces;
+    appliquerAcces=async(v,n)=>{
+      await appliquer(v,n);
+      if(n===verificationAcces&&(!enCours||barriere))afficher().catch(()=>{});
+    };
+  }
+  if(registreID){
+    window.registreHunter=registreID;
+    page=page.replace("montrerBarriere();controlerAcces();",()=>
+      "("+installerNumeros.toString()+")();montrerBarriere();controlerAcces();");
+  }
   document.getElementById("ecran").append(cadre);
   // Le pseudo est focalisé dès son insertion. Empêcher WebKit d'ouvrir son
   // clavier avant même l'événement focus, sans modifier la copie en cache.
