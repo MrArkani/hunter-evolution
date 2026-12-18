@@ -1,10 +1,10 @@
 {
-  "version": 175,
-  "titre": "Rives, braises et créatures · Shores, embers and creatures · Orillas, brasas y criaturas",
+  "version": 176,
+  "titre": "Karhûn, cité des nains · Karhûn, city of the dwarves · Karhûn, ciudad de los enanos",
   "texte": [
-    "🇫🇷 La V175 améliore la reprise après une invocation, les passages de portes, la nage et les sons de rive. L’eau glaciale peut te geler. La lave, les braises, les tourbillons, le vent dans les arbres et les animations des monstres ont aussi été retravaillés.",
-    "🇬🇧 V175 improves mouse capture after summoning, doorway transitions, swimming and shore sounds. Freezing water can now freeze you. Lava, embers, whirlwinds, wind in the trees and monster animations have also been updated.",
-    "🇪🇸 La V175 mejora el control del ratón tras una invocación, las transiciones en las puertas, la natación y los sonidos de la orilla. El agua helada puede congelarte. También se han renovado la lava, las brasas, los remolinos, el viento en los árboles y las animaciones de los monstruos."
+    "🇫🇷 Franchis la grande porte de fer de Karhûn, entre deux statues colossales. Explore les quartiers fortifiés et leurs maisons ouvertes, puis suis l’avenue jusqu’au trône du roi Durgan.",
+    "🇬🇧 Pass through the great iron gate of Karhûn between two colossal statues. Explore its fortified districts and open houses, then follow the avenue to King Durgan’s throne.",
+    "🇪🇸 Cruza la gran puerta de hierro de Karhûn entre dos estatuas colosales. Explora sus barrios fortificados y sus casas abiertas, y sigue la avenida hasta el trono del rey Durgan."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

@@ -1,5 +1,15 @@
 {
 "textes": {
+ "Grande porte": "Great gate",
+ "Ouvrir la grande porte": "Open the great gate",
+ "Fermer la grande porte": "Close the great gate",
+ "Château de Durgan": "Durgan’s castle",
+ "Parler au garde": "Speak to the guard",
+ "Garde de Karhûn": "Karhûn guard",
+ "Bienvenue à Karhûn. La grande porte est le seul passage. Le château se trouve au bout de l’avenue.": "Welcome to Karhûn. The great gate is the only way through. The castle is at the end of the avenue.",
+ "Traverse les quartiers vers le nord : Durgan siège dans la grande salle du château.": "Head north through the districts. Durgan holds court in the castle’s great hall.",
+ "Parle à Durgan dans le château, au bout de la grande avenue de Karhûn.": "Speak to Durgan in the castle at the end of Karhûn’s main avenue.",
+ "Cherche la moufle rouge à l’est de l’avenue enneigée, au sud de la porte.": "Look for the red mitten east of the snowy road, south of the gate.",
  "Clique dans le jeu pour reprendre le contrôle de la souris.": "Click the game to capture the mouse again.",
  "Touche une créature pour en faire ton compagnon. Maintiens le doigt pour la voir en grand.": "Tap a creature to make it your companion. Hold to see a larger view.",
  "Clique sur une créature pour en faire ton compagnon. Maintiens le clic pour la voir en grand.": "Click a creature to make it your companion. Hold the mouse button to see a larger view.",

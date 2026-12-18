@@ -2,13 +2,13 @@
 const peuples=(()=>{
   const cache=new Map(),sphere=new THREE.SphereGeometry(1,12,9);
   // Anatomie des clans de Karhûn : bassin bas, thorax en tonneau et tête enchâssée dans la fourrure.
-  function montagnard(parent,id){
-    const type=id%12,roi=id===0,cle=roi?"souverain":"clan"+type;
+  function montagnard(parent,id,roux=false){
+    const type=id%12,roi=id===0,cle=roux?"roiKarhun":roi?"souverain":"clan"+type;
     if(!cache.has(cle)){
       const {groupe:G,reunir}=villages,base=new THREE.Group(),b=G(base,0,0,0),t=G(base,0,1.175,.05);
       const laine=[0x21395e,0x11485b,0x383353,0x18446e][type%4],fer=0x465875,clair=0xaac7d5,
         cuir=0x482c26,or=0xe3aa52,ombre=0x231c2a,gemme=0x59e5fc,
-        poil=[0xe7ded2,0x963c1a,0xc38040,0x49332b,0x773215,0xbbb8b1][type%6],
+        poil=roux?0x813e2d:[0xe7ded2,0x963c1a,0xc38040,0x49332b,0x773215,0xbbb8b1][type%6],
         peau=[0xe19a70,0xb96945,0xf1ad85,0xc57d59][type%4],tresses=type%3===1;
       const o=(p,m,x,y,z,w,h,d,a=0)=>{const f=piece(p,sphere,m,w,h,d,x,y,z);f.rotation.z=a;return f};
       const cercle=(p,m,x,y,z,w,h,d)=>piece(p,gCyl,m,w,h,d,x,y,z);
@@ -315,5 +315,5 @@ const peuples=(()=>{
     const [corps,tete,a,b,c,d]=g.children;
     return {g,corps,tete,pieds:[a,b],bras:[c,d]};
   }
-  return {acteur};
+  return {acteur,roiKarhun:parent=>montagnard(parent,0,true)};
 })();

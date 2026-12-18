@@ -1,11 +1,9 @@
 {
-  "version": 175,
-  "taille": 31937225,
-  "sha256": "beac4763768f38b11e3b1ce5d37cc1f9f06c9d6615c0f12fbed14b38d6aca9b9",
+  "version": 176,
+  "taille": 31952141,
+  "sha256": "062b5d2fc076bd1954b32e1f3f72e94f67e7624535441e57f97f2411c92839c0",
   "nouveautes": [
-    "Reprise de la souris après une invocation et passage des portes plus fluide.",
-    "Nage et berges retravaillées, nouveaux sons, eau glaciale avec dégâts et lave animée.",
-    "Rafales, braises, tourbillons et mouvements des monstres retravaillés."
+    "Karhûn, la cité fortifiée des nains"
   ],
   "lanceur": {
     "taille": 25539484,

@@ -5,7 +5,7 @@ const karhun=(()=>{
     or=0xf5bd60,bleu=0x144c98,bois=0x653a2a,pierre=0x839bb0;
   const cristal=lueurMat(0x74edff),lampe=lueurMat(0xffc15a),feu=lueurMat(0xffe6a8);
   const facette=new THREE.DodecahedronGeometry(1,0),prisme=new THREE.OctahedronGeometry(1);
-  const habitants=[],flammes=[],lieux=[],ic=()=>s.kar??={vu:true,etape:0};
+  const habitants=[],ic=()=>s.kar??={vu:true,etape:0};
   let ville,roi,indice,plan,action,horloge=0,icone;
   function cyl(g,c,x,y,z,r,h){return piece(g,gCyl,c,r,h,r,x,y,z)}
   function obstacle(x,z,r){bloquer(X+x,Z+z,r)}
@@ -15,44 +15,10 @@ const karhun=(()=>{
     for(const k of [-1,1])for(const j of [-1,1])B(h,or,k*.48,j*.63,0,.14,1.72,.18).rotation.z=k*j*.65;
     diamant(h,cristal,0,0,.1,.4,.85);
   }
-  function brasier(g,x,z){
-    cyl(g,granit,x,.88,z,.48,1.76);cyl(g,cuivre,x,1.65,z,.75,.32);
-    for(let i=-1;i<=1;i++)diamant(g,i?lampe:feu,x+i*.32,2.1,z,.35,i?.65:1.04);
-    flammes.push([x,z]);
-  }
   function banniere(g,x,y,z){
     B(g,cuivre,x,y+2.55,z,3.8,.17,.22);B(g,bleu,x,y,z,3,5,.11);
     for(const k of [-1,1])B(g,or,x+k*1.35,y,z+.08,.085,5,.07);
     B(g,or,x,y-2.28,z+.08,2.8,.12,.07);embleme(g,x,y,z+.15,1);
-  }
-  function maison(g,x,z,k,i){
-    const h=G(g,x,0,z,-k*Math.PI/2),haut=3.55+i%3*.49;
-    lieux.push({x,z});
-    for(const dx of [-1.4,1.4])for(const dz of [-1.6,1.6])obstacle(x+dx,z+dz,1.98);
-    B(h,granit,0,.44,0,7,.88,6.2);
-    B(h,i%2?0xa47656:0x91644c,0,haut/2,0,6.6,haut,5.8);
-    for(let m=0;m<9;m++)B(h,bois,0,haut+m*.4,0,6.6-m*.71,.42,5.8);
-    for(const s of [-1,1]){
-      const pan=B(h,i%2?bleu:ardoise,s*1.96,haut+1.35,0,5.97,.34,7.35);
-      pan.rotation.z=-s*.85;
-      if(z>15)B(h,neige,s*1.96,haut+1.7,0,5.97,.33,7.3).rotation.z=pan.rotation.z;
-      B(h,cuivre,s*1.96,haut+1.35,3.72,6.3,.25,.19).rotation.z=pan.rotation.z;
-      for(const d of [-1,1]){
-        B(h,bois,s*3.23,haut/2,d*2.85,.3,haut,.32);
-        B(h,bois,s*3.32,2,d*1.22,.19,1.84,1.63);
-        B(h,lampe,s*3.44,2,d*1.22,.08,1.35,1.22);
-        B(h,bois,s*3.51,2,d*1.22,.07,1.54,.12);
-      }
-      B(h,nuit,s*2.02,2,2.98,1.48,1.72,.2);
-      B(h,lampe,s*2.02,2,3.1,1.1,1.38,.1);
-      B(h,bois,s*2.02,2,3.18,.12,1.46,.11);
-      B(h,bois,s*2.02,2,3.18,1.29,.12,.11);
-      B(h,cuivre,s*.92,1.46,3.02,.16,2.92,.17);
-    }
-    B(h,nuit,0,1.45,3,1.63,2.9,.14);embleme(h,0,haut+.85,3.28,.82);
-    B(h,or,0,2.91,3.11,2.2,.2,.17);B(h,pierre,0,.14,3.33,2.42,.3,.85);
-    B(h,granit,2,haut+1.53,-1.7,.93,4,.85);
-    if(i%3===0)banniere(h,0,3,-3);
   }
   function nain(parent,id,statue=false){
     if(!statue)return peuples.acteur(parent,id,true);
@@ -97,174 +63,486 @@ const karhun=(()=>{
     return {g,pieds,corps};
   }
   function effigie(g){
-    const statue=peuples.acteur(g,0,true).g;
+    const statue=peuples.acteur(g,3,true).g;
     statue.traverse(o=>{
       if(!o.isMesh)return;
-      o.material=o.material===mat(0xe3aa52)?mat(or):o.material===mat(0x59e5fc)?cristal:
-        o.material===mat(0x21395e)?mat(ardoise):mat(pierre);
+      o.material=o.material===mat(0xe3aa52)||o.material===mat(0x59e5fc)?dalleClaire:
+        o.material===mat(0x18446e)?soubassement:pierreTaille;
     });
     return statue;
   }
-  function montagne(g){
-    const rng=semence(172,100);
-    // Enveloppe continue, tunnel au sud et salle de 100 mètres.
-    B(g,nuit,0,45,-20,112,9,90);
-    B(g,nuit,0,20,-62,112,49,6);
-    B(g,ardoise,0,-.085,-19,101,.19,80);
-    for(let x=-50;x<=50;x+=2)obstacle(x,-59,1.3);
+  // La cité prolonge le monde au-delà de sa frontière nord. Seule sa porte rejoint le chemin.
+  const demi=KAR.demi,avant=KAR.porte,arriere=KAR.nord,roiZ=KAR.roi;
+  const portail={demi:8.6};
+  const pierreTaille=mat(0x67788c,txRoche,.97),soubassement=mat(0x384759,txRoche,.99),
+    dalleClaire=mat(0x9ca9b7,txRoche,.98),fer=mat(0x232b34,txRoche,.74),
+    acier=mat(0x596875,txRoche,.6),etoffe=0x28466a;
+  const murs=[],maisons=[],abris=[],battants=[],gardes=[],creneaux=0x64748a;
+  const lumiereTour=lueurMat(0xffbe66),rouge=0x66292d;
+  let ouverturePorte=0,porteOuverte=false,nombreMursEnceinte=0;
+
+  function mur(x,z,largeur,longueur){
+    murs.push({x0:x-largeur/2,x1:x+largeur/2,z0:z-longueur/2,z1:z+longueur/2});
+  }
+  function dedansCite(x,z,marge=0){
+    return Math.abs(x-X)<demi+marge&&z>Z+arriere-marge&&z<Z+avant+marge;
+  }
+  function coupeMur(ax,az,bx,bz,m,r){
+    const x0=m.x0-r,x1=m.x1+r,z0=m.z0-r,z1=m.z1+r;
+    const dx=bx-ax,dz=bz-az;
+    if(ax>x0&&ax<x1&&az>z0&&az<z1){
+      // Une sauvegarde ancienne ou une poussée peut placer le joueur dans un mur.
+      // L’autoriser à se dégager vers la face la plus proche.
+      if(bx<=x0||bx>=x1||bz<=z0||bz>=z1)return false;
+      const a=Math.min(ax-x0,x1-ax,az-z0,z1-az),b=Math.min(bx-x0,x1-bx,bz-z0,z1-bz);
+      return b>=a;
+    }
+    let entree=0,sortie=1;
+    if(Math.abs(dx)<1e-8){if(ax<=x0||ax>=x1)return false}
+    else{
+      const a=(x0-ax)/dx,b=(x1-ax)/dx;
+      entree=Math.max(entree,Math.min(a,b));sortie=Math.min(sortie,Math.max(a,b));
+    }
+    if(Math.abs(dz)<1e-8){if(az<=z0||az>=z1)return false}
+    else{
+      const a=(z0-az)/dz,b=(z1-az)/dz;
+      entree=Math.max(entree,Math.min(a,b));sortie=Math.min(sortie,Math.max(a,b));
+    }
+    return sortie>0&&entree<=sortie&&entree<=1;
+  }
+  function trajetLibre(x0,z0,x,z,r=.5,altitude=false){
+    if(Math.min(z0,z)>Z+avant+48||Math.max(z0,z)<Z+arriere-10||
+      Math.min(x0,x)>X+demi+16||Math.max(x0,x)<X-demi-16)return true;
+    if(!ville)batir();
+    const a=x0-X,b=z0-Z,c=x-X,d=z-Z;
+    if(ouverturePorte<.88&&coupeMur(a,b,c,d,{
+      x0:-portail.demi,x1:portail.demi,z0:avant-.9,z1:avant+.9,
+    },r))return false;
+    const total=altitude?nombreMursEnceinte:murs.length;
+    for(let i=0;i<total;i++)if(coupeMur(a,b,c,d,murs[i],r))return false;
+    return true;
+  }
+  function limiterTrajet(o,x,z,r,altitude=false){
+    const a=o.x,b=o.z;
+    if(trajetLibre(x,z,a,b,r,altitude))return;
+    if(trajetLibre(x,z,a,z,r,altitude))o.z=z;
+    else if(trajetLibre(x,z,x,b,r,altitude))o.x=x;
+    else{o.x=x;o.z=z}
+  }
+  function coucherSousToit(x,z){
+    return abris.some(a=>Math.abs(x-X-a.x)<a.w&&Math.abs(z-Z-a.z)<a.d);
+  }
+  function lanterne(g,x,y,z,h=1){
+    const l=G(g,x,y,z);l.scale.setScalar(h);
+    cyl(l,fer,0,.03,0,.28,.1);
+    cyl(l,fer,0,.65,0,.28,.12);
+    cyl(l,lumiereTour,0,.35,0,.18,.52);
+    for(const i of [-1,1])for(const j of [-1,1])B(l,cuivre,i*.17,.35,j*.17,.048,.6,.048);
+    piece(l,gCone,fer,.34,.23,.34,0,.8,0);
+  }
+  function tour(g,x,z,h,largeur=12,devant=1){
+    const t=G(g,x,0,z),l=largeur;
+    B(t,pierreTaille,0,h/2,0,l,h,l);
+    for(let i=0;i<5;i++){
+      const y=1+i*(h-2)/4;
+      B(t,soubassement,0,y,0,l+1,.7,l+1);
+    }
     for(const k of [-1,1]){
-      B(g,nuit,k*53,20,-20,6,49,86);
-      B(g,nuit,k*28,20,20,46,49,5);
-      B(g,granit,k*8,5,32,5,14,24);
-      B(g,ardoise,0,12,32,16,5,24);
-      for(let z=-60;z<=22;z+=2)obstacle(k*50,z,1.35);
-      for(let x=6;x<=51;x+=2)obstacle(k*x,20,2.4);
-      for(let z=20;z<=44;z+=2){
-        obstacle(k*6,z,1.5);
-        piece(g,facette,ardoise,3,rng(6,10),3,k*7,4,z);
-        if(z%6===0){
-          diamant(g,cristal,k*4.6,2,z,.45,2.3);
-          piece(g,facette,nuit,4,3,4,k*3,11,z);
-        }
-      }
-      for(let z=-58;z<=22;z+=8){
-        piece(g,facette,granit,12,rng(22,39),12,k*59,12,z);
-        piece(g,facette,ardoise,11,12,10,k*48,37,z);
-      }
-      for(let x=1;x<=53;x+=6){
-        const h=rng(14,32);
-        piece(g,facette,granit,10,h,12,k*x,35,17);
-        piece(g,gCone,neige,9,17,10,k*x,33+h,17);
-        piece(g,facette,ardoise,8,22,10,k*(x+11),6,26);
-      }
-      for(let z of [4,-12,-28]){
-        B(g,granit,k*10,17,z,3.8,36,4);
-        for(let y of [1,11,29])B(g,cuivre,k*10,y,z,4.5,1,4.5);
-        B(g,ardoise,k*6,30,z,3,15,4).rotation.z=k*.75;
-        banniere(g,k*10,16,z+2.2);obstacle(k*10,z,2.45);
+      B(t,dalleClaire,k*(l/2-.2),h/2,0,1.08,h,l+.75);
+      for(let y=5;y<h-2;y+=5){
+        B(t,nuit,k*l*.19,y,devant*(l/2+.03),.93,2.1,.19);
+        B(t,lumiereTour,k*l*.19,y,devant*(l/2+.15),.51,1.5,.1);
       }
     }
-    for(let i=0;i<145;i++){
-      const x=rng(-48,48),z=rng(-58,17);
-      piece(g,facette,i%2?ardoise:nuit,8,rng(3,8),8,x,41,z);
-      diamant(g,i%5?0x356387:cristal,x,35,z,.88,rng(3,10));
+    B(t,dalleClaire,0,h,0,l+2,1,l+2);
+    for(const k of [-1,1])for(let i=-1;i<=1;i++){
+      B(t,creneaux,i*l*.35,h+1.25,k*(l/2+.35),l*.22,2.2,1.1);
+      B(t,creneaux,k*(l/2+.35),h+1.25,i*l*.35,1.1,2.2,l*.22);
+    }
+    lanterne(t,0,h+1,0,2.2);
+    return t;
+  }
+  function courtine(g,x,z,longueur,vertical=false){
+    const t=G(g,x,0,z,vertical?Math.PI/2:0),haut=18,ep=5.5;
+    B(t,pierreTaille,0,haut/2,0,longueur,haut,ep);
+    B(t,soubassement,0,.95,0,longueur,1.9,ep+1.35);
+    for(const y of [5,10,15,17.8])B(t,y===17.8?dalleClaire:soubassement,0,y,0,longueur,.54,ep+1);
+    const n=Math.ceil(longueur/5);
+    for(let i=0;i<n;i++){
+      const x0=-longueur/2+(i+.5)*longueur/n;
+      for(const k of [-1,1])B(t,creneaux,x0,19,k*2.35,2.65,2.2,1.25);
+      if(i%4===0)B(t,soubassement,x0,8,2.75,1.62,16,1.6);
+    }
+    mur(x,z,vertical?ep:longueur,vertical?longueur:ep);
+  }
+  function statue(g,k){
+    const x=k*25,z=avant+6;
+    B(g,soubassement,x,1.4,z,15.2,2.8,13.2);
+    B(g,dalleClaire,x,3,z,14.4,.65,12);
+    const p=effigie(g);
+    p.position.set(x,3.35,z);p.scale.setScalar(17);
+    p.rotation.y=-k*.13;
+    for(const a of p.children.slice(-2))a.rotation.x=-.44;
+    for(const i of [-1,1])B(p,pierre,i*.19,.68,.51,.28,.23,.24);
+    B(p,pierre,0,.33,.60,.117,.69,.095);
+    B(p,dalleClaire,0,.73,.60,.51,.082,.135);
+    cyl(p,soubassement,0,.83,.60,.079,.17);
+    diamant(p,dalleClaire,0,.96,.6,.075,.15);
+    embleme(g,x,1.5,z+6.7,1.15);
+    mur(x,z,15.2,13.2);
+  }
+  function portailFer(g){
+    const z=avant;
+    for(const k of [-1,1]){
+      const x=k*(demi+portail.demi)/2;
+      courtine(g,x,z,demi-portail.demi);
+      tour(g,k*13.8,z,31,9.5);
+      mur(k*13.8,z,9.5,9.5);
+      statue(g,k);
+      lanterne(g,k*7,3,z+3.3,1.3);
+      banniere(g,k*12.7,11,z+4.9);
+      const battant=G(ville,k*portail.demi,0,z);
+      battants.push({g:battant,k});
+      const w=portail.demi;
+      B(battant,fer,-k*w/2,9.25,0,w,18.5,1.12);
+      for(let i=0;i<=6;i++){
+        const u=-k*(i+.22)*w/6.5;
+        B(battant,acier,u,9.25,.62,.22,18.4,.24);
+        for(let y=1.5;y<18;y+=2)diamant(battant,cuivre,u,y,.79,.10,.20);
+      }
+      for(const y of [1.35,4.6,13.6,17.65]){
+        B(battant,acier,-k*w/2,y,.66,w,.65,.27);
+        B(battant,acier,-k*w/2,y,-.66,w,.65,.27);
+      }
+      for(const a of [-1,1]){
+        B(battant,acier,-k*w/2,9,.69,w*1.16,.47,.29).rotation.z=a*.89;
+      }
+      embleme(battant,-k*w/2,11.4,.91,1.13);
+      reunir(battant);
+    }
+    B(g,soubassement,0,21.1,z,25,5.25,9);
+    B(g,dalleClaire,0,24,z,26.5,1.1,10);
+    for(let i=-5;i<=5;i++)B(g,pierreTaille,i*2.4,25.25,z+4.2,1.4,2.1,1.6);
+    embleme(g,0,21.25,z+4.62,2.28);
+    for(const k of [-1,1])B(g,cuivre,k*4.2,18.94,z+4.68,9.8,.29,.26).rotation.z=k*.43;
+  }
+  function enceinte(){
+    const total=avant-arriere;
+    for(const k of [-1,1])for(let i=0;i<5;i++){
+      const z=avant-(i+.5)*total/5,secteur=G(ville,0,0,0);
+      courtine(secteur,k*demi,z,total/5, true);
+      const borne=avant-i*total/5;
+      tour(secteur,k*demi,borne,28+(i%2)*4,12);
+      mur(k*demi,borne,12,12);
+      reunir(secteur);
+    }
+    for(let i=0;i<6;i++){
+      const x=-demi+(i+.5)*demi/3,secteur=G(ville,0,0,0);
+      courtine(secteur,x,arriere,demi/3);
+      tour(secteur,-demi+i*demi/3,arriere,30,11);
+      mur(-demi+i*demi/3,arriere,11,11);
+      reunir(secteur);
+    }
+    const angle=G(ville,0,0,0);
+    tour(angle,demi,arriere,30,11);
+    mur(demi,arriere,11,11);
+    reunir(angle);
+  }
+  function sommets(){
+    const fond=G(ville,0,0,0),rocher=mat(0x46566d,txRoche,1),glace=mat(0xc3d7e6,txRoche,1);
+    const pic=(x,z,h,l,d,a)=>{
+      piece(fond,facette,rocher,l,h*.65,d,x,h*.29-11,z).rotation.y=a;
+      piece(fond,gCone,glace,l*.51,h*.64,d*.5,x-3,h*.75-11,z).rotation.y=a;
+    };
+    for(const k of [-1,1])for(let i=0;i<6;i++){
+      pic(k*(demi+45+(i%3)*15),-24-51*i,64+i%4*13,43,44,i*.8);
+    }
+    for(let i=0;i<7;i++)pic((i-3)*49,arriere-62-(i%2)*18,92+(i%3)*22,52,61,i*.9);
+    reunir(fond);
+    fond.traverse(o=>{if(o.isMesh)o.castShadow=false});
+  }
+  function planCarte(g,X_,Y_,petit){
+    if(!ville)batir();
+    const x=x=>X_(X+x),z=z=>Y_(Z+z);
+    const bloc=(cx,cz,w,d,c)=>{
+      g.fillStyle=c;g.fillRect(x(cx-w/2),z(cz-d/2),x(cx+w/2)-x(cx-w/2),z(cz+d/2)-z(cz-d/2));
+    };
+    const milieu=(avant+arriere)/2,profondeur=avant-arriere;
+    bloc(0,milieu,demi*2,profondeur,"#243b4d");
+    for(const cx of [0,-79,79])bloc(cx,milieu,cx?9:18,profondeur,"#b3a381");
+    for(const cz of [-35,-92,-145,-199])bloc(0,cz,demi*2,8.5,"#7f8583");
+    for(const h of maisons)bloc(h.x,h.z,13.4,12.8,h.accessible?"#78adbc":"#456480");
+    for(const k of [-1,1]){
+      bloc(k*demi,milieu,4,profondeur,"#91a6b8");
+      bloc(k*(demi+portail.demi)/2,avant,demi-portail.demi,4,"#91a6b8");
+      bloc(k*25,avant+6,10,9,"#839ba9");
+    }
+    bloc(0,arriere,demi*2+4,4,"#91a6b8");
+    bloc(0,avant,portail.demi*2,3,porteOuverte?"#eaca8c":"#627486");
+    bloc(0,-233,64,58,"#6b83a3");bloc(0,roiZ,8,7,"#f5c570");
+    if(!petit){
+      g.save();g.textAlign="center";g.font="600 15px Inter,sans-serif";g.fillStyle="#fff0cc";
+      g.fillText("Château de Durgan",x(0),z(-222));
+      g.fillText("Grande porte",x(0),z(avant+10));
+      g.restore();
     }
   }
-  function palais(g){
-    B(g,nuit,0,14,-56,48,29,6);
-    for(let x=-23;x<=23;x+=2)obstacle(x,-54,1.6);
-    for(const k of [-1,1]){
-      for(let i=0;i<3;i++){
-        const x=k*(7+i*8),h=29-i*6,z=-46-i*3;
-        B(g,ardoise,x,h/2,z,7,h,8);
-        for(let dx=-2;dx<=2;dx+=2)B(g,cristal,x+dx,h*.56,z+4.05,.43,h*.5,.18);
-        for(let y of [1,h*.26,h-1])B(g,or,x,y,z,7.6,.65,8.5);
-        B(g,granit,x,h+1,z,5,3,6);diamant(g,cristal,x,h+3,z,1.5,3.2);
-        banniere(g,x,7,z+4.3);
-        for(let j of [-2,2])for(let t of [-2,2])obstacle(x+j,z+t,2.65);
+  function maisonNaine(g,x,z,i,accessible){
+    const h=G(g,x,0,z),w=13.4,d=12.8,toit=i%3===0?0x34506b:i%3===1?0x516071:0x3e4659,
+      clair=i%2?dalleClaire:pierreTaille,haut=accessible?7.2:7.8+i%4*1.6;
+    const face=z+d/2,demiPorte=1.7;
+    B(h,soubassement,0,accessible?-.105:.125,0,w+.34,.25,d+.32);
+    if(accessible){
+      B(h,0xa77b59,0,.05,0,w-.6,.1,d-.6);
+      for(let j=-5;j<=5;j++)B(h,bois,j*1.1,.102,0,.022,.008,d-.62);
+      for(const k of [-1,1]){
+        B(h,clair,k*(w/4+demiPorte/2),haut/2,d/2,w/2-demiPorte,haut,.48);
+        B(h,clair,k*w/2,haut/2,0,.48,haut,d);
+        mur(x+k*(w/4+demiPorte/2),face,w/2-demiPorte,.48);
+        mur(x+k*w/2,z,.48,d);
       }
-      const statue=effigie(g);
-      statue.position.set(k*7,1,-37);statue.scale.setScalar(5);
-      B(g,cuivre,k*7,.55,-37,6,1.1,5);obstacle(k*7,-37,3.2);
+      B(h,clair,0,haut/2,-d/2,w,haut,.48);mur(x,z-d/2,w,.48);
+      B(h,soubassement,0,(haut+3.25)/2,d/2,3.4,haut-3.25,.48);
+      const tapis=i%2?rouge:etoffe;
+      B(h,tapis,0,.118,-.25,3.25,.025,7.9);
+      for(const k of [-1,1])B(h,cuivre,k*1.52,.136,-.25,.09,.014,7.75);
+      for(const k of [-1,1]){
+        B(h,bois,k*(w/2-.29),.98,0,.12,.19,d-.62);
+        B(h,bois,k*(w/2-.3),1.69,0,.16,.12,d-.62);
+      }
+      const foyer=G(h,0,0,-5.62);
+      B(foyer,soubassement,0,.18,0,3.5,.36,1.45);
+      B(foyer,nuit,0,1.06,-.34,2.4,1.66,.35);
+      B(foyer,pierreTaille,0,2.15,0,3.48,.57,1.27);
+      for(const k of [-1,1]){
+        B(foyer,pierreTaille,k*1.43,1.1,0,.52,1.86,1.1);
+        B(foyer,bois,k*.35,.46,.12,1.3,.16,.19).rotation.y=k*.45;
+      }
+      for(let j=-2;j<=2;j++){
+        const f=piece(foyer,prisme,j%2?lampe:feu,.16,.49-.07*Math.abs(j),.13,j*.27,.65,.24);
+        f.rotation.z=j*.14;
+      }
+      mur(x,z-5.62,3.5,1.45);
+      for(const k of [-1,1]){
+        B(h,bois,k*4.52,2.7,-6.11,2.7,.14,.54);
+        lanterne(h,k*4.7,2.78,-5.98,.64);
+        B(h,tapis,k*5.25,3.55,d/2-.28,1.35,2.28,.07);
+      }
+      B(h,bois,-4.75,.65,-3.9,2.01,1.3,1.35);mur(x-4.75,z-3.9,2.01,1.35);
+      B(h,cuivre,-4.75,1.3,-3.25,1.88,.18,.1);
+      B(h,bois,4.7,.58,-3.8,2.3,1.16,1.6);mur(x+4.7,z-3.8,2.3,1.6);
+      B(h,etoffe,4.7,1.18,-3.8,2.2,.11,1.55);
+      B(h,neige,4.7,1.29,-4.28,1.6,.15,.57);
+      B(h,bois,-4.35,.76,.95,1.62,1.52,1.6);mur(x-4.35,z+.95,1.62,1.6);
+      lanterne(h,-4.35,1.53,.95,.53);
+      for(const k of [-1,1])lanterne(h,k*5.2,2.75,2.5,.66);
+      abris.push({x,z,w:w/2-.25,d:d/2-.25});
+    }else{
+      B(h,clair,0,haut/2,0,w,haut,d);mur(x,z,w,d);
+      B(h,bois,0,1.64,d/2+.13,3.1,3.25,.22);
+      B(h,cuivre,.91,1.53,d/2+.28,.19,.19,.09);
     }
-    B(g,granit,0,16,-46,10,9,7);embleme(g,0,16,-42.25,2.7);
-    for(const k of [-1,1])B(g,or,k*2.7,21,-42.4,7,.55,.65).rotation.z=-k*.6;
+    for(const k of [-1,1]){
+      const pente=B(h,toit,k*3.48,haut+1.26,0,8,.35,d+1.39);
+      pente.rotation.z=-k*.39;
+      B(h,neige,k*3.51,haut+1.43,0,7.75,.18,d+1.25).rotation.z=pente.rotation.z;
+      B(h,soubassement,k*(w/2-.4),haut/2,d/2+.08,.73,haut,.71);
+      B(h,acier,k*demiPorte,1.63,d/2+.23,.25,3.26,.3);
+      for(const y of [2.4,5.14]){
+        B(h,nuit,k*4.45,y,d/2+.29,1.65,1.75,.19);
+        B(h,lampe,k*4.45,y,d/2+.43,1.2,1.25,.09);
+        B(h,bois,k*4.45,y,d/2+.51,.09,1.31,.07);
+        B(h,bois,k*4.45,y,d/2+.51,1.22,.08,.07);
+      }
+    }
+    for(let i=0;i<8;i++)B(h,toit,0,haut+i*.34,0,w-i*1.48,.37,d);
+    B(h,pierreTaille,2.8,haut+2,-3.5,1.04,4.15,1.04);
+    B(h,dalleClaire,2.8,haut+4.2,-3.5,1.39,.31,1.39);
+    embleme(h,0,4.6,d/2+.4,.68);
+    B(h,cuivre,0,3.34,d/2+.37,3.7,.22,.52);
+    maisons.push({x,z,accessible});
   }
-  function porte(g){
+  function placePublique(g,x,z){
+    const p=G(g,x,0,z);
+    cyl(p,soubassement,0,.3,0,3.4,.6);
+    cyl(p,dalleClaire,0,.69,0,3,.32);
+    cyl(p,granit,0,1.29,0,1.03,1.3);
+    diamant(p,cristal,0,2.55,0,.88,2.6);
+    mur(x,z,5.4,5.4);
     for(const k of [-1,1]){
-      for(const z of [8.8,16]){
-        B(g,granit,k*10,8.5,z,12,17,3);
-        for(let i=0;i<4;i++)B(g,i===2?or:pierre,k*(4.4+i*.52),7.3,z+1.56,.33,14.6,.6);
-      }
-      B(g,nuit,k*10,7,12,12,14,7);
-      B(g,pierre,k*3.66,11.87,17.4,1.3,6,1).rotation.z=-k*.77;
-      B(g,granit,k*10,1.3,20,6.6,2.6,5.6);B(g,cuivre,k*10,2.7,20,6.8,.3,5.9);
-      const gardien=effigie(g);gardien.scale.setScalar(5.2);gardien.position.set(k*10,2.87,20);
-      for(let x=8;x<=12;x+=2)for(let z=18;z<=22;z+=2)obstacle(k*x,z,1.47);
-      banniere(g,k*6.4,8.3,18.3);
-      brasier(g,k*4.85,21);obstacle(k*4.85,21,.78);
-      for(let i=0;i<3;i++)B(g,i===1?cuivre:pierre,k*6.9,17.2,17.7+i*.24,17,1.25-i*.34,.5).rotation.z=-k*.43;
+      B(p,bois,k*5.2,1.1,2.25,2.7,.15,3.9);
+      for(const d of [-1,1])B(p,bois,k*5.2,.51,2.25+d*1.7,2.6,1,.18);
+      B(p,k>0?bleu:rouge,k*5.2,2.89,2.25,3.1,.22,4.5).rotation.x=.17;
+      for(const d of [-1,1])for(const e of [-1,1])B(p,bois,k*5.2+d*1.3,1.4,2.25+e*1.92,.17,2.8,.17);
+      mur(x+k*5.2,z+2.25,2.7,3.9);
+      lanterne(p,k*5.2,2.98,3.95,.49);
     }
-    B(g,nuit,0,14.6,13,16,6.3,9.3);
-    embleme(g,0,14.3,17.99,2.06);
-    for(let i=-2;i<=2;i++)diamant(g,cristal,i*1.24,10.98,16,.22,.7);
+  }
+  function avenues(){
+    const milieu=(avant+arriere)/2;
+    const solCite=G(ville,0,0,0);
+    B(solCite,neige,0,-.17,milieu,demi*2+9,.34,avant-arriere+10);
+    for(const [x,w] of [[0,18],[-79,9],[79,9]]){
+      B(solCite,soubassement,x,.018,milieu,w,.053,avant-arriere-4);
+      for(const k of [-1,1])B(solCite,cuivre,x+k*(w/2-.25),.049,milieu,.19,.028,avant-arriere-5);
+    }
+    for(const z of [-35,-92,-145,-199]){
+      B(solCite,pierreTaille,0,.031,z,demi*2-4,.054,8.5);
+      for(const k of [-1,1])B(solCite,dalleClaire,0,.062,z+k*3.8,demi*2-6,.022,.28);
+    }
+    reunir(solCite);
+    let i=0;
+    for(const k of [-1,1])for(const x0 of [28,59,101,132]){
+      const x=k*x0,quartier=G(ville,0,0,0);
+      for(const [ligne,z] of [-53,-76,-110,-130,-161,-185].entries()){
+        maisonNaine(quartier,x,z,i++,ligne%2===0&&x0!==132);
+      }
+      const z=-20;
+      if(x0===59||x0===101)placePublique(quartier,x,z);
+      for(const z of [-38,-89,-146,-198])lanterne(quartier,x+6,0,z+4,2.4);
+      reunir(quartier);
+    }
+    const avenue=G(ville,0,0,0);
+    for(let i=0;i<66;i++){
+      const z=avant-3-i*3.3;
+      B(avenue,i%2?granit:ardoise,0,.055,z,15.8,.06,3.24);
+      if(i%5===1)for(const k of [-1,1]){
+        const x=k*11;
+        cyl(avenue,pierreTaille,x,2.0,z,.46,4);
+        lanterne(avenue,x,4,z,1.13);
+        mur(x,z,.92,.92);
+      }
+    }
+    reunir(avenue);
+    const seuil=G(ville,0,0,0);
+    B(seuil,dalleClaire,0,.044,avant+18,18,.12,31);
+    for(const k of [-1,1])B(seuil,cuivre,k*8.3,.12,avant+18,.15,.035,31);
+    heritage.quartier(seuil,obstacle);
+    reunir(seuil);
+  }
+  function palais(){
+    const g=G(ville,0,0,0),entree=-204,fond=-262,w=32;
+    const z0=(entree+fond)/2,profondeur=entree-fond;
+    B(g,soubassement,0,.023,z0,2*w,.07,profondeur);
+    B(g,ardoise,0,17,z0,2*w+2,2,profondeur+2);
+    B(g,nuit,0,10,fond,2*w,20,2);mur(0,fond,2*w,2);
+    for(const k of [-1,1]){
+      B(g,pierreTaille,k*w,10,z0,2,20,profondeur);mur(k*w,z0,2,profondeur);
+      B(g,pierreTaille,k*19,10,entree,26,20,2);mur(k*19,entree,26,2);
+      tour(g,k*33,entree+3,39,12);mur(k*33,entree+3,12,12);
+      tour(g,k*33,fond,32,12);mur(k*33,fond,12,12);
+      for(let z=entree-8;z>fond+4;z-=8){
+        B(g,pierreTaille,k*9.1,7.9,z,2.4,15.8,2.5);
+        B(g,cuivre,k*9.1,13.5,z,3.1,.56,3.12);
+        B(g,dalleClaire,k*9.1,.48,z,3.12,.96,3.1);
+        mur(k*9.1,z,2.4,2.5);
+        lanterne(g,k*8.2,6.6,z,1.5);
+        for(const y of [4.1,9.1,13.1])B(g,cristal,k*30.9,y,z,.18,2.75,1);
+      }
+      for(const l of [entree-9,entree-32,fond+3])banniere(g,k*10.6,8.1,l);
+      B(g,cuivre,k*3.28,.092,z0,.17,.04,profondeur-2.1);
+      B(g,cuivre,k*1.9,2.3,roiZ-.7,.47,4.6,.63);
+      diamant(g,cristal,k*1.9,4.7,roiZ-.7,.42,1.02);
+      lanterne(g,k*4,0,roiZ+2.6,2.05);
+    }
+    abris.push({x:0,z:z0,w:w-1,d:profondeur/2-1});
+    B(g,pierreTaille,0,16.3,entree,15,7.5,3);
+    B(g,cuivre,0,18,entree+1.62,24,.43,.42);
+    B(g,ardoise,0,23,z0-7,29,12,29);
+    B(g,dalleClaire,0,29,z0-7,31,1.15,31);
+    for(let i=-5;i<=5;i++)B(g,dalleClaire,i*2.65,30.3,z0+8,1.5,2.2,1.3);
+    embleme(g,0,16.8,entree+1.72,2.5);
+    B(g,rouge,0,.077,z0,6.4,.06,profondeur-2);
+    for(let i=0;i<3;i++)B(g,dalleClaire,0,(i+1)*.075,roiZ+2.55-i*.42,7.4-i*.82,(i+1)*.15,6.1-i*.45);
+    B(g,soubassement,0,2.6,roiZ-1.42,3.3,4.9,.54);
+    B(g,bleu,0,2.37,roiZ-1.09,2.84,4.08,.22);
+    embleme(g,0,3.89,roiZ-.95,1.13);
+    B(g,cuivre,0,1.5,roiZ-.43,2.55,.43,2.04);
+    B(g,rouge,0,1.76,roiZ-.37,2.27,.13,1.82);
+    for(const k of [-1,1])B(g,cuivre,k*1.17,1.95,roiZ-.2,.32,.49,1.61);
+    mur(0,roiZ-1.1,3.9,1.0);
+    reunir(g);
+    roi=peuples.roiKarhun(ville);
+    roi.g.position.set(0,1.12,roiZ);roi.g.scale.setScalar(1.47);
+    roi.pieds.forEach((f,i)=>{f.rotation.x=-1.24;f.rotation.z=(i?1:-1)*.14});
+    roi.bras.forEach((f,i)=>{f.rotation.x=-.79;f.rotation.z=(i?1:-1)*.23});
+    roi.tete.rotation.x=.064;
+    // Hache de Durgan à portée de sa main, près de l’accoudoir.
+    const hache=G(ville,1.5,.45,roiZ+.51);
+    hache.rotation.z=-.23;
+    cyl(hache,bois,0,1.5,0,.06,2.98);
+    piece(hache,facette,acier,1,.44,.17,0,2.71,0);
+    cyl(hache,cuivre,0,2.65,0,.08,.28);
+    reunir(hache);
+  }
+  function guerrier(id,k){
+    const p=nain(ville,id);
+    p.g.position.set(k*5.2,.10,avant+6.7);p.g.scale.setScalar(1.22);
+    p.g.rotation.y=-k*.16;
+    const arme=G(p.g,k*.68,.03,.13);
+    cyl(arme,bois,0,1.02,0,.037,2.04);
+    piece(arme,prisme,acier,.125,.53,.105,0,2.03,0);
+    cyl(arme,cuivre,0,1.65,0,.062,.1);
+    B(p.g,acier,-k*.63,.68,.22,.52,.76,.14);
+    embleme(p.g,-k*.63,.69,.31,.16);
+    gardes.push(p);
   }
   function batir(){
     ville=G(scene,X,Y,Z);
-    const g=G(ville,0,0,0);
-    montagne(g);porte(g);palais(g);heritage.quartier(g,obstacle);
-    for(let i=0;i<51;i++){
-      const z=49-i*2;
-      for(let j=-1;j<=1;j++)B(g,(i+j)%2?granit:ardoise,j*2.35,.03,z,2.32,.08,1.97);
-      for(const k of [-1,1])B(g,cuivre,k*3.35,.09,z,.12,.026,2);
-    }
-    B(g,bleu,0,.111,-25,3,.054,47);
-    for(const k of [-1,1]){
-      for(const x of [17,29,41])for(const z of [-36,-24,-12,0,12])if((z!==12||x===41)&&!(x===29&&z<=0)&&!(x===41&&z===-36))maison(g,k*x,z,k,lieux.length);
-      for(const z of [-24,-8]){
-        const x=k*6;
-        B(g,ardoise,x,8,z,2.4,16,2.4);
-        for(const y of [.6,2,12,14])B(g,y===2?or:pierre,x,y,z,3.2,1,3.2);
-        banniere(g,x,8,z+1.4);brasier(g,x,z+2.3);obstacle(x,z,1.9);obstacle(x,z+2.3,.8);
-      }
-      for(let i=0;i<5;i++)diamant(g,cristal,k*(4+i*1.6),2,-52,.97,9-i);
-      banniere(g,k*3.4,7,-51);
-      B(g,or,k*1.5,.16,-25,.08,.04,47);
-    }
-    B(g,nuit,0,4,-52,6,8,2);embleme(g,0,6,-50.74,1.94);
-    for(const k of [-1,1]){
-      B(g,or,k*1.39,2.07,-49.42,.16,4.14,.2);
-      diamant(g,cristal,k*1.39,4.27,-49.42,.24,.63);
-    }
-    B(g,cuivre,0,1.9,-50,2.7,3.8,.7);B(g,bleu,0,1.8,-49.48,2.3,3.4,.2);
-    obstacle(0,-51,2.1);
-    for(const z of [-32,-16,0]){
-      B(g,cuivre,0,24,z,.16,29,.16);
-      for(let j=0;j<8;j++){
-        const x=1.6*Math.cos(j*Math.PI/4),a=z+1.6*Math.sin(j*Math.PI/4);
-        B(g,or,x/2,9.5,(a+z)/2,.1,.14,1.7).rotation.y=Math.PI/2-j*Math.PI/4;
-        diamant(g,lampe,x,9.65,a,.21,.56);
-      }
-      diamant(g,cristal,0,9,z,.61,1.5);
-    }
-    reunir(g);patine.decor(g,ardoise,granit);
-    roi=nain(ville,0);roi.g.position.set(0,.14,-48);roi.g.scale.setScalar(1.45);
-    icone=new THREE.Sprite(villages.insigne());icone.position.set(0,3.6,-48);ville.add(icone);
+    const entree=G(ville,0,0,0);
+    portailFer(entree);reunir(entree);enceinte();
+    nombreMursEnceinte=murs.length;
+    sommets();avenues();palais();
+    guerrier(2,-1);guerrier(5,1);
+    icone=new THREE.Sprite(villages.insigne());icone.position.set(0,3.78,roiZ);ville.add(icone);
     indice=G(ville,5,0,33);
     diamant(indice,cristal,0,.52,0,.65,.95);
     B(indice,0xcb1427,0,1.12,.47,.45,.6,.28);
     B(indice,0xcb1427,.27,1.1,.47,.18,.26,.23);
     B(indice,neige,0,.83,.47,.48,.12,.31);
     const i=new THREE.Sprite(icone.material);i.position.y=2;indice.add(i);
-    for(let id=1;id<=36;id++){
-      const p=nain(ville,id),j=id-1;
-      p.x=(j%2?1:-1)*[2.45,12.9,23,35][Math.floor(j/2)%4];
-      p.min=j<16?-33:-19;p.phase=j*2.37;
-      habitants.push(p);
+    for(let j=0;j<84;j++){
+      const x=[-118,-79,-45,-16,16,45,79,118][j%8]+(j%3-1)*.95;
+      habitants.push({id:j+1,x,z:-12-Math.floor(j/8)*17.1,phase:j*1.73,g:null,p:null});
     }
   }
   function maj(dt){
     action=null;
-    const x=J.x-X,z=J.z-Z,d=Math.hypot(x,z);
-    if(d>160||dedans||passage||chroniques.dedans){if(ville)ville.visible=false;return}
+    const x=J.x-X,z=J.z-Z,enVue=dedansCite(J.x,J.z,155);
+    if(!enVue||dedans||passage||chroniques.dedans){if(ville)ville.visible=false;return}
     if(!ville)batir();
     ville.visible=true;horloge+=dt;
-    if(d<57&&!s.kar){ic();dire("Karhûn · Royaume des nains",4);sauver()}
+    porteOuverte=!!s.kar?.porte;
+    ouverturePorte=Math.max(0,Math.min(1,ouverturePorte+(porteOuverte?1:-1)*dt*.68));
+    for(const {g,k} of battants)g.rotation.y=-k*1.5*doux(0,1,ouverturePorte);
+    if(!s.kar&&(dedansCite(J.x,J.z)||Math.hypot(x,z-avant)<48)){
+      ic();dire("Karhûn · Royaume des nains",4);sauver();
+    }
     indice.visible=s.kar?.etape===1;
     icone.visible=s.kar?.etape!==3;
-    icone.position.y=3.55+.12*Math.sin(horloge*3);
+    icone.position.y=3.78+.12*Math.sin(horloge*3);
     let distance=2.3;
-    for(const p of habitants){
-      const t=horloge*.123+p.phase,b=Math.sin(t),a=Math.cos(t);
-      p.g.position.set(p.x,.08,p.min+(b+1)*12);
+    for(const h of habitants){
+      const t=horloge*.16+h.phase,b=Math.sin(t),a=Math.cos(t),pz=h.z+b*5;
+      const r=Math.hypot(x-h.x,z-pz);
+      if(r>70){if(h.g)h.g.visible=false;continue}
+      if(!h.p){h.p=nain(ville,h.id);h.g=h.p.g;h.p.habitant=h}
+      const p=h.p;
+      p.g.visible=true;p.g.position.set(h.x,.09,pz);
       p.g.rotation.y=a>0?0:Math.PI;
-      p.pieds.forEach((f,i)=>f.rotation.x=(i?1:-1)*Math.sin(horloge*8+p.phase)*.58*Math.abs(a));
-      p.bras.forEach((f,i)=>f.rotation.x=-p.pieds[i].rotation.x*.7);
-      const r=Math.hypot(x-p.x,z-p.g.position.z);
+      p.pieds.forEach((f,i)=>f.rotation.x=(i?1:-1)*Math.sin(horloge*7+h.phase)*.55*Math.abs(a));
+      p.bras.forEach((f,i)=>f.rotation.x=-p.pieds[i].rotation.x*.65);
       if(r<distance){distance=r;action={p,texte:"Parler à un habitant"}}
     }
-    if(Math.hypot(x,z+48)<3.7)action={p:roi,texte:"Parler au roi Durgan"};
+    for(const [i,p] of gardes.entries()){
+      p.tete.rotation.y=Math.sin(horloge*.67+i)*.11;
+      if(Math.hypot(x-p.g.position.x,z-p.g.position.z)<2.7)action={p,texte:"Parler au garde"};
+    }
+    if(Math.hypot(x,z-roiZ)<4.4)action={p:roi,texte:"Parler au roi Durgan"};
     if(indice.visible&&Math.hypot(x-5,z-33)<2.6)action={texte:"Ramasser la moufle rouge"};
+    if(Math.abs(x)<4.2&&Math.abs(z-avant)<8.6&&Math.abs(z-avant)>2.1){
+      action={porte:true,texte:porteOuverte?"Fermer la grande porte":"Ouvrir la grande porte"};
+    }
   }
   function proximite(){return !enPause&&!dedans&&!passage&&!chroniques.dedans&&action}
   const memoire=[
@@ -275,7 +553,7 @@ const karhun=(()=>{
   ];
   function parler(p,lignes,n=0){
     taire();
-    ouvrir('<strong>'+(p===roi?'Durgan Brise-Givre · Roi de Karhûn':'Habitant de Karhûn')+'</strong><p>'+lignes[n]+'</p><div>'+bouton("kar:suivant",n+1<lignes.length?"Suite":lignes===memoire?"Chercher la princesse":"Terminer",false,"go")+bouton("fermer","Retour")+'</div>');
+    ouvrir('<strong>'+(p===roi?'Durgan Brise-Givre · Roi de Karhûn':gardes.includes(p)?'Garde de Karhûn':'Habitant de Karhûn')+'</strong><p>'+lignes[n]+'</p><div>'+bouton("kar:suivant",n+1<lignes.length?"Suite":lignes===memoire?"Chercher la princesse":"Terminer",false,"go")+bouton("fermer","Retour")+'</div>');
     if(p===roi)contenu.insertAdjacentHTML("beforeend",bouton("revoir:glace","Revoir le souvenir"));
     contenu.className="conteKar";$("jeu").classList.add("dialogueVillage");
     plan={p,lignes,n,debut:performance.now()};
@@ -283,12 +561,17 @@ const karhun=(()=>{
   function agir(){
     const a=proximite();if(!a)return false;
     const m=ic();action=null;
-    if(!a.p){
+    if(a.porte){
+      m.porte=!m.porte;porteOuverte=m.porte;
+      jouerCri(m.porte?"porte-ouvre":"porte-ferme",X,Z+avant,.85,.67);sauver();
+    }else if(!a.p){
       if(m.etape===1){m.etape=2;s.guidage=-172;indice.visible=false;dire("Moufle retrouvée · Retourne voir Durgan",4);sauver()}
     }else if(a.p!==roi){
-      parler(a.p,[[ "À l’ouest, le feu des fondeurs brûle encore. À l’est, la mine est rongée par les cristaux violets.",
-        "On entend parfois trois coups sous la glace. C’était le signal des mineurs perdus.",
-        "Le roi t’attend au nord, au bout du tapis bleu." ][habitants.indexOf(a.p)%3]]);
+      parler(a.p,[gardes.includes(a.p)
+        ?"Bienvenue à Karhûn. La grande porte est le seul passage. Le château se trouve au bout de l’avenue."
+        :["À l’ouest, le feu des fondeurs brûle encore. À l’est, la mine est rongée par les cristaux violets.",
+          "On entend parfois trois coups sous la glace. C’était le signal des mineurs perdus.",
+          "Traverse les quartiers vers le nord : Durgan siège dans la grande salle du château."][a.p.habitant.id%3]]);
     }else if(m.etape===2){
       m.etape=3;if(s.guidage===-172)s.guidage=null;
       s.argent+=120;gagnerXp(100);sauver();
@@ -314,14 +597,14 @@ const karhun=(()=>{
     camera.aspect=cam.aspect;camera.updateProjectionMatrix();
     const {x,y,z}=p.g.position;
     if(lignes===memoire&&(n===1||n===2)){
-      camera.position.set(X+2-k*3,Y+6-k*2,Z+(n===1?53:6)-4*k);
-      camera.lookAt(X,Y+(n===1?7:10),Z+(n===1?14:-48));
+      camera.position.set(X+2-k*3,Y+8-k*2,Z+(n===1?64:-182)-4*k);
+      camera.lookAt(X,Y+(n===1?13:14),Z+(n===1?avant:roiZ));
     }else{
       const e=p.g.scale.x,dir=Math.cos(p.g.rotation.y);
       camera.position.set(X+x+(.75-k)*e,Y+y+1.55*e,Z+z+dir*(2.86+.6*(1-k))*e);
       camera.lookAt(X+x,Y+y+1.12*e,Z+z);
     }
-    const caches=[arsenal,icone,avatarVue,...habitants.filter(q=>q!==p&&n===0).map(q=>q.g)].filter(o=>o?.visible);
+    const caches=[arsenal,icone,avatarVue,...habitants.filter(q=>q.p!==p&&n===0).map(q=>q.g)].filter(o=>o?.visible);
     caches.forEach(o=>o.visible=false);
     try{rendu.render(scene,camera)}finally{caches.forEach(o=>o.visible=true)}
     return true;
@@ -329,10 +612,10 @@ const karhun=(()=>{
   function guide(){
     if(s.guidage!==-172)return null;
     if(s.kar?.etape===1)return {x:X+5,z:Z+33,type:0,nom:"Moufle rouge"};
-    if(s.kar?.etape===2)return {x:X,z:Z-48,type:0,nom:"Roi Durgan"};
+    if(s.kar?.etape===2)return {x:X,z:Z+roiZ,type:0,nom:"Roi Durgan"};
   }
   function journal(){
-    return s.kar?ligne("La princesse disparue",["Parle au roi de Karhûn, au nord du Camp du Nord.","Cherche la moufle rouge à l’est de l’avenue enneigée, au sud de la porte.","Rapporte la moufle au roi Durgan.","Premier indice remis au roi · Chapitre terminé"][s.kar.etape],""):"";
+    return s.kar?ligne("La princesse disparue",["Parle à Durgan dans le château, au bout de la grande avenue de Karhûn.","Cherche la moufle rouge à l’est de l’avenue enneigée, au sud de la porte.","Rapporte la moufle au roi Durgan.","Premier indice remis au roi · Chapitre terminé"][s.kar.etape],""):"";
   }
-  return {nain,maj,proximite,agir,fin,clic,cinema,guide,journal};
+  return {nain,maj,proximite,agir,fin,clic,cinema,guide,journal,dedansCite,limiterTrajet,trajetLibre,coucherSousToit,planCarte};
 })();

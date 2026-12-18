@@ -1,5 +1,15 @@
 {
 "textes": {
+ "Grande porte": "Gran puerta",
+ "Ouvrir la grande porte": "Abrir la gran puerta",
+ "Fermer la grande porte": "Cerrar la gran puerta",
+ "Château de Durgan": "Castillo de Durgan",
+ "Parler au garde": "Hablar con el guardia",
+ "Garde de Karhûn": "Guardia de Karhûn",
+ "Bienvenue à Karhûn. La grande porte est le seul passage. Le château se trouve au bout de l’avenue.": "Te damos la bienvenida a Karhûn. La gran puerta es el único paso. El castillo está al final de la avenida.",
+ "Traverse les quartiers vers le nord : Durgan siège dans la grande salle du château.": "Cruza los barrios hacia el norte. Durgan te espera en el gran salón del castillo.",
+ "Parle à Durgan dans le château, au bout de la grande avenue de Karhûn.": "Habla con Durgan en el castillo al final de la avenida principal de Karhûn.",
+ "Cherche la moufle rouge à l’est de l’avenue enneigée, au sud de la porte.": "Busca la manopla roja al este del camino nevado, al sur de la puerta.",
  "Clique dans le jeu pour reprendre le contrôle de la souris.": "Haz clic en el juego para volver a capturar el ratón.",
  "Touche une créature pour en faire ton compagnon. Maintiens le doigt pour la voir en grand.": "Toca una criatura para hacerla tu compañera. Mantén pulsado para verla en grande.",
  "Clique sur une créature pour en faire ton compagnon. Maintiens le clic pour la voir en grand.": "Haz clic en una criatura para hacerla tu compañera. Mantén pulsado el botón para verla en grande.",

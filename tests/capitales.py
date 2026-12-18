@@ -17,12 +17,16 @@ with sync_playwright() as pw:
   assert page.evaluate("""()=>{
     s=neuf();s.niv=60;s.arrive=1;fermer(true);
     for(const c of [KAR,cites.find(q=>q.feu&&!q.i)]){
-      Object.assign(J,{x:c.x,z:c.z,y:c.y});
+      Object.assign(J,{x:c.x,z:c.z+(c.feu?0:c.porte+5),y:c.y});
       royaumes.maj(.02);karhun.maj(.02);
+      if(!c.feu){
+        if(!karhun.agir())throw Error("La grande porte ne répond pas");
+        for(let i=0;i<100;i++)karhun.maj(.02);
+      }
       scene.updateMatrixWorld(true);
       const objets=[];
       scene.traverseVisible(o=>{if(o.isMesh&&o.parent?.parent?.position.z===c.z)objets.push(o)});
-      const depart=c.feu?55:45,fin=c.feu?-39:-46;
+      const depart=c.feu?55:45,fin=c.feu?-39:c.roi+3;
       for(let z=depart;z>=fin;z--){
         if(Math.abs(sol(c.x,c.z+z)-c.y)>.05)throw Error(c.nom+' pente '+z);
         if(voisins(c.x,c.z+z).some(o=>Math.hypot(c.x-o.x,c.z+z-o.z)<o.r+.4))throw Error(c.nom+' obstacle '+z);
@@ -31,10 +35,11 @@ with sync_playwright() as pw:
       if(rayon.intersectObjects(objets,false).length)throw Error(c.nom+' mur');
       if(!c.feu){
         rayon.ray.direction.set(0,1,0);
-        for(let x=-42;x<=42;x+=7)for(let z=-49;z<=14;z+=7){
-          rayon.ray.origin.set(c.x+x,c.y+3,c.z+z);
-          if(!rayon.intersectObjects(objets,false).length)throw Error('ciel visible '+x+' '+z);
-        }
+        rayon.far=45;
+        rayon.ray.origin.set(c.x,c.y+3,c.z-65);
+        if(rayon.intersectObjects(objets,false).length)throw Error("Avenue couverte");
+        rayon.ray.origin.set(c.x,c.y+3,c.z+c.roi+3);
+        if(!rayon.intersectObjects(objets,false).length)throw Error("Salle du trône sans toit");
       }
     }
     return true;

@@ -1612,12 +1612,12 @@ const VILLAGE={x:0,z:0},LAC={x:-85,z:-35,r:27},RUINES={x:-74,z:-102},GROTTE={x:9
 const CAMPS=[{n:"Camp de l'Est",x:540,z:-40},{n:"Camp du Sud",x:-80,z:560},{n:"Camp de l'Ouest",x:-540,z:-60},{n:"Camp du Nord",x:100,z:-560}];
 // Implantation fixe, indépendante de la génération des portails et des plateaux.
 const bourgs=[];
-const KAR={x:100,z:-650,y:1.6,r:52,nom:"Karhûn"};
+const KAR={x:100,z:-650,y:1.6,r:52,nom:"Karhûn",demi:155,porte:21,nord:-276,roi:-248};
 let nordPret=false;
 // Les capitales occupent aussi les angles de leur enceinte.
 function distanceBourg(v,x,z){
   const dx=Math.abs(x-v.x),dz=z-v.z;
-  if(v===KAR)return Math.min(Math.hypot(dx,dz),v.r+Math.max(dx-53,-62-dz,dz-23));
+  if(v===KAR)return Math.min(Math.hypot(dx,dz),v.r+Math.max(dx-v.demi-4,v.nord-4-dz,dz-v.porte-4));
   if(v.feu&&v.i===0)return Math.min(Math.hypot(dx,dz),v.r+Math.max(dx-49,Math.abs(dz)-56));
   return Math.hypot(dx,dz);
 }
@@ -2833,7 +2833,7 @@ function ambianceRegion(){
   const e=mixerRegions(w,r=>rvb(EAUX[REGIONS[r]][0]));cAmb.setRGB(e[0],e[1],e[2]);matEau.color.copy(lin(cAmb.getHex())).lerp(lin(0x234750),.77*w[0]);
   eauxClaires.force.value=w[0];matEau.emissive.copy(lin(0xff3a08)).multiplyScalar(w[2]>.5?w[2]:0);
   /* météo : neige au nord, braises au sud */
-  const m=w[1]>.25?ZONES[2].meteo:w[2]>.25?ZONES[4].meteo:null;AMB.meteo=m;neige.visible=!!m&&!dedans&&!auMenu&&!(Math.abs(J.x-KAR.x)<50&&J.z>KAR.z-60&&J.z<KAR.z+44&&(J.z<KAR.z+20||Math.abs(J.x-KAR.x)<6));if(m){neige.material.color.set(0xffffff);neige.material.size=m[1]<0?.18:m[2]}
+  const m=w[1]>.25?ZONES[2].meteo:w[2]>.25?ZONES[4].meteo:null;AMB.meteo=m;neige.visible=!!m&&!dedans&&!auMenu&&!karhun.coucherSousToit(J.x,J.z);if(m){neige.material.color.set(0xffffff);neige.material.size=m[1]<0?.18:m[2]}
   // Garde visibles les touffes du biome précédent tant qu’elles sont à portée.
   const foretAPortee=dist=>[[-dist,0],[dist,0],[0,-dist],[0,dist]].some(([x,z])=>poidsForet(J.x+x,J.z+z)>.42);
   herbe.visible=w[0]>.42||foretAPortee(45);
@@ -2876,7 +2876,7 @@ function fondCarteEtat(cx,cz,n,demi,atlasTopographique=false){
           const contours=a/5-Math.floor(a/5);
           if(a>3&&contours<Math.min(.2,Math.abs(pente)*pas*.18))f*=.79;
         }
-        if(Math.hypot(x,y_)>RAYON){d[o+3]=0;continue}
+        if(Math.hypot(x,y_)>RAYON&&!karhun.dedansCite(x,y_)){d[o+3]=0;continue}
         const route=terre&&distChemin(x,y_)<Math.max(1.7,pas*.65), palette=terre?COULEURS_ATLAS.terre:COULEURS_ATLAS.eau;
         const liseret=terre&&a<EAU+.30?23:0;
         for(let k=0;k<3;k++){
@@ -2887,7 +2887,7 @@ function fondCarteEtat(cx,cz,n,demi,atlasTopographique=false){
       }
       if(a>=EAU){f=.9+Math.min(.3,a*.02)+(a-relief(x-2,y_-2))*.09;if(distChemin(x,y_)<Math.max(2,pas*.8)){L=PC;f=1}}
       d[o]=(L[0][0]*W[0]+L[1][0]*W[1]+L[2][0]*W[2])*f;d[o+1]=(L[0][1]*W[0]+L[1][1]*W[1]+L[2][1]*W[2])*f;d[o+2]=(L[0][2]*W[0]+L[1][2]*W[1]+L[2][2]*W[2])*f;
-      d[o+3]=Math.hypot(x,y_)>RAYON+14?0:255;
+      d[o+3]=Math.hypot(x,y_)>RAYON+14&&!karhun.dedansCite(x,y_)?0:255;
     }
     if(j>=n){g.putImageData(img,0,0);return true}return false}}
 }
@@ -2935,13 +2935,14 @@ const distanceCarte=p=>Math.round(Math.hypot(p.x-J.x,p.z-J.z));
 let atlas,carteMondeTopographique;
 function ouvrirCarte(vue){
   const selection=enPause&&contenu.className==="atlas"?atlas.choix:null;
-  if(typeof vue!=="string")vue="monde";
-  atlas={vue,cx:vue==="autour"?J.x:0,cz:vue==="autour"?J.z:0,demi:vue==="monde"?RAYON+20:vue==="autour"?110:65,
+  if(typeof vue!=="string")vue=karhun.dedansCite(J.x,J.z)?"karhun":"monde";
+  const kar=vue==="karhun";
+  atlas={vue,cx:kar?KAR.x:vue==="autour"?J.x:0,cz:kar?KAR.z+(KAR.porte+KAR.nord)/2:vue==="autour"?J.z:0,demi:kar?173:vue==="monde"?RAYON+20:vue==="autour"?110:65,
     plantes:!!s.missionLiora,coffres:true,lieux:true,choix:selection,type:selection?.type??0};
   ouvrir(`<div class="planCadre"><canvas id="grandeCarte" width="800" height="800" aria-label="Carte interactive"></canvas>
     <div class="zoomPlan">${bouton("atlas:moins","−")}${bouton("atlas:plus","+")}</div><span class="nordPlan">↑ N</span><span id="echellePlan"></span></div>
     <aside><div class="lignePlan"><h2>Carte</h2>${bouton("fermer","Fermer")}</div>
-    <div class="lignePlan">${bouton("cm:autour","Autour de moi",false,vue==="autour"?"go":"")}${bouton("cm:village","Village",false,vue==="village"?"go":"")}${bouton("cm:monde","Monde",false,vue==="monde"?"go":"")}</div>
+    <div class="lignePlan">${bouton("cm:autour","Autour de moi",false,vue==="autour"?"go":"")}${bouton("cm:village","Village",false,vue==="village"?"go":"")}${bouton("cm:monde","Monde",false,vue==="monde"?"go":"")}${s.kar?.vu?bouton("cm:karhun",KAR.nom,false,kar?"go":""):""}</div>
     <div id="filtresPlan"></div><div id="editeurPlan"></div><div id="listePlan"></div>
     ${Math.hypot(J.x,J.z)>60&&!chroniques.dedans?bouton("cm:rentrer","Rentrer au village"):""}</aside>`);
   contenu.className="atlas";
@@ -3068,6 +3069,7 @@ function tracerAtlas(){
     g.fillStyle="#77502f";g.fillRect(X(p.x)-3*k,Y(p.z)-10*k,6*k,20*k);
     g.fillStyle="#dba364";for(let i=-9;i<10;i+=2)g.fillRect(X(p.x)-3*k,Y(p.z)+i*k,6*k,k);
   }
+  if(!monde&&s.kar?.vu&&Math.abs(cx-KAR.x)<KAR.demi+demi&&cz-demi<KAR.z+KAR.porte+12&&cz+demi>KAR.z+KAR.nord)karhun.planCarte(g,X,Y,false);
   g.textAlign="center";g.lineWidth=5;g.strokeStyle="#000b";
   const dedans=(x,z)=>X(x)>-30&&X(x)<830&&Y(z)>-30&&Y(z)<830;
   const nom=(t,x,z,c="#fff",taille=19)=>{if(!dedans(x,z))return;g.font="600 "+taille+"px Inter,sans-serif";g.strokeText(t,X(x),Y(z));g.fillStyle=c;g.fillText(t,X(x),Y(z))};
@@ -12131,7 +12133,10 @@ function deplacer(o,dx,dz,r){
   const x0=o.x,z0=o.z;o.x+=dx;o.z+=dz;chroniques.limiter(o);
   if(o===J&&!test){const R=regionDe(o.x,o.z);if(R&&s.niv<NIVEAU_REGION[R]&&regionDe(x0,z0)!==R){o.x=x0;o.z=z0;if(performance.now()-dernierRefus>2500){dernierRefus=performance.now();dire(MSG_REGION[R],3)}return}}
   for(const b of voisins(o.x,o.z)){const ex=o.x-b.x,ez=o.z-b.z,d=Math.hypot(ex,ez),min=b.r+r;if(d<min&&d>0){o.x=b.x+ex/d*min;o.z=b.z+ez/d*min}}
-  const d=Math.hypot(o.x,o.z);if(d>RAYON){o.x*=RAYON/d;o.z*=RAYON/d}
+  const chasseurDehors=o===J&&!dedans&&!chroniques.dedans;
+  if(chasseurDehors)karhun.limiterTrajet(o,x0,z0,r);
+  const d=Math.hypot(o.x,o.z);
+  if(d>RAYON&&!(chasseurDehors&&karhun.dedansCite(o.x,o.z,3))){o.x*=RAYON/d;o.z*=RAYON/d}
   gardeCorps(o,x0,z0);
   if(o===J&&!dedans&&!chroniques.dedans&&!enVol()&&!villages.passageEtage(x0,z0,o.x,o.z,J.hauteurMaison||0)){
     o.x=x0;o.z=z0;
@@ -12252,7 +12257,9 @@ function teleporter(){
   const depart={x:J.x,y:(J.y||0)+1,z:J.z};
   for(let essai=0;essai<60;essai++){
     const a=hasard(0,6.283),d=hasard(18,30),x=depart.x+Math.cos(a)*d,z=depart.z+Math.sin(a)*d;
-    if(Math.hypot(x,z)<BASE+6||Math.hypot(x,z)>RAYON-8||relief(x,z)<EAU)continue;
+    const rayon=Math.hypot(x,z);
+    if(rayon<BASE+6||(rayon>RAYON-8&&!karhun.dedansCite(x,z))||relief(x,z)<EAU||
+      !karhun.trajetLibre(depart.x,depart.z,x,z))continue;
     gerbe(depart.x,depart.y,depart.z,0xff30d0,18,4,.6);
     J.x=x;J.z=z;J.y=sol(x,z);J.yaw=hasard(0,6.283);son("niveau",.3,{ton:1.8});return;
   }
@@ -12448,8 +12455,11 @@ function maj(dt){
   const sy=Math.sin(J.yaw),cy=Math.cos(J.yaw);
   piloter(av,dt);
   const departX=J.x,departZ=J.z;
-  if(monture&&J.h>6){ /* bien au-dessus des toits et des arbres, rien ne l'arrête */
-    J.x+=(sy*av-cy*cote)*v;J.z+=(cy*av+sy*cote)*v;const d=Math.hypot(J.x,J.z);if(d>RAYON){J.x*=RAYON/d;J.z*=RAYON/d}
+  if(monture&&J.h>6){ /* En altitude, seuls les remparts et la limite du monde arrêtent la monture. */
+    J.x+=(sy*av-cy*cote)*v;J.z+=(cy*av+sy*cote)*v;
+    if(!dedans&&!chroniques.dedans)karhun.limiterTrajet(J,departX,departZ,.9,true);
+    const d=Math.hypot(J.x,J.z);
+    if(d>RAYON&&!karhun.dedansCite(J.x,J.z,3)){J.x*=RAYON/d;J.z*=RAYON/d}
   }else deplacer(J,(sy*av-cy*cote)*v,(cy*av+sy*cote)*v,monture?.9:.5);
   // Isoler le déplacement volontaire des poussées, de la glissade et de la caméra.
   const dxNage=J.x-departX,dzNage=J.z-departZ;
@@ -12682,6 +12692,7 @@ function minicarte(){
     mini.fillStyle="#252c3b";mini.fill();mini.strokeStyle="#bca578";mini.stroke();
   }else if(Math.hypot(J.x,J.z)<140)mini.drawImage(dessinerFond(),-200,-200);
   else{const f=fondAutour(J.x,J.z);if(f)mini.drawImage(f.img,f.cx-128,f.cz-128,256,256)}
+  if(!chroniques.dedans&&karhun.dedansCite(J.x,J.z,52))karhun.planCarte(mini,x=>x,z=>z,true);
   const rond=(x,z,r,c)=>{mini.fillStyle=c;mini.beginPath();mini.arc(x,z,r/k,0,6.283);mini.fill()};
   if(!chroniques.dedans&&s.missionLiora){
     const cible=elixirs[rangLiora()+1]?.demande;
@@ -12874,7 +12885,7 @@ function vueEpaule(camera,monde,x,y,z,interieur,actif){
   for(let pas=1;pas<=etapes;pas++){
     const t=pas/etapes,X=origine.x+t*recul.x,Z=origine.z+t*recul.z,Y=origine.y+t*recul.y;
     if(interieur?!libreDedans(X,Z,.16)||Y>3.1||Y<.3:
-      Y<sol(X,Z)+.28||voisins(X,Z).some(o=>o.r>0&&Math.hypot(X-o.x,Z-o.z)<o.r+.18))break;
+      Y<sol(X,Z)+.28||!karhun.trajetLibre(origine.x,origine.z,X,Z,.16,Y>KAR.y+3)||voisins(X,Z).some(o=>o.r>0&&Math.hypot(X-o.x,Z-o.z)<o.r+.18))break;
     q=t;
   }
   if(q*recul.length()<.86)return false;

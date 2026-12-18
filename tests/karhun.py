@@ -25,15 +25,50 @@ with sync_playwright() as pw:
     window.vue=(x,y,z,tx,ty,tz)=>{c.position.set(KAR.x+x,KAR.y+y,KAR.z+z);c.lookAt(KAR.x+tx,KAR.y+ty,KAR.z+tz);ciel.position.copy(c.position);const masque=arsenal.visible;arsenal.visible=false;rendu.render(scene,c);arsenal.visible=masque;return rendu.domElement.toDataURL("image/jpeg",.94)}
   }""")
   assert page.evaluate("""()=>{
-    const ray=new THREE.Raycaster(new THREE.Vector3(KAR.x,KAR.y+1.5,KAR.z+45),new THREE.Vector3(0,0,-1),0,90);
-    const objets=[];scene.traverseVisible(o=>{if(o.isMesh&&o.parent?.parent?.position.z===KAR.z)objets.push(o)});
-    const murs=ray.intersectObjects(objets,false).filter(h=>h.object.isMesh&&h.object.visible&&h.object.castShadow);
-    return !murs.some(h=>h.object.parent?.parent?.position.z===KAR.z) &&
-      Array.from({length:92},(_,i)=>KAR.z+45-i).every(z=>!voisins(KAR.x,z).some(o=>Math.hypot(KAR.x-o.x,z-o.z)<o.r+.4));
+    const poser=(x,z)=>Object.assign(J,{x:KAR.x+x,z:KAR.z+z});
+    const porte=KAR.porte;
+    const verrouille=()=>{
+      poser(0,porte+5);
+      deplacer(J,0,-12,.5);
+      return J.z===KAR.z+porte+5;
+    };
+    if(!verrouille())return false;
+    karhun.maj(.02);
+    if(!karhun.proximite()?.porte||!karhun.agir())return false;
+    for(let i=0;i<100;i++)karhun.maj(.02);
+    deplacer(J,0,-12,.5);
+    if(J.z>=KAR.z+porte)return false;
+    deplacer(J,0,-213,.5);
+    if(Math.hypot(J.x,J.z)<=RAYON||Math.abs(sol(J.x,J.z)-KAR.y)>.01)return false;
+    for(const [a,b,c,d] of [
+      [KAR.demi-9,-145,KAR.demi+9,-145],[-KAR.demi+9,-145,-KAR.demi-9,-145],
+      [80,KAR.nord+8,80,KAR.nord-8],[64,porte+9,64,porte-9],
+    ]){
+      if(karhun.trajetLibre(KAR.x+a,KAR.z+b,KAR.x+c,KAR.z+d,.5,true))return false;
+    }
+    poser(28,-44);deplacer(J,0,-9,.5);
+    if(J.z!==KAR.z-53||!karhun.coucherSousToit(J.x,J.z))return false;
+    deplacer(J,0,-9,.5);
+    if(J.z!==KAR.z-53)return false;
+    poser(132,-44);deplacer(J,0,-9,.5);
+    if(J.z!==KAR.z-44)return false;
+    poser(0,-195);deplacer(J,0,KAR.roi+197,.5);
+    if(J.z!==KAR.z+KAR.roi+2)return false;
+    ouvrirCarte();
+    if(atlas.vue!=="karhun"||!contenu.querySelector('[data-a="cm:karhun"]'))return false;
+    fermer(true);
+    poser(0,porte-5);karhun.maj(.02);
+    if(!karhun.agir())return false;
+    for(let i=0;i<100;i++)karhun.maj(.02);
+    return verrouille();
   }""")
-  for nom,pose in [('Forge','-27,3,-14,-29,3,-26'),('Mine','27,3,-14,29,3,-26'),('Palais','0,3,-25,0,9,-45'),('Karhun','0,4,5,0,6,-29'),('Roi','0,1.6,-44,0,1.35,-48')]:
+  for nom,pose in [('Entree','0,3.8,73,0,15,20'),
+                   ('Karhun','0,10,9,0,12,-121'),
+                   ('Maison','28,2.1,-48,28,2,-56'),
+                   ('Palais','0,4,-177,0,17,-229'),
+                   ('Roi','0,2.2,-243,0,2.5,-248')]:
    open('/workspace/shared/'+nom+'-Karhun.jpg','wb').write(base64.b64decode(page.evaluate('vue('+pose+')').split(',')[1]))
-  assert page.evaluate('J.z=KAR.z-46;karhun.maj(.016);actionLieu();souvenirs.cinema(performance.now()+1600)')
+  assert page.evaluate('J.z=KAR.z+KAR.roi+2;karhun.maj(.016);actionLieu();souvenirs.cinema(performance.now()+1600)')
   page.wait_for_function('voixTest.length&&voixTest.at(-1).currentTime>0.1',polling=80,timeout=30000)
   assert page.evaluate('voixTest.at(-1).duration>144')
   assert page.evaluate('voixTest.at(-1).currentTime=72;true')
@@ -49,7 +84,7 @@ with sync_playwright() as pw:
     for(let i=0;i<4;i++)karhun.clic('suivant');
     if(!karhun.guide())return false;
     const avant=s.argent;
-    for(const [x,z] of [[5,33],[0,-46],[0,-46]]){
+    for(const [x,z] of [[5,33],[0,KAR.roi+2],[0,KAR.roi+2]]){
       J.x=KAR.x+x;J.z=KAR.z+z;karhun.maj(.02);karhun.agir();fermer(true)
     }
     return s.kar.etape===3&&s.argent===avant+120
