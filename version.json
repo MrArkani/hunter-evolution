@@ -1,9 +1,10 @@
 {
   "version": 185,
-  "taille": 32171495,
-  "sha256": "7bf95bcae55b85034837a6a3f977a04290b6b0ce8d1d35246063d89370aab9fd",
+  "taille": 32173851,
+  "sha256": "e50b1dacca1229fd18a12c44485c0da5629467f9733d39e697cd8b7a5748262e",
   "nouveautes": [
-    "Animation d’invocation retravaillée"
+    "Animation d’invocation retravaillée",
+    "35 créatures à invoquer et une ressource pour les doublons"
   ],
   "lanceur": {
     "taille": 25539484,

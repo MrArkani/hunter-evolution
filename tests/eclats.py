@@ -53,6 +53,53 @@ with sync_playwright() as pw:
         assert page.evaluate('s.eclats[2]===10&&s.argent===100000')
         assert page.locator('[data-a="achat:2:10"]').is_disabled()
         assert page.evaluate('acheterEclats(2,-1);s.eclats[2]===10&&s.argent===100000')
+        assert page.evaluate("""
+          INVOCATIONS_LANCEMENT.every((liste,rang)=>
+            liste.length===[20,10,5][rang]&&liste.every(id=>ALLIES[id].rang===rang))&&
+          CATALOGUE_INVOCATION.size===35&&
+          CHANCES.every((t,r)=>Math.abs(t.reduce((a,b)=>a+b,0)-100)<1e-10&&t[2]===[.2,1,5][r])
+        """)
+        page.evaluate("""
+          ()=>{
+            const ancienne=neuf();
+            delete ancienne.essenceInvocation;
+            ancienne.invoc={kitsuma:4};
+            s=lirePartie(JSON.stringify(ancienne));
+            ongletColl="creatures";collection();
+          }
+        """)
+        assert page.locator("#listeAllies button:disabled").count() == 35
+        assert page.locator('[data-a="voir:kitsuma"]').is_visible()
+        assert page.locator(".essence-invocation strong").inner_text() == "0"
+        assert page.evaluate("""
+          ()=>{
+            s.eclats[0]=4;s.argent=1000;
+            const hasard=Math.random;
+            try{
+              Math.random=()=>0;
+              invoquer(0,3);
+              const {lots}=invocation;
+              return lots[0].nouveau&&lots.slice(1).every(l=>!l.nouveau&&l.id===lots[0].id)&&
+                s.invoc.flambichou===1&&s.invoc.kitsuma===4&&s.essenceInvocation===2&&
+                s.argent===1000&&s.eclats[0]===1&&
+                lirePartie(localStorage.getItem(CLE)).essenceInvocation===2;
+            }finally{Math.random=hasard}
+          }
+        """)
+        page.evaluate("passerInvocation();dessinerInvocation(0)")
+        assert page.locator("#invoResultats .carte-r", has_text="+1 essence").count() == 2
+        assert page.evaluate("""
+          ()=>{
+            s.invoc.flambichou=5;
+            const hasard=Math.random;
+            try{Math.random=()=>0;invoquer(0)}finally{Math.random=hasard}
+            return s.invoc.flambichou===5&&s.essenceInvocation===3&&s.argent===1000;
+          }
+        """)
+        page.evaluate("passerInvocation();dessinerInvocation(0)")
+        assert "Doublon · +1 essence d’invocation" in page.locator("#invoFiche").inner_text()
+        page.evaluate("quitterInvocation();sacEclats()")
+        assert page.locator(".essence-invocation strong").inner_text() == "3"
         page.evaluate("""()=>{
           window.verifierRelique=(rang,n)=>{
             const id=LISTE_ALLIES.find(id=>ALLIES[id].rang===2);
@@ -90,6 +137,9 @@ with sync_playwright() as pw:
           invocation.t=4.8;dessinerInvocation(0);
           sceneInvo.eclats.every(o=>!o.visible)&&sceneInvo.debris.some(o=>o.visible)
         """)
+        page.reload(timeout=120000)
+        page.wait_for_function("!barriere")
+        assert page.evaluate("s.essenceInvocation===3&&s.invoc.kitsuma===4&&s.invoc.flambichou===5")
         assert not erreurs, erreurs
         print(f"{largeur}px OK", flush=True)
         page.close()

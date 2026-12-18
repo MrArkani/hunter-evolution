@@ -382,6 +382,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .compagnon img{width:120px;height:90px}.compagnon div{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.compagnon em{font-style:normal;font-size:12px;font-weight:700}.compagnon strong{font-size:20px}.compagnon span{font-size:12px;color:var(--doux)}
 .compagnon button{width:auto;margin:0;padding:10px 14px}
 #corpsInvo{flex:1;overflow:auto;min-height:0;-webkit-overflow-scrolling:touch}#corpsInvo h4{margin:8px 0 5px;text-align:left}
+#corpsInvo .essence-invocation{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:6px 0 12px;padding:8px 12px;border:1px solid #aa91db55;border-radius:8px;background:#231b36;color:#e3d3ff}
+.essence-invocation strong{font-variant-numeric:tabular-nums}
 .bestioles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
 .bestioles button{width:auto;margin:0;padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid color-mix(in srgb,var(--r) 45%,transparent);background:#0a0f16cc}
 .bestioles button.actif{border-color:var(--r);box-shadow:0 0 0 2px var(--r) inset}.bestioles img{width:100%;aspect-ratio:4/3}
@@ -1279,13 +1281,14 @@ const texteFamille=p=>p.m===undefined?"":` · famille : ${pc(PAR_BONUS[FAMILLES[
 const MOI=10;
 const lookNeutre=()=>({sexe:0,taille:2,carrure:1,peau:3,coiffe:0,cheveux:3,yeux:0,cyeux:0,sourcil:0,bouche:0,nez:0,barbe:0,tenue:0,bas:0,cbas:11,chaussure:0,gant:-1,chapeau:0,extra:0,dos:0});
 const kitOutil=()=>({actif:0,stock:[20]});
-const neuf=()=>({munitions:{},outils:{arbre:kitOutil(),pierre:kitOutil()},potions:0,tues:0,gemmes:[0,0,0,0],camos:{},peau:{},perso:MOI,look:lookNeutre(),nom:"",inv:[],equip:{casque:null,torse:null,bras:null,jambes:null},niv:1,xp:0,argent:0,points:0,stats:Object.fromEntries(Object.keys(STATS).map(k=>[k,0])),armes:[0],arme:0,am:ARMES.map(()=>({deg:0,cad:0,rech:0,charg:0,crit:0})),nv:{},acc:{},sac:RESS.map(()=>0),grandSac:0,boss:false,chapitre:0,ici:0,invoc:{},allie:"",eclats:[0,0,0],couteaux:[],couteau:-1,main:0});
+const neuf=()=>({munitions:{},outils:{arbre:kitOutil(),pierre:kitOutil()},potions:0,tues:0,gemmes:[0,0,0,0],camos:{},peau:{},perso:MOI,look:lookNeutre(),nom:"",inv:[],equip:{casque:null,torse:null,bras:null,jambes:null},niv:1,xp:0,argent:0,points:0,stats:Object.fromEntries(Object.keys(STATS).map(k=>[k,0])),armes:[0],arme:0,am:ARMES.map(()=>({deg:0,cad:0,rech:0,charg:0,crit:0})),nv:{},acc:{},sac:RESS.map(()=>0),grandSac:0,boss:false,chapitre:0,ici:0,invoc:{},allie:"",eclats:[0,0,0],essenceInvocation:0,couteaux:[],couteau:-1,main:0});
 let s=neuf();
 let derniereSauvegarde=null;
 function lirePartie(texte){
   const d=JSON.parse(texte);
   if(!d||!Number.isInteger(d.niv)||d.niv<1||d.niv>100)throw Error("niveau invalide");
   const base=neuf();
+  if(!Number.isSafeInteger(d.essenceInvocation)||d.essenceInvocation<0)d.essenceInvocation=base.essenceInvocation;
   for(const k of ["am","sac","eclats","inv","armes","gemmes"]){
     if(k in d&&!Array.isArray(d[k]))throw Error(k);
     if(k in d)d[k]=d[k].concat(base[k].slice(d[k].length));
@@ -7348,7 +7351,7 @@ function aide(){
   ecranPrincipal(`<div class="titre"><h2>Comment jouer</h2></div>
   <p>Chasse les monstres, ramasse leur butin et vends-le au marchand de la base. Achète de meilleures armes. Au niveau 10, 20, 30… le jeu te téléporte dans l’arène. Bats le boss pour progresser. Après une défaite, réessaie depuis Pause. Il y a 10 zones et 100 niveaux.</p>
   <p><b>Pouvoirs des monstres :</b> chaque monstre a une attaque spéciale, annoncée à l'écran. Bouge sur le côté pour éviter les projectiles et les charges, sors des cercles, saute par-dessus les ondes de choc. Le village soigne tous les effets. Le Grimoire, dans le menu, décrit chaque monstre.</p>
-  <p><b>Invocations :</b> achète des éclats chez le marchand, puis ouvre-les dans ton sac (menu Invocations), un par un ou par dix. La créature te suit et combat avec toi ; si elle tombe, elle revient un peu après. Choisis-la dans Invocations. Un doublon la rend plus forte, jusqu'à 5 étoiles. Elle monte jusqu'au niveau 50 en combattant avec toi, ou à l'entraînement.</p>
+  <p><b>Invocations :</b> achète des éclats chez le marchand, puis ouvre-les dans ton sac (menu Invocations), un par un ou par dix. La créature te suit et combat avec toi ; si elle tombe, elle revient un peu après. Choisis-la dans Invocations. Chaque doublon donne une essence d’invocation. Elle monte jusqu'au niveau 50 en combattant avec toi, ou à l'entraînement.</p>
   <p><b>Le village :</b> à l'armurerie de Mireille, douze armures différentes chaque jour (il en existe 224). À la forge de Brunhild, répare une armure cassée et monte chaque pièce jusqu'au niveau 10. Ouvre la porte pour entrer${MOBILE?"":" ("+t("marchand")+")"} ; pour sortir, retourne vers la porte${MOBILE?" ou touche Sortir":" ou appuie sur "+t("sortir")}. Parle aux habitants en leur écrivant ${MOBILE?"(bouton Parler)":"(touche T)"}.</p>
   ${MOBILE?"<p><b>Au doigt :</b> la manette à gauche pour bouger (pousse à fond pour courir), glisse sur l'écran ou sur le bouton Tirer pour regarder. Boutons : Tirer, Sauter, Viser et Recharger. Touche la minicarte pour la grande carte, Pause pour le profil et les réglages. Pour le marchand, approche-toi de Gaspard et touche Marchand.</p>":`<p><b>Clavier et souris :</b> ${["avant","gauche","arriere","droite"].map(t).join(" ")} pour bouger, souris pour regarder, clic gauche pour tirer, ${t("courir")} pour courir, ${t("sauter")} pour sauter, clic droit pour viser, ${t("recharger")} pour recharger, ${t("carte")} pour la carte, ${t("marchand")} pour le marchand, ${t("perso")} pour ton personnage, ${t("menu")} pour les réglages.</p>`}
   <nav>${bouton("principal","Retour",false,"principal-btn")}${bouton("intro","Revoir l'intro")}${s.arrive?bouton("arrivee","Revoir l'arrivée"):""}</nav>`);
@@ -7826,7 +7829,7 @@ const ROLES={
  zone:["Explosion","touche plusieurs monstres à la fois"],gel:["Givre","ralentit les monstres qu'il touche"]
 };
 /* ce que chaque éclat (ligne) peut donner : chances en % de Rare, Épique, Légendaire */
-const CHANCES=[[94,5.5,.5],[35,62,3],[0,90,10]];
+const CHANCES=[[94.8,5,.2],[36,63,1],[0,95,5]];
 const tirerRang=eclat=>{let x=Math.random()*100;for(let i=0;i<3;i++){x-=CHANCES[eclat][i];if(x<0)return i}return eclat};
 const pourCent=n=>String(n).replace(".",",")+" %";
 const texteChances=eclat=>CHANCES[eclat].map((c,i)=>c?`<span style="color:${RANGS[i].css}">${RANGS[i].nom} <b>${pourCent(c)}</b></span>`:"").join("");
@@ -7927,6 +7930,14 @@ allie("scorpyrex","Scorpyrex",2,"insecte",0xa82818,0x300c08,0xff8020,{pinces:1,d
 allie("astrea","Astréa",2,"esprit",0xfff0f8,0xff90c8,0xff70d0,{forme:"fee",x:"epees",k:"couronne",d:"ailesLumiere",quadruple:1},"tir soin");
 allie("aurorix","Aurorix",2,"esprit",0xc8fff0,0x60b8e8,0x40ffc0,{forme:"flocon",x:"anneau",k:"bois"},"gel soin");
 allie("neantis","Néantis",2,"esprit",0x1a1028,0x3a2060,0xd030ff,{forme:"nuage",cyclope:1,x:"orbes",k:"deux",q:"pointe",d:"ailes",crocs:1},"zone gel");
+// Garder les autres définitions pour les créatures des anciennes sauvegardes.
+const INVOCATIONS_LANCEMENT=[
+  ["flambichou","moussuron","voltinou","givrelin","cailloton","feuillard","nuagille","piquebulle","ombrechat","champirou",
+    "libellame","carapouf","ondulin","hiboulune","chauvrillon","dunelin","lucioline","rochibou","ronceval","pyrocrabe"],
+  ["pyrogriffe","sylvecorne","glacedrake","obsidor","foudrailes","venimantis","abyssile","luminelle","magmator","spectrelame"],
+  ["solarion","nyxaria","yggdrok","voltharion","eternis"]
+];
+const CATALOGUE_INVOCATION=new Set(INVOCATIONS_LANCEMENT.flat());
 const HISTOIRES_PLUS={
 cerbraise:"Le chien à trois têtes qui gardait un volcan. Aucune de ses têtes ne dort en même temps que les autres.",
 kitsuma:"La renarde aux neuf queues. Chaque queue garde un siècle de magie.",
@@ -8651,12 +8662,12 @@ function acheterEclats(e,n){
   s.argent-=prix;s.eclats[e]+=n;son("vente",.35);
 }
 function tirerCreature(eclat){
-  const rang=tirerRang(eclat),choix=LISTE_ALLIES.filter(i=>ALLIES[i].rang===rang),id=choix[Math.floor(Math.random()*choix.length)],avant=s.invoc[id]||0;
-  let note="Nouvelle créature !",court="NOUVEAU";
-  if(avant>=5){const rendu_=Math.round(prixEclat(eclat)/2);s.argent+=rendu_;note="Déjà au maximum : "+argent(rendu_)+" rendus";court="+"+argent(rendu_)}
-  else{s.invoc[id]=avant+1;if(avant){note=`Doublon : ${"★".repeat(avant+1)} (+10 % de force)`;court="★".repeat(avant+1)}}
+  const rang=tirerRang(eclat),choix=INVOCATIONS_LANCEMENT[rang];
+  const id=choix[Math.floor(Math.random()*choix.length)],nouveau=!s.invoc[id];
+  if(nouveau)s.invoc[id]=1;
+  else s.essenceInvocation=Math.min(Number.MAX_SAFE_INTEGER,s.essenceInvocation+1);
   if(!s.invoc[s.allie])s.allie=id;
-  return{id,note,court,nouveau:!avant,rang};
+  return {id,rang,nouveau,note:nouveau?"Nouvelle créature !":"Doublon · +1 essence d’invocation",court:nouveau?"NOUVEAU":"+1 essence"};
 }
 /* les éclats du sac sont ouverts : le résultat est enregistré tout de suite, l'animation ne fait que le montrer */
 function invoquer(eclat,n=1){
@@ -9099,26 +9110,37 @@ function entete(){
   const total=s.eclats.reduce((a,b)=>a+b,0);
   return`<header><div class="onglets">${bouton("sacEclats","Sac d'éclats ("+total+")",false,ongletColl==="sac"?"actif":"")}${bouton("voirC","Mes créatures",false,ongletColl==="creatures"?"actif":"")}</div>${bouton("collFin","Fermer")}</header>`;
 }
+const soldeEssenceInvocation=()=>`<p class="essence-invocation"><span>Essence d’invocation</span><strong>${nombre(s.essenceInvocation)}</strong></p>`;
 const iconeEclat=rang=>`<span class="icone-eclat" data-rang="${rang}" aria-hidden="true"></span>`;
 function sacEclats(){
-  ouvrir(entete()+`<div id="corpsInvo"><div class="eclats">`+RANGS.map((r,i)=>{const q=s.eclats[i],lot=Math.min(10,q);
+  ouvrir(entete()+`<div id="corpsInvo">${soldeEssenceInvocation()}<div class="eclats">`+RANGS.map((r,i)=>{const q=s.eclats[i],lot=Math.min(10,q);
     return`<div class="eclat${q?"":" vide"}" style="--r:${r.css}">${iconeEclat(i)}<strong>Éclat ${r.nom.toLowerCase()}</strong><em>× ${q}</em><div class="chances">${texteChances(i)}</div>${bouton("inv:"+i+":1","Invoquer",!q,"go")}${bouton("inv:"+i+":"+(lot>1?lot:10),"Invoquer × "+(lot>1?lot:10),q<2)}</div>`}).join("")+
     `</div><p>Les éclats s’achètent chez le marchand à partir du niveau 50.</p></div>`);
   contenu.className="collection";panneau.classList.add("flou");
 }
 function collection(){
   if(ongletColl==="sac"){sacEclats();return}
-  const n=LISTE_ALLIES.filter(i=>s.invoc[i]).length;
+  const n=[...CATALOGUE_INVOCATION].filter(i=>s.invoc[i]).length;
+  const anciennes=LISTE_ALLIES.filter(i=>s.invoc[i]&&!CATALOGUE_INVOCATION.has(i));
   if(!s.invoc[vueAllie])vueAllie=s.invoc[s.allie]?s.allie:LISTE_ALLIES.find(i=>s.invoc[i])||"";
   const a=ALLIES[vueAllie];
   const fiche=a?`<div class="compagnon">${imageAllie(a.id)}<div><em style="color:${RANGS[a.rang].css}">${RANGS[a.rang].nom} ${"★".repeat(etoiles(a.id))}</em><strong>${a.nom}</strong><span>${texteDon(a.id)}<br>${a.roles.map(k=>`<b>${ROLES[k][0]}</b> : ${ROLES[k][1]}`).join("<br>")}</span><span>${saitVoler(a)?"🪽 Monture volante":"🐾 Monture"}</span></div>${s.allie===a.id?bouton("laisser","Laisser à la base"):bouton("choisir:"+a.id,"Prendre avec moi",false,"go")}</div>`
     :`<p>Ouvre un éclat dans ton sac pour invoquer ta première créature. Gaspard en vend à partir du niveau 50.</p>`;
-  const rangs=[2,1,0].map(r=>{const l=LISTE_ALLIES.filter(i=>ALLIES[i].rang===r);
-    return`<h4 style="color:${RANGS[r].css}">${RANGS[r].pluriel} · ${l.filter(i=>s.invoc[i]).length} / ${l.length}</h4><div class="bestioles">${l.map(i=>s.invoc[i]
-      ?`<button type="button" data-a="voir:${i}" class="${i===vueAllie?"actif":""}" style="--r:${RANGS[r].css}">${imageAllie(i)}<small>${s.allie===i?"✔ ":""}${ALLIES[i].nom}</small><small class="niv">Niv. ${nivC(i)}</small></button>`
-      :`<button type="button" disabled style="--r:${RANGS[r].css}"><i>?</i><small>Inconnu</small></button>`).join("")}</div>`}).join("");
+  const carte=i=>{
+    const r=RANGS[ALLIES[i].rang];
+    return s.invoc[i]
+      ?`<button type="button" data-a="voir:${i}" class="${i===vueAllie?"actif":""}" style="--r:${r.css}">${imageAllie(i)}<small>${s.allie===i?"✔ ":""}${ALLIES[i].nom}</small><small class="niv">Niv. ${nivC(i)}</small></button>`
+      :`<button type="button" disabled style="--r:${r.css}"><i>?</i><small>Inconnu</small></button>`;
+  };
+  const rangs=[2,1,0].map(r=>{
+    const l=INVOCATIONS_LANCEMENT[r];
+    return `<h4 style="color:${RANGS[r].css}">${RANGS[r].pluriel} · ${l.filter(i=>s.invoc[i]).length} / ${l.length}</h4><div class="bestioles">${l.map(carte).join("")}</div>`;
+  }).join("");
+  const horsCatalogue=anciennes.length
+    ?`<h4>Créatures déjà acquises</h4><div class="bestioles">${anciennes.map(carte).join("")}</div>`
+    :"";
   const haut=contenu.className==="collection"&&$("listeAllies")?$("corpsInvo").scrollTop:0;
-  ouvrir(`${entete()}${fiche}<div id="corpsInvo">${a?ficheNiveau(a.id):""}<div id="listeAllies"><p>${n} / ${LISTE_ALLIES.length} trouvées${n?" · "+appuiLongTexte():""}</p>${rangs}</div></div>`);
+  ouvrir(`${entete()}${fiche}<div id="corpsInvo">${soldeEssenceInvocation()}${a?ficheNiveau(a.id):""}<div id="listeAllies"><p>${n} / ${CATALOGUE_INVOCATION.size} trouvées${n||anciennes.length?" · "+appuiLongTexte():""}</p>${rangs}${horsCatalogue}</div></div>`);
   contenu.className="collection";panneau.classList.add("flou");$("corpsInvo").scrollTop=haut;
 }
 function fermerCollection(){
@@ -11748,7 +11770,7 @@ function comprendre(q,pnj,memoire){
   if(a(/ (invoc\w*|eclats?|creature\w*|compagnon\w*|legendaire\w*|epique\w*|chance\w*) /)){
     const c=CHANCES.map((l,i)=>`éclat ${RANGS[i].nom.toLowerCase()} (${argent(prixEclat(i))}) : ${l.map((v,j)=>v?`${String(v).replace(".",",")} % ${RANGS[j].nom.toLowerCase()}`:"").filter(Boolean).join(", ")}`);
     const verrou=s.niv<NIVEAU_ACHAT_ECLATS?"Achat des éclats disponible au niveau 50. ":"";
-    return r(`${verrou}Il y a ${LISTE_ALLIES.length} créatures à faire venir. ${c.join(" ; ")}.${s.allie&&ALLIES[s.allie]?` Ton compagnon actuel : ${ALLIES[s.allie].nom}.`:""}`,"invocation",pnj==="gaspard"?[["boutique:invoc","Acheter des éclats"]]:[["collection","Mes invocations"]]);
+    return r(`${verrou}Il y a ${CATALOGUE_INVOCATION.size} créatures à faire venir. ${c.join(" ; ")}.${s.allie&&ALLIES[s.allie]?` Ton compagnon actuel : ${ALLIES[s.allie].nom}.`:""}`,"invocation",pnj==="gaspard"?[["boutique:invoc","Acheter des éclats"]]:[["collection","Mes invocations"]]);
   }
   if(a(/ (vendre|vends|butin|sac|rachet\w*|vaut) /))return r(butinTotal()?`Ton butin vaut ${argent(butinTotal())} aujourd'hui.${pnj==="gaspard"?"":" Va le porter à Gaspard."}`:"Ton sac est vide. Les monstres lâchent du butin, les coffres aussi.","butin",butinTotal()?boutiqueG:[]);
   if(a(/ (argent|sous|fortune|riche|dollars?|lunes?|thune|pognon|combien j ai) /))return r(`Tu as ${argent(s.argent)} en poche, et ${argent(butinTotal())} de butin à vendre. Pour gagner plus : les zones avancées, les coffres et le mode difficile.`,"argent");

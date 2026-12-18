@@ -19,7 +19,7 @@ const chroniques=(()=>{
   const mesures={chasse:"monstres",boss:"boss",invocations:"invocations",armures:"pièces obtenues",cryptes:"cryptes",legendes:"créatures légendaires"};
   function carnet(){
     if(!s.chroniques){
-      const compte=Object.values(s.invoc).reduce((a,b)=>a+b,0);
+      const compte=Object.values(s.invoc).reduce((a,b)=>a+b,s.essenceInvocation);
       s.chroniques={rang:0,renom:0,titre:"",obtenus:[],primes:[],sceaux:0,
         compte:{chasse:0,collecte:0,boss:s.chapitre,invocations:compte,
           armures:s.inv.length+Object.values(s.equip).filter(Boolean).length,cryptes:0,legendes:0}};

@@ -2,9 +2,9 @@
   "version": 185,
   "titre": "Le rituel d’invocation · The summoning ritual · El ritual de invocación",
   "texte": [
-    "🇫🇷 Les gestes du chasseur, le lancer des reliques et l’orage ont été retravaillés. Une ouverture se forme dans la brume et la créature la franchit avant de prendre appui sur l’autel.",
-    "🇬🇧 The hunter’s movements, the relic throw, and the storm have been reworked. A rift forms in the mist and the creature steps through before landing on the altar.",
-    "🇪🇸 Se han renovado los movimientos del cazador, el lanzamiento de las reliquias y la tormenta. Se abre una grieta en la bruma y la criatura la atraviesa antes de posarse sobre el altar."
+    "🇫🇷 Les gestes du chasseur, le lancer des reliques et l’orage ont été retravaillés. Une ouverture se forme dans la brume et la créature la franchit avant de prendre appui sur l’autel. Le catalogue de lancement compte 20 créatures rares, 10 épiques et 5 légendaires. Les légendaires sont plus difficiles à obtenir. Chaque doublon donne une essence d’invocation.",
+    "🇬🇧 The hunter’s movements, the relic throw, and the storm have been reworked. A rift forms in the mist and the creature steps through before landing on the altar. The launch roster has 20 rare, 10 epic, and 5 legendary creatures. Legendary summons are less frequent. Each duplicate grants one summoning essence.",
+    "🇪🇸 Se han renovado los movimientos del cazador, el lanzamiento de las reliquias y la tormenta. Se abre una grieta en la bruma y la criatura la atraviesa antes de posarse sobre el altar. El catálogo inicial tiene 20 criaturas raras, 10 épicas y 5 legendarias. Las legendarias son más difíciles de conseguir. Cada duplicado otorga una esencia de invocación."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",
