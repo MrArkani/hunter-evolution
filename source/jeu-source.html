@@ -605,7 +605,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 @keyframes arrive{from{transform:translateX(-24px);opacity:0}}
 #jeu.nage #viseur,#jeu.nage #reticule{display:none}
 #jeu.nage #scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30%;pointer-events:none;background:linear-gradient(#2a90c000,#2a90c066 45%,#1a6a9acc)}
-#jeu.nage.dansLave #scene::after{background:linear-gradient(#ff300000,#ff561a55 45%,#9f2004cc)}
+#jeu.nage.dansLave #scene::after{background:linear-gradient(#ff300000,#e7461855 45%,#641b11cf)}
+#jeu #scene::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--chaleur,0);background:radial-gradient(ellipse at 50% 32%,transparent 42%,#c3361396 100%);z-index:1}
+#jeu.eau-glaciale #scene::after{background:linear-gradient(#c0e8fa00,#8ac5e266 45%,#4786addb)}
 .au-menu #ramasse,#jeu.dedans #ramasse,#jeu.presente #ramasse{display:none}
 #qnotif{position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:38%;padding:6px 12px;border-radius:10px;background:linear-gradient(90deg,#000c,#0007);border-left:3px solid #ffd24a;font-size:14px;pointer-events:none;opacity:0;transform:translateX(-12px);transition:opacity .2s,transform .2s}
 #qnotif.on{opacity:1;transform:none}#qnotif.ok{border-left-color:#8dff9a}#qnotif b{color:#ffd24a}
@@ -2070,23 +2072,31 @@ const patine=(()=>{
  return {arbres,decor,lampe,maps}
 })();
 const feuillagesVent=new Map();
-function animerFeuillage(m){
+function animerFeuillage(m,tronc=false){
   if(feuillagesVent.has(m))return feuillagesVent.get(m);
   const copie=m.clone(),ancien=m.onBeforeCompile;
-  copie.customProgramCacheKey=()=>ancien.toString()+"-vent-arbres";
+  copie.customProgramCacheKey=()=>ancien.toString()+(tronc?"-vent-tronc":"-vent-cime");
   copie.onBeforeCompile=s=>{
     ancien.call(copie,s);s.uniforms.ventArbre=ventU;s.uniforms.rafaleArbre=rafaleU;
     s.vertexShader="uniform float ventArbre,rafaleArbre;\n"+s.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
       #ifdef USE_INSTANCING
-        float phase=instanceMatrix[3].x*.16+instanceMatrix[3].z*.14;
-        float levier=pow(clamp(position.y*.14,0.,1.4),1.6);
-        transformed.x+=levier*(sin(ventArbre*1.6+phase)*.11+rafaleArbre*.28);
-        transformed.z+=levier*(cos(ventArbre*1.2+phase)*.09+sin(ventArbre*3.1+phase)*.06);
+        vec2 origine=(modelMatrix*instanceMatrix[3]).xz;
+        float front=ventArbre*.82-dot(origine,vec2(.085,.043));
+        float vague=sin(front)+.36*sin(front*1.72-.93);
+        float h=clamp(position.y/8.,0.,1.5);
+        float bras=dot(position.xz,position.xz)/(2.3+dot(position.xz,position.xz));
+        vec3 courant=vec3(.31+.13*vague,0.,.21+.11*sin(front*.87));
+        // Le pied reste fixe. Le haut du tronc se courbe et entraîne les branches.
+        transformed+=courant*h*h*rafaleArbre;
+        ${tronc?"":`float retard=front*2.7-position.y*.53+position.z*.47+position.x*.29;
+        transformed.x+=sin(retard)*(.038+.13*rafaleArbre)*h*bras;
+        transformed.y+=cos(retard*.8-.6)*.093*rafaleArbre*h*bras;
+        transformed.z+=sin(retard*.77+1.3)*.10*rafaleArbre*h*bras;`}
       #endif`);
   };
   feuillagesVent.set(m,copie);return copie;
 }
-const ARBRES=r=>patine.arbres.map((a,k)=>({...a,mt:k===2?MATS[r].bt:MATS[r].tr,mc:animerFeuillage([MATS[r].sa,MATS[r].ho,MATS[r].bf][k])}));
+const ARBRES=r=>patine.arbres.map((a,k)=>({...a,mt:animerFeuillage(k===2?MATS[r].bt:MATS[r].tr,true),mc:animerFeuillage([MATS[r].sa,MATS[r].ho,MATS[r].bf][k])}));
 // Les deux surfaces partagent le temps du monde. Le canal conserve un fond local.
 const eauxClaires=(()=>{
  const temps={value:0},force={value:1},jour={value:1},galets=patine.maps.galets;
@@ -2118,7 +2128,13 @@ const eauxClaires=(()=>{
    if(local)s.defines={...s.defines,EAU_CANAL:1};
    s.uniforms.horloge=temps;s.uniforms.clarte=jour;
    s.vertexShader='varying vec3 ondePos;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n ondePos=(modelMatrix*vec4(position,1.)).xyz;');
-   s.fragmentShader='varying vec3 ondePos;uniform float horloge,clarte;\n'+s.fragmentShader.replace('#include <tonemapping_fragment>',`
+   s.fragmentShader=`varying vec3 ondePos;uniform float horloge,clarte;
+   float bruitRoche(vec2 p){
+     vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+     vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)))+vec4(0.,127.1,311.7,438.8))*43758.5453);
+     return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);
+   }
+   `+s.fragmentShader.replace('#include <tonemapping_fragment>',`
    vec2 monde=ondePos.xz;
    float volcan=smoothstep(215.,290.,length(monde))*smoothstep(0.,.3,monde.y/max(1.,length(monde)));
    float hiver=smoothstep(215.,290.,length(monde))*smoothstep(0.,.3,-monde.y/max(1.,length(monde)));
@@ -2144,16 +2160,18 @@ const eauxClaires=(()=>{
     gl_FragColor=vec4(couleur*clarte,alpha);
    }
    if(volcan>.001){
-    vec2 f=monde*.74;
-    float t=horloge*.6;
-    f+=.35*vec2(sin(f.y*.8+t*.3),cos(f.x*.6-t*.2));
-    float veine=abs(sin(f.x*.91+sin(f.y*.78+t*.5))+cos(f.y*.9+sin(f.x*.56-t*.2)));
-    float chaleur=1.-smoothstep(.07,.65,veine);
-    float filament=1.-smoothstep(.018,.19,veine);
-    float detail=.82+.18*sin(f.x*9.+f.y*8.+sin(f.y*4.));
-    vec3 basalte=vec3(.066,.020,.013)*detail*(.6+.7*clarte);
-    vec3 lave=basalte+vec3(1.05,.15,.014)*chaleur*(.87+.13*sin(t+f.y))+vec3(1.,.51,.065)*filament;
-    gl_FragColor=mix(gl_FragColor,vec4(lave,.98),volcan);
+    float t=horloge;
+    vec2 p=monde*.39,derive=vec2(t*.042,-t*.023);
+    vec2 f=p+derive+vec2(bruitRoche(p*.64+derive),bruitRoche(p*.67-derive.yx))*.82;
+    float plaques=.64*bruitRoche(f)+.24*bruitRoche(f*2.7)+.12*bruitRoche(f*7.1);
+    float ouverture=abs(plaques-.47);
+    float chaleur=1.-smoothstep(.044,.145,ouverture);
+    float chenal=1.-smoothstep(.005,.047,ouverture);
+    float pulse=.77+.23*bruitRoche(f*5.+vec2(0.,t*.38));
+    float granule=bruitRoche(f*13.);
+    vec3 basalte=mix(vec3(.020,.012,.011),vec3(.105,.058,.044),granule)*(.61+clarte*.54);
+    vec3 lave=basalte+vec3(.85,.093,.009)*chaleur*pulse+vec3(1.22,.42,.043)*chenal*pulse;
+    gl_FragColor=mix(gl_FragColor,vec4(lave,.995),smoothstep(.22,.86,volcan));
    }
    #include <tonemapping_fragment>`);
   };
@@ -2613,55 +2631,90 @@ const txFlocon=texture(64,(g,n)=>{
   }
 });
 const txBraise=texture(64,(g,n)=>{
-  const c=n*.5,h=g.createRadialGradient(c,c,1,c,c,c);
-  h.addColorStop(0,"#fffde4");h.addColorStop(.21,"#fff1c8");h.addColorStop(.49,"#ffb747bc");h.addColorStop(1,"#e9500c00");
-  g.fillStyle=h;g.fillRect(0,0,n,n);
+  g.translate(n*.5,n*.54);g.rotate(-.43);g.scale(.49,1);
+  const h=g.createRadialGradient(0,-n*.05,0,0,0,n*.47);
+  h.addColorStop(0,"#fff");h.addColorStop(.21,"#fff9de");h.addColorStop(.57,"#eab17478");h.addColorStop(1,"#e78a4200");
+  g.fillStyle=h;g.fillRect(-n/2,-n/2,n,n);
 });
-const neige=(()=>{const n=900,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=hasard(-18,18);p[i*3+1]=hasard(0,12);p[i*3+2]=hasard(-18,18)}
-  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(p,3));
-  const m=new THREE.Points(g,new THREE.PointsMaterial({map:txFlocon,size:.12,transparent:true,depthWrite:false}));
+const neige=(()=>{
+  const n=900,p=new Float32Array(n*3);
+  for(let i=0;i<n;i++)p.set([hasard(-18,18),hasard(0,12),hasard(-18,18)],i*3);
+  const g=new THREE.BufferGeometry();
+  g.setAttribute("position",new THREE.BufferAttribute(p,3));
+  g.setAttribute("color",new THREE.BufferAttribute(new Float32Array(n*3).fill(1),3));
+  g.setAttribute("tailleParticule",new THREE.BufferAttribute(new Float32Array(n).fill(1),1));
+  const m=new THREE.Points(g,new THREE.PointsMaterial({map:txFlocon,size:.12,transparent:true,depthWrite:false,vertexColors:true}));
   m.material.onBeforeCompile=s=>{
-    s.vertexShader=s.vertexShader.replace("gl_PointSize = size;","gl_PointSize = size * (.64 + .72 * fract(sin(dot(position,vec3(13.13,63.7,31.9)))*4328.));");
-  };m.frustumCulled=false;scene.add(m);return m})();
-let tornadeLocale;
-const phaseTornade=(i,t,h)=>i*2.399+t*(4.2-h*2.3);
+    s.vertexShader="attribute float tailleParticule;\n"+s.vertexShader.replace("gl_PointSize = size;","gl_PointSize = size * tailleParticule;");
+  };
+  m.frustumCulled=false;scene.add(m);return m;
+})();
+let tornadeLocale,delaiTourbillon=hasard(43,70),derniereMeteo=null;
+function avancerTourbillon(dt,feu,poids){
+  if(poids<.69){tornadeLocale=null;return}
+  if(!tornadeLocale){
+    delaiTourbillon-=dt;
+    if(delaiTourbillon>0)return;
+    const a=J.yaw+hasard(-.7,.7),x=J.x+29*Math.sin(a),z=J.z+29*Math.cos(a);
+    tornadeLocale={age:0,feu,x,z,y:Math.max(EAU,sol(x,z)),dx:-.48*Math.cos(a),dz:.48*Math.sin(a)};
+    delaiTourbillon=hasard(90,145);
+    dire(feu?"Un tourbillon de braises se forme devant toi.":"Un tourbillon de neige se forme devant toi.",4);
+    son("rafaleMeteo",.42,{ton:feu?.85:1.04});
+  }
+  const v=tornadeLocale;
+  v.age+=dt;
+  if(v.age>=22||v.feu!==feu){tornadeLocale=null;return}
+  v.x+=v.dx*dt;v.z+=v.dz*dt;
+  v.y=lisse(v.y,Math.max(EAU,sol(v.x,v.z)),Math.min(1,dt*3));
+}
+const boucleParticule=(x,taille)=>x-taille*Math.floor(x/taille);
 function tomberNeige(dt){
   ventU.value+=dt;ciel.material.uniforms.temps.value+=dt;
   const t=ventU.value;
-  rafaleU.value=.18+.8*Math.pow(Math.max(0,Math.sin(t*.21+Math.sin(t*.083))),4)+METEO.orage*.22;
+  rafaleU.value=.34+.9*Math.pow(Math.max(0,Math.sin(t*.21+Math.sin(t*.083))),4)+METEO.orage*.22;
   ambianceRegion();
   eauxClaires.temps.value+=dt;matEau.map.offset.x+=dt*.03;matEau.map.offset.y+=dt*.018;
-  if(!neige.visible)return;
-  const p=neige.geometry.attributes.position,v=AMB.meteo[1],feu=v<0;
-  const rafale=rafaleU.value,periode=72,passageVent=(t+17)%periode;
-  const region=regionPoids(J.x,J.z),tourbillon=!auMenu&&!dedans&&passageVent<19&&(feu?region[2]:region[1])>.72;
-  const cycle=Math.floor((t+17)/periode);
-  if(tourbillon&&(tornadeLocale?.cycle!==cycle||tornadeLocale.feu!==feu)){
-    const angle=cycle*2.399,x=J.x+32*Math.cos(angle),z=J.z+32*Math.sin(angle);
-    tornadeLocale={cycle,feu,x,z,y:Math.max(EAU,sol(x,z))};
+  if(!neige.visible){if(dt>0)tornadeLocale=null;derniereMeteo=null;return}
+  const {position:p,color:couleur,tailleParticule:taille}=neige.geometry.attributes;
+  const v=AMB.meteo[1],feu=v<0,rafale=rafaleU.value;
+  const dx=derniereMeteo===feu?cam.position.x-neige.position.x:0;
+  const dy=derniereMeteo===feu?cam.position.y-1.65-neige.position.y:0;
+  const dz=derniereMeteo===feu?cam.position.z-neige.position.z:0;
+  derniereMeteo=feu;
+  if(dt>0)avancerTourbillon(dt,feu,regionPoids(J.x,J.z)[feu?2:1]);
+  const vtx=MOBILE?420:800,reserve=MOBILE?108:190,ambiance=feu?Math.round(vtx*.52):vtx-reserve;
+  const tourbillon=tornadeLocale;
+  neige.geometry.setDrawRange(0,ambiance+(tourbillon?reserve:0));
+  for(let i=0;i<ambiance;i++){
+    const phase=i*2.399,vit=.49+(i%19)/18;
+    const x=boucleParticule(p.getX(i)-dx+18+dt*(.24+rafale*2.1+Math.sin(t*1.1+phase)*.43)*vit,36)-18;
+    const y=boucleParticule(p.getY(i)-dy-dt*(feu?1.35:v*.72)*vit,12);
+    const z=boucleParticule(p.getZ(i)-dz+18+dt*(Math.sin(t*.65+phase)*.57-rafale*.9),36)-18;
+    p.setXYZ(i,x,y,z);
+    if(feu){
+      const vif=(1-doux(3,10.5,y))*(.7+.3*Math.sin(t*8+phase));
+      const cendre=i%5===0;
+      taille.setX(i,cendre?.62+y*.059:.35+vif*.58);
+      couleur.setXYZ(i,cendre?.27:.31+vif*1.4,cendre?.19:.05+vif*.53,cendre?.17:.012+vif*.12);
+    }else{
+      taille.setX(i,.52+vit*.77);couleur.setXYZ(i,.92,.97,1);
+    }
   }
-  const total=MOBILE?450:900,reserve=120;
-  neige.geometry.setDrawRange(0,total);
-  for(let i=0;i<total-reserve;i++){
-    const phase=i*2.399,vit=.5+(i%19)/18;
-    const x=p.getX(i)+dt*(.24+rafale*2.3+Math.sin(t*1.1+phase)*.36)*vit;
-    const y=p.getY(i)-dt*(feu?1.4:v*.72)*vit;
-    const z=p.getZ(i)+dt*(Math.sin(t*.65+phase)*.55-rafale*.9);
-    p.setXYZ(i,((x+54)%36)-18,(y+12)%12,((z+54)%36)-18);
+  if(tourbillon){
+    const e=tourbillon,force=doux(0,3,e.age)*(1-doux(16,22,e.age));
+    for(let i=0;i<reserve;i++){
+      const index=ambiance+i,h=(i*.618+t*.25)%1,rayon=(.69+h*h*4.2)*force;
+      const a=i*2.399+t*(4.75-h*2.9),arc=h*h*Math.sin(t*.4+h*4)*2;
+      p.setXYZ(index,e.x-cam.position.x+Math.cos(a)*rayon+arc,e.y-cam.position.y+1.65+h*12*force,e.z-cam.position.z+Math.sin(a)*rayon);
+      taille.setX(index,force*(.74+(i%11)*.16));
+      couleur.setXYZ(index,feu?1.1-h*.64:.87,feu?.19-h*.09:.94,feu?.025:1);
+    }
   }
-  const opacite=doux(0,3,passageVent)*(1-doux(15,19,passageVent));
-  for(let i=0;i<reserve;i++){
-    const index=total-reserve+i;
-    if(!tourbillon){p.setXYZ(index,0,-80,0);continue}
-    const h=(i*.618+t*.25)%1,rayon=(.52+h*3.6)*opacite;
-    const a=phaseTornade(i,t,h),flottement=h*h*Math.sin(t*.4+h*4)*2;
-    p.setXYZ(index,tornadeLocale.x-cam.position.x+Math.cos(a)*rayon+flottement,
-      tornadeLocale.y-cam.position.y+1.65+h*12*opacite,tornadeLocale.z-cam.position.z+Math.sin(a)*rayon);
-  }
-  p.needsUpdate=true;neige.position.set(cam.position.x,cam.position.y-1.65,cam.position.z);
+  p.needsUpdate=couleur.needsUpdate=taille.needsUpdate=true;
+  neige.position.set(cam.position.x,cam.position.y-1.65,cam.position.z);
   neige.material.map=feu?txBraise:txFlocon;
-  neige.material.opacity=feu?.92:.86;
-  neige.material.blending=feu?THREE.AdditiveBlending:THREE.NormalBlending;
+  neige.material.opacity=feu?.9:.86;
+  neige.material.blending=THREE.NormalBlending;
 }
 const txBoue=texture(512,(g,t)=>{grain(g,t,"#3a3d26",["#2a2c1a","#4a4d30","#55492e","#222616","#5a6236"],8000,8,6)},1);
 const txCendre=texture(512,(g,t)=>{grain(g,t,"#4a4644",["#332f2e","#5e5956","#6e655e","#242120","#565250"],9000,6,6)},1);
@@ -2780,7 +2833,7 @@ function ambianceRegion(){
   const e=mixerRegions(w,r=>rvb(EAUX[REGIONS[r]][0]));cAmb.setRGB(e[0],e[1],e[2]);matEau.color.copy(lin(cAmb.getHex())).lerp(lin(0x234750),.77*w[0]);
   eauxClaires.force.value=w[0];matEau.emissive.copy(lin(0xff3a08)).multiplyScalar(w[2]>.5?w[2]:0);
   /* météo : neige au nord, braises au sud */
-  const m=w[1]>.25?ZONES[2].meteo:w[2]>.25?ZONES[4].meteo:null;AMB.meteo=m;neige.visible=!!m&&!dedans&&!auMenu&&!(Math.abs(J.x-KAR.x)<50&&J.z>KAR.z-60&&J.z<KAR.z+44&&(J.z<KAR.z+20||Math.abs(J.x-KAR.x)<6));if(m){neige.material.color.set(m[0]);neige.material.size=m[2]}
+  const m=w[1]>.25?ZONES[2].meteo:w[2]>.25?ZONES[4].meteo:null;AMB.meteo=m;neige.visible=!!m&&!dedans&&!auMenu&&!(Math.abs(J.x-KAR.x)<50&&J.z>KAR.z-60&&J.z<KAR.z+44&&(J.z<KAR.z+20||Math.abs(J.x-KAR.x)<6));if(m){neige.material.color.set(0xffffff);neige.material.size=m[1]<0?.18:m[2]}
   // Garde visibles les touffes du biome précédent tant qu’elles sont à portée.
   const foretAPortee=dist=>[[-dist,0],[dist,0],[0,-dist],[0,dist]].some(([x,z])=>poidsForet(J.x+x,J.z+z)>.42);
   herbe.visible=w[0]>.42||foretAPortee(45);
@@ -3856,12 +3909,12 @@ function poseAiles(u,amp){
 }
 const melange=(a,b,k)=>({h:a.h.map((x,i)=>x+(b.h[i]-x)*k),r:a.r.map((x,i)=>x+(b.r[i]-x)*k)});
 const va=new THREE.Vector3(),vb=new THREE.Vector3(),qp=new THREE.Quaternion(),qb=new THREE.Quaternion();
-function ailesDragon(d,pose){
+function ailesDragon(d,pose,roulis=0){
   const pivot=d.pivot.rotation.x;
   [-1,1].forEach((cote,n)=>{
     qp.identity();
     for(let i=0;i<4;i++){
-      const h=pose.h[i],r=pose.r[i];
+      const h=pose.h[i]+cote*roulis*(.12+i*.045),r=pose.r[i]+cote*roulis*(.15+i*.035);
       va.set(cote*Math.cos(h)*Math.cos(r),Math.sin(h),-Math.cos(h)*Math.sin(r)).applyAxisAngle(ex_,-pivot);
       vb.set(0,0,-1).applyAxisAngle(ex_,-pivot);
       const q=repere(va,vb).multiply(d.repos[n][i]);
@@ -3896,14 +3949,18 @@ function animerDragon(m,dt,virage){
   if(pique)penche=m.avance<.5?D.pique:D.debout+.15;
   m.penche=doucement(m.penche,penche,3.5);
   d.pivot.rotation.x=m.penche;
-  ailesDragon(d,pose);
+  ailesDragon(d,pose,m.roulis);
   /* le corps monte quand les ailes poussent vers le bas, et retombe quand elles remontent */
   const impact=m.choc*m.choc,secousse=Math.sin(m.choc*9)*impact;
   corps.position.set(0,-Math.cos(k*Math.PI)*(.2+m.sur*.14)*vol-impact*.16,-impact*.4);
   corps.rotation.set(Math.sin(u*6.283)*.07*vol+impact*.13,secousse*.1,m.roulis+secousse*.25);
   corps.scale.set(1,1,1);
   /* la tête reste stable et regarde sa proie ; avant de cracher, il la ramène en arrière */
-  const inspire=etat==="vise"?doux(0,.75,m.temps):0,jet=etat==="souffle"?doux(0,.18,m.temps):0;
+  const inspire=etat==="vise"?doux(0,.75,m.temps):0,jet=etat==="souffle"?doux(0,.14,m.temps):0;
+  if(inspire||jet){
+    corps.scale.set(1+.055*inspire,1+.07*inspire,1-.045*inspire+.045*jet);
+    corps.position.z+=jet*.25-inspire*.12;
+  }
   const redresse=(D.regle-m.penche)/3,bas=(surPlace||pique)?m.regard||0:0;
   D.cou.forEach(([x,y],i)=>tourner(d.os[9+i],x+redresse+[-.4,-.25][i]*inspire+[.12,.1][i]*jet+bas*[.2,.25][i]-Math.sin((u-i*.08)*6.283)*.05*vol,
     y+Math.sin(m.anim*1.1-i*.6)*.025*(1-jet)-m.roulis*.08));
@@ -4010,20 +4067,26 @@ function viserBras(os,bout,monstre,cote,y,z,poids){
   os.parent.getWorldQuaternion(qparent);
   os.quaternion.premultiply(qparent).premultiply(qi).premultiply(qparent.invert());os.updateMatrixWorld(true);
 }
-function animerAnime(m,vit,u,a,avantA,reculA,crie){
+function animerAnime(m,u,avantA,reculA,crie){
   const k=m.allure,r=m.course,act=u.actions;
   act.attente.setEffectiveWeight(1-k);act.marche.setEffectiveWeight(k*(1-r));act.course.setEffectiveWeight(k*r);
-  /* les pas suivent la vitesse réelle, pour ne pas glisser */
-  act.marche.timeScale=Math.max(.6,Math.min(2,vit/1.6/m.t.ech));act.course.timeScale=Math.max(.7,Math.min(1.7,vit/4.2));
+  // Les deux clips partagent la même phase. Un arrêt contre un obstacle arrête la foulée.
+  const phase=m.pas/(2*Math.PI)%1;
+  act.marche.timeScale=act.course.timeScale=0;
+  act.marche.time=act.marche.getClip().duration*phase;
+  act.course.time=act.course.getClip().duration*phase;
   melanger(u,m.dt);
   const corps=m.g.children[0];
   m.g.updateMatrixWorld(true);
   const souffle=Math.sin(m.anim*2.2);
   pencher(u.dos,corps,1,0,0,souffle*.03*(1-k)-reculA*.35+avantA*.55-crie*.3);
-  pencher(u.tete,corps,1,0,0,-crie*.45-avantA*.2);
+  pencher(u.tete,corps,1,0,0,-crie*.45-avantA*.2+(1-k)*Math.sin(m.anim*1.14)*.038);
+  pencher(u.dos,corps,0,0,1,(m.inclinaison||0)*.62+Math.sin(m.pas)*.055*k);
+  pencher(u.tete,corps,0,1,0,Math.sin(m.anim*.67)*.14*(1-k)*(1-crie)*(1-avantA));
   /* il lève les bras au-dessus de la tête, puis les abat sur sa proie */
   u.bras.forEach((bras,i)=>{
-    const coude=u.coudes[i],haut=Math.min(1,reculA*1.6),bas=Math.min(1,avantA*1.3);
+    const amplitude=m.t.anime==="golem"?1:i===(m.brasFrappe||0)?1:.64;
+    const coude=u.coudes[i],haut=Math.min(1,reculA*1.6)*amplitude,bas=Math.min(1,avantA*1.45)*amplitude;
     for(const[os_,bout]of[[bras,coude],[coude,coude&&coude.children[0]]]){
       viserBras(os_,bout,corps,.45,1,-.1,haut);viserBras(os_,bout,corps,.12,-.15,1,bas);viserBras(os_,bout,corps,.9,.55,.35,crie*.75);
       /* les zombies marchent les bras tendus vers leur proie */
@@ -4031,6 +4094,8 @@ function animerAnime(m,vit,u,a,avantA,reculA,crie){
     }
   });
   corps.position.z=avantA*.35-reculA*.15;
+  corps.position.y=-.095*reculA+.072*avantA;
+  corps.rotation.y=(m.brasFrappe?1:-1)*.18*(avantA-reculA);
 }
 /* ---- les modèles immobiles à qui on a donné des os ---- */
 function maillage(d){
@@ -4067,7 +4132,7 @@ function cabrer(u,angle,y,z){
   pivot_.set(0,y-q[3],z-q[4]);tourne_.copy(pivot_).applyEuler(r.rotation);
   r.position.set(q[2],q[3]+pivot_.y-tourne_.y,q[4]+pivot_.z-tourne_.z);
 }
-function animerBete(m,vit,u,avantA,reculA,crie){
+function animerBete(m,u,avantA,reculA,crie){
   const{os,roles,famille}=u,k=m.allure,r=m.course,genre=m.t.genre,t=m.anim,corps=m.g.children[0];
   for(let i=1;i<os.length;i++)os[i].rotation.set(0,0,0);
   const pas=m.pas*(famille==="insecte"?3:1.55)/Math.max(.8,Math.sqrt(m.t.ech)),souffle=Math.sin(t*(2+r*4)),chasse=m.alerte?1:0;
@@ -4075,17 +4140,21 @@ function animerBete(m,vit,u,avantA,reculA,crie){
     const hanche=u.R_.os[roles.pattes[2][0]];
     for(const[haut,bas,avant,cote]of roles.pattes){
       /* au pas, les pattes en diagonale vont ensemble ; au galop, l'avant puis l'arrière */
-      const marche=pas*2+((avant===1)===(cote>0)?0:Math.PI),galop=pas*1.7+(avant?0:2.4)+(cote>0?0:.35);
-      const A=(.38+r*.22)*k*(genre==="ours"?.75:genre==="sanglier"?.86:1);
-      const leve=lisse(Math.max(0,-Math.cos(marche)),Math.max(0,-Math.cos(galop)),r)*k;
-      os[haut].rotation.x=lisse(Math.sin(marche),Math.sin(galop),r)*A;
-      os[bas].rotation.x=leve*(avant?1.1:-.5)*(1-r*.28);
+      const cycle=pas*2/(2*Math.PI);
+      const marche=(cycle+((avant===1)===(cote>0)?0:.5))%1;
+      const galop=(cycle+(avant?0:.39)+(cote>0?0:.11))%1;
+      const amplitude=(.38+r*.24)*k*(genre==="ours"?.75:genre==="sanglier"?.86:1);
+      os[haut].rotation.x=lisse(fouleePattes(marche,.64),fouleePattes(galop,.46),r)*amplitude;
+      os[bas].rotation.x=lisse(levePattes(marche,.64),levePattes(galop,.46),r)*k*(avant?1.16:-.60);
     }
     let cabre=0;
     if(genre==="ours")cabre=-Math.min(.62,reculA*.62+crie*.5);
     else if(genre==="sanglier")cabre=avantA*.1-crie*.15;
     else cabre=-reculA*.42-crie*.12+avantA*.08;
-    cabrer(u,cabre+Math.sin(pas*3.4)*.07*r,hanche[3],hanche[4]);
+    cabrer(u,cabre+Math.sin(pas*4)*.105*r,hanche[3],hanche[4]);
+    corps.position.y=Math.max(0,Math.sin(pas*2-.5))*.15*r*k-reculA*.09;
+    corps.position.z+=avantA*(genre==="ours"?.26:genre==="sanglier"?.6:.47);
+    corps.rotation.z+=Math.sin(pas*2)*.037*k;
     /* debout, les pattes arrière restent au sol et les griffes avant frappent */
     for(const[haut,bas,avant,cote]of roles.pattes){
       if(!avant)os[haut].rotation.x-=cabre;
@@ -4101,19 +4170,24 @@ function animerBete(m,vit,u,avantA,reculA,crie){
     roles.queue.forEach((q,i)=>{os[q].rotation.y=Math.sin(t*(chasse?6:2)-i*1.1)*(.14+chasse*.12);os[q].rotation.x=r*.25+chasse*.12});
   }else if(famille==="reptile"){
     for(const[haut,bas,avant,cote]of roles.pattes){
-      const ph=pas*2.4+((avant===1)===(cote>0)?0:Math.PI);
-      os[haut].rotation.y=-cote*Math.sin(ph)*.5*k;os[haut].rotation.z=cote*Math.max(0,Math.cos(ph))*.32*k;os[bas].rotation.x=Math.sin(ph)*.25*k;
+      const ph=(pas*2.4/(2*Math.PI)+((avant===1)===(cote>0)?0:.5))%1,appui=lisse(.71,.55,r);
+      os[haut].rotation.y=-cote*fouleePattes(ph,appui)*(.43+.12*r)*k;
+      os[haut].rotation.z=cote*levePattes(ph,appui)*.44*k;
+      os[bas].rotation.x=levePattes(ph,appui)*.36*k;
     }
     os[0].rotation.x=0;os[0].rotation.y=Math.sin(pas*2.4)*.1*k;
     os[roles.nuque].rotation.y=-Math.sin(pas*2.4)*.14*k+Math.sin(t*.7)*.12*(1-chasse);
     os[roles.nuque].rotation.x=-Math.min(.32,reculA*.4+crie*.25)+avantA*.12;os[roles.tete].rotation.x=-Math.min(.2,reculA*.25+crie*.15)+avantA*.3;
     roles.queue.forEach((q,i)=>{os[q].rotation.y=Math.sin(pas*2.4-1.3*(i+1))*(.22*k+.06)+Math.sin(t*1.4-i)*.06+(avantA-reculA)*.28});
-    corps.position.z=avantA*.7-reculA*.3;
+    corps.position.z=avantA*.84-reculA*.24;
+    corps.position.y=-reculA*.075+avantA*.065+Math.abs(Math.sin(pas*2.4))*.025*k;
   }else if(famille==="insecte"){
     for(const[haut,bas,i,cote]of roles.pattes){
-      const ph=pas*2+((i+(cote>0?0:1))%2)*Math.PI;
-      os[haut].rotation.y=-cote*Math.sin(ph)*.38*k;
-      os[haut].rotation.z=cote*(Math.max(0,Math.cos(ph))*.3*k+Math.sin(t*3+i*2+cote)*.025*(1-k));
+      const ph=(pas/(Math.PI)+((i+(cote>0?0:1))%2)*.5+i*.028)%1,appui=lisse(.68,.53,r);
+      const leve=levePattes(ph,appui);
+      os[haut].rotation.y=-cote*fouleePattes(ph,appui)*(.33+r*.13)*k;
+      os[haut].rotation.z=cote*(leve*.39*k+Math.sin(t*3+i*2+cote)*.025*(1-k));
+      os[bas].rotation.z=-cote*leve*.42*k;
       /* les pattes avant se dressent pour menacer */
       if(i===0&&!roles.pinces){const menace=reculA+crie*.9;os[haut].rotation.z+=cote*menace*.95;os[haut].rotation.y-=cote*menace*.3;os[bas].rotation.z=-cote*menace*.5;os[haut].rotation.x=avantA*.3}
     }
@@ -4129,8 +4203,9 @@ function animerBete(m,vit,u,avantA,reculA,crie){
   }else{
     const marche=pas*2,mort_vivant=genre==="zombie",geant=m.t.bete==="demon"||m.t.bete==="pharaon"?1.6:1;
     for(const[haut,bas,cote]of roles.jambes){
-      const ph=marche+(cote>0?0:Math.PI);
-      os[haut].rotation.x=Math.sin(ph)*(.5+r*.2)*k;os[bas].rotation.x=Math.max(0,-Math.cos(ph))*.9*k;
+      const appui=lisse(mort_vivant?.74:.64,.48,r),ph=(marche/(2*Math.PI)+(cote>0?0:.5))%1;
+      os[haut].rotation.x=fouleePattes(ph,appui)*(.48+r*.24)*k;
+      os[bas].rotation.x=levePattes(ph,appui)*(.79+r*.29)*k;
     }
     os[0].rotation.x=0;
     os[roles.torse].rotation.set((mort_vivant?.16:.05)*chasse+r*.12+Math.max(-.3,(-reculA*.3+avantA*.5-crie*.2)*geant),Math.sin(marche)*.1*k,mort_vivant?Math.sin(marche)*.09*k:0);
@@ -4288,22 +4363,37 @@ function modele(type,e=TYPES[type]){
   g.userData.pattes=pattes;g.userData.ailes=ailes;return g;
 }
 const lisse=(a,b,k)=>a+(b-a)*k;
-/* courbe d'une attaque : on prend son élan (négatif), on frappe (1), on revient */
-function elan(t){return t<0?0:t<.3?-Math.sin(t/.3*Math.PI/2):t<.45?-1+2*(t-.3)/.15:t<.8?Math.cos((t-.45)/.35*Math.PI/2):0}
+const IMPACT_MELEE=.45,FIN_MELEE=.8;
+// Un pied recule sous le corps pendant l’appui et revient en se levant.
+const fouleePattes=(phase,appui)=>phase<appui?1-2*phase/appui:2*doux(appui,1,phase)-1;
+const levePattes=(phase,appui)=>phase<appui?0:Math.sin(Math.PI*(phase-appui)/(1-appui));
+function dureeMelee(m){
+  if(m.t.boss||m.t.anime==="golem"||m.t.genre==="ours")return 1.16;
+  if(m.t.forme==="araignee"||m.t.forme==="scorpion"||m.t.forme==="croco")return .69;
+  return .88;
+}
+function elan(t){
+  if(t<0||t>=FIN_MELEE)return 0;
+  if(t<.28)return -doux(0,.28,t);
+  if(t<IMPACT_MELEE)return -1+2*doux(.28,IMPACT_MELEE,t);
+  return 1-doux(IMPACT_MELEE,FIN_MELEE,t);
+}
 function animer(m,vit){
   const dt=m.dt,u=m.g.userData,corps=m.g.children[0],forme=m.t.forme,pattes=u.pattes;
   /* passage en douceur entre l'arrêt, la marche et la course */
   m.allure=lisse(m.allure||0,Math.min(1,vit/1.8),Math.min(1,dt*8));
-  m.course=lisse(m.course||0,vit>2.5?1:0,Math.min(1,dt*6));
+  m.course=lisse(m.course||0,doux(1.9,3.8,vit),Math.min(1,dt*6));
   const k=m.allure,r=m.course;
-  m.pas=(m.pas||0)+vit*dt*(2.4-r*.7);
-  m.frappe=m.frappe>=0?m.frappe+dt:-1;if(m.frappe>.8)m.frappe=-1;
+  m.pas=(m.pas||0)+vit*dt*lisse(2.8,1.9,r);
+  m.frappe=m.frappe>=0?m.frappe+dt*FIN_MELEE/dureeMelee(m):-1;
+  if(m.frappe>FIN_MELEE)m.frappe=-1;
   m.choc=Math.max(0,(m.choc||0)-dt*5);m.cri=Math.max(0,(m.cri||0)-dt);
   const a=m.frappe>=0?elan(m.frappe):0,avantA=Math.max(0,a),reculA=Math.max(0,-a),crie=m.cri>0?Math.min(1,m.cri*2,(m.duree-m.cri)*4):0;
   if(u.anime||u.bete){
     corps.position.set(0,0,0);corps.rotation.set(0,0,0);corps.scale.set(1,1,1);
-    if(u.anime)animerAnime(m,vit,u.anime,a,avantA,reculA,crie);
-    else animerBete(m,vit,u.bete,avantA,reculA,crie);
+    if(u.anime)animerAnime(m,u.anime,avantA,reculA,crie);
+    else animerBete(m,u.bete,avantA,reculA,crie);
+    corps.rotation.z+=(m.inclinaison||0);
     if(m.choc>0){
       const recul=m.choc*m.choc;
       corps.position.z-=recul*.23;corps.rotation.x-=recul*.14;
@@ -4371,6 +4461,7 @@ function animer(m,vit){
       if(queue){queue.rotation.y=Math.sin(m.anim*(3+r*5))*(.22+k*.12);queue.rotation.x=r*.55+crie*.4-reculA*.3}
     }
   }
+  corps.rotation.z+=(m.inclinaison||0);
   /* quand une balle le touche, il encaisse */
   if(m.choc>0){corps.position.z-=m.choc*.16;corps.rotation.x-=m.choc*.12;corps.rotation.z+=m.choc*.07*m.sensChoc}
 }
@@ -6078,6 +6169,7 @@ const SONS={
   vente:[.7,()=>{const coups=[0,.06,.11,.19,.24].map((q,i)=>[q,2600+i*370+Math.random()*200]);return t=>coups.reduce((y,[q,f])=>t>q?y+(Math.sin(6.283*f*(t-q))+.6*Math.sin(6.283*f*1.48*(t-q)))*fin(t-q,.07):y,0)}],
   jet:[.6,()=>{const b=passeBas(1400);return t=>b(bruit())*Math.sin(Math.PI*Math.min(1,t/.6))**2*2.2}],
   foudre:[.9,()=>{const b=passeBas(3200),g=passeBas(240);return t=>Math.tanh(b(bruit())*fin(t,.035)*5+g(bruit())*fin(t,.3)*6+Math.sin(6.283*(70-30*t)*t)*fin(t,.18))}],
+  rafaleMeteo:[2.5,()=>{const bas=passeBas(340),air=resonance(520,.8);return t=>(bas(bruit())*2.4+air(bruit())*.64)*Math.sin(Math.PI*t/2.5)**2}],
   eauEntree:[.39,()=>SONS.plouf[1]()],
   eauSortie:[.3,()=>SONS.plouf[1]()],
   laveEntree:[.75,()=>{const f=passeBas(1400);return t=>f(bruit())*8*monte(t,.025)*fin(t,.18)}],
@@ -6182,9 +6274,16 @@ function jouerPas(court,fort=1,type=typeSol()){
   son("pas"+type+(Math.random()*4|0),VOL_PAS[type]*(court?1.45:1)*fort,type==="Pie"+"rre"?{varie:.08,echo:.28}:{varie:.1})}
 function son(nom,volume,o={}){
   if(!ac||ac.state!=="running"||muet||!R.general||!R.volume)return;
-  const enregistrement={orage:"meteo-tonnerre",plouf:"eau-brasse",eauEntree:"eau-entree",eauSortie:"eau-sortie",laveEntree:"lave-contact",laveSortie:"lave-contact",lavePas:"lave-contact"}[nom]
-    ||(nom.startsWith("pasSable")?"pas-sable":nom.startsWith("pasEau")?"eau-brasse":null);
-  const choix=cris[enregistrement],fichier=choix?.[Math.random()*choix.length|0];
+  const enregistrement={orage:"meteo-tonnerre",plouf:"nage-brasse",eauEntree:"rive-entree",eauSortie:"rive-sortie",laveEntree:"magma-entree",laveSortie:"magma-sortie",lavePas:"magma-bulles"}[nom]
+    ||(nom.startsWith("pasSable")?"pas-sable":nom.startsWith("pasEau")?"rive-pas":null);
+  const choix=cris[enregistrement];
+  let fichier;
+  if(choix?.length){
+    const precedent=derniersBruitages[enregistrement];
+    let index=Math.random()*choix.length|0;
+    if(choix.length>1&&index===precedent)index=(index+1)%choix.length;
+    derniersBruitages[enregistrement]=index;fichier=choix[index];
+  }
   const[d,f]=SONS[nom],s=ac.createBufferSource(),g=ac.createGain();
   s.buffer=fichier||tampon(nom,d,f);s.playbackRate.value=(o.ton||1)*(1+bruit()*(o.varie??.05));g.gain.value=volume;
   s.connect(g).connect(gEffets);
@@ -6192,7 +6291,7 @@ function son(nom,volume,o={}){
   s.start();
 }
 /* ---------- Les animaux : de vrais enregistrements (voir source/sons/CREDITS.md) ---------- */
-const ENREGISTREMENTS={},cris={},libreA={};
+const ENREGISTREMENTS={},cris={},libreA={},derniersBruitages={};
 function chargerCris(){
   for(const[nom,liste]of Object.entries(ENREGISTREMENTS)){
     cris[nom]=[];
@@ -6669,31 +6768,42 @@ let enPause=true,onglet="vendre";
 const panneau=$("panneau"),contenu=$("contenu");
 function ouvrir(html){
   quitterInvocation();enPause=true;dansReglages=false;contenu.className="";quitterPresentation();panneau.classList.remove("flou","principal","choix-zone","fond-loup");if(auMenu)panneau.classList.add("fond-loup");contenu.innerHTML=html;panneau.hidden=false;lacher();
-  rendreSouris();const tard=()=>{if(enPause&&!panneau.hidden)rendreSouris()};setTimeout(tard,120);setTimeout(tard,450);
+  rendreSouris();
 }
 /* une fenêtre est ouverte : la souris doit être libre tout de suite, même si la capture n'était pas encore accordée (elle arrivait après et cachait le curseur) */
-function rendreSouris(){try{if(document.exitPointerLock)document.exitPointerLock()}catch(_){}}
-// Le verrouillage standard garde le pointeur dans le jeu, même si le navigateur
-// ne signale pas la présence d'un second écran.
-let captureEnCours=false,clicCapture=false;
+let captureEnCours=false,clicCapture=false,sortieSouris=false,reprendreSouris=false,serieCapture=0;
+function rendreSouris(){
+  reprendreSouris=false;
+  if(!document.pointerLockElement||sortieSouris)return;
+  sortieSouris=true;verrou=false;
+  try{document.exitPointerLock()}catch(_){sortieSouris=false}
+}
+function echecCapture(serie){
+  if(serie!==serieCapture||!captureEnCours)return;
+  captureEnCours=false;
+  if(!enPause&&!auMenu)dire("Clique dans le jeu pour reprendre le contrôle de la souris.",3);
+}
 function capturer(){
   const el=rendu.domElement;
-  if(MOBILE||enPause||auMenu||document.hidden||!document.hasFocus()||
-     document.pointerLockElement||captureEnCours||!el.requestPointerLock)return;
-  captureEnCours=true;
-  const echec=()=>{
-    captureEnCours=false;
-    if(!enPause&&!auMenu)dire("Clique dans le jeu pour reprendre la souris",3);
-  };
-  try{el.requestPointerLock()?.catch(echec)}catch(_){echec()}
+  if(MOBILE||enPause||auMenu||document.hidden||!document.hasFocus()||!el.requestPointerLock)return;
+  if(sortieSouris){reprendreSouris=true;return}
+  if(document.pointerLockElement||captureEnCours)return;
+  captureEnCours=true;const serie=++serieCapture;
+  try{el.requestPointerLock()?.catch(()=>echecCapture(serie))}catch(_){echecCapture(serie)}
+  setTimeout(()=>echecCapture(serie),400);
 }
-document.addEventListener("pointerlockerror",()=>{captureEnCours=false});
+document.addEventListener("pointerlockerror",()=>echecCapture(serieCapture));
 let dernierMouv=0,dernierEchap=-1e9,clicDroit=false;
 let ignorerSouris=0;
 function fermer(sansCapture){
-  souvenirs.fin();royaumes.fin();karhun.fin();villages.fin();
-  if(enPause&&contenu.className==="atlas"&&atlas?.choix)suivrePoint(atlas.choix);
-  quitterPresentation();taire();ignorerSouris=performance.now()+200;auMenu=false;$("jeu").classList.remove("au-menu");attente=null;dansReglages=false;enPause=false;panneau.hidden=true;ajusterStock(armeEnMain());if(!sansCapture)capturer()}
+  const repere=enPause&&contenu.className==="atlas"?atlas?.choix:null;
+  // La capture doit partir pendant le clic sur Reprendre, avant les opérations de fermeture.
+  enPause=false;auMenu=false;panneau.hidden=true;$("jeu").classList.remove("au-menu");ignorerSouris=performance.now()+160;
+  if(!sansCapture)capturer();
+  quitterInvocation();souvenirs.fin();royaumes.fin();karhun.fin();villages.fin();
+  if(repere)suivrePoint(repere);
+  quitterPresentation();taire();lacher();attente=null;dansReglages=false;ajusterStock(armeEnMain());
+}
 const ligne=(titre,detail,bouton)=>`<div class="ligne"><span>${titre}<small>${detail}</small></span>${bouton}</div>`;
 const bouton=(a,texte,off,cls="")=>`<button type="button" class="${cls}" data-a="${a}" ${off?"disabled":""}>${texte}</button>`;
 const prixBase=i=>Math.max(100*(i+1),ARMES[i].prix*.1);
@@ -7586,7 +7696,9 @@ document.addEventListener("pointerlockchange",()=>{
     if(enPause||auMenu||!document.hasFocus()){rendreSouris();return}
     verrou=true;dernierMouv=0;ignorerSouris=performance.now()+120;
   }else{
-    const perdu=verrou;verrou=false;
+    const perdu=verrou,demande=reprendreSouris;
+    verrou=false;sortieSouris=false;reprendreSouris=false;
+    if(demande&&!enPause&&!auMenu){capturer();return}
     if(perdu){
       lacher();
       if(!enPause&&!auMenu&&!intro&&!passage&&!cimetiere.actif&&performance.now()-dernierEchap>800)pause();
@@ -8647,9 +8759,9 @@ function frapper(de,vers,largeur,duree,ramifie=true){
 function cartesResultats(){
   const I=invocation,e=I.eclat,reste=Math.min(10,s.eclats[e]);
   $("invoResultats").hidden=false;
-  $("invoResultats").innerHTML=`<h2>Tes ${I.lots.length} invocations</h2><p>Touche une créature pour la prendre avec toi. ${MOBILE?"Appui long":"Clic long"} pour la voir en grand.</p><div class="resultats">${I.lots.map((l,i)=>{const a=ALLIES[l.id],r=RANGS[a.rang];
+  $("invoResultats").innerHTML=`<h2>Tes ${I.lots.length} invocations</h2><p>${MOBILE?"Touche une créature pour en faire ton compagnon. Maintiens le doigt pour la voir en grand.":"Clique sur une créature pour en faire ton compagnon. Maintiens le clic pour la voir en grand."}</p><div class="resultats">${I.lots.map((l,i)=>{const a=ALLIES[l.id],r=RANGS[a.rang];
     return`<button type="button" class="carte-r rang${a.rang}" style="--r:${r.css};animation-delay:${i*.13}s" data-a="choisir:${l.id}:res">${imageAllie(l.id)}<strong>${a.nom}</strong><em>${r.nom}</em><small${l.nouveau?' class="neuf"':""}>${l.court}</small>${s.allie===l.id?"<i>✔</i>":""}</button>`}).join("")}</div>`;
-  contenu.querySelector(".invo-boutons").innerHTML=(reste>1?bouton("inv:"+e+":"+reste,"Encore × "+reste,false,"go"):reste?bouton("inv:"+e+":1","Encore",false,"go"):"")+bouton("invoFin","Retour au sac");
+  contenu.querySelector(".invo-boutons").innerHTML=(reste>1?bouton("inv:"+e+":"+reste,"Encore × "+reste,false,"go"):reste?bouton("inv:"+e+":1","Encore",false,"go"):"")+bouton("invoFin","Retour au sac")+(!auMenu?bouton("fermer","Reprendre la partie",false,"go"):"");
 }
 function finInvocation(){
   const I=invocation;if(!I||I.fini)return;
@@ -8658,7 +8770,7 @@ function finInvocation(){
   const f=$("invoFiche");if(!f)return;const l=I.lots[0],a=ALLIES[l.id],r=RANGS[a.rang];
   f.innerHTML=`<em style="color:${r.css}">${"✦".repeat(a.rang+1)} ${r.nom} ✦</em><strong>${a.nom}</strong><p>${HISTOIRES[l.id]}</p><span>${a.roles.map(k=>`<b>${ROLES[k][0]}</b> : ${ROLES[k][1]}`).join("<br>")}</span><small>${l.note}</small>`;f.hidden=false;
   contenu.querySelector(".invo-boutons").innerHTML=(s.allie===l.id?bouton("","Ton compagnon",true):bouton("choisir:"+l.id+":invo","Prendre avec moi",false,"go"))+
-    (s.eclats[I.eclat]?bouton("inv:"+I.eclat+":1",`Encore (${s.eclats[I.eclat]} dans le sac)`):"")+bouton("invoFin","Retour au sac");
+    (s.eclats[I.eclat]?bouton("inv:"+I.eclat+":1",`Encore (${s.eclats[I.eclat]} dans le sac)`):"")+bouton("invoFin","Retour au sac")+(!auMenu?bouton("fermer","Reprendre la partie",false,"go"):"");
 }
 /* « Passer » saute directement à l'apparition */
 function passerInvocation(){
@@ -10891,14 +11003,14 @@ const auVillage=(L,x,z)=>{const c=Math.cos(L.ry),s=Math.sin(L.ry);return{x:L.x+c
 /* l'encadrement de la porte montre pour de vrai l'autre côté : on le dessine à part, puis on le colle dans l'ouverture */
 let portail=null;
 function preparerPortail(){
-  const t=rendu.getDrawingBufferSize(new THREE.Vector2());
-  if(!portail){
-    const cible=new THREE.WebGLRenderTarget(t.x,t.y);cible.texture.encoding=THREE.sRGBEncoding;
-    portail={cible,mat:new THREE.ShaderMaterial({uniforms:{carte:{value:cible.texture},taille:{value:new THREE.Vector2()}},side:THREE.DoubleSide,
-      vertexShader:"void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-      fragmentShader:"uniform sampler2D carte;uniform vec2 taille;void main(){gl_FragColor=texture2D(carte,gl_FragCoord.xy/taille);}"})};
-  }
-  portail.cible.setSize(t.x,t.y);portail.mat.uniforms.taille.value.copy(t);
+  if(!portail)portail=nouveauPortail();
+  portail.mat.side=THREE.DoubleSide;
+  calerPortail(portail);
+}
+function dessinerAutreCote(f){
+  const precedent=rendu.getRenderTarget(),ombre=rendu.shadowMap.autoUpdate;
+  rendu.setRenderTarget(portail.cible);rendu.shadowMap.autoUpdate=false;
+  try{f()}finally{rendu.setRenderTarget(precedent);rendu.shadowMap.autoUpdate=ombre}
 }
 const salleDe=id=>{const S=salles[id]||fabriquerSalle(id);habillerMannequins(S);return S};
 function franchirEntree(id){
@@ -10933,35 +11045,43 @@ function annulerPassage(){
 /* la porte s'ouvre et on entre en marchant : on est déjà chez soi avant d'avoir franchi le seuil */
 function majPassage(dt){
   const P=passage,L=LIEUX[P.id],S=salles[P.id],plan=L.p/2+.055,fond=SALLE.avant;
-  P.t+=dt;const t=P.t,k=porteDouce(t/.5),ouvre=porteDouce((t-.4)/.75),m=porteDouce((t-1.05)/1.35),fini=t>=2.45;
-  if(P.t>.25&&!P.grince){P.grince=true;jouerCri("porte-ouvre",J.x,J.z,.9,1)}
+  calerPortail(portail);
+  P.t+=dt;
+  const t=P.t,k=porteDouce(t/.5),ouvre=porteDouce((t-.25)/.8)*(1-porteDouce((t-2.16)/.5));
+  const m=porteDouce((t-.91)/1.48),fini=t>=2.67;
+  if(t>.25&&!P.grince){P.grince=true;jouerCri("porte-ouvre",J.x,J.z,.85,1)}
+  if(t>2.43&&!P.ferme){P.ferme=true;jouerCri("porte-ferme",J.x,J.z,.56,1)}
+  L.vantail.rotation.y=-1.95*ouvre;S.porte.rotation.y=1.9*ouvre;
   if(P.entree){
     /* z compté depuis la maison : devant la porte, puis de plus en plus à l'intérieur */
     const x=porteMel(porteMel(P.x,0,k),0,m),z=porteMel(porteMel(P.z,plan+2.4,k),plan-1.9,m),cap=porteCap(P.yaw,Math.PI,k),pitch=porteMel(porteMel(P.pitch,-.08,k),-.04,m),dans=fond+z-plan;
-    S.porte.visible=false;S.jour.visible=false;S.devant.visible=dans<fond-.4;
-    if(!dedans&&z>plan+.45){
-      const v=auVillage(L,x,z);J.x=v.x;J.z=v.z;J.y=sol(v.x,v.z);J.yaw=L.ry+cap;J.pitch=pitch;J.marche+=m>0?dt*9:0;
-      L.vantail.rotation.y=-1.95*ouvre;
-      rendu.setRenderTarget(portail.cible);dessinerSalle(S,x,dans,cap,pitch);rendu.setRenderTarget(null);
-      L.seuil.material=portail.mat;dessiner(0);L.seuil.material=seuil;
+    S.jour.visible=false;
+    if(!dedans&&z>plan+.10){
+      const v=auVillage(L,x,z);J.x=v.x;J.z=v.z;J.y=sol(v.x,v.z);J.yaw=L.ry+cap;J.pitch=pitch;J.marche+=m>0&&m<1?dt*9:0;
+      S.devant.visible=false;S.porte.visible=false;
+      dessinerAutreCote(()=>dessinerSalle(S,x,dans,cap,pitch));
+      L.seuil.material=portail.mat;
+      try{dessiner(0)}finally{L.seuil.material=seuil}
     }else{
       if(!dedans){const v=auVillage(L,0,plan+1.2);J.x=v.x;J.z=v.z;entrer(P.id)}
-      S.porte.visible=false;pieds={x,z:dans};J.yaw=cap;J.pitch=pitch;dessinerSalle(S,x,dans,cap,pitch);
+      S.devant.visible=true;S.porte.visible=true;S.porte.rotation.y=1.9*ouvre;
+      pieds={x,z:dans};J.yaw=cap;J.pitch=pitch;dessinerSalle(S,x,dans,cap,pitch);
     }
   }else{
     const x=porteMel(porteMel(P.x,0,k),0,m),z=porteMel(porteMel(P.z,3.9,k),fond+2.2,m),cap=porteCap(P.yaw,0,k),pitch=porteMel(P.pitch,-.06,k),dehors=plan+z-fond,v=auVillage(L,x,dehors);
-    L.vantail.visible=false;
-    if(dedans&&z<fond-.45){
-      pieds={x,z};S.porte.rotation.y=1.9*ouvre;
+    if(dedans&&z<fond-.10){
+      pieds={x,z};
       J.x=v.x;J.z=v.z;J.y=sol(v.x,v.z);J.yaw=L.ry+cap;J.pitch=pitch;
-      rendu.setRenderTarget(portail.cible);dessiner(0);rendu.setRenderTarget(null);
-      J.yaw=cap;S.jour.material=portail.mat;dessinerSalle(S,x,z,cap,pitch);S.jour.material=S.ciel;
+      L.vantail.visible=false;
+      try{dessinerAutreCote(()=>dessiner(0))}finally{L.vantail.visible=true}
+      J.yaw=cap;S.jour.material=portail.mat;
+      try{dessinerSalle(S,x,z,cap,pitch)}finally{S.jour.material=S.ciel}
     }else{
-      if(dedans){sortir();L.vantail.visible=false}
-      J.x=v.x;J.z=v.z;J.y=sol(v.x,v.z);J.yaw=L.ry+cap;J.pitch=pitch;J.marche+=m<1?dt*9:0;dessiner(0);
+      if(dedans)sortir();
+      J.x=v.x;J.z=v.z;J.y=sol(v.x,v.z);J.yaw=L.ry+cap;J.pitch=pitch;J.marche+=m>0&&m<1?dt*9:0;dessiner(0);
     }
   }
-  if(fini){passage=null;remettrePortes(P.id);lieuAffiche=null;boutonsLieu();jouerCri("porte-ferme",J.x,J.z,.6,1)}
+  if(fini){passage=null;remettrePortes(P.id);lieuAffiche=null;boutonsLieu()}
 }
 let pasDedans=0;
 function majDedans(dt){
@@ -11999,7 +12119,9 @@ function voiePraticable(x,z,g){
 /* retire du pas la part qui monte une pente trop raide : on peut longer la colline, pas la grimper */
 function brider(o,dx,dz){
   const run=Math.hypot(dx,dz);if(run<1e-6)return[dx,dz];
-  if(sol(o.x+dx,o.z+dz)-sol(o.x,o.z)<run*PENTE_MAX)return[dx,dz];
+  const depart=sol(o.x,o.z),arrivee=sol(o.x+dx,o.z+dz);
+  if(arrivee-depart<run*PENTE_MAX)return[dx,dz];
+  if(o===J&&!monture&&Math.min(depart,arrivee)<EAU+.14&&Math.max(depart,arrivee)<EAU+.72)return[dx,dz];
   const[gx,gz]=pente(o.x,o.z),G=Math.hypot(gx,gz);if(G<PENTE_MAX||voiePraticable(o.x,o.z,G))return[dx,dz];
   const ux=gx/G,uz=gz/G,u=dx*ux+dz*uz;
   return u>0?[dx-u*ux,dz-u*uz]:[dx,dz];
@@ -12320,7 +12442,10 @@ function maj(dt){
   J.oeil=lisse(J.oeil||1.65,atteint("terrasse")?.45:atteint("miniature")?.6:1.65,Math.min(1,dt*9));
   const court=(enfonce("courir")||(R.touches.courir[0]==="ShiftLeft"&&touches.ShiftRight)||Math.hypot(stickX,stickY)>.96)&&J.end>1&&l>0&&!(J.vise>.3);
   J.end=Math.max(0,Math.min(endMax(),J.end+(court?-28:16)*dt));
-  const dansEau=sol(J.x,J.z)<EAU&&!(J.h>.3),v=facteurMonture()*7*(1+s.stats.vitesse*.015)*(1+bonusArmure("vit"))*(court?1.55:1)*(dansEau?J.nage?.55:.65:1)*(1-.4*(J.vise||0))*(atteint("gel")?.4:1)*(atteint("miniature")?.7:1)*dt,sy=Math.sin(J.yaw),cy=Math.cos(J.yaw);
+  const profondeurDepart=!monture&&!enVol()&&!(J.h>.3)?EAU-sol(J.x,J.z):0;
+  const ralentissementLiquide=1-.45*doux(.02,.95,profondeurDepart);
+  const v=facteurMonture()*7*(1+s.stats.vitesse*.015)*(1+bonusArmure("vit"))*(court?1.55:1)*ralentissementLiquide*(1-.4*(J.vise||0))*(atteint("gel")?.4:1)*(atteint("miniature")?.7:1)*dt;
+  const sy=Math.sin(J.yaw),cy=Math.cos(J.yaw);
   piloter(av,dt);
   const departX=J.x,departZ=J.z;
   if(monture&&J.h>6){ /* bien au-dessus des toits et des arbres, rien ne l'arrête */
@@ -12331,7 +12456,7 @@ function maj(dt){
   const trajet=dxNage*(sy*av-cy*cote)+dzNage*(cy*av+sy*cote);
   const avanceNage=dxNage*sy+dzNage*cy;
   /* trop raide : on glisse jusqu'en bas */
-  if(!enVol()&&!(J.h>.3)&&!dedans&&!chroniques.dedans&&!surPont(J.x,J.z)){
+  if(!enVol()&&!(J.h>.3)&&!dedans&&!chroniques.dedans&&!surPont(J.x,J.z)&&sol(J.x,J.z)>EAU+.62){
     const[gx,gz]=pente(J.x,J.z),G=Math.hypot(gx,gz);
     if(G>PENTE_GLISSE&&!voiePraticable(J.x,J.z,G)){
       const f=Math.min(1,.4+(G-PENTE_GLISSE)/.6),vg=(2.5+6.5*f)*dt;deplacer(J,-gx/G*vg,-gz/G*vg,.5);
@@ -12341,10 +12466,15 @@ function maj(dt){
     }
   }
   /* dans l'eau profonde, le chasseur flotte et nage : la tête reste dehors, l'arme est rangée */
-  const solSousPieds=sol(J.x,J.z),submerge=solSousPieds<EAU;
+  const solSousPieds=sol(J.x,J.z),profondeur=EAU-solSousPieds,submerge=profondeur>0;
   const auSol=!chroniques.dedans&&!dedans&&!enVol()&&(J.h||0)<=.3&&!surPont(J.x,J.z);
-  const lave=auSol&&submerge&&!!EAUX[REGIONS[regionDe(J.x,J.z)]][2];
-  const nage=!monture&&auSol&&solSousPieds<EAU-1.05;
+  const zoneLiquide=auSol&&submerge?regionDe(J.x,J.z):0;
+  const lave=zoneLiquide===2;
+  const froid=zoneLiquide===1&&profondeur>.35;
+  const nage=!monture&&auSol&&profondeur>(J.nage?.91:1.04);
+  const immersion=auSol&&!monture?doux(.26,1.14,profondeur):0;
+  J.immersion=lisse(J.immersion||0,immersion,1-Math.exp(-7*dt));
+  J.chaleur=lisse(J.chaleur||0,lave?.65:auSol&&submerge?regionPoids(J.x,J.z)[2]*.32:0,1-Math.exp(-2.2*dt));
   if(nage!==!!J.nage){J.nage=nage;$("jeu").classList.toggle("nage",nage);if(nage)J.vise=0}
   // Quelques centimètres d’hystérésis évitent une rafale d’éclaboussures au bord.
   const contact=solSousPieds<EAU+(J.contactLiquide ? .032 : -.022);
@@ -12352,8 +12482,13 @@ function maj(dt){
   if(!auSol&&(chroniques.dedans||dedans||enVol())){
     J.contactLiquide=null;J.bordLiquide=null;
   }else if(liquide!== (J.contactLiquide||null)){
-    if(liquide)contactLiquide(J.x,J.z,liquide,true,Math.hypot(dxNage,dzNage)>.1);
-    else if(J.bordLiquide&&Math.hypot(J.x-J.bordLiquide.x,J.z-J.bordLiquide.z)<4)
+    if(liquide){
+      if(J.contactLiquide==="eau"&&liquide==="lave"){
+        gerbe(J.x,EAU+.12,J.z,0xd7beb0,12,1.4,.29);
+        dire("L’eau cède la place à la roche en fusion.",2.5);
+      }
+      contactLiquide(J.x,J.z,liquide,true,Math.hypot(dxNage,dzNage)>.1);
+    }else if(J.bordLiquide&&Math.hypot(J.x-J.bordLiquide.x,J.z-J.bordLiquide.z)<4)
       contactLiquide(J.bordLiquide.x,J.bordLiquide.z,J.contactLiquide,false,false);
   }
   J.contactLiquide=liquide;
@@ -12366,21 +12501,41 @@ function maj(dt){
   J.effortNage=nage?lisse(J.effortNage||0,nageActive?1:0,Math.min(1,dt*9)):0;
   if(nage){
     const avant=J.brasse||0;
-    J.brasse=avant+dt*(2.1+J.effortNage*(court?4.5:3.1));
-    if(nageActive&&Math.sin(avant)<=0&&Math.sin(J.brasse)>0){
-      son(lave?"lavePas":"plouf",.24,{varie:.14,ton:lave?1.25:1});
-      for(const c of [-1,1])gerbe(J.x+sy*.45+c*cy*.45,EAU+.04,J.z+cy*.45-c*sy*.45,lave?0xff7c28:0xc2ecf6,3,1.18,.12);
+    J.brasse=avant+dt*(1.9+J.effortNage*(lave?1.85:court?4.35:3.1));
+    // Le bruit suit l’instant où les bras reprennent appui dans l’eau.
+    if(nageActive&&Math.cos(avant)>.25&&Math.cos(J.brasse)<=.25){
+      son(lave?"lavePas":"plouf",lave?.26:.48,{varie:.09,ton:lave?.91:1});
+      for(const c of [-1,1])gerbe(J.x+sy*.49+c*cy*.48,EAU+.03,J.z+cy*.49-c*sy*.48,lave?0xff6a24:0xcceef7,lave?2:4,lave?.64:1.15,lave?.16:.085);
     }
   }
   const etage=J.hauteurMaison=liquide?0:villages.hauteurMaison(J.x,J.z,J.hauteurMaison||0);
-  const niveauSol=nage?Math.max(solSousPieds,EAU+.34-(J.oeil||1.65)+Math.sin(J.brasse||0)*.07):solSousPieds+etage;
-  J.y=(J.y||0)+(niveauSol-(J.y||0))*Math.min(1,dt*(nage?5:14));
+  const flottaison=EAU+(lave?.24:.34)-(J.oeil||1.65)+Math.sin(J.brasse||0)*.046;
+  const niveauSol=lisse(solSousPieds+etage,Math.max(solSousPieds,flottaison),J.immersion);
+  J.y=lisse(J.y||0,niveauSol,1-Math.exp(-dt*lisse(14,5,J.immersion)));
+  if(froid){
+    if(!J.eauGlaciale)dire("Eau glaciale : regagne la rive avant de geler.",2.6);
+    J.expositionFroid=(J.expositionFroid||0)+dt;
+    if(J.expositionFroid>=3){
+      J.expositionFroid-=3;J.vie-=vieMax()*.10;degatsFlash=Math.max(.4,degatsFlash);
+      if(!atteint("gel")){infliger("gel");maux.gel.t=2.2}
+      dire("L’eau glaciale te gèle. Tu perds 10 % de tes PV max.",2.6);
+    }
+  }else J.expositionFroid=0;
+  if(froid!==!!J.eauGlaciale)$("jeu").classList.toggle("eau-glaciale",froid);
+  J.eauGlaciale=froid;
   /* le saut : on monte puis la pesanteur ramène au sol */
   if(!enVol()&&!(maux.cube&&maux.cube.boite)&&!atteint("apesanteur")&&(J.h>0||J.vh>0)){J.vh-=15*dt;J.h=Math.max(0,(J.h||0)+J.vh*dt);if(!J.h){J.vh=0;atterrir();jouerPas(false,1.4)}}
   if(lave){
+    J.bulleLave=(J.bulleLave||0)+dt;
+    if(!nageActive&&J.bulleLave>1.5){
+      J.bulleLave=0;
+      son("lavePas",.19,{ton:.82,varie:.14});
+      gerbe(J.x+sy*.57,EAU+.04,J.z+cy*.57,0xff842e,3,.65,.13);
+    }
     J.vie-=vieMax()*.2*dt;degatsFlash=Math.max(degatsFlash,.5);
-    if(!J.lave)dire("Lave · −20 % des PV max par seconde",2);
+    if(!J.lave&&J.chaleur<.34)dire("Roche en fusion : tu perds 20 % de tes PV max par seconde.",2.5);
   }
+  if(!lave)J.bulleLave=0;
   if(lave!==!!J.lave)$("jeu").classList.toggle("dansLave",lave);
   J.lave=lave;
   if(!chroniques.dedans&&!(J.h>3)){ouvrirCoffres(dt);ouvrirCoffresArmure(dt)}
@@ -12433,6 +12588,7 @@ function maj(dt){
     if(m.fige>0){m.fige-=dt;vit=0;m.attaque=Math.max(m.attaque,.2)}
     const px=m.x,pz=m.z;
     deplacer(m,Math.sin(ang)*vit*dt,Math.cos(ang)*vit*dt,m.t.r*.6);
+    const distanceVolontaire=Math.min(vit*dt,Math.max(0,(m.x-px)*Math.sin(ang)+(m.z-pz)*Math.cos(ang)));
     /* les monstres ne se traversent pas, ni entre eux ni avec le chasseur */
     for(const n of monstres.concat(J)){if(n===m||(n.t&&n.t.vole)||(n===J&&J.h>3))continue;const ex=m.x-n.x,ez=m.z-n.z,e=Math.hypot(ex,ez),min=(m.t.r+(n.t?n.t.r:.5))*.85;if(e<min&&e>0){const p=(min-e)*(n.t?.5:1);m.x+=ex/e*p;m.z+=ez/e*p}}
     const c=Math.hypot(m.x,m.z),lim=BASE+m.t.r;
@@ -12443,13 +12599,20 @@ function maj(dt){
     if(!m.t.vole&&!chroniques.dedans){const la=sol(m.x,m.z);if(la<EAU&&la<sol(px,pz)+.001){
       if(sol(m.x,pz)>=EAU)m.z=pz;else if(sol(px,m.z)>=EAU)m.x=px;else{m.x=px;m.z=pz}m.cible=null}}
     m.g.visible=d<QUALITES[niveauQ].vue||m.boss;if(!m.g.visible)m.barre.visible=false;else if(m.colere)m.barre.visible=true;
-    m.g.rotation.y=ang;m.y=sol(m.x,m.z);m.g.position.set(m.x,m.y,m.z);animer(m,vit);
+    const distanceReelle=m.x===px&&m.z===pz?0:distanceVolontaire;
+    const vitesseReelle=dt>0?distanceReelle/dt:0;
+    const penche=Math.max(-.21,Math.min(.21,-angle(ang-m.g.rotation.y)*4))*doux(.15,3,vitesseReelle);
+    m.inclinaison=lisse(m.inclinaison||0,penche,Math.min(1,dt*7));
+    m.g.rotation.y=ang;m.y=sol(m.x,m.z);m.g.position.set(m.x,m.y,m.z);animer(m,vitesseReelle);
     m.barre.position.set(m.x,m.y+m.t.haut+.5,m.z);m.barre.quaternion.copy(cam.quaternion);
     const f=Math.max(.001,m.pv/m.max);m.jauge.scale.x=f;m.jauge.position.x=(f-1)/2;
     /* il prend son élan, puis le coup porte : on a le temps de reculer */
-    if(chasse&&d<m.t.r+1.15&&m.attaque<=0&&!m.lance&&!m.charge){m.attaque=1.3*difficulte().delai;m.frappe=0;m.porte=false;cri(m,"attack",.8)}
-    if(m.frappe>=.4&&!m.porte){m.porte=true;
-      if(!sauf&&d<m.t.r+1.5&&J.invu<=0&&!(J.h>2.5)){J.invu=.35;blesser(m.deg,1);degatsFlash=.6;son("blesse",.55)}}
+    if(chasse&&d<m.t.r+1.15&&m.attaque<=0&&m.frappe<0&&!m.lance&&!m.charge){
+      m.attaque=Math.max(dureeMelee(m)+.15,1.3*difficulte().delai);
+      m.frappe=0;m.porte=false;m.brasFrappe=1-(m.brasFrappe||0);cri(m,"attack",.8);
+    }
+    if(m.frappe>=IMPACT_MELEE&&!m.porte){m.porte=true;
+      if(!sauf&&Math.hypot(J.x-m.x,J.z-m.z)<m.t.r+1.5&&J.invu<=0&&!(J.h>2.5)){J.invu=.35;blesser(m.deg,1);degatsFlash=.6;son("blesse",.55)}}
   }
   volerFeu(dt,sauf);majPouvoirs(dt,sauf);majCompagnon(dt,sauf);majMonture(dt,sauf);
   sacPlein-=dt;
@@ -12622,7 +12785,7 @@ function surveillerSouris(){
   const libre=!enPause&&!auMenu&&!MOBILE&&!document.pointerLockElement;
   if(!libre){libreDepuis=0;return}
   const t=performance.now();if(!libreDepuis)libreDepuis=t;
-  else if(t-libreDepuis>800){libreDepuis=t;dire("Souris libre : clique sur le jeu",1.2)}
+  else if(t-libreDepuis>800){libreDepuis=t;dire("Clique dans le jeu pour reprendre le contrôle de la souris.",1.2)}
 }
 const FOND_LANCEUR=location.hash==="#lanceur";
 /* l'ouverture : le loup nous fixe, le nom du jeu s'affiche en grand, puis le menu arrive (un clic ou une touche la passe) */
@@ -12733,16 +12896,16 @@ function vueEpaule(camera,monde,x,y,z,interieur,actif){
 const ondesContact=[];
 function contactLiquide(x,z,type,entree,course){
   const lave=type==="lave";
-  const couleur=lave?0xff9239:0xe1f8fa,force=entree?(course?2.2:1.55):.85;
-  son(type+(entree?"Entree":"Sortie"),entree?.64:.44,{varie:.11,ton:entree?1:1.25});
-  gerbe(x,EAU+.035,z,couleur,entree?12:6,force,lave?.16:.11);
+  const couleur=lave?0xff6e26:0xe1f8fa,force=entree?(course?1.9:1.28):.72;
+  son(type+(entree?"Entree":"Sortie"),entree?.63:.5,{varie:.08,ton:entree?1:1.08});
+  gerbe(x,EAU+.035,z,couleur,lave?6:entree?12:5,force*(lave?.64:1),lave?.13:.085);
   J.impulsionLiquide=entree?.75:.45;
   let onde=ondesContact.find(o=>!o.m.visible);
   if(!onde){
     const m=new THREE.Mesh(new THREE.RingGeometry(.87,1,32),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
     m.rotation.x=-Math.PI/2;scene.add(m);onde={m};ondesContact.push(onde);
   }
-  onde.t=0;onde.duree=entree?.68:.48;onde.force=force;onde.m.material.color.set(couleur);
+  onde.t=0;onde.duree=lave?.91:entree?.72:.51;onde.force=force*(lave?.69:1);onde.m.material.color.set(couleur);
   onde.m.visible=true;onde.m.position.set(x,EAU+.045,z);onde.m.scale.setScalar(.3);
 }
 function dessinerContactLiquide(dt){
@@ -12783,11 +12946,11 @@ function dessinerNage(){
     nageur=creerNageur();
   }
   nageur.m.tout.animerSpectre?.();
-  const {m,g,bras,onde,echelle}=nageur,k=J.effortNage||0,t=J.brasse||0;
+  const {m,g,bras,onde,echelle}=nageur,k=(J.effortNage||0)*(J.lave?.64:1),t=J.brasse||0;
   const cycle=t/(Math.PI*2)%1,traction=Math.sin(t),pli=.5-.5*Math.cos(t);
   const respiration=Math.sin(t-.9),inclinaison=.14+k*(1.06+.13*Math.cos(t));
   g.visible=true;g.rotation.y=J.yaw;
-  const hauteur=EAU+.045+.045*respiration;
+  const hauteur=lisse((J.y||0)+1.4,EAU+(J.lave?.025:.075)+.037*respiration,J.immersion||0);
   g.position.set(J.x,hauteur,J.z);
   m.tout.rotation.x=inclinaison;
   m.tout.position.set(0,-284*echelle*Math.cos(inclinaison),-284*echelle*Math.sin(inclinaison));
@@ -12811,7 +12974,7 @@ function dessinerNage(){
   onde.material.color.set(J.lave?0xff9a41:0xc2f8ff);onde.material.opacity=(1-cycle)*(.18+k*.36);
   m.tout.visible=R.troisieme;
   if(R.troisieme){
-    const dir=cam.getWorldDirection(new THREE.Vector3()),cible=new THREE.Vector3(J.x,EAU+.24,J.z);
+    const dir=cam.getWorldDirection(new THREE.Vector3()),cible=new THREE.Vector3(J.x,lisse(cam.position.y,EAU+.24,J.immersion||0),J.z);
     const recul=dir.clone().multiplyScalar(-3.9-distanceVue);recul.y=Math.max(.56,recul.y+1.25+distanceVue*.14);
     const etapes=Math.ceil(recul.length()/.22);
     for(let i=1;i<=etapes;i++){
@@ -12821,7 +12984,7 @@ function dessinerNage(){
     }
     cam.lookAt(cible.clone().addScaledVector(dir,2));
     m.tout.visible=cam.position.distanceTo(cible)>.8;
-  }else cam.position.y=EAU+.32+.035*respiration-.12*(J.impulsionLiquide||0);
+  }else cam.position.y=lisse(cam.position.y,EAU+(J.lave?.25:.34)+.031*respiration,J.immersion||0)-.055*(J.impulsionLiquide||0);
 }
 function dessiner(dt){
   avancerCamera(dt);
@@ -12855,6 +13018,8 @@ function dessiner(dt){
   const externe=vueEpaule(cam,scene,J.x,(J.y||0)+(J.h||0),J.z,false,!monture&&!J.nage&&!J.lunette&&!(J.vise>.25));
   const bucheron=animerHache(externe);
   dessinerNage();dessinerContactLiquide(dt);
+  const chaleur=Math.round(100*(J.chaleur||0));
+  if(chaleur!==dessiner.chaleur){dessiner.chaleur=chaleur;$("jeu").style.setProperty("--chaleur",chaleur/100)}
   arsenal.visible=!externe&&!bucheron&&!auMenu&&!(J.lunette)&&!passage&&!J.nage&&(!monture||viseEnSelle());animerVillageois();
   const choixZone=contenu.className==="zones";
   ambiance(auMenu&&!choixZone);tomberNeige(dt||(auMenu?.016:0));

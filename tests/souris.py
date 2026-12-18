@@ -42,5 +42,17 @@ with sync_playwright() as pw:
   page.wait_for_function('enPause',polling=50,timeout=4000)
   assert not gauche()
   assert not erreurs, erreurs
-  print("pause et reprise OK")
+  page.locator('[data-a="fermer"]').first.click(timeout=4000)
+  verrouille(True)
+  page.evaluate("""() => {
+    const id=Object.keys(ALLIES)[0];
+    jouerInvocation(0,[{id,rang:ALLIES[id].rang,note:""}]);
+    finInvocation();
+  }""")
+  verrouille(False)
+  page.get_by_role("button",name="Reprendre la partie").click(timeout=4000)
+  verrouille(True)
+  assert page.evaluate('!invocation&&!enPause&&!feu')
+  assert gauche() and not erreurs, erreurs
+  print("pause, invocation et reprise OK")
  b.close()

@@ -1,5 +1,14 @@
 {
 "textes": {
+ "Clique dans le jeu pour reprendre le contrôle de la souris.": "Click the game to capture the mouse again.",
+ "Touche une créature pour en faire ton compagnon. Maintiens le doigt pour la voir en grand.": "Tap a creature to make it your companion. Hold to see a larger view.",
+ "Clique sur une créature pour en faire ton compagnon. Maintiens le clic pour la voir en grand.": "Click a creature to make it your companion. Hold the mouse button to see a larger view.",
+ "Un tourbillon de braises se forme devant toi.": "A whirlwind of embers is forming ahead.",
+ "Un tourbillon de neige se forme devant toi.": "A snow whirlwind is forming ahead.",
+ "L’eau cède la place à la roche en fusion.": "The water is giving way to molten rock.",
+ "Eau glaciale : regagne la rive avant de geler.": "Freezing water. Get back to shore before you freeze.",
+ "L’eau glaciale te gèle. Tu perds 10 % de tes PV max.": "The icy water freezes you. You lose 10% of your max HP.",
+ "Roche en fusion : tu perds 20 % de tes PV max par seconde.": "Molten rock drains 20% of your max HP per second.",
  "Molette · Régler la distance": "Scroll to adjust distance",
  "Lave · −20 % des PV max par seconde": "Lava · −20% max HP per second",
  "Outils": "Tools",

@@ -1,10 +1,10 @@
 {
-  "version": 174,
-  "titre": "Orages, rivières et villages · Storms, rivers and villages · Tormentas, ríos y aldeas",
+  "version": 175,
+  "titre": "Rives, braises et créatures · Shores, embers and creatures · Orillas, brasas y criaturas",
   "texte": [
-    "🇫🇷 La V174 ajoute des sons enregistrés, des éclaboussures, une lave animée, du vent et des tourbillons. Explore la carte du monde et monte à l’étage dans les villages des prairies.",
-    "🇬🇧 V174 adds recorded sounds, splashes, animated lava, wind and whirlwinds. Explore the world map and head upstairs in the grassland villages.",
-    "🇪🇸 La V174 añade sonidos grabados, salpicaduras, lava animada, viento y torbellinos. Explora el mapa del mundo y sube a los pisos de las aldeas de las praderas."
+    "🇫🇷 La V175 améliore la reprise après une invocation, les passages de portes, la nage et les sons de rive. L’eau glaciale peut te geler. La lave, les braises, les tourbillons, le vent dans les arbres et les animations des monstres ont aussi été retravaillés.",
+    "🇬🇧 V175 improves mouse capture after summoning, doorway transitions, swimming and shore sounds. Freezing water can now freeze you. Lava, embers, whirlwinds, wind in the trees and monster animations have also been updated.",
+    "🇪🇸 La V175 mejora el control del ratón tras una invocación, las transiciones en las puertas, la natación y los sonidos de la orilla. El agua helada puede congelarte. También se han renovado la lava, las brasas, los remolinos, el viento en los árboles y las animaciones de los monstruos."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

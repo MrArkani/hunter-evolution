@@ -64,7 +64,11 @@ Vraies armes enregistrées en stand de tir pour The Free Firearm Sound Library, 
 ## Météo et surfaces
 
 - Thunder — NPS Natural Sounds and Night Skies Division — domaine public — https://www.nps.gov/subjects/sound/sounds-thunder.htm (meteo-tonnerre)
-- step_water — coffeemakessounds — CC0 — https://freesound.org/people/coffeemakessounds/sounds/849638/ (eau-brasse)
-- Water Splashes — Phil25 — CC0 — https://freesound.org/people/Phil25/sounds/207371/ (eau-entree, eau-sortie)
 - Footsteps wearing sneakers and jeans walking on dry sand — felix.blume — CC0 — https://freesound.org/people/felix.blume/sounds/705743/ (pas-sable)
-- hawaii_kilauea_lava_lake.wav — e__ — CC0 — https://freesound.org/people/e__/sounds/172936/ (lave-contact, extrait du lac de lave de Kīlauea)
+
+## Nage et roche en fusion
+
+- G54-26-Person Swimming.wav — craigsmith — CC0 — https://freesound.org/people/craigsmith/sounds/438845/ (nage-brasse, quatre extraits)
+- Walking in shallow water to shore.m4a — sandralaughs — CC0 — https://freesound.org/people/sandralaughs/sounds/612964/ (rive-entree, rive-sortie, rive-pas)
+- Heavy Bubbles — casiba842 — CC0 — https://freesound.org/people/casiba842/sounds/577880/ (magma-bulles, mélange magma-entree)
+- SFX_TV_BOILING_METAL_LAVA — tiagusilva37 — CC0 — https://freesound.org/people/tiagusilva37/sounds/737664/ (magma-sortie, mélange magma-entree)

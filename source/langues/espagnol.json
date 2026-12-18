@@ -1,5 +1,14 @@
 {
 "textes": {
+ "Clique dans le jeu pour reprendre le contrôle de la souris.": "Haz clic en el juego para volver a capturar el ratón.",
+ "Touche une créature pour en faire ton compagnon. Maintiens le doigt pour la voir en grand.": "Toca una criatura para hacerla tu compañera. Mantén pulsado para verla en grande.",
+ "Clique sur une créature pour en faire ton compagnon. Maintiens le clic pour la voir en grand.": "Haz clic en una criatura para hacerla tu compañera. Mantén pulsado el botón para verla en grande.",
+ "Un tourbillon de braises se forme devant toi.": "Se está formando un remolino de brasas frente a ti.",
+ "Un tourbillon de neige se forme devant toi.": "Se está formando un remolino de nieve frente a ti.",
+ "L’eau cède la place à la roche en fusion.": "El agua da paso a la roca fundida.",
+ "Eau glaciale : regagne la rive avant de geler.": "Agua helada. Vuelve a la orilla antes de congelarte.",
+ "L’eau glaciale te gèle. Tu perds 10 % de tes PV max.": "El agua helada te congela. Pierdes el 10 % de tus PV máximos.",
+ "Roche en fusion : tu perds 20 % de tes PV max par seconde.": "La roca fundida te quita el 20 % de tus PV máximos por segundo.",
  "Molette · Régler la distance": "Rueda · Ajustar distancia",
  "Lave · −20 % des PV max par seconde": "Lava · −20 % de vida máxima por segundo",
  "Outils": "Herramientas",

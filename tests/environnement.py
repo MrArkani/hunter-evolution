@@ -45,6 +45,25 @@ with sync_playwright() as pw:
     page.wait_for_function("atlas.fond!==null",polling=50)
     page.evaluate("""()=>{
    fermer(true);
+   const renduMonde=dessiner,renduSalle=dessinerSalle;
+   try{
+     dessiner=()=>{};dessinerSalle=()=>{};
+     for(const [id,L] of Object.entries(LIEUX)){
+       const devant=auVillage(L,.38,L.p/2+1.6);
+       Object.assign(J,devant,{yaw:L.ry+Math.PI,pitch:.03});
+       franchirEntree(id);
+       majPassage(.72);
+       if(L.vantail.rotation.y>-.6)throw Error("ouverture "+id);
+       majPassage(1.38);majPassage(.62);
+       if(dedans!==id||passage||!salles[id].porte.visible)throw Error("entrée "+id);
+       pieds={x:.25,z:5.25};
+       franchirSortie();
+       majPassage(.72);
+       if(salles[id].porte.rotation.y<.6)throw Error("ouverture intérieure "+id);
+       majPassage(1.38);majPassage(.62);
+       if(dedans||passage||L.vantail.rotation.y!==0||!L.vantail.visible)throw Error("sortie "+id);
+     }
+   }finally{dessiner=renduMonde;dessinerSalle=renduSalle;taire()}
    const v=bourgs[0], [x,z,a]=v.maisons[0];
    const place=(u,w)=>{
      J.h=0;
@@ -87,6 +106,19 @@ with sync_playwright() as pw:
    if(!lave)throw Error("lac de lave absent");
    Object.assign(J,lave,{h:0,vh:0});maj(.032);
    if(!J.lave||J.contactLiquide!=="lave"||!$("jeu").classList.contains("dansLave"))throw Error("entrée lave");
+   let eauGlaciale;
+   for(let z=-640;z<-295&&!eauGlaciale;z+=2)for(let x=-260;x<260;x+=3){
+     if(profond(x,z)&&regionDe(x,z)===1){eauGlaciale={x,z};break}
+   }
+   if(!eauGlaciale)throw Error("eau glaciale absente");
+   for(const m of [...monstres])retirer(m);
+   Object.assign(J,eauGlaciale,{h:0,vh:0,vie:vieMax()});s.stats.regen=0;
+   for(let i=0;i<59;i++)maj(.05);
+   if(!J.eauGlaciale||Math.abs(J.vie/vieMax()-1)>.0001)throw Error("exposition au froid");
+   maj(.05);maj(.05);
+   if(!atteint("gel")||Math.abs(J.vie/vieMax()-.90)>.0001)throw Error("dégâts de l’eau glaciale");
+   Object.assign(J,{x:0,z:0});maj(.05);
+   if(J.expositionFroid||J.eauGlaciale)throw Error("sortie de l’eau glaciale");
    for(const [type,def] of Object.entries(TYPES)){
      const m=ajouter(type,5,20,def);
      Object.assign(m,{dt:.032,etat:"tourne",avance:0,temps:.5,frappe:.05,choc:1,sensChoc:1,sens:1});
@@ -98,12 +130,22 @@ with sync_playwright() as pw:
      }
      retirer(m);
    }
-   const sons=["meteo-tonnerre","pas-sable","eau-brasse","eau-entree","eau-sortie","lave-contact"];
+   const sons=["meteo-tonnerre","pas-sable","nage-brasse","rive-entree","rive-sortie","magma-entree"];
    if(sons.some(k=>!ENREGISTREMENTS[k]?.length))throw Error("enregistrements");
    Object.assign(J,{x:0,z:-500,y:sol(0,-500),h:0,vh:0});ventU.value=61;dessiner(.016);
    if(!neige.visible||neige.material.map!==txFlocon)throw Error("neige");
    Object.assign(J,{x:0,z:525,y:sol(0,525),h:0,vh:0});dessiner(.016);
    if(!neige.visible||neige.material.map!==txBraise)throw Error("braises");
+   for(const feu of [false,true]){
+     tornadeLocale=null;delaiTourbillon=.01;
+     avancerTourbillon(.05,feu,.9);
+     if(!tornadeLocale||tornadeLocale.feu!==feu)throw Error("apparition du tourbillon");
+     const x=tornadeLocale.x;
+     avancerTourbillon(.5,feu,.9);
+     if(Math.abs(x-tornadeLocale.x)+Math.abs(tornadeLocale.dz)<.1)throw Error("trajectoire du tourbillon");
+     avancerTourbillon(23,feu,.9);
+     if(tornadeLocale)throw Error("fin du tourbillon");
+   }
    for(const z of [-295,-275,-245,245,275,295]){
      J.x=25;J.z=z;ambianceRegion();
      if(!herbeLoin.visible)throw Error("limite d’herbe "+z);
@@ -113,7 +155,7 @@ with sync_playwright() as pw:
  }""")
     tailles = page.evaluate('''async () => {
     const ac = new OfflineAudioContext(1, 20000, 44100);
-    return await Promise.all(["meteo-tonnerre","pas-sable","eau-brasse","eau-entree","eau-sortie","lave-contact"].map(async k=>{
+    return await Promise.all(["meteo-tonnerre","pas-sable","nage-brasse","rive-entree","rive-sortie","magma-entree"].map(async k=>{
       const bytes=Uint8Array.from(atob(ENREGISTREMENTS[k][0]),c=>c.charCodeAt(0));
       return (await ac.decodeAudioData(bytes.buffer)).duration;
     }));
