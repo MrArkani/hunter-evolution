@@ -60,3 +60,11 @@ Vraies armes enregistrées en stand de tir pour The Free Firearm Sound Library, 
 - `tir11-*` (Arquebuse fantôme) : fusil à pompe Benelli Nova, abaissé ; pompe par springyspringo (CC0, https://opengameart.org/content/gun-reload-sounds).
 - `tir12-*` (Fusil des abysses) : AK-47, abaissé.
 - `tir13-*` (Tueur de dragon) : carabines .30-06 (Tikka T3, Springfield 1917).
+
+## Météo et surfaces
+
+- Thunder — NPS Natural Sounds and Night Skies Division — domaine public — https://www.nps.gov/subjects/sound/sounds-thunder.htm (meteo-tonnerre)
+- step_water — coffeemakessounds — CC0 — https://freesound.org/people/coffeemakessounds/sounds/849638/ (eau-brasse)
+- Water Splashes — Phil25 — CC0 — https://freesound.org/people/Phil25/sounds/207371/ (eau-entree, eau-sortie)
+- Footsteps wearing sneakers and jeans walking on dry sand — felix.blume — CC0 — https://freesound.org/people/felix.blume/sounds/705743/ (pas-sable)
+- hawaii_kilauea_lava_lake.wav — e__ — CC0 — https://freesound.org/people/e__/sounds/172936/ (lave-contact, extrait du lac de lave de Kīlauea)

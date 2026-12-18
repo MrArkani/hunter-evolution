@@ -296,8 +296,87 @@ const villages=(()=>{
       }
     }
   }
+  const LARGEUR_MAISON=1.09,ETAGE_MAISON=2.84,DEBUT_ESCALIER=-1.62,FIN_ESCALIER=1.04;
+  const maisonsAEtage=i=>i<20&&i%5!==4;
+  function localMaison(x,z,centreX,centreZ,a){
+    const dx=x-centreX,dz=z-centreZ,cos=Math.cos(a),sin=Math.sin(a);
+    return [(dx*cos-dz*sin)/LARGEUR_MAISON,(dx*sin+dz*cos)/LARGEUR_MAISON];
+  }
+  function hauteurMaison(x,z,precedente){
+    if(chroniques.dedans||dedans)return 0;
+    const v=bourgProche(x,z);
+    if(!v?.maisons)return 0;
+    for(const [i,[mx,mz,a]] of v.maisons.entries()){
+      if(!maisonsAEtage(i)||Math.abs(x-v.x-mx)>4||Math.abs(z-v.z-mz)>4)continue;
+      const [u,w]=localMaison(x,z,v.x+mx,v.z+mz,a);
+      if(Math.abs(u)>2.10||Math.abs(w)>1.99)continue;
+      const escalier=u>.61&&w<FIN_ESCALIER;
+      if(escalier)return ETAGE_MAISON*Math.max(0,(w-DEBUT_ESCALIER)/(FIN_ESCALIER-DEBUT_ESCALIER));
+      if(precedente>=ETAGE_MAISON-.68)return ETAGE_MAISON;
+    }
+    return 0;
+  }
+  function passageEtage(x0,z0,x,z,hauteur){
+    const v=bourgProche(x0,z0);
+    if(!v?.maisons)return true;
+    for(const [i,[mx,mz,a]] of v.maisons.entries()){
+      const cx=v.x+mx,cz=v.z+mz;
+      if(!maisonsAEtage(i)||Math.abs(x0-cx)>3.5||Math.abs(z0-cz)>3.5)continue;
+      const [u0,w0]=localMaison(x0,z0,cx,cz,a);
+      if(Math.abs(u0)>2.18||Math.abs(w0)>2.01)continue;
+      const [u,w]=localMaison(x,z,cx,cz,a);
+      const degagement=.28;
+      const changeDeCote=(u0>.61)!==(u>.61);
+      if(hauteur>.47&&(Math.abs(u)>2.08||Math.abs(w)>1.96))return false;
+      if(changeDeCote&&Math.max(w0,w)>DEBUT_ESCALIER+.45&&Math.min(w0,w)<FIN_ESCALIER-degagement)return false;
+      return true;
+    }
+    return true;
+  }
+  function amenagerEtage(h,v){
+    for(let i=0;i<14;i++){
+      const longueur=(FIN_ESCALIER-DEBUT_ESCALIER)/14;
+      const y=ETAGE_MAISON*(i+1)/14;
+      bloc(h,i%3===0?0x976441:0xa8724b,1.39,y-.099,DEBUT_ESCALIER+(i+.5)*longueur,1.5,.20,longueur+.015);
+    }
+    bloc(h,bois,-.85,ETAGE_MAISON-.09,0,2.96,.18,4.23);
+    bloc(h,bois,1.39,ETAGE_MAISON-.09,(2.11+FIN_ESCALIER)/2,1.5,.18,2.11-FIN_ESCALIER);
+    for(let i=0;i<8;i++){
+      const w=-1.91+i*.49;
+      bloc(h,i%2?0xa56d44:0x9b623b,-.85,ETAGE_MAISON+.015,w,2.94,.035,.47);
+      if(w<FIN_ESCALIER-.33)bloc(h,bois,.62,ETAGE_MAISON+.43,w,.088,.86,.09);
+    }
+    bloc(h,bois,.62,ETAGE_MAISON+.88,(FIN_ESCALIER-.32-2.02)/2,.12,.12,FIN_ESCALIER-.32+2.02);
+    bloc(h,v.toit,-.82,ETAGE_MAISON+.046,.31,1.43,.017,1.94);
+    bloc(h,bois,-1.67,ETAGE_MAISON+.34,-1.51,.84,.68,.78);
+    bloc(h,or,-1.67,ETAGE_MAISON+.68,-1.49,.62,.045,.055);
+    // Fenêtres hautes et poutre de l’étage, visibles depuis la rue.
+    for(const k of [-1,1]){
+      bloc(h,bois,k*1.25,ETAGE_MAISON+1.18,2.23,.84,1.38,.13);
+      bloc(h,0xffd798,k*1.25,ETAGE_MAISON+1.18,2.32,.62,1.15,.048);
+      bloc(h,bois,k*1.25,ETAGE_MAISON+1.18,2.35,.072,1.15,.035);
+      bloc(h,bois,k*1.25,ETAGE_MAISON+1.18,2.35,.63,.064,.035);
+    }
+    bloc(h,bois,0,ETAGE_MAISON-.09,2.24,4.8,.22,.21);
+  }
+  function positionVerger(v,x,z,a){
+    for(const k of [1,-1]){
+      const tx=x-k*4.05*Math.cos(a)-1.12*Math.sin(a),tz=z+k*4.05*Math.sin(a)-1.12*Math.cos(a);
+      if(Math.hypot(tx,tz)>v.r-1)continue;
+      if(v.maisons.some(([mx,mz,ma])=>{
+        const [u,w]=localMaison(tx,tz,mx,mz,ma);
+        return Math.hypot(Math.max(0,Math.abs(u)-2.65),Math.max(0,Math.abs(w)-2.55))<1.46;
+      }))continue;
+      if(v.rues.some(({a,b,l})=>{
+        const dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((tx-a.x)*dx+(tz-a.z)*dz)/(dx*dx+dz*dz)));
+        return Math.hypot(tx-a.x-dx*t,tz-a.z-dz*t)<Math.max(1.05,l*.38);
+      }))continue;
+      if(v.verger.some(([vx,vz])=>Math.hypot(tx-vx,tz-vz)<2.8))continue;
+      return [tx,tz,a];
+    }
+  }
   function batir(v){
-    const g=v.decor=groupe(scene,v.x,v.y,v.z),verger=[];
+    const g=v.decor=groupe(scene,v.x,v.y,v.z),verger=v.verger;
     const quai=groupe(g,20*v.signe*Math.cos(v.rotation),0,-20*v.signe*Math.sin(v.rotation),v.rotation);
     bloc(quai,eauxClaires.lit,0,.051,0,3.8,.01,28);
     piece(quai,new THREE.PlaneGeometry(3.8,28).rotateX(-Math.PI/2),eauxClaires.canal,1,1,1,0,.077,0);
@@ -319,7 +398,8 @@ const villages=(()=>{
     for(let i=0;i<v.maisons.length;i++){
       const [x,z,a]=v.maisons[i];
       const h=groupe(g,x,0,z,a),mur=[0xffe6b4,0xe6bc91,0xf1d4ad][(v.id+i)%3];
-      const y=3.1+((i*7+v.id)%5)*.24+(i%4===2?1.28:0);
+      h.scale.set(LARGEUR_MAISON,1,LARGEUR_MAISON);
+      const etage=maisonsAEtage(i),y=(etage?5.4:3.1)+((i*7+v.id)%5)*.21+(i%6===0?1.35:0);
       if(i<20){
         bloc(h,bois,0,.036,0,4.8,.07,4.4);
         bloc(h,mur,0,y/2,-2.13,4.8,y,.14);
@@ -327,12 +407,20 @@ const villages=(()=>{
           bloc(h,mur,k*2.33,y/2,0,.14,y,4.4);
           bloc(h,mur,k*1.68,y/2,2.13,1.44,y,.14);
           bloc(h,bois,k*.95,1.25,2.14,.13,2.5,.24);
-          bloc(h,bois,k*1.4,.51,-1.47,1.32,1,.84);
-          for(let t=0;t<4;t++)piece(h,gCyl,t%2?or:v.toit,.1,.3,.1,k*(1+t*.25),1.17,-1.44);
+          if(k<0||!etage){
+            bloc(h,bois,k*1.4,.51,-1.47,1.32,1,.84);
+            for(let t=0;t<4;t++)piece(h,gCyl,t%2?or:v.toit,.1,.3,.1,k*(1+t*.25),1.17,-1.44);
+          }
+          bloc(h,bois,k*2.23,.13,0,.08,.23,4.09);
         }
         bloc(h,mur,0,(y+2.5)/2,2.13,2,y-2.5,.14);
-        bloc(h,v.toit,0,.08,.2,1.6,.02,2.8);
-        bloc(h,or,0,y-.48,0,.33,.41,.33);
+        bloc(h,v.toit,-.26,.08,.19,1.5,.02,2.83);
+        for(let l=0;l<11;l++){
+          const x=-2.21+l*.44;
+          bloc(h,l%3?0xa16a44:0x9c623e,x,.068,0,.426,.022,4.12);
+        }
+        bloc(h,or,0,(etage?ETAGE_MAISON:y)-.36,0,.26,.34,.26);
+        if(etage)amenagerEtage(h,v);
       }else{
       bloc(h,pierre,0,.23,0,5,.46,4.6);
       bloc(h,mur,0,y/2,0,4.8,y,4.4);
@@ -362,9 +450,6 @@ const villages=(()=>{
         bloc(h,bois,k*1.1,y*.55,-2.25,.15,y*.96,.14).rotation.z=k*.49;
         bloc(h,bois,k*2.23,1.8,2.29,.21,1.36,.1);
         for(let t=-1;t<=1;t++)bloc(h,t===0?0xffdc62:0xd54a64,k*1.52+t*.29,1.26,2.54,.18,.22,.15);
-      }
-      if(i%3!==1){
-        verger.push([x-2.97*Math.cos(a)-1.7*Math.sin(a),z+2.97*Math.sin(a)-1.7*Math.cos(a),a]);
       }
       if(i%3===1){
         for(let t=-3;t<=3;t++)bloc(h,t%2?mur:v.toit,t*.43,2.67,2.87,.43,.09,1.45).rotation.x=.26;
@@ -405,7 +490,11 @@ const villages=(()=>{
     reunir(g);solVillage(v,g);patine.decor(g,v.toit);
     const A=ARBRES(0)[[1,2,0,2,1,2,0,1,2,1,2,0][v.id]];
     for(const [geo,m] of [[A.tronc,A.mt],[A.cime,A.mc]]){
-      const o=new THREE.InstancedMesh(geo,m.clone(),verger.length),u=new THREE.Object3D();
+      if(!verger.length)continue;
+      // Three r128 garde la variante avec couleur d’instance sur le matériau.
+      // Les arbres du bois partagent A.mc, mais ne portent pas cet attribut.
+      const mat=m.clone();mat.onBeforeCompile=m.onBeforeCompile;mat.customProgramCacheKey=m.customProgramCacheKey;
+      const o=new THREE.InstancedMesh(geo,mat,verger.length),u=new THREE.Object3D();
       verger.forEach(([x,z,a],i)=>{
         u.position.set(x,0,z);u.rotation.y=a+i*1.7;u.scale.setScalar(.71+.08*(i%4));u.updateMatrix();o.setMatrixAt(i,u.matrix);
         if(geo===A.cime)o.setColorAt(i,new THREE.Color([0xffffff,0x81ffc3,0xbed0fc,0xffbb60,0xffe691,0xffb7e0,0x89ac77,0x87fcb3,0xff9689,0xffc48a,0xb5b7ff,0xaacccd][v.id]))
@@ -446,7 +535,7 @@ const villages=(()=>{
     if(p.donneur){p.info=new THREE.Sprite(icone);p.info.scale.setScalar(.66);g.add(p.info)}
   }
   for(const v of bourgs){
-    tracer(v);v.gens=[];
+    tracer(v);v.gens=[];v.verger=[];
     const obstacle=([x,z],r)=>bloquer(v.x+x,v.z+z,r);
     // Laisser les trois tabliers libres, protéger uniquement les garde-corps.
     for(const z of [-10,0,10])for(const k of [-1,1])for(let t=-4;t<=4;t++){
@@ -462,19 +551,22 @@ const villages=(()=>{
       }
     }
     for(const [i,[x,z,a]] of v.maisons.entries()){
-      if(i%3!==1)obstacle([x-2.97*Math.cos(a)-1.7*Math.sin(a),z+2.97*Math.sin(a)-1.7*Math.cos(a)],.23);
+      if(i%3!==1){
+        const arbre=positionVerger(v,x,z,a);
+        if(arbre){v.verger.push(arbre);obstacle(arbre,.23)}
+      }
       if(i<20){
-        const mur=(u,w,r=.31)=>obstacle([x+Math.sin(a)*w+Math.cos(a)*u,z+Math.cos(a)*w-Math.sin(a)*u],r);
+        const mur=(u,w,r=.31)=>obstacle([x+LARGEUR_MAISON*(Math.sin(a)*w+Math.cos(a)*u),z+LARGEUR_MAISON*(Math.cos(a)*w-Math.sin(a)*u)],r);
         for(let t=-4;t<=4;t++){
           mur(t*.54,-2.13);
           for(const k of [-1,1])mur(k*2.33,t*.51);
           if(Math.abs(t)>=2)mur(t*.54,2.13);
         }
-        for(const k of [-1,1])mur(k*1.4,-1.47,.69);
+        mur(-1.4,-1.47,.69);if(!maisonsAEtage(i))mur(1.4,-1.47,.69);
         continue;
       }
       for(const dx of [-1.22,1.22])for(const dz of [-1,1]){
-        obstacle([x+Math.sin(a)*dz+Math.cos(a)*dx,z+Math.cos(a)*dz-Math.sin(a)*dx],1.53);
+        obstacle([x+LARGEUR_MAISON*(Math.sin(a)*dz+Math.cos(a)*dx),z+LARGEUR_MAISON*(Math.cos(a)*dz-Math.sin(a)*dx)],1.59);
       }
     }
     for(let j=0;j<v.n+2;j++){
@@ -720,5 +812,5 @@ const villages=(()=>{
     try{rendu.render(scene,camera)}finally{scene.remove(portrait);caches.forEach(o=>o.visible=true)}
     return true;
   }
-  return {maj,proximite,agir,clic,guide,journal,chasse,cinema,fin,gens,catalogue,bloc,groupe,reunir,insigne};
+  return {maj,proximite,agir,clic,guide,journal,chasse,cinema,fin,gens,catalogue,bloc,groupe,reunir,insigne,hauteurMaison,passageEtage};
 })();

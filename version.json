@@ -1,11 +1,11 @@
 {
-  "version": 173,
-  "taille": 31502862,
-  "sha256": "02efaea061885b54841bed127102727710f34c5c17498c2f86a79fec76dd15d4",
+  "version": 174,
+  "taille": 31835666,
+  "sha256": "581b93f005e85bfa2695352305fe667e4f95df81c6b1925a0a06a9f04ea4ebe3",
   "nouveautes": [
-    "Les douze peuples des prairies et leurs villages agrandis, avec 240 maisons accessibles.",
-    "Forêts, ponts et cités retravaillés, eaux plus claires dans les prairies.",
-    "Souvenirs de Durgan et de Vhaëron."
+    "Orages, éclaboussures et pas sur le sable à partir d’enregistrements, contacts distincts avec l’eau et la lave.",
+    "Carte du monde topographique, transitions d’herbe progressives, vent, neige, braises et tourbillons.",
+    "Maisons agrandies et escaliers dans les villages des prairies. Marche et réactions aux impacts retravaillées chez les monstres."
   ],
   "lanceur": {
     "taille": 25539484,

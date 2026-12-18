@@ -36,7 +36,10 @@ with sync_playwright() as pw:
     }""")
     page.evaluate("""() => {
       s.argent=123;sauver();s.argent=456;sauver();
+      // Simule une fermeture brutale : une sauvegarde de fin de page
+      // réécrirait autrement l’état valide encore en mémoire.
       localStorage.setItem(CLE,"illisible");
+      sauver=()=>{};
     }""")
     page.reload()
     assert page.evaluate('s.argent===123 && s.niv===20 && s.eclats[0]===0')

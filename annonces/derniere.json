@@ -1,10 +1,10 @@
 {
-  "version": 173,
-  "titre": "Les douze peuples des prairies · The twelve peoples of the grasslands · Los doce pueblos de las praderas",
+  "version": 174,
+  "titre": "Orages, rivières et villages · Storms, rivers and villages · Tormentas, ríos y aldeas",
   "texte": [
-    "🇫🇷 La V173 transforme les 12 villages des prairies. À la réouverture, rencontre leurs habitants, visite 240 maisons et découvre les forêts et les eaux plus claires. Les souvenirs de Durgan et de Vhaëron t’attendent aussi. Le jeu reste temporairement fermé.",
-    "🇬🇧 V173 transforms all 12 grassland villages. When the game reopens, meet their residents, explore 240 homes and discover new forests and clearer waters. The memories of Durgan and Vhaëron also await you. The game remains temporarily closed.",
-    "🇪🇸 La V173 transforma las 12 aldeas de las praderas. Cuando el juego vuelva a abrir, conoce a sus habitantes, visita 240 casas y descubre los nuevos bosques y las aguas más claras. También te esperan los recuerdos de Durgan y Vhaëron. El juego sigue cerrado temporalmente."
+    "🇫🇷 La V174 ajoute des sons enregistrés, des éclaboussures, une lave animée, du vent et des tourbillons. Explore la carte du monde et monte à l’étage dans les villages des prairies.",
+    "🇬🇧 V174 adds recorded sounds, splashes, animated lava, wind and whirlwinds. Explore the world map and head upstairs in the grassland villages.",
+    "🇪🇸 La V174 añade sonidos grabados, salpicaduras, lava animada, viento y torbellinos. Explora el mapa del mundo y sube a los pisos de las aldeas de las praderas."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",
