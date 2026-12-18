@@ -333,7 +333,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .invo-boutons button{width:auto;margin:0;padding:10px 20px}
 .eclats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
 .eclat{border:1px solid var(--r);border-radius:12px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;background:radial-gradient(circle at 50% 18%,color-mix(in srgb,var(--r) 26%,transparent),transparent 68%)}
-.eclat i{width:26px;height:44px;background:linear-gradient(135deg,#fff,var(--r) 45%,#1a1030);clip-path:polygon(50% 0,100% 36%,50% 100%,0 36%)}
+.icone-eclat{display:block;width:60px;height:60px;flex:none;background:url("inventaire/reliques-invocation.webp") var(--icone-x) center/300% 100% no-repeat}
+.icone-eclat[data-rang="0"]{--icone-x:0%}.icone-eclat[data-rang="1"]{--icone-x:50%}.icone-eclat[data-rang="2"]{--icone-x:100%}
+.verrou-eclats{margin:0 0 8px;color:var(--or);text-align:center;font-size:13px}
 .eclat strong{font-size:14px}.chances{display:flex;flex-direction:column;font-size:11px;line-height:1.5;min-height:50px;justify-content:center}.eclat button{width:100%;margin:2px 0 0;font-size:13px;padding:8px 4px}
 .eclat small{font-size:12px;color:var(--doux)}.eclat em{font-style:normal;font-weight:800;font-size:24px;line-height:1.1;color:var(--r)}.eclat.vide{opacity:.55}
 .collection header .onglets{display:flex;gap:6px}.collection header .onglets button{padding:8px 14px}.collection header .actif{border-color:var(--or);color:var(--or)}
@@ -388,7 +390,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
   .tel #contenu.collection{width:100%;gap:5px}.tel .compagnon{padding:4px 10px}.tel .compagnon img{width:84px;height:63px}.tel .compagnon strong{font-size:16px}.tel .compagnon span{font-size:11px}
   .tel #invoFiche{bottom:62px;padding:8px 14px;max-width:250px;gap:3px}.tel #invoFiche strong{font-size:23px}.tel #invoFiche span{font-size:11px}.tel .invo-boutons{bottom:8px}.tel .invo-boutons button{padding:8px 14px;font-size:13px}
   .tel #contenu.pause{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tel #contenu.pause h2,.tel #contenu.pause .go{grid-column:1/-1}.tel #contenu.pause button{margin:0}
-  .tel .eclat i{width:18px;height:30px}.tel .eclat{padding:6px;gap:2px}.tel .chances{font-size:10px;line-height:1.3;min-height:40px}
+  .tel .icone-eclat{width:44px;height:44px}.tel .eclat{padding:6px;gap:2px}.tel .chances{font-size:10px;line-height:1.3;min-height:40px}
   .tel .accueil nav button{font-size:18px;padding:4px 10px 2px 0}.tel .accueil nav .principal-btn{font-size:26px;padding:5px 30px 2px 16px}
 }
 .niveaux{display:flex;flex-direction:column;gap:6px;background:#ffffff0d;border-radius:12px;padding:8px 14px;text-align:left;margin-bottom:6px}
@@ -526,7 +528,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .amelio{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:#0007;border:1px solid #ffffff1c}.amelio>i{font-style:normal;font-size:24px}.amelio>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.amelio small{font-size:11px;color:var(--doux)}.amelio button{padding:9px 12px}
 .pips{display:flex;gap:3px}.pips i{width:16px;height:6px;border-radius:2px;background:#ffffff22}.pips i.plein{background:var(--accent);box-shadow:0 0 6px var(--accent)}
 .etal{gap:12px}.salle .etal .eclat{background:radial-gradient(circle at 50% 20%,color-mix(in srgb,var(--r) 38%,transparent),transparent 65%),#0007;padding:14px 10px;border-width:2px}
-.cristal{height:74px;display:grid;place-items:center;filter:drop-shadow(0 0 14px var(--r))}.salle .cristal i{width:40px;height:66px;animation:flotter 2.6s ease-in-out infinite}.eclat:nth-child(2) .cristal i{animation-delay:-.9s}.eclat:nth-child(3) .cristal i{animation-delay:-1.7s}
+.cristal{height:86px;display:grid;place-items:center;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--r) 55%,transparent))}.salle .cristal .icone-eclat{width:80px;height:80px;animation:flotter 2.6s ease-in-out infinite}.eclat:nth-child(2) .cristal .icone-eclat{animation-delay:-.9s}.eclat:nth-child(3) .cristal .icone-eclat{animation-delay:-1.7s}
+@media(prefers-reduced-motion:reduce){.salle .cristal .icone-eclat{animation:none}}
 @keyframes flotter{50%{transform:translateY(-7px) rotate(4deg)}}
 .salle .large{padding:11px;font-size:15px}.salle .tout{position:sticky;bottom:0;box-shadow:0 -6px 18px #000a}
 .comptoir{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
@@ -557,7 +560,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 @media(max-height:500px){.salle>header{padding:4px 10px;gap:10px}.medaillon,.anneau{width:40px;height:40px;border-width:2px}.anneau b{width:32px;height:32px;font-size:14px}.salle .qui h2{font-size:17px}.salle .qui p{font-size:11px}.bourse{padding:1px 10px}.bourse b{font-size:15px}.salle .croix{width:30px;height:30px}
   .salle-milieu>nav{width:132px;padding:5px;gap:2px}.salle-milieu>nav button{padding:4px 7px;font-size:12px;gap:6px}.salle-milieu>nav button i{font-size:15px}.salle-milieu>nav hr{margin:2px 0}
   #salleCorps{padding:8px 10px;gap:6px}.scene{min-height:140px}.fiche-arme{gap:3px}.fiche-arme h3{font-size:16px}.fiche-arme>button{padding:7px;font-size:13px}.jauge{font-size:11px;grid-template-columns:82px 1fr 52px}#rangee .arme{width:106px}
-  .etabli img{width:120px!important}.pied{min-height:200px}.cristal{height:44px}.salle .cristal i{width:24px;height:40px}.salle .etal .eclat{padding:6px;gap:2px}.etal .chances{min-height:0;font-size:10px;line-height:1.25}.heros{grid-template-columns:150px minmax(0,1fr)}}
+  .etabli img{width:120px!important}.pied{min-height:200px}.cristal{height:52px}.salle .cristal .icone-eclat{width:48px;height:48px}.salle .etal .eclat{padding:6px;gap:2px}.etal .chances{min-height:0;font-size:10px;line-height:1.25}.heros{grid-template-columns:150px minmax(0,1fr)}}
 /* les fondateurs du jeu */
 .salle .qui.fondateur h2{font-size:30px;text-shadow:none;background:linear-gradient(90deg,#ffd45e,#ff6fae,#b77bff,#5bd0ff,#7dffb0,#ffd45e);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 2px 0 #000) drop-shadow(0 0 10px #ffb4f066);animation:arc 3.5s linear infinite}
 @keyframes arc{to{background-position:200% 0}}
@@ -6961,8 +6964,11 @@ function boutique(){
     h=`<div class="sacs">`+SACS.map((S,i)=>`<div class="un-sac${i===mien?" mien":""}${i>mien+1?" verrou":""}" style="--c:${S.c1}">${dessinSac(i)}<strong>${S.nom}</strong><b>${S.places} ${"places"}</b><small>${nombre(plafondsRecolte[i])} ${"par récolte"}</small>${
       i===mien?bouton("","✔ Équipé",true):i<mien?bouton("","Dépassé",true):i===mien+1?bouton("sac",argent(S.prix),s.argent<S.prix,"go"):`<small>🔒 ${argent(S.prix)}</small>`}</div>`).join("")+`</div>`;
   }else if(onglet==="invoc"){
-    h=`<div class="eclats etal">`+RANGS.map((r,i)=>{const prix=prixEclat(i);
-      return`<div class="eclat" style="--r:${r.css}"><span class="cristal"><i></i></span><strong>Éclat ${r.nom.toLowerCase()}</strong><div class="chances">${texteChances(i)}</div><small>Dans ton sac : <b>${s.eclats[i]}</b></small>${bouton("achat:"+i+":1","× 1 · "+argent(prix),s.argent<prix,"go")}${bouton("achat:"+i+":10","× 10 · "+argent(prix*10),s.argent<prix*10)}</div>`}).join("")+`</div>`+bouton("sacEclats","Ouvrir mon sac ("+s.eclats.reduce((a,b)=>a+b,0)+")",false,"large");
+    const verrou=s.niv<NIVEAU_ACHAT_ECLATS;
+    h=(verrou?`<p class="verrou-eclats">${"Achat des éclats disponible au niveau 50."}</p>`:"")+`<div class="eclats etal">`+RANGS.map((r,i)=>{
+      const prix=prixEclat(i);
+      return`<div class="eclat" style="--r:${r.css}"><span class="cristal">${iconeEclat(i)}</span><strong>Éclat ${r.nom.toLowerCase()}</strong><div class="chances">${texteChances(i)}</div><small>Dans ton sac : <b>${s.eclats[i]}</b></small>${bouton("achat:"+i+":1","× 1 · "+argent(prix),verrou||s.argent<prix,"go")}${bouton("achat:"+i+":10","× 10 · "+argent(prix*10),verrou||s.argent<prix*10)}</div>`;
+    }).join("")+`</div>`+bouton("sacEclats","Ouvrir mon sac ("+s.eclats.reduce((a,b)=>a+b,0)+")",false,"large");
   }else{
     h=enSac?`<div class="comptoir">`+RESS.map((r,i)=>s.sac[i]&&i<DE_CHASSE?`<div class="butin" style="--r:#${r[4].toString(16).padStart(6,"0")}">${iconeRess(i)}<strong>${r[0]}</strong><em>${r[3]}</em><b>× ${nombre(s.sac[i])}</b><small>${argent(prixRess(i))} pièce</small>${triSac(i,"v")}${bouton("v:"+i,"Vendre"+" · "+argent(prixRess(i)*aVendre(i)),!aVendre(i))}</div>`:"").join("")+`</div>${bouton("tout","Vendre le butin de chasse pour "+argent(total),!total,"go large tout")}`
       :remplissage()?`<div class="rien"><i>🎒</i><p>${"Il reste des matériaux dans ton sac. Ysolde les rachète au Troc."}</p></div>`
@@ -7040,7 +7046,7 @@ function personnage(){
   }else if(ongletP==="creatures"){
     h=mesCreatures.length?`<p class="aide">Touche une créature pour voir sa fiche, la prendre avec toi ou l'entraîner.</p>`+[2,1,0].map(r=>{const l=mesCreatures.filter(i=>ALLIES[i].rang===r);
       return l.length?`<h3 style="color:${RANGS[r].css}">${RANGS[r].pluriel} · ${l.length}</h3><div class="bestioles">${l.map(i=>`<button type="button" data-a="vc:${i}" class="${s.allie===i?"actif":""}" style="--r:${RANGS[r].css}">${imageAllie(i)}<small>${s.allie===i?"✔ ":""}${ALLIES[i].nom}</small><small class="niv">Niv. ${nivC(i)} ${"★".repeat(etoiles(i))}</small></button>`).join("")}</div>`:""}).join("")
-      :`<div class="rien"><i>🥚</i><p>Tu n'as pas encore de créature. Achète un éclat chez le marchand, puis ouvre-le dans ton sac.</p></div>`;
+      :`<div class="rien"><i>🥚</i><p>Ouvre un éclat dans ton sac pour invoquer ta première créature. Gaspard en vend à partir du niveau 50.</p></div>`;
     h+=bouton("sacEclats","Sac d'éclats ("+s.eclats.reduce((x,y)=>x+y,0)+")",false,"large");
   }else if(ongletP==="equip"){
     const tri=s.inv.map((p,i)=>[p,i]).sort((a,b)=>b[0].r-a[0].r);
@@ -7806,10 +7812,11 @@ $("bBoussole").onclick=e=>{e.target.blur();R.carteFixe=!R.carteFixe;sauverReglag
 $("bPerso").onclick=e=>{e.target.blur();personnage()};
 
 /* ---------- Invocations : des éclats achetés au marchand font venir une créature qui combat avec toi ---------- */
+const NIVEAU_ACHAT_ECLATS=50;
 const RANGS=[
- {nom:"Rare",pluriel:"Rares",c:0x4aa8ff,css:"#5bb8ff",prix:500,force:.2,vie:.8,retour:20,soin:.04,garde:.88,ech:.66},
- {nom:"Épique",pluriel:"Épiques",c:0xb45cff,css:"#c58bff",prix:2000,force:.35,vie:1.2,retour:16,soin:.07,garde:.8,ech:.76},
- {nom:"Légendaire",pluriel:"Légendaires",c:0xffb020,css:"#f2c14e",prix:8000,force:.6,vie:2,retour:12,soin:.1,garde:.68,ech:.86}
+ {nom:"Rare",pluriel:"Rares",c:0x4aa8ff,css:"#5bb8ff",prix:6000,force:.2,vie:.8,retour:20,soin:.04,garde:.88,ech:.66},
+ {nom:"Épique",pluriel:"Épiques",c:0xb45cff,css:"#c58bff",prix:24000,force:.35,vie:1.2,retour:16,soin:.07,garde:.8,ech:.76},
+ {nom:"Légendaire",pluriel:"Légendaires",c:0xffb020,css:"#f2c14e",prix:90000,force:.6,vie:2,retour:12,soin:.1,garde:.68,ech:.86}
 ];
 const ROLES={
  griffes:["Griffes","fonce sur les monstres et les frappe"],tir:["Tireur","lance des projectiles de loin"],
@@ -8635,8 +8642,9 @@ function boutonMonture(){
    Le chasseur lance l'éclat sur un autel, l'orage se déchaîne, la créature sort de la fumée.
    Avec plusieurs éclats d'un coup, la foudre les brise l'un après l'autre puis la page des résultats s'ouvre. */
 let invocation=null,sceneInvo=null;
-function prixEclat(r){return Math.round(RANGS[r].prix*VENTE[Math.min(9,s.chapitre)])}
+function prixEclat(r){return RANGS[r].prix}
 function acheterEclats(e,n){
+  if(s.niv<NIVEAU_ACHAT_ECLATS||!Number.isInteger(e)||e<0||e>=RANGS.length||(n!==1&&n!==10))return;
   const prix=prixEclat(e)*n;if(s.argent<prix)return;
   s.argent-=prix;s.eclats[e]+=n;son("vente",.35);
 }
@@ -8980,10 +8988,11 @@ function entete(){
   const total=s.eclats.reduce((a,b)=>a+b,0);
   return`<header><div class="onglets">${bouton("sacEclats","Sac d'éclats ("+total+")",false,ongletColl==="sac"?"actif":"")}${bouton("voirC","Mes créatures",false,ongletColl==="creatures"?"actif":"")}</div>${bouton("collFin","Fermer")}</header>`;
 }
+const iconeEclat=rang=>`<span class="icone-eclat" data-rang="${rang}" aria-hidden="true"></span>`;
 function sacEclats(){
   ouvrir(entete()+`<div id="corpsInvo"><div class="eclats">`+RANGS.map((r,i)=>{const q=s.eclats[i],lot=Math.min(10,q);
-    return`<div class="eclat${q?"":" vide"}" style="--r:${r.css}"><i></i><strong>Éclat ${r.nom.toLowerCase()}</strong><em>× ${q}</em><div class="chances">${texteChances(i)}</div>${bouton("inv:"+i+":1","Invoquer",!q,"go")}${bouton("inv:"+i+":"+(lot>1?lot:10),"Invoquer × "+(lot>1?lot:10),q<2)}</div>`}).join("")+
-    `</div><p>Les éclats s'achètent chez le marchand, à la base.</p></div>`);
+    return`<div class="eclat${q?"":" vide"}" style="--r:${r.css}">${iconeEclat(i)}<strong>Éclat ${r.nom.toLowerCase()}</strong><em>× ${q}</em><div class="chances">${texteChances(i)}</div>${bouton("inv:"+i+":1","Invoquer",!q,"go")}${bouton("inv:"+i+":"+(lot>1?lot:10),"Invoquer × "+(lot>1?lot:10),q<2)}</div>`}).join("")+
+    `</div><p>Les éclats s’achètent chez le marchand à partir du niveau 50.</p></div>`);
   contenu.className="collection";panneau.classList.add("flou");
 }
 function collection(){
@@ -8992,7 +9001,7 @@ function collection(){
   if(!s.invoc[vueAllie])vueAllie=s.invoc[s.allie]?s.allie:LISTE_ALLIES.find(i=>s.invoc[i])||"";
   const a=ALLIES[vueAllie];
   const fiche=a?`<div class="compagnon">${imageAllie(a.id)}<div><em style="color:${RANGS[a.rang].css}">${RANGS[a.rang].nom} ${"★".repeat(etoiles(a.id))}</em><strong>${a.nom}</strong><span>${texteDon(a.id)}<br>${a.roles.map(k=>`<b>${ROLES[k][0]}</b> : ${ROLES[k][1]}`).join("<br>")}</span><span>${saitVoler(a)?"🪽 Monture volante":"🐾 Monture"}</span></div>${s.allie===a.id?bouton("laisser","Laisser à la base"):bouton("choisir:"+a.id,"Prendre avec moi",false,"go")}</div>`
-    :`<p>Tu n'as pas encore de créature. Achète un éclat chez le marchand, puis ouvre-le dans ton sac.</p>`;
+    :`<p>Ouvre un éclat dans ton sac pour invoquer ta première créature. Gaspard en vend à partir du niveau 50.</p>`;
   const rangs=[2,1,0].map(r=>{const l=LISTE_ALLIES.filter(i=>ALLIES[i].rang===r);
     return`<h4 style="color:${RANGS[r].css}">${RANGS[r].pluriel} · ${l.filter(i=>s.invoc[i]).length} / ${l.length}</h4><div class="bestioles">${l.map(i=>s.invoc[i]
       ?`<button type="button" data-a="voir:${i}" class="${i===vueAllie?"actif":""}" style="--r:${RANGS[r].css}">${imageAllie(i)}<small>${s.allie===i?"✔ ":""}${ALLIES[i].nom}</small><small class="niv">Niv. ${nivC(i)}</small></button>`
@@ -11374,7 +11383,7 @@ function conseil(){
   if(s.points)c.push(`Tu as ${s.points} point${s.points>1?"s":""} de compétence à dépenser dans ton profil. Ne les laisse pas dormir.`);
   if(chargeChasse()>=capacite()*.8)c.push("Ton sac est presque plein. Vends ton butin avant de repartir.");
   if(s.eclats.some(n=>n))c.push("Tu as des éclats d'invocation dans ton sac : ouvre-les, un compagnon change tout.");
-  else if(!s.allie&&s.argent>=prixEclat(0))c.push("Tu n'as pas de compagnon. Un éclat rare chez Gaspard ne coûte pas si cher.");
+  else if(!s.allie&&s.niv>=NIVEAU_ACHAT_ECLATS&&s.argent>=prixEclat(0))c.push("Tu n'as pas de compagnon. Un éclat rare chez Gaspard ne coûte pas si cher.");
   if(Object.values(s.equip).filter(p=>p).length<4)c.push("Il te manque des pièces d'armure. Cherche les coffres violets, ou va voir Mireille.");
   const a=ARMES.findIndex((a,i)=>!s.armes.includes(i)&&(a.zone||1)<=Math.min(limite,s.chapitre+1)&&a.prix<=s.argent&&i>s.arme);
   if(a>=0)c.push(`Tu peux t'offrir : ${ARMES[a].nom}. Va voir Gaspard.`);
@@ -11627,7 +11636,8 @@ function comprendre(q,pnj,memoire){
   if(a(/ (monstre\w*|bete|betes|ennemi\w*|danger\w*) /))return r(`Dans la zone ${s.ici+1} (${zone().court}) tu croiseras : ${liste(zone().monstres.map(m=>TYPES[m].nom))}. Demande-moi l'un d'eux par son nom.`,"monstre");
   if(a(/ (invoc\w*|eclats?|creature\w*|compagnon\w*|legendaire\w*|epique\w*|chance\w*) /)){
     const c=CHANCES.map((l,i)=>`éclat ${RANGS[i].nom.toLowerCase()} (${argent(prixEclat(i))}) : ${l.map((v,j)=>v?`${String(v).replace(".",",")} % ${RANGS[j].nom.toLowerCase()}`:"").filter(Boolean).join(", ")}`);
-    return r(`Il y a ${LISTE_ALLIES.length} créatures à faire venir. ${c.join(" ; ")}.${s.allie&&ALLIES[s.allie]?` Ton compagnon actuel : ${ALLIES[s.allie].nom}.`:""}`,"invocation",pnj==="gaspard"?[["boutique:invoc","Acheter des éclats"]]:[["collection","Mes invocations"]]);
+    const verrou=s.niv<NIVEAU_ACHAT_ECLATS?"Achat des éclats disponible au niveau 50. ":"";
+    return r(`${verrou}Il y a ${LISTE_ALLIES.length} créatures à faire venir. ${c.join(" ; ")}.${s.allie&&ALLIES[s.allie]?` Ton compagnon actuel : ${ALLIES[s.allie].nom}.`:""}`,"invocation",pnj==="gaspard"?[["boutique:invoc","Acheter des éclats"]]:[["collection","Mes invocations"]]);
   }
   if(a(/ (vendre|vends|butin|sac|rachet\w*|vaut) /))return r(butinTotal()?`Ton butin vaut ${argent(butinTotal())} aujourd'hui.${pnj==="gaspard"?"":" Va le porter à Gaspard."}`:"Ton sac est vide. Les monstres lâchent du butin, les coffres aussi.","butin",butinTotal()?boutiqueG:[]);
   if(a(/ (argent|sous|fortune|riche|dollars?|lunes?|thune|pognon|combien j ai) /))return r(`Tu as ${argent(s.argent)} en poche, et ${argent(butinTotal())} de butin à vendre. Pour gagner plus : les zones avancées, les coffres et le mode difficile.`,"argent");

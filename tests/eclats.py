@@ -1,0 +1,59 @@
+from playwright.sync_api import sync_playwright
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(
+        executable_path="/usr/bin/chromium", args=["--enable-unsafe-swiftshader"]
+    )
+    for tactile, largeur, hauteur in [(False, 1280, 720), (True, 390, 844)]:
+        page = browser.new_page(viewport={"width": largeur, "height": hauteur}, has_touch=tactile)
+        page.route("**/*", lambda route: route.fulfill(path="jeu.html") if
+                   route.request.url == "https://test.invalid/" else route.abort())
+        page.route("**/acces.json*", lambda route: route.fulfill(
+            json={"ouvert": True, "zones": 10}, headers={"access-control-allow-origin": "*"}
+        ))
+        page.add_init_script('''
+          window.requestAnimationFrame=()=>0;
+          sessionStorage.setItem("hunter-sans-ouverture","1");
+          localStorage.setItem("hunter-intro","1");
+          window.WebSocket=class{constructor(){throw Error("Relais désactivé pendant le test")}};
+        ''')
+        erreurs = []
+        page.on("pageerror", lambda e: erreurs.append(str(e)))
+        page.goto("https://test.invalid/", timeout=120000)
+        page.wait_for_function("!barriere")
+        page.evaluate('''
+          s=neuf();s.niv=49;s.chapitre=4;s.argent=1000000;s.eclats[0]=1;
+          onglet="invoc";boutique();
+        ''')
+        assert page.locator(".verrou-eclats").is_visible()
+        assert page.locator('[data-a^="achat:"]:disabled').count() == 6
+        assert page.evaluate('acheterEclats(0,1);s.eclats[0]===1&&s.argent===1000000')
+        assert page.evaluate('''
+          async()=>{
+            const icones=[...contenu.querySelectorAll(".icone-eclat")];
+            const positions=icones.map(o=>getComputedStyle(o).backgroundPositionX);
+            const url=getComputedStyle(icones[0]).backgroundImage.slice(5,-2);
+            const image=new Image();image.src=url;await image.decode();
+            return positions.join()==="0%,50%,100%"&&image.naturalWidth===576;
+          }
+        ''')
+        page.evaluate('sacEclats()')
+        assert page.locator(".icone-eclat").count() == 3
+        assert page.locator('[data-a="inv:0:1"]').is_enabled()
+
+        page.evaluate('s.niv=50;boutique()')
+        assert page.locator(".verrou-eclats").count() == 0
+        assert page.locator('[data-a^="achat:"]:enabled').count() == 6
+        assert page.evaluate('''
+          [0,1,2].every((r)=>prixEclat(r)===[6000,24000,90000][r])&&
+          (s.chapitre=7,prixEclat(2)===90000)
+        ''')
+        page.locator('[data-a="achat:2:10"]').evaluate("b=>b.click()")
+        assert page.evaluate('s.eclats[2]===10&&s.argent===100000')
+        assert page.locator('[data-a="achat:2:10"]').is_disabled()
+        assert page.evaluate('acheterEclats(2,-1);s.eclats[2]===10&&s.argent===100000')
+        assert not erreurs, erreurs
+        print(f"{largeur}px OK", flush=True)
+        page.close()
+    browser.close()

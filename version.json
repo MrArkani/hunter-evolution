@@ -1,9 +1,9 @@
 {
-  "version": 183,
-  "taille": 32134287,
-  "sha256": "106dd64e06260a05c2b0286d37a3e914a1e4b51ad65d6712727645a0bb591874",
+  "version": 184,
+  "taille": 32166425,
+  "sha256": "9913a19a2ecbe11dedbdd38e408bdfc5dba7049260174da423c8ce3313d82b8e",
   "nouveautes": [
-    "Village de départ · Passage fluide aux huit portes, à l’entrée et à la sortie"
+    "Reliques d’invocation et nouveaux prix au niveau 50"
   ],
   "lanceur": {
     "taille": 25539484,
