@@ -91,7 +91,7 @@ cris = {}
 for f in sorted((src / "sons").glob("*.mp3")):
     cris.setdefault(f.stem.rsplit("-", 1)[0], []).append(base64.b64encode(f.read_bytes()).decode())
 reliques = base64.b64encode((src / "inventaire" / "reliques-invocation.webp").read_bytes()).decode()
-remplacer('url("inventaire/reliques-invocation.webp")', f'url("data:image/webp;base64,{reliques}")')
+remplacer('const URL_RELIQUES="inventaire/reliques-invocation.webp";', f'const URL_RELIQUES="data:image/webp;base64,{reliques}";')
 remplacer("url(NOXIRA_IMG)", "url(data:image/jpeg;base64," + base64.b64encode((src / "partenaires" / "noxira.jpg").read_bytes()).decode() + ")")
 remplacer("const ENREGISTREMENTS={}", "const ENREGISTREMENTS=" + json.dumps(cris, separators=(",", ":")))
 remplacer("HERITAGE_TIMING", (src / "voix" / "heritage.json").read_text(encoding="utf-8"))

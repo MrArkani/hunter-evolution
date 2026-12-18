@@ -333,7 +333,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .invo-boutons button{width:auto;margin:0;padding:10px 20px}
 .eclats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
 .eclat{border:1px solid var(--r);border-radius:12px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;background:radial-gradient(circle at 50% 18%,color-mix(in srgb,var(--r) 26%,transparent),transparent 68%)}
-.icone-eclat{display:block;width:60px;height:60px;flex:none;background:url("inventaire/reliques-invocation.webp") var(--icone-x) center/300% 100% no-repeat}
+.icone-eclat{display:block;width:60px;height:60px;flex:none;background:var(--image-reliques) var(--icone-x) center/300% 100% no-repeat}
 .icone-eclat[data-rang="0"]{--icone-x:0%}.icone-eclat[data-rang="1"]{--icone-x:50%}.icone-eclat[data-rang="2"]{--icone-x:100%}
 .verrou-eclats{margin:0 0 8px;color:var(--or);text-align:center;font-size:13px}
 .eclat strong{font-size:14px}.chances{display:flex;flex-direction:column;font-size:11px;line-height:1.5;min-height:50px;justify-content:center}.eclat button{width:100%;margin:2px 0 0;font-size:13px;padding:8px 4px}
@@ -7812,6 +7812,8 @@ $("bBoussole").onclick=e=>{e.target.blur();R.carteFixe=!R.carteFixe;sauverReglag
 $("bPerso").onclick=e=>{e.target.blur();personnage()};
 
 /* ---------- Invocations : des éclats achetés au marchand font venir une créature qui combat avec toi ---------- */
+const URL_RELIQUES="inventaire/reliques-invocation.webp";
+document.documentElement.style.setProperty("--image-reliques",`url("${URL_RELIQUES}")`);
 const NIVEAU_ACHAT_ECLATS=50;
 const RANGS=[
  {nom:"Rare",pluriel:"Rares",c:0x4aa8ff,css:"#5bb8ff",prix:6000,force:.2,vie:.8,retour:20,soin:.04,garde:.88,ech:.66},
@@ -8749,9 +8751,27 @@ function creerSceneInvo(){
   const jet=bras(-.45),autre=bras(.45);
   chasseur.position.set(0,0,5.3);chasseur.rotation.y=Math.PI;
   const chaude=add(new THREE.PointLight(0xffa060,.85,7,1.6));chaude.position.set(2,2.6,6.6);
-  /* l'éclat */
+  /* Les reliques utilisent les mêmes trois images que la boutique et restent face à la caméra. */
+  const texturesReliques=RANGS.map((_,rang)=>{
+    const tx=new THREE.Texture();
+    tx.encoding=THREE.sRGBEncoding;
+    tx.repeat.x=1/RANGS.length;tx.offset.x=rang/RANGS.length;
+    return tx;
+  });
+  new THREE.ImageLoader().load(URL_RELIQUES,image=>{
+    for(const tx of texturesReliques){tx.image=image;tx.needsUpdate=true}
+  });
+  const faireEclat=()=>{
+    const g=add(new THREE.Group());
+    const relique=new THREE.Sprite(new THREE.SpriteMaterial({
+      map:texturesReliques[0],transparent:true,alphaTest:.07,depthWrite:false,toneMapped:false,
+    }));
+    relique.scale.setScalar(.68);
+    const h=halo(0xffffff,1.1,true);
+    g.add(h,relique);g.userData={h,relique};g.visible=false;
+    return g;
+  };
   const me=new THREE.MeshPhongMaterial({color:0xffffff,emissive:0x333333,shininess:100,specular:0xffffff,flatShading:true});
-  const faireEclat=()=>{const g=new THREE.Group(),o=new THREE.Mesh(gCristal,me);o.scale.set(.13,.26,.13);g.add(o);const h=halo(0xffffff,1.1,true);g.add(h);g.userData.h=h;sc.add(g);g.visible=false;return g};
   const eclats=Array.from({length:10},faireEclat);
   const trainee=Array.from({length:26},()=>{const h=add(halo(0xffffff,.3,true));h.visible=false;return h});
   /* la foudre : des segments lumineux, un cœur blanc et un halo coloré */
@@ -8768,7 +8788,7 @@ function creerSceneInvo(){
   const debris=Array.from({length:30},()=>add(new THREE.Mesh(gCristal,me)));
   const ondes=[0,1,2].map(()=>{const o=add(new THREE.Mesh(gAnneau,additif()));o.rotation.x=Math.PI/2;return o});
   const colonne=add(new THREE.Mesh(new THREE.CylinderGeometry(1,1,16,28,1,true),additif()));colonne.position.y=8;
-  return{sc,cam:cam_,ciel:ciel_,hemi:hemi_,eclairLum:eclairLum_,coeurLum,cercle,runeMat,braises,chasseur,buste:buste_,tete:tete_,cape,forme:forme_,jet,autre,me,eclats,trainee,blancF,couleurF,segments,gPluie,etincelles,fumee,debris,ondes,colonne};
+  return{sc,cam:cam_,ciel:ciel_,hemi:hemi_,eclairLum:eclairLum_,coeurLum,cercle,runeMat,braises,chasseur,buste:buste_,tete:tete_,cape,forme:forme_,jet,autre,me,eclats,texturesReliques,trainee,blancF,couleurF,segments,gPluie,etincelles,fumee,debris,ondes,colonne};
 }
 /* un éclair en zigzag entre deux points, avec quelques branches */
 function tracerEclair(de,vers,largeur,ramifie){
@@ -8810,6 +8830,7 @@ function jouerInvocation(eclat,lots){
     <div id="invoFiche" hidden></div><div id="invoResultats" hidden></div>
     <div class="invo-boutons">${bouton("invoPasser","Passer",false)}</div>`);
   contenu.className="invocation";panneau.classList.add("invo");invocation=suivante;
+  for(const o of S.eclats)o.userData.relique.material.map=S.texturesReliques[eclat];
   teinterInvo(eclat);son("orage",.6);
 }
 function flasherInvo(force){
@@ -8871,7 +8892,7 @@ function dessinerInvocation(dt){
     else{const but=perchoir(i);e.position.lerpVectors(main,but,doux_(vol));e.position.y+=Math.sin(vol*Math.PI)*1.3}
     const monte=doux_((t-T_ORAGE)/(T_BRISE-T_ORAGE));
     if(vol>=1){e.position.y+=Math.sin(t*3+i)*.08+monte*.35;e.position.x+=hasard(-1,1)*monte*.05}
-    e.rotation.set(vol<1?t*9:0,t*(2+monte*14)+i,vol<1?t*5:0);
+    e.userData.relique.material.rotation=Math.sin(t*(vol<1?8:3)+i)*(vol<1?.26:.08);
     e.scale.setScalar(vol<=0?.75:1+monte*(I.seul?1.3:.3));
     e.userData.h.material.opacity=.35+prise*.3+monte*.35;e.userData.h.scale.setScalar(.8+prise*.5+monte*1.2);
   });

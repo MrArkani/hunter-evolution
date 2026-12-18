@@ -53,6 +53,31 @@ with sync_playwright() as pw:
         assert page.evaluate('s.eclats[2]===10&&s.argent===100000')
         assert page.locator('[data-a="achat:2:10"]').is_disabled()
         assert page.evaluate('acheterEclats(2,-1);s.eclats[2]===10&&s.argent===100000')
+        page.evaluate("""()=>{
+          window.verifierRelique=(rang,n)=>{
+            const id=LISTE_ALLIES.find(id=>ALLIES[id].rang===2);
+            jouerInvocation(rang,Array.from({length:n},()=>({id,rang:2,note:"",court:""})));
+            invocation.t=3.2;
+            dessinerInvocation(0);
+            const visibles=sceneInvo.eclats.filter(o=>o.visible);
+            return visibles.length===n&&visibles.every(o=>{
+              const relique=o.userData.relique;
+              return relique.isSprite&&relique.material.map===sceneInvo.texturesReliques[rang];
+            });
+          };
+        }""")
+        assert page.evaluate("verifierRelique(0,1)")
+        page.wait_for_function("sceneInvo.texturesReliques.every(t=>t.image?.width===576)")
+        assert page.evaluate("""
+          invocation.t=3.95;dessinerInvocation(0);
+          sceneInvo.eclats[0].userData.relique.material.map===sceneInvo.texturesReliques[0]
+        """)
+        assert page.evaluate("verifierRelique(1,1)")
+        assert page.evaluate("verifierRelique(2,10)")
+        assert page.evaluate("""
+          invocation.t=4.8;dessinerInvocation(0);
+          sceneInvo.eclats.every(o=>!o.visible)&&sceneInvo.debris.some(o=>o.visible)
+        """)
         assert not erreurs, erreurs
         print(f"{largeur}px OK", flush=True)
         page.close()
