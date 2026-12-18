@@ -339,7 +339,7 @@ const paysage=(()=>{
       });
       montrerBarriere();controlerAcces();`);
   // URL publique du registre HTTPS. Sans registre, ne jamais inventer un numéro.
-  const registreID="";
+  const registreID="https://hunter-evolution-registre-v175.chipperpeanut32.chatgpt.site/id";
   function installerNumeros(){
     let enCours=null;
     async function numero(){
@@ -362,7 +362,16 @@ const paysage=(()=>{
       if(cible){
         cible.textContent="…";
         const aide=document.querySelector("#barriere .aideB");
-        if(aide)aide.textContent="Code d’invitation à transmettre au créateur : "+joli((await identite()).code);
+        if(aide&&!aide.querySelector("button")){
+          const code=joli((await identite()).code);
+          const btn=document.createElement("button");
+          btn.type="button";btn.textContent="Copier mon code d’invitation";
+          btn.onclick=async()=>{
+            try{await navigator.clipboard.writeText(code);btn.textContent="Code d’invitation copié"}
+            catch{btn.textContent=code}
+          };
+          aide.replaceChildren(btn);
+        }
       }
       try{
         const n=await numero();
@@ -376,6 +385,7 @@ const paysage=(()=>{
     };
   }
   if(registreID){
+    page=page.replace('$("bID").textContent=r.id?joli(r.id):"—";','');
     window.registreHunter=registreID;
     page=page.replace("montrerBarriere();controlerAcces();",()=>
       "("+installerNumeros.toString()+")();montrerBarriere();controlerAcces();");
