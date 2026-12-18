@@ -45,27 +45,24 @@ const heritage=(()=>{
     }
   }
   function quartier(g,obstacle){
-    // Marché des fondeurs à l'ouest, mine condamnée à l'est.
-    for(let k of [-1,1]){
-      const x=29*k;
-      arche(g,x,-21,1,k<0?ambre:violet);
-      for(let d of [-3.8,3.8])obstacle(x+d,-21,1.37);
-      if(k<0)forge(g,x,-27);else mine(g,x,-26,true);
-      obstacle(x,-26,3.35);
-      for(let j=0;j<8;j++){
-        B(g,nuit,x,.03,-18+j*2,4.6,.08,1.93);
-        for(let l of [-1,1])B(g,k<0?ambre:violet,x+l*1.94,.09,-18+j*2,.09,.04,1.91);
-      }
-      for(let j=0;j<3;j++){
-        mine(g,k*43,-49+14*j,k>0);
-        obstacle(k*43,-49+14*j,3.45);
-      }
-      for(let i=0;i<3;i++){
-        const z=5-i*16;
-        B(g,or,k*10,8,z+1.23,3.8,.22,.28);
-        B(g,k<0?0x812d16:0x41205e,k*10,5.66,z+1.22,3.25,4.48,.13);
-        cristal(g,k*10,5.66,z+1.35,1.69,k<0?ambre:violet);
-      }
+    // Les anciennes installations restent à l’ouest de l’avenue.
+    const x=-29;
+    arche(g,x,-21,1,ambre);
+    for(const d of [-3.8,3.8])obstacle(x+d,-21,1.37);
+    forge(g,x,-27);obstacle(x,-26,3.35);
+    for(let j=0;j<8;j++){
+      B(g,nuit,x,.03,-18+j*2,4.6,.08,1.93);
+      for(const l of [-1,1])B(g,ambre,x+l*1.94,.09,-18+j*2,.09,.04,1.91);
+    }
+    for(let j=0;j<3;j++){
+      mine(g,-43,-49+14*j,false);
+      obstacle(-43,-49+14*j,3.45);
+    }
+    for(let i=0;i<3;i++){
+      const z=5-i*16;
+      B(g,or,-10,8,z+1.23,3.8,.22,.28);
+      B(g,0x812d16,-10,5.66,z+1.22,3.25,4.48,.13);
+      cristal(g,-10,5.66,z+1.35,1.69,ambre);
     }
     arche(g,0,-18,1.24,azur);
     for(let k of [-1,1])obstacle(4.71*k,-18,1.64);

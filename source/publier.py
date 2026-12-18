@@ -69,8 +69,14 @@ textures = {
     for fichier in sorted((src / "textures").glob("*.jpg"))
 }
 remplacer("__TEXTURES_MONDE__", json.dumps(textures))
+generique_karhun = src / "films" / "karhun.mp4"
+video_karhun = ("data:video/mp4;base64," + base64.b64encode(generique_karhun.read_bytes()).decode()
+                if generique_karhun.is_file() else "")
 for f in ("anime.js", "scenes.js", "chroniques.js", "cimetiere.js", "quetes.js", "peuples.js", "villages.js", "karhun.js", "royaumes.js", "heritage.js", "souvenirs.js"):
-    remplacer(f'<script src="{f}"></script>', "<script>" + traduisible((src / f).read_text(encoding="utf-8")) + "</script>")
+    code = traduisible((src / f).read_text(encoding="utf-8"))
+    if f == "karhun.js":
+        code = code.replace("__GENERIQUE_KARHUN__", video_karhun)
+    remplacer(f'<script src="{f}"></script>', "<script>" + code + "</script>")
 remplacer("const TRADUCTIONS={}", "const TRADUCTIONS=" + json.dumps({code: json.loads((src / "langues" / nom).read_text(encoding="utf-8")) for code, nom in (("en", "anglais.json"), ("es", "espagnol.json"))}, ensure_ascii=False, separators=(",", ":")))
 # l'écran titre et la tête du loup en 3D
 remplacer('<script src="titre.js"></script>', "<script>" + (src / "titre.js").read_text(encoding="utf-8").replace("const LOUP_TITRE={};", "const LOUP_TITRE=" + (src / "titre" / "loup.json").read_text() + ";") + "</script>")

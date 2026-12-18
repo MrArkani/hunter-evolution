@@ -5,8 +5,11 @@ const karhun=(()=>{
     or=0xf5bd60,bleu=0x144c98,bois=0x653a2a,pierre=0x839bb0;
   const cristal=lueurMat(0x74edff),lampe=lueurMat(0xffc15a),feu=lueurMat(0xffe6a8);
   const facette=new THREE.DodecahedronGeometry(1,0),prisme=new THREE.OctahedronGeometry(1);
-  const habitants=[],ic=()=>s.kar??={vu:true,etape:0};
-  let ville,roi,indice,plan,action,horloge=0,icone;
+  const habitants=[],ic=()=>s.kar??={vu:true,etape:0,admis:false};
+  let ville,roi,indice,plan,action,horloge=0,icone,cour,magasinOuvert;
+  const solPalais=.16,ivoire=mat(0xdbe7f0),glaceRoyale=lueurMat(0x93dfff);
+  const anneauRoyal=new THREE.TorusGeometry(1,.058,6,24);
+  const gardeRoyale=[],service=[],magasins=[],metiers=[],duellistes=[];
   function cyl(g,c,x,y,z,r,h){return piece(g,gCyl,c,r,h,r,x,y,z)}
   function obstacle(x,z,r){bloquer(X+x,Z+z,r)}
   function diamant(g,c,x,y,z,r,h){return piece(g,prisme,c,r,h,r,x,y,z)}
@@ -280,10 +283,15 @@ const karhun=(()=>{
     bloc(0,arriere,demi*2+4,4,"#91a6b8");
     bloc(0,avant,portail.demi*2,3,porteOuverte?"#eaca8c":"#627486");
     bloc(0,-233,64,58,"#6b83a3");bloc(0,roiZ,8,7,"#f5c570");
+    for(const m of magasins)bloc(m.x,m.z,7,4,"#e8bc83");
+    bloc(-69,-29,11,7,"#b06143");bloc(121,-25,22,16,"#ad8b65");
     if(!petit){
       g.save();g.textAlign="center";g.font="600 15px Inter,sans-serif";g.fillStyle="#fff0cc";
       g.fillText("Château de Durgan",x(0),z(-222));
       g.fillText("Grande porte",x(0),z(avant+10));
+      g.fillText("Marché",x(0),z(-10));
+      g.fillText("Forge",x(-69),z(-35));
+      g.fillText("Entraînement",x(121),z(-35));
       g.restore();
     }
   }
@@ -378,6 +386,171 @@ const karhun=(()=>{
       lanterne(p,k*5.2,2.98,3.95,.49);
     }
   }
+  function animerPas(p,phase,amplitude){
+    p.pieds.forEach((f,i)=>f.rotation.x=(i?1:-1)*Math.sin(phase)*amplitude);
+    p.bras.forEach((f,i)=>f.rotation.x=-p.pieds[i].rotation.x*.74);
+  }
+  function ajouterItineraires(){
+    // Les trajets relient des rues libres et ne traversent ni les étals ni les maisons.
+    const rues=[];
+    const libre=(a,b)=>{
+      if(!trajetLibre(X+a[0],Z+a[1],X+b[0],Z+b[1],.58))return false;
+      const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1]));
+      for(let j=0;j<=n;j++){
+        const x=X+a[0]+(b[0]-a[0])*j/n,z=Z+a[1]+(b[1]-a[1])*j/n;
+        if(voisins(x,z).some(v=>Math.hypot(v.x-x,v.z-z)<v.r+.58))return false;
+      }
+      return true;
+    };
+    for(const k of [-1,1])for(const x of [15.5,17,75.5,77.5,80.5,82.5,114,116,146,148]){
+      for(const [a,b] of [[-43,-87],[-94,-142],[-148,-193]]){
+        const z0=[k*x,a],z1=[k*x,b];
+        if(libre(z0,z1))rues.push([z0,z1]);
+      }
+    }
+    for(const k of [-1,1])for(const z of [-88,-90,-143,-144.5,-196,-197.5]){
+      const arrets=[15,46,78,111,146].map(x=>[k*x,z]);
+      for(let i=1;i<arrets.length;i++)if(libre(arrets[i-1],arrets[i]))rues.push([arrets[i-1],arrets[i]]);
+    }
+    for(const z of [1,3.8,9,13])for(const k of [-1,1]){
+      const arrets=[15,37,63,86,104,144].map(x=>[k*x,z]);
+      for(let i=1;i<arrets.length;i++)if(libre(arrets[i-1],arrets[i]))rues.unshift([arrets[i-1],arrets[i]]);
+    }
+    for(let i=0;i<84&&rues.length;i++){
+      const [a,b]=rues[i%rues.length],longueur=Math.hypot(b[0]-a[0],b[1]-a[1]);
+      const vitesse=[1.15,1.35,1.63,2.1,2.55,3.05][i%6];
+      habitants.push({id:i+1,a,b,longueur,vitesse,phase:i*8.371,p:null});
+    }
+  }
+  function placeSculptee(g,x,z){
+    const base=G(g,x,0,z);
+    B(base,soubassement,0,.37,0,4.7,.74,4.7);
+    B(base,dalleClaire,0,.77,0,4.2,.19,4.2);
+    const p=effigie(base);
+    p.position.y=.87;p.scale.setScalar(2.9);
+    embleme(base,0,.49,2.38,.36);
+    mur(x,z,4.7,4.7);
+  }
+  function marteau(p,metal){
+    const arme=G(p.bras[1],.055,-.43,.2);
+    cyl(arme,bois,0,.31,0,.045,.63);
+    B(arme,metal,0,.59,0,.45,.21,.23);
+  }
+  function forgeVivante(g){
+    const forge=G(g,-69,0,-29);
+    B(forge,soubassement,0,.14,0,11,.27,7);
+    B(forge,pierreTaille,0,1.65,-2.8,11,3.3,.55);
+    for(const k of [-1,1]){
+      B(forge,bois,k*5.1,1.72,.87,.45,3.45,.46);
+      mur(-69+k*5.1,-28.13,.52,.52);
+    }
+    B(forge,ardoise,0,3.49,-.55,11.4,.28,5.9).rotation.x=.1;
+    B(forge,soubassement,0,.62,0,1.8,1.24,1.02);
+    B(forge,acier,0,1.26,0,2.3,.25,.89);
+    B(forge,feu,0,1.4,.05,.91,.048,.17);
+    for(let i=0;i<4;i++)piece(forge,prisme,i%2?feu:lampe,.24,.55,.18,-4+i*.28,.69,-1.7);
+    B(forge,bois,3.4,.62,-.38,2.5,1.24,1.24);
+    for(let i=0;i<3;i++)B(forge,acier,2.8+i*.58,1.29,-.4,.11,.08,.91);
+    mur(-69,-29,2.25,1.01);mur(-65.6,-29.38,2.5,1.24);mur(-69,-31.8,11,.55);
+    const p=nain(ville,7);
+    p.g.position.set(-69,.27,-27.8);p.g.rotation.y=Math.PI;p.g.name="Forgeron";
+    marteau(p,acier);
+    const apprenti=nain(ville,10);
+    apprenti.g.position.set(-66.2,.27,-28);apprenti.g.rotation.y=Math.PI;
+    const etincelles=G(ville,-69,1.42,-29);
+    for(let i=0;i<8;i++)piece(etincelles,prisme,i%2?feu:lampe,.045,.09,.045,0,0,0);
+    metiers.push({forge,p,apprenti,etincelles});
+  }
+  function terrainExercice(g){
+    const x=121,z=-25,terrain=G(g,x,0,z);
+    B(terrain,0x806c56,0,.062,0,22,.12,16);
+    for(const k of [-1,1]){
+      B(terrain,bois,k*10.8,.6,0,.27,.25,16);
+      mur(x+k*10.8,z,.4,16);
+      B(terrain,bois,k*7.7,.6,7.8,6.2,.25,.27);
+      mur(x+k*7.7,z+7.8,6.2,.4);
+      for(const a of [-1,1])for(const u of [4.4,10.8]){
+        B(terrain,pierreTaille,k*u,.82,a*7.8,.53,1.64,.53);
+        lanterne(terrain,k*u,1.64,a*7.8,.69);
+      }
+    }
+    B(terrain,bois,0,.6,-7.8,22,.25,.27);
+    mur(x,z-7.8,22,.4);
+    for(const k of [-1,1]){
+      const p=nain(ville,k>0?8:4);
+      p.g.name="Combattant à l’entraînement";
+      p.g.position.set(x+k*1.65,.12,z);
+      p.g.rotation.y=-k*Math.PI/2;
+      const epee=G(p.bras[1],.06,-.43,.17);
+      B(epee,bois,0,.19,0,.073,.38,.07);
+      B(epee,cuivre,0,.38,0,.31,.069,.10);
+      B(epee,dalleClaire,0,.71,0,.15,.65,.085);
+      B(p.bras[0],acier,-.06,-.29,.21,.43,.48,.13);
+      duellistes.push({p,k,x,z});
+    }
+  }
+  function vieDuQuartier(x,z){
+    for(const {p,apprenti,etincelles} of metiers){
+      p.g.visible=apprenti.g.visible=Math.hypot(x+69,z+29)<75;
+      const frappe=(horloge%2.1)/2.1;
+      p.bras[1].rotation.x=-.45-1.6*Math.sin(Math.PI*Math.min(1,frappe/.57));
+      p.bras[1].rotation.z=-.12;
+      p.tete.rotation.x=.16+.10*Math.sin(horloge*3);
+      apprenti.bras[0].rotation.x=-.47+.28*Math.sin(horloge*2.7);
+      apprenti.tete.rotation.y=.27*Math.sin(horloge*1.15);
+      etincelles.visible=p.g.visible&&frappe>.53&&frappe<.76;
+      if(etincelles.visible){
+        const t=(frappe-.53)/.23;
+        etincelles.children.forEach((e,i)=>e.position.set(Math.cos(i*2.1)*t*.96,Math.sin(t*Math.PI)*(.25+i*.06),Math.sin(i*2.1)*t*.72));
+      }
+    }
+    for(const {p,k,x:cx,z:cz} of duellistes){
+      p.g.visible=Math.hypot(x-cx,z-cz)<78;
+      const t=((horloge+(k>0?1.8:0))%3.6)/1.8;
+      const attaque=t<1?Math.sin(t*Math.PI):0;
+      p.g.position.x=cx+k*(1.72-.72*attaque);
+      p.g.position.z=cz+k*.36*Math.sin(horloge*1.7);
+      p.g.rotation.y=-k*(Math.PI/2+.24*attaque);
+      animerPas(p,horloge*6,.21+.25*attaque);
+      p.bras[1].rotation.x=-.55-1.18*attaque;
+      p.bras[1].rotation.z=-.22-.38*attaque;
+      p.bras[0].rotation.x=-.78+(t<1?.29:0);
+      p.corps.rotation.y=k*.31*attaque;
+    }
+  }
+  function boutiques(g){
+    const offres=[
+      [-53,"Comptoir du bois",[7,8],0x83573d],
+      [-32,"Herboristerie du givre",[14,17],0x3e775e],
+      [32,"Étal des mineurs",[11,12],0x555589],
+      [53,"Marché des provisions",[9,10],0x8c4d42],
+    ];
+    for(const [x,nom,produits,couleur] of offres){
+      const z=-5,t=G(g,x,0,z);
+      B(t,soubassement,0,.1,0,7.6,.2,4.3);
+      B(t,bois,0,.66,1.1,6.7,1.29,1.23);
+      B(t,cuivre,0,1.37,1.09,6.9,.15,1.43);
+      for(const k of [-1,1]){
+        for(const a of [-1,1])B(t,bois,k*3.35,1.55,a*1.72,.19,3.1,.19);
+        B(t,bois,k*2.58,.37,-1.35,.85,.7,.76);
+      }
+      for(let j=-4;j<=4;j++)B(t,j%2?couleur:0xd9c7a8,j*.76,3.18,0,.76,.14,4.25).rotation.x=.19;
+      B(t,couleur,0,2.73,2.07,6.9,.44,.15);
+      for(let j=0;j<4;j++)diamant(t,RESS[produits[j%2]][4],(j-1.5)*1.12,1.63,1.13,.29,.45);
+      mur(x,z+1.1,6.7,1.23);
+      const p=nain(ville,3+magasins.length);
+      p.g.position.set(x,.2,z-.25);
+      magasins.push({x,z,nom,produits,p});
+    }
+  }
+  function commerce(m,message=""){
+    ouvrir("<h2>"+m.nom+"</h2><p>"+argent(s.argent)+"</p>"+
+      m.produits.map(i=>{
+        const prix=Math.ceil(RESS[i][1]*1.3);
+        return ligne(RESS[i][0],argent(prix),bouton("kar:achat"+i,"Acheter",s.argent<prix||!placePour(i)));
+      }).join("")+(message?"<p role=\"status\">"+message+"</p>":"")+bouton("fermer","Fermer"));
+    magasinOuvert=m;
+  }
   function avenues(){
     const milieu=(avant+arriere)/2;
     const solCite=G(ville,0,0,0);
@@ -398,7 +571,7 @@ const karhun=(()=>{
         maisonNaine(quartier,x,z,i++,ligne%2===0&&x0!==132);
       }
       const z=-20;
-      if(x0===59||x0===101)placePublique(quartier,x,z);
+      if(k<0&&(x0===59||x0===101))placePublique(quartier,x,z);
       for(const z of [-38,-89,-146,-198])lanterne(quartier,x+6,0,z+4,2.4);
       reunir(quartier);
     }
@@ -418,12 +591,145 @@ const karhun=(()=>{
     B(seuil,dalleClaire,0,.044,avant+18,18,.12,31);
     for(const k of [-1,1])B(seuil,cuivre,k*8.3,.12,avant+18,.15,.035,31);
     heritage.quartier(seuil,obstacle);
+    for(const x of [27,48,70,91])maisonNaine(seuil,x,-27,i++,x!==70);
+    for(const x of [108,135])maisonNaine(seuil,x,5,i++,true);
+    for(const [x,z] of [[-15,-55],[15,-76],[-119,-90],[120,-147],[-48,-193],[48,-192]])placeSculptee(seuil,x,z);
+    boutiques(seuil);forgeVivante(seuil);terrainExercice(seuil);
     reunir(seuil);
+  }
+  function dallesPalais(g,w,z0,profondeur){
+    const motif=texture(256,(ctx)=>{
+      ctx.fillStyle="#363944";ctx.fillRect(0,0,256,256);
+      for(let j=0;j<4;j++)for(let i=-1;i<4;i++){
+        const x=i*64+(j%2)*32,y=j*64,teinte=96+((i+4)*13+j*23)%32;
+        ctx.fillStyle=`rgb(${teinte},${teinte+5},${teinte+12})`;
+        ctx.fillRect(x+1,y+1,62,62);
+        ctx.fillStyle="#b1bac233";ctx.fillRect(x+2,y+2,59,2);
+        ctx.fillStyle="#20252f33";ctx.fillRect(x+2,y+59,59,3);
+      }
+    },1);
+    const stone=mat(0x9ca5b5,motif);
+    stone.emissive.set(0x151a25);
+    const surface=new THREE.PlaneGeometry(2*w,profondeur);
+    const uv=surface.attributes.uv;
+    for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*8,uv.getY(i)*7);
+    surface.rotateX(-Math.PI/2);
+    const plancher=piece(g,surface,stone,1,1,1,0,solPalais,z0);
+    plancher.castShadow=false;plancher.name="Dalles du palais";
+    const tapis=mat(0x962733,txTissu);
+    tapis.emissive.set(0x24080b);
+    B(g,tapis,0,solPalais+.022,z0,6.4,.023,profondeur-2).name="Tapis royal";
+    for(const k of [-1,1]){
+      B(g,or,k*3.06,solPalais+.039,z0,.13,.012,profondeur-2.2);
+      B(g,cuivre,k*3.25,solPalais+.04,z0,.13,.012,profondeur-2.2);
+    }
+    return stone;
+  }
+  function lance(g,x,elite){
+    const l=G(g,x,0,.37);
+    const metal=elite?or:acier,lum=elite?ivoire:acier;
+    const h=elite?2.45:2.08;
+    cyl(l,bois,0,h/2,0,elite?.043:.034,h);
+    for(const y of [.14,.58,h-.16])cyl(l,metal,0,y,0,.055,.14);
+    piece(l,prisme,lum,elite?.16:.11,.43,.075,0,h+.16,0);
+    if(elite)diamant(l,glaceRoyale,0,h+.09,.08,.075,.17);
+  }
+  function gardePalais(x,z,elite){
+    const k=Math.sign(x),p=nain(cour,elite?6:9);
+    p.g.position.set(x,solPalais,z);
+    p.g.rotation.y=elite?k*-.18:k*-Math.PI/2;
+    p.g.scale.setScalar(elite?1.52:1.13);
+    const metal=elite?ivoire:acier,finition=elite?or:cuivre;
+    for(const a of [-1,1]){
+      B(p.corps,metal,a*.47,.88,.045,.30,.23,.54).rotation.z=a*.19;
+      B(p.corps,finition,a*.48,.98,.054,.31,.069,.55).rotation.z=a*.19;
+      B(p.corps,metal,a*.24,.64,.27,.25,.32,.13).rotation.z=-a*.16;
+      B(p.corps,finition,a*.25,.56,.34,.16,.046,.066).rotation.z=-a*.16;
+    }
+    diamant(p.corps,elite?glaceRoyale:cristal,0,.82,.39,.115,.21);
+    p.bras[k>0?1:0].rotation.x=-.72;
+    lance(p.g,k*.68,elite);
+    if(elite){
+      B(p.corps,0x366580,0,.65,-.35,.86,1.08,.085);
+      const aur=piece(p.tete,anneauRoyal,or,.40,.48,.40,0,.28,-.24);
+      aur.rotation.x=.12;
+      for(const a of [-1,1]){
+        piece(p.tete,prisme,ivoire,.093,.43,.08,a*.38,.44,-.055).rotation.z=-a*.37;
+        diamant(p.tete,glaceRoyale,a*.31,.40,-.22,.047,.10);
+      }
+      diamant(p.tete,glaceRoyale,0,.75,-.24,.081,.19);
+    }
+    // Garder uniquement la tête articulée pour regrouper l’armure et la lance.
+    p.g.remove(p.tete);
+    reunir(p.g);
+    reunir(p.tete);
+    p.g.add(p.tete);
+    p.g.name=elite?"Garde céleste":"Lancier royal";
+    mur(x,z,elite?1.5:1.13,elite?1.4:1.1);
+    gardeRoyale.push(p);
+  }
+  function salleDeService(g){
+    for(const k of [-1,1]){
+      for(let i=0;i<8;i++)gardePalais(k*4.85,-210-i*4.55,false);
+      gardePalais(k*4.65,roiZ+.4,true);
+      for(const [i,z] of [-217,-232,-248].entries()){
+        const x=k*(i%2?23:21);
+        const t=G(g,x,solPalais,z);
+        B(t,bois,0,1.15,0,5.2,.23,2.1);
+        B(t,0x9a7046,0,1.267,0,5.12,.025,2.02);
+        B(t,i%2?etoffe:rouge,0,1.286,0,1.15,.019,1.98);
+        mur(x,z,5.2,2.1);
+        for(const a of [-1,1]){
+          for(const d of [-1,1])B(t,bois,a*2.33,.55,d*.78,.25,1.1,.25);
+          B(t,bois,0,.62,a*1.94,4.7,.14,.56);
+          for(const p of [-1,1])B(t,bois,p*2,.31,a*1.94,.26,.62,.48);
+          mur(x,z+a*1.94,4.7,.56);
+          cyl(t,cuivre,a*1.75,1.31,a*.49,.25,.07);
+          cyl(t,acier,a*.82,1.43,a*.41,.12,.27);
+        }
+        cyl(t,cuivre,0,1.36,0,.37,.11);
+        cyl(t,bois,0,1.55,0,.19,.32);
+        lanterne(t,2,1.28,-.08,.68);
+        const p=nain(cour,i+1+(k+1)*2);
+        p.g.name="Serviteur de la cour";
+        B(p.corps,i%2?etoffe:0x968573,0,.66,.307,.52,.62,.06);
+        const plateau=G(p.bras[1],.06,-.44,.2);
+        cyl(plateau,cuivre,0,0,0,.29,.05);
+        cyl(plateau,acier,-.13,.14,0,.087,.23);
+        cyl(plateau,cuivre,.11,.08,.04,.095,.13);
+        p.g.position.set(k*16,solPalais,z);
+        service.push({p,x:k*16,z,phase:i*2.1+(k>0?1.4:0)});
+      }
+      for(const z of [-211,-225,-240,-255]){
+        B(g,cuivre,k*30.6,3.8,z,.85,.39,1.45);
+        lanterne(g,k*30.4,4,z,1.7);
+      }
+    }
+  }
+  function animerCour(x,z){
+    cour.visible=Math.abs(x)<52&&z<-178;
+    if(!cour.visible)return;
+    for(const [i,p] of gardeRoyale.entries()){
+      p.tete.rotation.y=Math.sin(horloge*.64+i)*.075;
+      p.tete.rotation.x=Math.sin(horloge*.95+i*2)*.022;
+    }
+    for(const {p,x,z,phase} of service){
+      const temps=horloge*.42+phase,b=Math.sin(temps),v=Math.cos(temps);
+      p.g.position.z=z+3.3*b;
+      p.g.rotation.y=v>=0?0:Math.PI;
+      animerPas(p,horloge*7+phase,.44*Math.abs(v));
+      p.bras[1].rotation.x=-1.05;
+      p.tete.rotation.y=.18*Math.sin(horloge+phase)*Math.sign(x);
+    }
   }
   function palais(){
     const g=G(ville,0,0,0),entree=-204,fond=-262,w=32;
     const z0=(entree+fond)/2,profondeur=entree-fond;
-    B(g,soubassement,0,.023,z0,2*w,.07,profondeur);
+    const sol=G(ville,0,0,0);
+    const pierreSol=dallesPalais(sol,w,z0,profondeur);
+    B(sol,dalleClaire,0,solPalais-.035,entree+.43,12,.07,1.05);
+    cour=G(ville,0,0,0);
+    cour.name="Cour de Durgan";cour.visible=false;
     B(g,ardoise,0,17,z0,2*w+2,2,profondeur+2);
     B(g,nuit,0,10,fond,2*w,20,2);mur(0,fond,2*w,2);
     for(const k of [-1,1]){
@@ -440,7 +746,6 @@ const karhun=(()=>{
         for(const y of [4.1,9.1,13.1])B(g,cristal,k*30.9,y,z,.18,2.75,1);
       }
       for(const l of [entree-9,entree-32,fond+3])banniere(g,k*10.6,8.1,l);
-      B(g,cuivre,k*3.28,.092,z0,.17,.04,profondeur-2.1);
       B(g,cuivre,k*1.9,2.3,roiZ-.7,.47,4.6,.63);
       diamant(g,cristal,k*1.9,4.7,roiZ-.7,.42,1.02);
       lanterne(g,k*4,0,roiZ+2.6,2.05);
@@ -452,8 +757,12 @@ const karhun=(()=>{
     B(g,dalleClaire,0,29,z0-7,31,1.15,31);
     for(let i=-5;i<=5;i++)B(g,dalleClaire,i*2.65,30.3,z0+8,1.5,2.2,1.3);
     embleme(g,0,16.8,entree+1.72,2.5);
-    B(g,rouge,0,.077,z0,6.4,.06,profondeur-2);
-    for(let i=0;i<3;i++)B(g,dalleClaire,0,(i+1)*.075,roiZ+2.55-i*.42,7.4-i*.82,(i+1)*.15,6.1-i*.45);
+    salleDeService(g);
+    for(let i=0;i<3;i++){
+      const largeur=7.4-i*.82,profondeur=6.1-i*.45,z=roiZ+2.55-i*.42,h=(i+1)*.15;
+      B(g,pierreSol,0,solPalais+h/2,z,largeur,h,profondeur);
+      B(g,cuivre,0,solPalais+h-.04,z+profondeur/2+.011,largeur-.18,.018,.026);
+    }
     B(g,soubassement,0,2.6,roiZ-1.42,3.3,4.9,.54);
     B(g,bleu,0,2.37,roiZ-1.09,2.84,4.08,.22);
     embleme(g,0,3.89,roiZ-.95,1.13);
@@ -461,6 +770,8 @@ const karhun=(()=>{
     B(g,rouge,0,1.76,roiZ-.37,2.27,.13,1.82);
     for(const k of [-1,1])B(g,cuivre,k*1.17,1.95,roiZ-.2,.32,.49,1.61);
     mur(0,roiZ-1.1,3.9,1.0);
+    const lum=new THREE.PointLight(0xffc692,1.25,24,1.35);
+    lum.position.set(0,5.2,roiZ+3);cour.add(lum);
     reunir(g);
     roi=peuples.roiKarhun(ville);
     roi.g.position.set(0,1.12,roiZ);roi.g.scale.setScalar(1.47);
@@ -475,17 +786,128 @@ const karhun=(()=>{
     cyl(hache,cuivre,0,2.65,0,.08,.28);
     reunir(hache);
   }
+  // La carte et l’autorisation sont distinctes : le garde doit encore vérifier le sceau.
+  const campNord=CAMPS.find(c=>c.x===KAR.x&&c.z===-560);
+  const depotCarte={x:148,z:-555};
+  const generiqueKarhun="__GENERIQUE_KARHUN__";
+  const niveauKarhun=NIVEAU_REGION[1];
+  let cacheCarte,paroleGarde,ouvertureRoyale,filmEntree;
+
+  function lancerRecherche(m){
+    if(m.laissezPasser||m.admis)return;
+    const nouvelle=!m.rechercheCarte;
+    m.rechercheCarte=true;s.guidage=-173;sauver();
+    if(nouvelle)dire("Le laissez-passer de Karhûn · Retrouve la carte de l’éclaireur.",5);
+  }
+  function montrerCarte(){
+    if(!cacheCarte){
+      const g=G(scene,depotCarte.x,sol(depotCarte.x,depotCarte.z),depotCarte.z);
+      g.name="Cache de l’éclaireur";
+      B(g,bois,0,.25,0,1.15,.5,.75);
+      for(const x of [-.42,.42])B(g,fer,x,.29,0,.09,.55,.77);
+      const carte=B(g,0xffd691,0,.57,.11,.73,.041,.5);
+      carte.rotation.y=.22;
+      B(g,rouge,.14,.608,.17,.14,.05,.13);
+      const i=new THREE.Sprite(villages.insigne());i.position.y=1.44;g.add(i);
+      cacheCarte=g;
+    }
+    cacheCarte.visible=true;
+  }
+  function bulle(){
+    if(!paroleGarde||enPause||auMenu)return null;
+    return {
+      objet:gardes[0].g,nom:"Garde de Karhûn",texte:paroleGarde,
+      aide:MOBILE?"Touche le bouton d’interaction":R.touches.marchand[1]+" · "+"Interagir"
+    };
+  }
+  function poserSentinelle(p){
+    p.g.position.set(p.cote*5.2,.10,avant+6.7);
+    p.g.rotation.y=-p.cote*.16;p.lance.visible=true;
+    p.bras.forEach(a=>{a.rotation.x=0;a.rotation.z=0});
+    animerPas(p,0,0);
+  }
+  function tournerBattants(){
+    for(const {g,k} of battants)g.rotation.y=-k*1.5*doux(0,1,ouverturePorte);
+  }
+  function commencerOuverture(){
+    annulerMonture();
+    ouvrir("<strong>"+"Garde de Karhûn"+"</strong><p>"+"Le sceau est intact. Ouvrons la porte."+"</p>"+bouton("kar:passerPorte","Passer"));
+    contenu.className="conteKar";$("jeu").classList.add("dialogueVillage");
+    ouvertureRoyale={debut:performance.now(),bruit:false};
+    paroleGarde=null;
+  }
+  function terminerOuverture(){
+    ouvertureRoyale=null;
+    const m=ic();m.admis=true;m.porte=true;
+    porteOuverte=true;ouverturePorte=1;tournerBattants();
+    gardes.forEach(poserSentinelle);
+    if(s.guidage===-173)s.guidage=null;
+    $("jeu").classList.remove("dialogueVillage");
+    sauver();
+  }
+  function filmerOuverture(t){
+    const sec=Math.max(0,(t-ouvertureRoyale.debut)/1000);
+    if(sec>=5.25){fermer();return false}
+    const marche=doux(0,1.45,sec),pousse=doux(1.45,3.55,sec),retour=doux(3.55,5.25,sec);
+    const reduit=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    ouverturePorte=pousse;tournerBattants();
+    if(pousse>0&&!ouvertureRoyale.bruit){
+      ouvertureRoyale.bruit=true;jouerCri("porte-ouvre",X,Z+avant,.85,.67);
+    }
+    for(const p of gardes){
+      const k=p.cote;
+      p.lance.visible=sec<.52||sec>4.75;
+      const x=5.2-.75*marche+3.15*pousse-2.4*retour;
+      p.g.position.set(k*x,.10,avant+6.7-5.8*marche-2.4*pousse+8.2*retour);
+      p.g.rotation.y=Math.PI-k*.16-doux(3.72,4.2,sec)*Math.PI;
+      animerPas(p,sec*9,.52*(sec<1.38||sec>3.7?1:.27));
+      if(sec>=1.28&&sec<=3.75)p.bras.forEach((a,i)=>{
+        a.rotation.x=-1.42+.1*Math.sin(sec*7+i);a.rotation.z=(i?1:-1)*.12;
+      });
+    }
+    camera.aspect=cam.aspect;camera.updateProjectionMatrix();
+    camera.position.set(X+(reduit?0:4-6*doux(0,5,sec)),Y+(reduit?5:3.8+1.6*marche),Z+avant+23-3*marche);
+    camera.lookAt(X,Y+6.4,Z+avant-2);
+    const caches=[arsenal,avatarVue].filter(o=>o?.visible);
+    caches.forEach(o=>o.visible=false);
+    try{rendu.render(scene,camera)}finally{caches.forEach(o=>o.visible=true)}
+    return true;
+  }
+  function franchir(x0,z0){
+    if(!generiqueKarhun||filmEntree||!s.kar?.admis||s.kar.generiqueVu||enPause)return;
+    const seuil=Z+avant-3.1;
+    if(!Number.isFinite(x0)||!Number.isFinite(z0)||z0<seuil||J.z>=seuil)return;
+    const q=(z0-seuil)/(z0-J.z),x=x0+(J.x-x0)*q;
+    if(Math.abs(x-X)>=portail.demi||!dedansCite(J.x,J.z))return;
+    ouvrir(`<h2>${KAR.nom}</h2><video controls playsinline preload="auto" aria-label="Karhûn"></video>`+bouton("fermer","Passer"));
+    contenu.className="generiqueKar";
+    contenu.insertAdjacentHTML("beforeend",bouton("kar:jouerGenerique","Lancer le générique",false,"go"));
+    const video=contenu.querySelector("video"),lire=contenu.querySelector('[data-a="kar:jouerGenerique"]');
+    lire.hidden=true;
+    filmEntree={video,erreur:false};
+    taire();audioGenerique=true;reglerVolumes();
+    video.onplaying=()=>{lire.hidden=true};
+    video.volume=Math.max(0,Math.min(1,R.general));
+    video.muted=muet;
+    video.onended=()=>fermer();
+    video.onerror=()=>{
+      if(filmEntree?.video!==video)return;
+      filmEntree.erreur=true;fermer();dire("Le générique de Karhûn est indisponible.",4);
+    };
+    video.src=generiqueKarhun;
+    video.play()?.catch(()=>{if(filmEntree?.video===video)lire.hidden=false});
+  }
   function guerrier(id,k){
     const p=nain(ville,id);
     p.g.position.set(k*5.2,.10,avant+6.7);p.g.scale.setScalar(1.22);
     p.g.rotation.y=-k*.16;
-    const arme=G(p.g,k*.68,.03,.13);
+    const arme=G(p.g,k*.68,.03,.13);p.lance=arme;p.cote=k;
     cyl(arme,bois,0,1.02,0,.037,2.04);
     piece(arme,prisme,acier,.125,.53,.105,0,2.03,0);
     cyl(arme,cuivre,0,1.65,0,.062,.1);
     B(p.g,acier,-k*.63,.68,.22,.52,.76,.14);
     embleme(p.g,-k*.63,.69,.31,.16);
-    gardes.push(p);
+    p.g.name="Sentinelle de Karhûn";gardes.push(p);
   }
   function batir(){
     ville=G(scene,X,Y,Z);
@@ -501,38 +923,60 @@ const karhun=(()=>{
     B(indice,0xcb1427,.27,1.1,.47,.18,.26,.23);
     B(indice,neige,0,.83,.47,.48,.12,.31);
     const i=new THREE.Sprite(icone.material);i.position.y=2;indice.add(i);
-    for(let j=0;j<84;j++){
-      const x=[-118,-79,-45,-16,16,45,79,118][j%8]+(j%3-1)*.95;
-      habitants.push({id:j+1,x,z:-12-Math.floor(j/8)*17.1,phase:j*1.73,g:null,p:null});
-    }
+    ajouterItineraires();
   }
-  function maj(dt){
-    action=null;
+  function maj(dt,x0,z0){
+    action=null;paroleGarde=null;
     const x=J.x-X,z=J.z-Z,enVue=dedansCite(J.x,J.z,155);
-    if(!enVue||dedans||passage||chroniques.dedans){if(ville)ville.visible=false;return}
+    const dehors=!dedans&&!passage&&!chroniques.dedans&&!auMenu;
+    if(dehors&&s.niv>=niveauKarhun&&Math.hypot(J.x-campNord.x,J.z-campNord.z)<24&&!s.kar?.rechercheCarte&&!s.kar?.admis){
+      lancerRecherche(ic());
+    }
+    if(dehors&&s.kar?.rechercheCarte&&!s.kar.laissezPasser&&!s.kar.admis&&Math.hypot(J.x-depotCarte.x,J.z-depotCarte.z)<45)montrerCarte();
+    else if(cacheCarte)cacheCarte.visible=false;
+    if(!enVue||!dehors){if(ville)ville.visible=false;return}
     if(!ville)batir();
-    ville.visible=true;horloge+=dt;
-    porteOuverte=!!s.kar?.porte;
-    ouverturePorte=Math.max(0,Math.min(1,ouverturePorte+(porteOuverte?1:-1)*dt*.68));
-    for(const {g,k} of battants)g.rotation.y=-k*1.5*doux(0,1,ouverturePorte);
+    ville.visible=true;horloge+=dt;animerCour(x,z);vieDuQuartier(x,z);
     if(!s.kar&&(dedansCite(J.x,J.z)||Math.hypot(x,z-avant)<48)){
       ic();dire("Karhûn · Royaume des nains",4);sauver();
     }
+    const m=s.kar;
+    // Une ancienne sauvegarde peut déjà avoir ouvert la porte ou rencontré Durgan.
+    if(m&&m.admis===undefined&&(m.porte||m.etape>0||dedansCite(J.x,J.z))){
+      m.admis=true;sauver();
+    }
+    porteOuverte=!!(m?.admis&&m.porte);
+    ouverturePorte=Math.max(0,Math.min(1,ouverturePorte+(porteOuverte?1:-1)*dt*.68));
+    tournerBattants();
     indice.visible=s.kar?.etape===1;
     icone.visible=s.kar?.etape!==3;
     icone.position.y=3.78+.12*Math.sin(horloge*3);
     let distance=2.3;
     for(const h of habitants){
-      const t=horloge*.16+h.phase,b=Math.sin(t),a=Math.cos(t),pz=h.z+b*5;
-      const r=Math.hypot(x-h.x,z-pz);
-      if(r>70){if(h.g)h.g.visible=false;continue}
-      if(!h.p){h.p=nain(ville,h.id);h.g=h.p.g;h.p.habitant=h}
+      const {a,b,longueur,vitesse,phase}=h;
+      const trajet=(horloge*vitesse+phase)%(2*longueur);
+      const aller=trajet<longueur,t=(aller?trajet:2*longueur-trajet)/longueur;
+      const px=a[0]+(b[0]-a[0])*t,pz=a[1]+(b[1]-a[1])*t;
+      const r=Math.hypot(x-px,z-pz);
+      if(r>63){if(h.p)h.p.g.visible=false;continue}
+      const angle=Math.atan2(b[0]-a[0],b[1]-a[1])+(aller?0:Math.PI);
+      if(!h.p){
+        h.p=nain(ville,h.id);h.p.habitant=h;h.p.g.rotation.y=angle;
+        h.p.g.name="Habitant de Karhûn";
+      }
       const p=h.p;
-      p.g.visible=true;p.g.position.set(h.x,.09,pz);
-      p.g.rotation.y=a>0?0:Math.PI;
-      p.pieds.forEach((f,i)=>f.rotation.x=(i?1:-1)*Math.sin(horloge*7+h.phase)*.55*Math.abs(a));
-      p.bras.forEach((f,i)=>f.rotation.x=-p.pieds[i].rotation.x*.65);
+      p.g.visible=true;p.g.position.set(px,.095,pz);
+      const delta=angle-p.g.rotation.y;
+      p.g.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*Math.min(1,dt*11);
+      p.g.position.y+=Math.abs(Math.sin(trajet*6))*(vitesse>2.3?.064:.028);
+      animerPas(p,trajet*5.8,vitesse>2.3?.76:.32+vitesse*.125);
       if(r<distance){distance=r;action={p,texte:"Parler à un habitant"}}
+    }
+    for(const [i,m] of magasins.entries()){
+      m.p.g.visible=Math.hypot(x-m.x,z-m.z)<70;
+      m.p.tete.rotation.y=.18*Math.sin(horloge*.87+i);
+      m.p.bras[0].rotation.x=-.35+.19*Math.sin(horloge*2+i);
+      if(Math.hypot(x-m.x,z-m.z-2.85)<2.7)action={magasin:m,texte:m.nom};
     }
     for(const [i,p] of gardes.entries()){
       p.tete.rotation.y=Math.sin(horloge*.67+i)*.11;
@@ -540,13 +984,19 @@ const karhun=(()=>{
     }
     if(Math.hypot(x,z-roiZ)<4.4)action={p:roi,texte:"Parler au roi Durgan"};
     if(indice.visible&&Math.hypot(x-5,z-33)<2.6)action={texte:"Ramasser la moufle rouge"};
-    if(Math.abs(x)<4.2&&Math.abs(z-avant)<8.6&&Math.abs(z-avant)>2.1){
+    const devant=z>avant+2.1&&z<avant+16&&Math.abs(x)<9.2;
+    if(!m?.admis&&devant){
+      paroleGarde="Stop. Est-ce que vous avez le laissez-passer ?";
+      action={controle:true,texte:m?.laissezPasser?"Présenter le laissez-passer":"Parler au garde"};
+    }else if(m?.admis&&Math.abs(x)<4.2&&Math.abs(z-avant)<8.6&&Math.abs(z-avant)>2.1){
       action={porte:true,texte:porteOuverte?"Fermer la grande porte":"Ouvrir la grande porte"};
     }
+    if(cacheCarte?.visible&&Math.hypot(J.x-depotCarte.x,J.z-depotCarte.z)<2.6)action={carte:true,texte:"Ramasser le laissez-passer"};
+    franchir(x0,z0);
   }
   function proximite(){return !enPause&&!dedans&&!passage&&!chroniques.dedans&&action}
   const memoire=[
-    "Tu viens d’entendre la voix de mon ancêtre. Sa promesse est gravée sur cette porte. Je dois maintenant te raconter ce qu’elle nous a coûté.",
+    "La promesse de mon ancêtre est gravée sur la grande porte. Je dois te raconter ce qu’elle nous a coûté.",
     "Des générations après la chute de la météorite, la corruption a atteint nos galeries. Vingt mille nains ont fui.",
     "Trois mille ont franchi le seuil. J’ai donné l’ordre de fermer les portes. Puis j’ai cherché ma fille parmi les survivants.",
     "Elle portait deux moufles rouges. Un guetteur a vu une tache écarlate dans la glace, à gauche de la route en sortant vers le sud. Va voir pour moi."
@@ -561,7 +1011,20 @@ const karhun=(()=>{
   function agir(){
     const a=proximite();if(!a)return false;
     const m=ic();action=null;
-    if(a.porte){
+    if(a.controle){
+      if(s.niv<niveauKarhun){
+        paroleGarde="Il faut atteindre le niveau 10 pour entrer à Karhûn.";
+        dire(paroleGarde,4);
+      }else if(m.laissezPasser)commencerOuverture();
+      else{
+        lancerRecherche(m);
+        dire("Retrouve la carte cachetée à l’est du Camp du Nord.",5);
+      }
+    }else if(a.carte){
+      m.laissezPasser=true;cacheCarte.visible=false;s.guidage=-173;
+      dire("Laissez-passer obtenu · Présente-le au garde de Karhûn.",5);sauver();
+    }else if(a.magasin)commerce(a.magasin);
+    else if(a.porte){
       m.porte=!m.porte;porteOuverte=m.porte;
       jouerCri(m.porte?"porte-ouvre":"porte-ferme",X,Z+avant,.85,.67);sauver();
     }else if(!a.p){
@@ -569,7 +1032,7 @@ const karhun=(()=>{
     }else if(a.p!==roi){
       parler(a.p,[gardes.includes(a.p)
         ?"Bienvenue à Karhûn. La grande porte est le seul passage. Le château se trouve au bout de l’avenue."
-        :["À l’ouest, le feu des fondeurs brûle encore. À l’est, la mine est rongée par les cristaux violets.",
+        :["Les forgerons travaillent à l’ouest. Si tu cherches du minerai, passe au marché près de la grande porte.",
           "On entend parfois trois coups sous la glace. C’était le signal des mineurs perdus.",
           "Traverse les quartiers vers le nord : Durgan siège dans la grande salle du château."][a.p.habitant.id%3]]);
     }else if(m.etape===2){
@@ -577,45 +1040,75 @@ const karhun=(()=>{
       s.argent+=120;gagnerXp(100);sauver();
       parler(roi,["Cette couture… Je l’ai faite moi-même. Et cette poussière noire vient des mines de l’Est. Elle a donc quitté la route ! Merci, chasseur. · +120 lunes, +100 XP"]);
     }else parler(roi,m.etape===0?memoire:m.etape===1?[memoire[3]]:["Je garde sa moufle près du trône. Un jour, je la lui rendrai."]);
-    if(a.p===roi&&!m.souvenir){m.souvenir=true;sauver();souvenirs.lancer(false)}
     return true;
   }
   function clic(v){
+    if(v==="jouerGenerique"&&filmEntree){filmEntree.video.play()?.catch(()=>{});return}
+    if(v==="passerPorte"&&ouvertureRoyale)return fermer();
+    if(v==="suivreCarte"&&s.niv>=niveauKarhun&&!s.kar?.admis){s.guidage=-173;sauver();return fermer()}
+    if(magasinOuvert&&/^achat\d+$/.test(v)){
+      const i=Number(v.slice(5));
+      if(!magasinOuvert.produits.includes(i))return;
+      const prix=Math.ceil(RESS[i][1]*1.3);
+      if(s.argent<prix||!placePour(i))return;
+      s.argent-=prix;s.sac[i]++;
+      majSacHud();sauver();
+      return commerce(magasinOuvert,"Achat effectué");
+    }
     if(v!=="suivant"||!plan)return;
     const {p,lignes,n}=plan;
     if(n+1<lignes.length)return parler(p,lignes,n+1);
     if(lignes===memoire){ic().etape=1;s.guidage=-172;sauver()}
     fermer();
   }
-  function fin(){if(plan){plan=null;$("jeu").classList.remove("dialogueVillage")}}
+  function fin(){
+    magasinOuvert=null;
+    if(ouvertureRoyale)terminerOuverture();
+    if(filmEntree){
+      const {video,erreur}=filmEntree;filmEntree=null;
+      audioGenerique=false;reglerVolumes();
+      video.onended=video.onerror=video.onplaying=null;video.pause();video.removeAttribute("src");video.load();video.remove();
+      if(!erreur){ic().generiqueVu=true;sauver()}
+    }
+    if(plan){plan=null;$("jeu").classList.remove("dialogueVillage")}
+  }
   const camera=new THREE.PerspectiveCamera(48,1,.05,300);
   function cinema(t){
-    if(!plan)return false;
+    if(filmEntree)return true;
+    if(ouvertureRoyale)return filmerOuverture(t);
+    if(!plan||plan.p===roi)return false;
     if(!enPause||panneau.hidden||contenu.className!=="conteKar"||auMenu){fin();return false}
-    const {p,lignes,n,debut}=plan;
+    const {p,n,debut}=plan;
     const k=matchMedia("(prefers-reduced-motion: reduce)").matches?1:doux(0,4,(t-debut)/1000);
     camera.aspect=cam.aspect;camera.updateProjectionMatrix();
     const {x,y,z}=p.g.position;
-    if(lignes===memoire&&(n===1||n===2)){
-      camera.position.set(X+2-k*3,Y+8-k*2,Z+(n===1?64:-182)-4*k);
-      camera.lookAt(X,Y+(n===1?13:14),Z+(n===1?avant:roiZ));
-    }else{
-      const e=p.g.scale.x,dir=Math.cos(p.g.rotation.y);
-      camera.position.set(X+x+(.75-k)*e,Y+y+1.55*e,Z+z+dir*(2.86+.6*(1-k))*e);
-      camera.lookAt(X+x,Y+y+1.12*e,Z+z);
-    }
+    const e=p.g.scale.x,dir=Math.cos(p.g.rotation.y);
+    camera.position.set(X+x+(.75-k)*e,Y+y+1.55*e,Z+z+dir*(2.86+.6*(1-k))*e);
+    camera.lookAt(X+x,Y+y+1.12*e,Z+z);
     const caches=[arsenal,icone,avatarVue,...habitants.filter(q=>q.p!==p&&n===0).map(q=>q.g)].filter(o=>o?.visible);
     caches.forEach(o=>o.visible=false);
     try{rendu.render(scene,camera)}finally{caches.forEach(o=>o.visible=true)}
     return true;
   }
   function guide(){
+    if(s.guidage===-173&&!s.kar?.admis){
+      if(!s.kar?.rechercheCarte)return {x:campNord.x,z:campNord.z,type:0,nom:"Camp du Nord"};
+      if(s.kar.laissezPasser)return {x:X,z:Z+avant+7,type:0,nom:"Garde de Karhûn"};
+      return {...depotCarte,type:0,nom:"Laissez-passer de Karhûn"};
+    }
     if(s.guidage!==-172)return null;
     if(s.kar?.etape===1)return {x:X+5,z:Z+33,type:0,nom:"Moufle rouge"};
     if(s.kar?.etape===2)return {x:X,z:Z+roiZ,type:0,nom:"Roi Durgan"};
   }
   function journal(){
-    return s.kar?ligne("La princesse disparue",["Parle à Durgan dans le château, au bout de la grande avenue de Karhûn.","Cherche la moufle rouge à l’est de l’avenue enneigée, au sud de la porte.","Rapporte la moufle au roi Durgan.","Premier indice remis au roi · Chapitre terminé"][s.kar.etape],""):"";
+    if(!s.kar?.admis&&!s.kar?.etape&&!s.kar?.porte){
+      if(s.niv<niveauKarhun)return "";
+      const etape=s.kar?.laissezPasser?"Présente la carte au garde de la grande porte.":
+        s.kar?.rechercheCarte?"Retrouve la carte de l’éclaireur à l’est du Camp du Nord.":
+        "Va au Camp du Nord pour retrouver la piste du laissez-passer.";
+      return ligne("Le laissez-passer de Karhûn",etape,bouton("kar:suivreCarte","Suivre"));
+    }
+    return ligne("La princesse disparue",["Parle à Durgan dans le château, au bout de la grande avenue de Karhûn.","Cherche la moufle rouge à l’est de l’avenue enneigée, au sud de la porte.","Rapporte la moufle au roi Durgan.","Premier indice remis au roi · Chapitre terminé"][s.kar.etape],"");
   }
-  return {nain,maj,proximite,agir,fin,clic,cinema,guide,journal,dedansCite,limiterTrajet,trajetLibre,coucherSousToit,planCarte};
+  return {nain,maj,proximite,bulle,agir,fin,clic,cinema,guide,journal,dedansCite,limiterTrajet,trajetLibre,coucherSousToit,planCarte};
 })();

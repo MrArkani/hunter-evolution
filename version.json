@@ -1,9 +1,9 @@
 {
-  "version": 176,
-  "taille": 31952141,
-  "sha256": "062b5d2fc076bd1954b32e1f3f72e94f67e7624535441e57f97f2411c92839c0",
+  "version": 178,
+  "taille": 76477538,
+  "sha256": "a335eb0d350b04cf00dc264ed478596d3d4cf1da496e5711b943cc6c1c7e70e1",
   "nouveautes": [
-    "Karhûn, la cité fortifiée des nains"
+    "Le laissez-passer de Karhûn"
   ],
   "lanceur": {
     "taille": 25539484,

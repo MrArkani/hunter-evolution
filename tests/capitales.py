@@ -20,6 +20,7 @@ with sync_playwright() as pw:
       Object.assign(J,{x:c.x,z:c.z+(c.feu?0:c.porte+5),y:c.y});
       royaumes.maj(.02);karhun.maj(.02);
       if(!c.feu){
+        s.kar.admis=true;karhun.maj(.02);
         if(!karhun.agir())throw Error("La grande porte ne répond pas");
         for(let i=0;i<100;i++)karhun.maj(.02);
       }

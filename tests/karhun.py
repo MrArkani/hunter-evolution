@@ -16,13 +16,13 @@ with sync_playwright() as pw:
   page.wait_for_function('!barriere',polling=50)
   import base64
   page.evaluate("""()=>{
-    s=neuf();s.niv=15;R.voix=true;R.general=1;muet=false;window.voixTest=[];const AudioNatif=window.Audio;window.Audio=class extends AudioNatif{constructor(src){super(src);if(src?.startsWith("data:audio/mpeg"))voixTest.push(this)}};s.arrive=1;fermer(true);R.troisieme=false;
+    s=neuf();s.niv=15;s.argent=250;R.voix=true;R.general=1;muet=false;window.voixTest=[];const AudioNatif=window.Audio;window.Audio=class extends AudioNatif{constructor(src){super(src);if(src?.startsWith("data:audio/mpeg"))voixTest.push(this)}};s.arrive=1;fermer(true);R.troisieme=false;
     Object.assign(J,{x:KAR.x,z:KAR.z+35,y:KAR.y,yaw:Math.PI,pitch:0});
     for(let i=0;i<22;i++)majMonde(J.x,J.z);
     avancerMeteo(.02);karhun.maj(.02);dessiner(.02);
     rendu.setPixelRatio(1);rendu.setSize(1280,720,false);
     const c=new THREE.PerspectiveCamera(54,16/9,.1,260);
-    window.vue=(x,y,z,tx,ty,tz)=>{c.position.set(KAR.x+x,KAR.y+y,KAR.z+z);c.lookAt(KAR.x+tx,KAR.y+ty,KAR.z+tz);ciel.position.copy(c.position);const masque=arsenal.visible;arsenal.visible=false;rendu.render(scene,c);arsenal.visible=masque;return rendu.domElement.toDataURL("image/jpeg",.94)}
+    window.vue=(x,y,z,tx,ty,tz)=>{J.x=KAR.x+x;J.z=KAR.z+z;karhun.maj(.02);c.position.set(KAR.x+x,KAR.y+y,KAR.z+z);c.lookAt(KAR.x+tx,KAR.y+ty,KAR.z+tz);ciel.position.copy(c.position);const masque=arsenal.visible;arsenal.visible=false;rendu.render(scene,c);arsenal.visible=masque;return rendu.domElement.toDataURL("image/jpeg",.94)}
   }""")
   assert page.evaluate("""()=>{
     const poser=(x,z)=>Object.assign(J,{x:KAR.x+x,z:KAR.z+z});
@@ -32,12 +32,43 @@ with sync_playwright() as pw:
       deplacer(J,0,-12,.5);
       return J.z===KAR.z+porte+5;
     };
-    if(!verrouille())return false;
+    if(!verrouille())throw Error("La porte n’est pas fermée au départ");
+    s.niv=9;karhun.maj(.02);
+    if(!karhun.bulle()?.texte.includes("Stop")||!karhun.agir()||s.kar.rechercheCarte)throw Error("Le contrôle de niveau est absent");
+    s.niv=15;J.x=KAR.x;J.z=-560;karhun.maj(.02);
+    if(!s.kar.rechercheCarte||karhun.guide()?.x!==148)throw Error("La piste depuis le Camp du Nord est absente");
+    J.x=148;J.z=-555;karhun.maj(.02);
+    if(!karhun.proximite()?.carte||!karhun.agir()||!s.kar.laissezPasser)throw Error("La carte ne se ramasse pas");
+    if(!verrouille())throw Error("Le laissez-passer ouvre la porte sans contrôle");
     karhun.maj(.02);
-    if(!karhun.proximite()?.porte||!karhun.agir())return false;
-    for(let i=0;i<100;i++)karhun.maj(.02);
+    if(!karhun.proximite()?.controle||!karhun.agir()||!enPause)throw Error("Le garde ne lance pas l’ouverture");
+    const debut=performance.now();
+    const sentinelles=[];scene.traverse(o=>{if(o.name==="Sentinelle de Karhûn")sentinelles.push(o)});
+    const positions=sentinelles.map(p=>p.position.z);
+    if(!karhun.cinema(debut+1800)||sentinelles.some((p,i)=>p.position.z>=positions[i]))throw Error("Les deux gardes n’avancent pas");
+    if(!enPause||s.kar.admis||document.querySelector("#contenu video"))throw Error("L’animation a autorisé l’entrée ou lancé le film trop tôt");
+    karhun.cinema(debut+5700);
+    if(enPause||!s.kar.admis||!s.kar.porte)throw Error("La porte n’est pas remise au joueur après l’ouverture");
     deplacer(J,0,-12,.5);
     if(J.z>=KAR.z+porte)return false;
+    karhun.maj(.02,KAR.x,KAR.z+porte+5);
+    if(!enPause||!document.querySelector("#contenu video"))throw Error("Le franchissement ne lance pas le générique");
+    return true;
+  }""")
+  page.wait_for_function('document.querySelector("#contenu video")?.currentTime>.08',polling=80,timeout=30000)
+  assert page.evaluate("""()=>{
+    const video=contenu.querySelector("video");
+    if(video.duration<220||video.duration>230)throw Error("La vidéo intégrée est incomplète");
+    contenu.querySelector('[data-a="fermer"]').click();
+    if(enPause||!s.kar.generiqueVu||audioGenerique)throw Error("Passer le générique ne restitue pas le jeu et le son");
+    karhun.maj(.02,KAR.x,KAR.z+KAR.porte+5);
+    if(enPause||contenu.querySelector("video"))throw Error("Le générique est encore actif après l’avoir passé");
+    const porte=KAR.porte,poser=(x,z)=>Object.assign(J,{x:KAR.x+x,z:KAR.z+z});
+    const verrouille=()=>{
+      poser(0,porte+5);
+      deplacer(J,0,-12,.5);
+      return J.z===KAR.z+porte+5;
+    };
     deplacer(J,0,-213,.5);
     if(Math.hypot(J.x,J.z)<=RAYON||Math.abs(sol(J.x,J.z)-KAR.y)>.01)return false;
     for(const [a,b,c,d] of [
@@ -60,15 +91,68 @@ with sync_playwright() as pw:
     poser(0,porte-5);karhun.maj(.02);
     if(!karhun.agir())return false;
     for(let i=0;i<100;i++)karhun.maj(.02);
-    return verrouille();
+    if(!verrouille())return false;
+    karhun.maj(.02);
+    if(!karhun.proximite()?.porte||!karhun.agir()||enPause||!s.kar.porte)throw Error("Le joueur ne peut pas rouvrir la porte seul");
+    return true;
   }""")
-  for nom,pose in [('Entree','0,3.8,73,0,15,20'),
-                   ('Karhun','0,10,9,0,12,-121'),
-                   ('Maison','28,2.1,-48,28,2,-56'),
-                   ('Palais','0,4,-177,0,17,-229'),
-                   ('Roi','0,2.2,-243,0,2.5,-248')]:
-   open('/workspace/shared/'+nom+'-Karhun.jpg','wb').write(base64.b64decode(page.evaluate('vue('+pose+')').split(',')[1]))
-  assert page.evaluate('J.z=KAR.z+KAR.roi+2;karhun.maj(.016);actionLieu();souvenirs.cinema(performance.now()+1600)')
+  assert page.evaluate("""()=>{
+    const poser=(x,z)=>Object.assign(J,{x:KAR.x+x,z:KAR.z+z,y:KAR.y});
+    const mesurer=(x,z)=>{
+      const rayon=new THREE.Raycaster(new THREE.Vector3(KAR.x+x,KAR.y+.24,KAR.z+z),new THREE.Vector3(0,-1,0),0,.19);
+      const dalle=scene.getObjectByName("Dalles du palais");
+      return rayon.intersectObject(dalle,false).length>0;
+    };
+    poser(0,-229);karhun.maj(.02);scene.updateMatrixWorld(true);
+    for(let x=-30;x<=30;x+=3)for(let z=-260;z<=-205;z+=2)if(!mesurer(x,z))throw Error("Dalle manquante");
+    const cour=scene.getObjectByName("Cour de Durgan");
+    const nom=n=>cour.children.filter(e=>e.name===n);
+    if(nom("Lancier royal").length!==16||nom("Garde céleste").length!==2||nom("Serviteur de la cour").length!==6)throw Error("Effectif incomplet dans la salle du trône");
+    const serveur=nom("Serviteur de la cour")[0],avant=serveur.position.z;
+    karhun.maj(.3);
+    if(avant===serveur.position.z)throw Error("Le serviteur ne se déplace pas");
+    for(const k of [-1,1]){
+      if(!karhun.trajetLibre(KAR.x+k*13.9,KAR.z-207,KAR.x+k*13.9,KAR.z-254,.5))throw Error("L’allée de service est bloquée");
+      if(karhun.trajetLibre(KAR.x+k*18,KAR.z-217,KAR.x+k*24,KAR.z-217,.5))throw Error("On traverse la table");
+    }
+    poser(32,-2.15);karhun.maj(.02);if(!karhun.proximite()?.magasin||!karhun.agir())throw Error("Le comptoir des mineurs est inaccessible");
+    const monnaie=s.argent,mine=s.sac[11];
+    contenu.querySelector('[data-a="kar:achat11"]').click();
+    if(s.argent!==monnaie-Math.ceil(RESS[11][1]*1.3)||s.sac[11]!==mine+1)throw Error("La vente n’a pas débité son prix ou ajouté le minerai");
+    karhun.clic('achat14');
+    if(s.sac[11]!==mine+1)throw Error("Une offre étrangère au comptoir a été acceptée");
+    fermer(true);
+    poser(27,-19);deplacer(J,0,-8,.5);
+    if(J.z!==KAR.z-27||!karhun.coucherSousToit(J.x,J.z))throw Error("La maison à droite de l’entrée est inaccessible");
+    const sombre=cites.find(c=>c.nom==="Sombreroche");
+    if(!sombre||karhun.dedansCite(sombre.x,sombre.z,sombre.r+12))throw Error("Sombreroche empiète sur le rempart");
+    poser(135,13);deplacer(J,0,-8,.5);
+    if(J.z!==KAR.z+5||!karhun.coucherSousToit(J.x,J.z))throw Error("Les maisons qui remplacent Sombreroche sont inaccessibles");
+    poser(121,-17);karhun.maj(.02);
+    const lutteurs=[];scene.traverse(o=>{if(o.name==="Combattant à l’entraînement")lutteurs.push(o)});
+    const postures=lutteurs.map(p=>p.position.clone());karhun.maj(.6);
+    if(lutteurs.length!==2||lutteurs.every((p,i)=>p.position.distanceTo(postures[i])<.001))throw Error("Les combattants ne s’animent pas");
+    poser(16,-101);karhun.maj(.02);
+    const personnages=[];scene.traverseVisible(o=>{if(o.name==="Habitant de Karhûn")personnages.push(o)});
+    const positions=personnages.map(o=>o.position.clone());karhun.maj(.32);
+    const vitesses=personnages.filter(o=>o.visible).map(o=>o.position.distanceTo(positions[personnages.indexOf(o)])/.32);
+    return vitesses.some(v=>v>2.3)&&vitesses.some(v=>v>.85&&v<1.6);
+  }""")
+  for nom,pose in [('Cour','0,3.8,-209,0,2.1,-248'),
+                   ('Services','14,2.6,-230,21,1.1,-232'),
+                   ('Roi','0,2.8,-239,0,2.2,-248'),
+                   ('Marché','39,3.5,8,39,1.2,-7'),
+                   ('Entraînement','121,3.5,-11,121,1,-25'),
+                   ('Forge','-69,2.7,-23,-69,1.2,-29')]:
+   open('/workspace/shared/'+nom+'-Karhun-v177.jpg','wb').write(base64.b64decode(page.evaluate('vue('+pose+')').split(',')[1]))
+  assert page.evaluate("""()=>{
+    J.x=KAR.x;J.z=KAR.z+KAR.roi+2;karhun.maj(.016);
+    const lancement=performance.now()+1600;
+    if(!actionLieu()||!contenu.querySelector('[data-a="kar:suivant"]')||
+      souvenirs.cinema(lancement)||karhun.cinema(lancement)||voixTest.length)return false;
+    contenu.querySelector('[data-a="revoir:glace"]').click();
+    return souvenirs.cinema(lancement);
+  }""")
   page.wait_for_function('voixTest.length&&voixTest.at(-1).currentTime>0.1',polling=80,timeout=30000)
   assert page.evaluate('voixTest.at(-1).duration>144')
   assert page.evaluate('voixTest.at(-1).currentTime=72;true')
