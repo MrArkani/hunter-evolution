@@ -1,9 +1,9 @@
 {
-  "version": 181,
-  "taille": 32079341,
-  "sha256": "fe3b89d47e04a79a8937b0b8645931adb0e711c372afec232b1cfe892a88f837",
+  "version": 182,
+  "taille": 32133905,
+  "sha256": "97ddd587e4a0fb03b157de7ceb78fad97ea0fff9af2235f72135f12d373a190b",
   "nouveautes": [
-    "Karhûn · Voix plus claire et transitions sonores adoucies"
+    "Karhûn · Neige stabilisée et vrais pas sur la pierre"
   ],
   "lanceur": {
     "taille": 25539484,

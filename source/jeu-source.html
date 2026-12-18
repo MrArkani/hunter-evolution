@@ -1617,6 +1617,11 @@ const CAMPS=[{n:"Camp de l'Est",x:540,z:-40},{n:"Camp du Sud",x:-80,z:560},{n:"C
 // Implantation fixe, indépendante de la génération des portails et des plateaux.
 const bourgs=[];
 const KAR={x:100,z:-650,y:1.6,r:52,nom:"Karhûn",demi:155,porte:21,nord:-276,roi:-248};
+// Arrêter le terrain aux mailles du plateau que recouvre le sol de la cité.
+const TUILE=50,divisionsSol=32,mailleSol=TUILE/divisionsSol;
+const bordKarhun=d=>Math.floor((d+4)/mailleSol)*mailleSol;
+const solKarhun={demi:bordKarhun(KAR.demi),avant:bordKarhun(KAR.porte),arriere:-bordKarhun(-KAR.nord),
+  largeurAvenue:18,finParvis:KAR.porte+33.5};
 let nordPret=false;
 // Les capitales occupent aussi les angles de leur enceinte.
 function distanceBourg(v,x,z){
@@ -1680,9 +1685,11 @@ function relief(x,z){
       y=hauteur/poids;
     }else y=village.y+(y-village.y)*doux(village.r,village.r+12,d);
   }
-  if(nordPret&&z>-604&&z<-560&&Math.abs(x-KAR.x)<12){
-    const rampe=KAR.y*doux(-570,-600,z);
-    y+=(rampe-y)*(1-doux(4,12,Math.abs(x-KAR.x)));
+  if(nordPret&&z>-604&&z<-560){
+    // Garder aussi les sommets qui encadrent les coins du parvis sous les dalles.
+    const k=doux(-570,KAR.z+solKarhun.finParvis+mailleSol,z);
+    const largeur=4+(solKarhun.largeurAvenue/2+mailleSol-4)*k;
+    y+=(KAR.y*k-y)*(1-doux(largeur,largeur+8,Math.abs(x-KAR.x)));
   }
   const dr=Math.abs(z-riviere(x));if(dr<9){const k=1-doux(3,9,dr);y=y*(1-k)-2.7*k}
   const dl=Math.hypot(x-LAC.x,z-LAC.z);if(dl<LAC.r+10){const k=1-doux(LAC.r-12,LAC.r+10,dl);y=y*(1-k)-3.4*k}
@@ -1717,7 +1724,7 @@ const txHerbeSol=(()=>{const c=document.createElement("canvas");c.width=c.height
 const matSol=new THREE.MeshLambertMaterial({vertexColors:true,map:txHerbeSol});
 const carreaux=[];
 function carreau(i,j){
-  const pas=50,n=32;
+  const pas=TUILE,n=divisionsSol;
   const g=new THREE.PlaneGeometry(pas,pas,n,n);g.rotateX(-Math.PI/2);g.translate(i*pas+pas/2,0,j*pas+pas/2);
   const p=g.attributes.position,poids=new Float32Array(p.count*7);
   /* les hauteurs d'abord : au loin, la pente se lit sur le point voisin (deux fois moins de calculs) */
@@ -1742,6 +1749,18 @@ function carreau(i,j){
     const sud=lig<n?haut[k+n+1]:Math.fround(relief(x,z+e));
     normale.set(gauche-droite,2*e,nord-sud).normalize();
     g.attributes.normal.setXYZ(k,normale.x,normale.y,normale.z);
+  }
+  // Ne pas dessiner une deuxième neige au même niveau sous Karhûn.
+  // Conserver les sommets et les normales pour les raccords et le relief physique.
+  const {demi,avant,arriere}=solKarhun;
+  if(j*pas<KAR.z+avant&&(j+1)*pas>KAR.z+arriere&&i*pas<KAR.x+demi&&(i+1)*pas>KAR.x-demi){
+    const indices=[];
+    for(let k=0;k<g.index.count;k+=6){
+      const sommet=g.index.getX(k),x=p.getX(sommet)-KAR.x,z=p.getZ(sommet)-KAR.z;
+      if(x>=-demi&&x<demi&&z>=arriere&&z<avant)continue;
+      for(let t=0;t<6;t++)indices.push(g.index.getX(k+t));
+    }
+    g.setIndex(indices);
   }
   const m=new THREE.Mesh(g,matSol);m.receiveShadow=true;scene.add(m);return{g,poids,m};
 }
@@ -2535,7 +2554,7 @@ const decorColonnes=(()=>{const fut=new THREE.CylinderGeometry(.34,.38,3.8,10);f
 }
 
 /* ---------- Les terres lointaines : elles se chargent autour du chasseur ---------- */
-const TUILE=50,tuiles=new Map(),recoltees=new Map(),PORTEES=[110,150,230];
+const tuiles=new Map(),recoltees=new Map(),PORTEES=[110,150,230];
 let zoneTuiles=-1,tuilesPres=[];
 /* chaque tuile a son propre hasard : elle est la même à chaque visite */
 function semence(i,j){let g=(Math.imul(i+101,73856093)^Math.imul(j+211,19349663))|0;
@@ -6284,12 +6303,13 @@ function typeSol(){
 }
 function jouerPas(court,fort=1,type=typeSol()){
   if(type==="Lave"){son("lavePas",.25*fort,{varie:.16,ton:1.55});return}
-  const neige=type==="Neige";
-  son("pas"+type+(Math.random()*4|0),VOL_PAS[type]*(court?(neige?1.24:1.45):1)*fort,type==="Pie"+"rre"?{varie:.08,echo:.28}:{varie:neige?.035:.1})}
+  const neige=type==="Neige",pierre=type==="Pie"+"rre";
+  const volume=VOL_PAS[type]*(court?(neige||pierre?1.24:1.45):1)*fort;
+  son("pas"+type+(Math.random()*4|0),volume,pierre?{varie:.025,ton:court?1.05:1,echo:.055}:{varie:neige?.035:.1})}
 function son(nom,volume,o={}){
   if(!ac||ac.state!=="running"||muet||!R.general||!R.volume)return;
   const enregistrement={orage:"meteo-tonnerre",plouf:"nage-brasse",eauEntree:"rive-entree",eauSortie:"rive-sortie",laveEntree:"magma-entree",laveSortie:"magma-sortie",lavePas:"magma-bulles"}[nom]
-    ||(nom.startsWith("pasSable")?"pas-sable":nom.startsWith("pasEau")?"rive-pas":nom.startsWith("pasNeige")?"pas-neige":null);
+    ||(nom.startsWith("pasSable")?"pas-sable":nom.startsWith("pasEau")?"rive-pas":nom.startsWith("pasNeige")?"pas-neige":nom.startsWith("pasPierre")?"pas-pierre":null);
   const choix=cris[enregistrement];
   let fichier;
   if(choix?.length){

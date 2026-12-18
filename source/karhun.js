@@ -138,12 +138,17 @@ const karhun=(()=>{
     return abris.find(a=>Math.abs(x-X-a.x)<a.w&&Math.abs(z-Z-a.z)<a.d);
   }
   function coucherSousToit(x,z){return !!abri(x,z)}
+  // Les mêmes limites servent à bâtir les rues et à choisir les pas, seuil compris.
+  const longitudinales=[[0,solKarhun.largeurAvenue],[-79,9],[79,9]].map(([x,w])=>({x,w,debut:arriere+2,fin:avant-2}));
+  const transversales=[-35,-92,-145,-199].map(z=>({x:0,w:demi*2-4,debut:z-4.25,fin:z+4.25}));
+  const parvis={x:0,w:solKarhun.largeurAvenue,debut:longitudinales[0].fin,fin:solKarhun.finParvis};
+  const rues=[...longitudinales,...transversales,parvis];
   function surface(x,z){
-    if(!dedansCite(x,z))return "";
+    const px=x-X,pz=z-Z;
+    if(Math.abs(px)>demi||pz<arriere||pz>parvis.fin)return "";
     const couverture=abri(x,z);
     if(couverture)return couverture.sol;
-    const px=Math.abs(x-X),pz=z-Z;
-    if(pz<avant&&pz>-204&&(px<8||Math.abs(px-79)<4.5||[-35,-92,-145,-199].some(r=>Math.abs(pz-r)<4.2)))return "Pie"+"rre";
+    if(rues.some(r=>pz>=r.debut&&pz<=r.fin&&Math.abs(px-r.x)<=r.w/2))return "Pie"+"rre";
     return "";
   }
   function lanterne(g,x,y,z,h=1){
@@ -619,19 +624,47 @@ const karhun=(()=>{
       }).join("")+(message?"<p role=\"status\">"+message+"</p>":"")+bouton("fermer","Fermer"));
     magasinOuvert=m;
   }
-  function avenues(){
-    const milieu=(avant+arriere)/2;
-    const solCite=G(ville,0,0,0);
-    B(solCite,neige,0,-.17,milieu,demi*2+9,.34,avant-arriere+10);
-    for(const [x,w] of [[0,18],[-79,9],[79,9]]){
-      B(solCite,soubassement,x,.018,milieu,w,.053,avant-arriere-4);
-      for(const k of [-1,1])B(solCite,cuivre,x+k*(w/2-.25),.049,milieu,.19,.028,avant-arriere-5);
+  // Le terrain doit rester complet même quand les bâtiments lointains sont masqués.
+  function tracerSol(){
+    const solCite=G(scene,X,Y,Z),poudreuse=mat(0xf4faff,txNeige);
+    solCite.name="Sol de Karhûn";
+    // Dans chaque bande, combler de neige uniquement les espaces entre les rues.
+    const limites=[...new Set([solKarhun.arriere,solKarhun.avant,...rues.flatMap(r=>[r.debut,r.fin])])].sort((a,b)=>a-b);
+    for(let i=1;i<limites.length&&limites[i]<=solKarhun.avant;i++){
+      const z=(limites[i-1]+limites[i])/2,d=limites[i]-limites[i-1];
+      let bord=-solKarhun.demi;
+      function enneiger(fin){
+        if(fin<=bord)return;
+        const dalle=new THREE.PlaneGeometry(fin-bord,d);
+        dalle.rotateX(-Math.PI/2).translate((bord+fin)/2,0,z);
+        // Même grain de neige de part et d’autre des raccords, sans étirer la texture.
+        const {position,uv}=dalle.attributes;
+        for(let k=0;k<uv.count;k++)uv.setXY(k,position.getX(k)/5,position.getZ(k)/5);
+        piece(solCite,dalle,poudreuse,1,1,1,0,0,0);
+      }
+      for(const r of rues.filter(r=>z>r.debut&&z<r.fin).sort((a,b)=>(a.x-a.w/2)-(b.x-b.w/2))){
+        enneiger(r.x-r.w/2);
+        bord=Math.max(bord,r.x+r.w/2);
+      }
+      enneiger(solKarhun.demi);
     }
-    for(const z of [-35,-92,-145,-199]){
-      B(solCite,pierreTaille,0,.031,z,demi*2-4,.054,8.5);
-      for(const k of [-1,1])B(solCite,dalleClaire,0,.062,z+k*3.8,demi*2-6,.022,.28);
+    for(const {x,w,debut,fin} of longitudinales){
+      const z=(debut+fin)/2;
+      B(solCite,soubassement,x,.018,z,w,.053,fin-debut);
+      for(const k of [-1,1])B(solCite,cuivre,x+k*(w/2-.25),.049,z,.19,.028,fin-debut-1);
     }
+    for(const {x,w,debut,fin} of transversales){
+      const z=(debut+fin)/2;
+      B(solCite,pierreTaille,x,.018,z,w,.08,fin-debut);
+      for(const k of [-1,1])B(solCite,dalleClaire,x,.062,z+k*3.8,w-2,.022,.28);
+    }
+    const centre=(parvis.debut+parvis.fin)/2,profondeur=parvis.fin-parvis.debut;
+    B(solCite,dalleClaire,0,.044,centre,parvis.w,.12,profondeur);
+    for(const k of [-1,1])B(solCite,cuivre,k*8.3,.12,centre,.15,.035,profondeur);
     reunir(solCite);
+  }
+  tracerSol();
+  function avenues(){
     let i=0;
     for(const k of [-1,1])for(const x0 of [28,59,101,132]){
       const x=k*x0,quartier=G(ville,0,0,0);
@@ -656,8 +689,6 @@ const karhun=(()=>{
     }
     reunir(avenue);
     const seuil=G(ville,0,0,0);
-    B(seuil,dalleClaire,0,.044,avant+18,18,.12,31);
-    for(const k of [-1,1])B(seuil,cuivre,k*8.3,.12,avant+18,.15,.035,31);
     heritage.quartier(seuil,obstacle);
     for(const x of [27,48,70,91])maisonNaine(seuil,x,-27,i++,x!==70);
     for(const x of [108,135])maisonNaine(seuil,x,5,i++,true);

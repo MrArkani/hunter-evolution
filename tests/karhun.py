@@ -87,6 +87,39 @@ with sync_playwright() as pw:
     return true;
   }""")
   page.wait_for_function('!enPause&&s.kar.generiqueVu&&!audioGenerique',polling=80,timeout=30000)
+  page.evaluate('initAudio()')
+  page.wait_for_function('ac?.state==="running"&&cris["pas-pierre"]?.length===7&&cris["pas-neige"]?.length===6',polling=80)
+  page.evaluate("""()=>{
+    const solCite=scene.getObjectByName("Sol de Karhûn");
+    const terrain=[...tuiles.values()].filter(t=>t.sol).map(t=>t.sol.m);
+    if(!solCite||!terrain.length||!gMaitre.gain.value)throw Error("Sol ou son absent à la fin du film");
+    scene.updateMatrixWorld(true);
+    const origine={x:J.x,z:J.z},creer=ac.createBufferSource;
+    let dernier,source;
+    ac.createBufferSource=function(){return source=creer.call(ac)};
+    try{
+      for(const [type,points] of [
+        ["Pierre",[[8.95,54.45],[-8.95,54.45],[.3,35],[.3,21],[.3,19.1],[8.95,14],[-8.95,14],
+                   [.3,-4],[52,-35],[34,-96.23],[-79,-115],[79,-212]]],
+        ["Neige",[[9.05,14],[-9.05,14],[12,-10],[34,-96.27],[83.6,-212]]]
+      ])for(const [x,z] of points){
+        J.x=KAR.x+x;J.z=KAR.z+z;
+        const rayon=new THREE.Raycaster(new THREE.Vector3(J.x,KAR.y+.3,J.z),new THREE.Vector3(0,-1,0),0,.4);
+        const sol=rayon.intersectObject(solCite,true);
+        const neige=sol.filter(h=>Math.abs(h.point.y-KAR.y)<.001);
+        if(!sol.length||neige.length!==(type==="Neige"?1:0)||typeSol()!==type)throw Error("Dallage ou neige incorrects "+[x,z]);
+        const monde=rayon.intersectObjects(terrain);
+        if(z<KAR.porte&&monde.length)throw Error("Neige du terrain sous la cité "+[x,z]);
+        if(z>25&&(!monde.length||monde[0].point.y>sol[0].point.y-.05))throw Error("Parvis recouvert "+[x,z]);
+        for(const court of [false,true]){
+          source=null;jouerPas(court);
+          if(!source||!cris["pas-"+type.toLowerCase()].includes(source.buffer)||dernier===source.buffer)
+            throw Error("Pas absent, synthétique ou répété "+[type,x,z]);
+          dernier=source.buffer;
+        }
+      }
+    }finally{ac.createBufferSource=creer;Object.assign(J,origine)}
+  }""")
   assert page.evaluate("""()=>{
     karhun.maj(.02,KAR.x,KAR.z+KAR.porte+5);
     if(enPause||contenu.querySelector("video"))throw Error("Le générique est encore actif après l’avoir passé");
@@ -166,7 +199,7 @@ with sync_playwright() as pw:
     if(!cri)throw Error("Le public n’encourage pas les combattants");
     poser(14,-235);if(typeSol()!=="Pierre")throw Error("Le sol du palais joue un bruit de neige");
     poser(135,5);if(typeSol()!=="Bois")throw Error("Le plancher de la maison joue un bruit de neige");
-    poser(0,35);if(typeSol()!=="Neige"||ENREGISTREMENTS["pas-neige"].length!==6)throw Error("Les sons enregistrés de la neige manquent");
+    poser(12,35);if(typeSol()!=="Neige"||ENREGISTREMENTS["pas-neige"].length!==6)throw Error("Les sons enregistrés de la neige manquent");
     const niveau=s.niv;
     s.niv=25;Object.assign(J,{x:0,z:222,h:1});afficherFrontiereFeu();
     const panneaux=scene.getObjectByName("Frontière des Terres de feu")?.children||[];

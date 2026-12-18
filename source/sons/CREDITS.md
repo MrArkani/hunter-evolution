@@ -67,6 +67,7 @@ Vraies armes enregistrées en stand de tir pour The Free Firearm Sound Library, 
 - Footsteps wearing sneakers and jeans walking on dry sand — felix.blume — CC0 — https://freesound.org/people/felix.blume/sounds/705743/ (pas-sable)
 
 - Footsteps_Mountain_Boots_Snow_Walk_Mono.wav — Nox_Sound — CC0 — https://freesound.org/people/Nox_Sound/sounds/613849/ (pas-neige, six pas isolés)
+- footsteps shoes walk hard floor stone patio nice.flac — kyles — CC0 — https://freesound.org/people/kyles/sounds/637555/ (pas-pierre, sept pas isolés, filtrés et équilibrés)
 
 ## Nage et roche en fusion
 
