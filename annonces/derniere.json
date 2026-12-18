@@ -1,10 +1,10 @@
 {
-  "version": 180,
-  "titre": "Mise à jour plus légère · Smaller update · Actualización más ligera",
+  "version": 181,
+  "titre": "La voix de Karhûn · The voice of Karhûn · La voz de Karhûn",
   "texte": [
-    "🇫🇷 Le lanceur télécharge un fichier de jeu plus léger. Le générique de Karhûn se charge séparément à l’arrivée devant la grande porte.",
-    "🇬🇧 The launcher downloads a smaller game file. Karhûn’s opening film loads separately when you approach the main gate.",
-    "🇪🇸 El lanzador descarga un archivo de juego más ligero. El vídeo de presentación de Karhûn se carga por separado al acercarte a la gran puerta."
+    "🇫🇷 Dans la cinématique de Karhûn, la voix du narrateur est plus claire. Le grondement de la météorite laisse mieux entendre ses paroles et la musique s’enchaîne plus doucement.",
+    "🇬🇧 The narrator’s voice is clearer in the Karhûn cutscene. The meteorite’s rumble leaves more room for the narration, and the music transitions more smoothly.",
+    "🇪🇸 La voz del narrador se oye con más claridad en la cinemática de Karhûn. El estruendo del meteorito deja oír mejor sus palabras y las transiciones musicales son más suaves."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

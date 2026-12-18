@@ -1,9 +1,9 @@
 {
-  "version": 180,
+  "version": 181,
   "taille": 32079341,
-  "sha256": "3462775289867323c62ee44586a1e2d36b82408283d3077c85054f86056d3094",
+  "sha256": "fe3b89d47e04a79a8937b0b8645931adb0e711c372afec232b1cfe892a88f837",
   "nouveautes": [
-    "Téléchargement allégé · Le générique de Karhûn se charge à part"
+    "Karhûn · Voix plus claire et transitions sonores adoucies"
   ],
   "lanceur": {
     "taille": 25539484,
