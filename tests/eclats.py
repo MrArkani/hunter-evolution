@@ -57,7 +57,7 @@ with sync_playwright() as pw:
           INVOCATIONS_LANCEMENT.every((liste,rang)=>
             liste.length===[20,10,5][rang]&&liste.every(id=>ALLIES[id].rang===rang))&&
           CATALOGUE_INVOCATION.size===35&&
-          CHANCES.every(t=>t.reduce((a,b)=>a+b,0)===100&&t[2]===5)
+          CHANCES.map(t=>t.join(",")).join(";")==="95,5,0;0,95,5;0,93,7"
         """)
         page.evaluate("""
           ()=>{
