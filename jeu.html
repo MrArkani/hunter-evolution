@@ -7844,7 +7844,7 @@ const ROLES={
  zone:[ TR("Explosion"), TR("touche plusieurs monstres à la fois")],gel:[ TR("Givre"), TR("ralentit les monstres qu'il touche")]
 };
 /* ce que chaque éclat (ligne) peut donner : chances en % de Rare, Épique, Légendaire */
-const CHANCES=[[94.8,5,.2],[36,63,1],[0,95,5]];
+const CHANCES=[[90,5,5],[32,63,5],[0,95,5]];
 const tirerRang=eclat=>{let x=Math.random()*100;for(let i=0;i<3;i++){x-=CHANCES[eclat][i];if(x<0)return i}return eclat};
 const pourCent=n=>String(n).replace(".",",")+" %";
 const texteChances=eclat=>CHANCES[eclat].map((c,i)=>c?`<span style="color:${RANGS[i].css}">${RANGS[i].nom} <b>${pourCent(c)}</b></span>`:"").join("");
