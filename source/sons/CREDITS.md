@@ -66,9 +66,15 @@ Vraies armes enregistrées en stand de tir pour The Free Firearm Sound Library, 
 - Thunder — NPS Natural Sounds and Night Skies Division — domaine public — https://www.nps.gov/subjects/sound/sounds-thunder.htm (meteo-tonnerre)
 - Footsteps wearing sneakers and jeans walking on dry sand — felix.blume — CC0 — https://freesound.org/people/felix.blume/sounds/705743/ (pas-sable)
 
+- Footsteps_Mountain_Boots_Snow_Walk_Mono.wav — Nox_Sound — CC0 — https://freesound.org/people/Nox_Sound/sounds/613849/ (pas-neige, six pas isolés)
+
 ## Nage et roche en fusion
 
 - G54-26-Person Swimming.wav — craigsmith — CC0 — https://freesound.org/people/craigsmith/sounds/438845/ (nage-brasse, quatre extraits)
 - Walking in shallow water to shore.m4a — sandralaughs — CC0 — https://freesound.org/people/sandralaughs/sounds/612964/ (rive-entree, rive-sortie, rive-pas)
 - Heavy Bubbles — casiba842 — CC0 — https://freesound.org/people/casiba842/sounds/577880/ (magma-bulles, mélange magma-entree)
 - SFX_TV_BOILING_METAL_LAVA — tiagusilva37 — CC0 — https://freesound.org/people/tiagusilva37/sounds/737664/ (magma-sortie, mélange magma-entree)
+
+## Cour de Karhûn
+
+- small crowd cheering — HowardV — CC0 — https://freesound.org/people/HowardV/sounds/264377/ (duel-public, deux extraits)

@@ -47,6 +47,8 @@ with sync_playwright() as pw:
     const positions=sentinelles.map(p=>p.position.z);
     if(!karhun.cinema(debut+1800)||sentinelles.some((p,i)=>p.position.z>=positions[i]))throw Error("Les deux gardes n’avancent pas");
     if(!enPause||s.kar.admis||document.querySelector("#contenu video"))throw Error("L’animation a autorisé l’entrée ou lancé le film trop tôt");
+    fermer(true);
+    if(!enPause||!karhun.sequenceActive()||contenu.querySelector("button"))throw Error("La scène de la porte peut être sautée");
     karhun.cinema(debut+5700);
     if(enPause||!s.kar.admis||!s.kar.porte)throw Error("La porte n’est pas remise au joueur après l’ouverture");
     deplacer(J,0,-12,.5);
@@ -56,11 +58,21 @@ with sync_playwright() as pw:
     return true;
   }""")
   page.wait_for_function('document.querySelector("#contenu video")?.currentTime>.08',polling=80,timeout=30000)
+  page.keyboard.press("Escape")
+  page.keyboard.press("KeyP")
   assert page.evaluate("""()=>{
     const video=contenu.querySelector("video");
-    if(video.duration<220||video.duration>230)throw Error("La vidéo intégrée est incomplète");
-    contenu.querySelector('[data-a="fermer"]').click();
-    if(enPause||!s.kar.generiqueVu||audioGenerique)throw Error("Passer le générique ne restitue pas le jeu et le son");
+    if(!video||video.duration<220||video.duration>230)throw Error("La vidéo intégrée est incomplète");
+    const cadre=video.getBoundingClientRect();
+    if(video.controls||contenu.querySelector("button")||cadre.width<innerWidth-1||cadre.height<innerHeight-1)
+      throw Error("Le générique ne couvre pas l’écran ou affiche des commandes");
+    fermer(true);
+    if(!enPause||s.kar.generiqueVu||!audioGenerique)throw Error("Le générique a été interrompu par une commande");
+    video.currentTime=video.duration-.25;
+    return true;
+  }""")
+  page.wait_for_function('!enPause&&s.kar.generiqueVu&&!audioGenerique',polling=80,timeout=30000)
+  assert page.evaluate("""()=>{
     karhun.maj(.02,KAR.x,KAR.z+KAR.porte+5);
     if(enPause||contenu.querySelector("video"))throw Error("Le générique est encore actif après l’avoir passé");
     const porte=KAR.porte,poser=(x,z)=>Object.assign(J,{x:KAR.x+x,z:KAR.z+z});
@@ -132,6 +144,25 @@ with sync_playwright() as pw:
     const lutteurs=[];scene.traverse(o=>{if(o.name==="Combattant à l’entraînement")lutteurs.push(o)});
     const postures=lutteurs.map(p=>p.position.clone());karhun.maj(.6);
     if(lutteurs.length!==2||lutteurs.every((p,i)=>p.position.distanceTo(postures[i])<.001))throw Error("Les combattants ne s’animent pas");
+    const publics=scene.getObjectByName("Public du duel").children;
+    if(publics.length<12)throw Error("Les gradins du duel sont vides");
+    let cri=false;
+    for(let i=0;i<36;i++){karhun.maj(.11);cri||=karhun.bulle()?.nom==="Spectateur"}
+    if(!cri)throw Error("Le public n’encourage pas les combattants");
+    poser(14,-235);if(typeSol()!=="Pierre")throw Error("Le sol du palais joue un bruit de neige");
+    poser(135,5);if(typeSol()!=="Bois")throw Error("Le plancher de la maison joue un bruit de neige");
+    poser(0,35);if(typeSol()!=="Neige"||ENREGISTREMENTS["pas-neige"].length!==6)throw Error("Les sons enregistrés de la neige manquent");
+    const niveau=s.niv;
+    s.niv=25;Object.assign(J,{x:0,z:222,h:1});afficherFrontiereFeu();
+    const panneaux=scene.getObjectByName("Frontière des Terres de feu")?.children||[];
+    if(panneaux.length<44||panneaux[0].position.x> -600||panneaux.at(-1).position.x<600)throw Error("La frontière n’est pas balisée sur toute sa largeur");
+    for(const x of [-500,0,500]){
+      const limite=panneaux.find(o=>Math.abs(o.position.x-x)<15);
+      Object.assign(J,{x:limite.position.x,z:limite.position.z-4});
+      const z=J.z;deplacer(J,0,16,.5);
+      if(J.z!==z)throw Error("Une entrée vers les Terres de feu reste ouverte");
+    }
+    s.niv=niveau;J.h=0;
     poser(16,-101);karhun.maj(.02);
     const personnages=[];scene.traverseVisible(o=>{if(o.name==="Habitant de Karhûn")personnages.push(o)});
     const positions=personnages.map(o=>o.position.clone());karhun.maj(.32);

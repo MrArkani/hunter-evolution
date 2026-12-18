@@ -795,8 +795,10 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 #capPlan{position:absolute;top:80%;left:50%;transform:translateX(-50%);white-space:nowrap;font:bold 12px sans-serif;color:white;background:#071516ee;border-radius:8px;padding:2px 6px;pointer-events:none}
 @media(max-height:500px){#contenu.atlas aside{gap:6px;padding:7px}#contenu.atlas button{font-size:12px;padding:5px}#editeurPlan,#listePlan{gap:4px;padding-top:4px}}
 @media(max-width:620px) and (orientation:portrait){#contenu.atlas{flex-direction:column}.planCadre{width:min(48vh,100%);flex:none}#contenu.atlas aside{width:100%;flex:1}}
-#jeu #panneau #contenu.generiqueKar{width:min(94vw,1100px);max-height:92dvh;background:#0d141e;padding:12px}
-.generiqueKar video{display:block;width:100%;max-height:72dvh;background:#070a10}
+#jeu.generiqueKarActif #panneau{padding:0;overflow:hidden;background:#000;z-index:100}
+#jeu #panneau #contenu.generiqueKar{position:relative;display:block;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:#000;border:0}
+.generiqueKar video{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.generiqueKar .lectureKar{position:absolute;inset:auto 0 8%;text-align:center;color:#fff;font-size:clamp(16px,2vw,24px)}
 #jeu.dialogueVillage:has(.conteKar) #panneau{padding:0 3vw 5vh;justify-content:center;align-items:end;background:linear-gradient(#030913 5%,transparent 5%,transparent 66%,#041226bb 90%,#030913 95%)}
 #jeu #panneau #contenu.conteKar{margin:0;width:min(840px,94vw);background:none;box-shadow:none;border:0;text-align:center;gap:6px;padding:4px}
 .conteKar strong{color:#ffe2a0;text-transform:uppercase;letter-spacing:2px;font-size:clamp(11px,1.3vw,16px);text-shadow:0 2px 6px black}
@@ -3083,7 +3085,7 @@ function tracerAtlas(){
   const nom=(t,x,z,c="#fff",taille=19)=>{if(!dedans(x,z))return;g.font="600 "+taille+"px Inter,sans-serif";g.strokeText(t,X(x),Y(z));g.fillStyle=c;g.fillText(t,X(x),Y(z))};
   if(atlas.lieux&&monde){
     g.strokeStyle="#ffffff66";g.lineWidth=2;g.beginPath();g.arc(400,400,COEUR*k,0,6.283);g.stroke();g.strokeStyle="#000b";g.lineWidth=5;
-    nom((!test&&s.niv<10?"🔒 10 · ":"")+"Terres glacées",0,-RAYON*.68,"#dff1ff",30);nom((!test&&s.niv<20?"🔒 20 · ":"")+"Terres de feu",0,RAYON*.68,"#ffb48a",30);nom("Forêt",RAYON*.55,-RAYON*.05,"#d6f5b0",30);nom("Forêt",-RAYON*.55,-RAYON*.05,"#d6f5b0",30);
+    nom((!test&&s.niv<10?"🔒 10 · ":"")+"Terres glacées",0,-RAYON*.68,"#dff1ff",30);nom(FEU_BIENTOT?annonceFeu:(!accesRegion(REGION_FEU)?"🔒 20 · ":"")+"Terres de feu",0,RAYON*.68,"#ffb48a",30);nom("Forêt",RAYON*.55,-RAYON*.05,"#d6f5b0",30);nom("Forêt",-RAYON*.55,-RAYON*.05,"#d6f5b0",30);
     nom("Village",0,-COEUR-20,"#f2c14e");
   }else if(atlas.lieux){
     nom("Village",0,-34,"#f2c14e");nom("Lac",LAC.x,LAC.z);nom("Ruines",RUINES.x,RUINES.z-20);nom("Grotte",GROTTE.x,GROTTE.z-17);nom("Arène du chef",ARENE.x,ARENE.z-22,"#d8b0ff");
@@ -3108,7 +3110,7 @@ function tracerAtlas(){
     else{g.fillRect(x-6,y-6,12,12);g.strokeRect(x-6,y-6,12,12)}
     g.strokeStyle="#000b";g.lineWidth=5;
     if(monde||r.f==="lieu"&&demi>90)continue;
-    const txt=(!test&&s.niv<NIVEAU_REGION[regionDe(r.x,r.z)]?"🔒 ":"")+r.t;g.font="600 "+(r.f==="lieu"?20:r.ferme?17:20)+"px Inter,sans-serif";g.strokeText(txt,x,y-15);g.fillStyle=r.c;g.fillText(txt,x,y-15)
+    const txt=(!accesRegion(regionDe(r.x,r.z))?"🔒 ":"")+r.t;g.font="600 "+(r.f==="lieu"?20:r.ferme?17:20)+"px Inter,sans-serif";g.strokeText(txt,x,y-15);g.fillStyle=r.c;g.fillText(txt,x,y-15)
   }
   if(!monde){g.fillStyle="#2f6b3a99";for(const t of arbres)if(dedans(t.x,t.z)){g.beginPath();g.arc(X(t.x),Y(t.z),3,0,6.283);g.fill()}g.fillStyle="#c8ccd2aa";for(const t of pierres)if(dedans(t.x,t.z)){g.beginPath();g.arc(X(t.x),Y(t.z),2.5,0,6.283);g.fill()}}
   if(atlas.coffres)for(const c of coffres){if(!dedans(c.x,c.z))continue;g.fillStyle=c.ouvert>0?"#777":paletteVue?.[6]||"#ffd040";g.fillRect(X(c.x)-6,Y(c.z)-5,12,10);g.strokeRect(X(c.x)-6,Y(c.z)-5,12,10)}
@@ -6254,8 +6256,8 @@ const PAS={
   Cendre:[.3,()=>{const a=resonance(hasardS(1000,1300),.5),b=passeBas(500),r=resonance(3600,2),g=grains(4,.02,.12,.012);
     return t=>a(bruit())*monte(t,.025)*fin(t,.09)*2+b(bruit())*fin(t,.07)*1.1+r(bruit())*g(t)}],
   /* neige : ça crisse */
-  Neige:[.3,()=>{const r=resonance(hasardS(2800,3600),1.2),g=grains(8,0,.1,.018),b=passeBas(700),cri=Math.random()<.35?hasardS(1700,2100):0;
-    return t=>r(bruit())*g(t)*2+b(bruit())*fin(t,.05)*.8+(cri?Math.sin(6.283*cri*t)*fin(t,.03)*.15:0)}],
+  Neige:[.3,()=>{const r=resonance(1320,1.3),g=grains(5,.01,.14,.026),b=passeBas(560);
+    return t=>r(bruit())*g(t)*.77+b(bruit())*monte(t,.022)*fin(t,.078)}],
   /* planches des ponts et des boutiques : un toc creux */
   Bois:[.26,()=>{const a=resonance(780,6),b=resonance(2200,3),f=hasardS(190,250);
     return t=>Math.sin(6.283*f*t)*fin(t,.05)*1.4+a(bruit())*fin(t,.03)*2+b(bruit())*fin(t,.006)*1.5}],
@@ -6266,7 +6268,7 @@ const PAS={
   Boue:[.32,()=>{const p=passeBas(420);return t=>p(bruit())*monte(t,.01)*fin(t,.09)*2+Math.sin(6.283*(120+90*t)*t)*fin(t,.07)*.6+(t>.07?Math.sin(6.283*(260+600*(t-.07))*(t-.07))*fin(t,.03)*.35:0)}]
 };
 for(const[nom,[d,f]]of Object.entries(PAS))for(let k=0;k<4;k++)SONS["pas"+nom+k]=[d,f];
-const VOL_PAS={Herbe:.12,Pierre:.2,Terre:.14,Sable:.16,Cendre:.15,Neige:.17,Bois:.2,Eau:.2,Boue:.17};
+const VOL_PAS={Herbe:.12,Pierre:.2,Terre:.14,Sable:.16,Cendre:.15,Neige:.145,Bois:.2,Eau:.2,Boue:.17};
 /* sur quoi marche le chasseur ? */
 /* « Bois » et « Pierre » sont aussi des mots traduits : on les coupe en deux pour que ce soient toujours les noms des sons */
 function typeSol(){
@@ -6274,6 +6276,7 @@ function typeSol(){
   const y=sol(J.x,J.z),region=regionDe(J.x,J.z);
   if(y<EAU)return J.lave?"Lave":"Eau";
   if(Math.hypot(J.x,J.z)<12.8)return"Pie"+"rre";
+  const solCite=karhun.surface(J.x,J.z);if(solCite)return solCite;
   const z=ZONES[REGIONS[region]].sol;
   if(y<EAU+.52&&region===0)return"Sable";
   if(z==="neige")return"Neige";if(z==="sable")return"Sable";if(z==="cendre")return"Cendre";if(z==="boue")return"Boue";if(z==="pierre")return"Pie"+"rre";
@@ -6281,11 +6284,12 @@ function typeSol(){
 }
 function jouerPas(court,fort=1,type=typeSol()){
   if(type==="Lave"){son("lavePas",.25*fort,{varie:.16,ton:1.55});return}
-  son("pas"+type+(Math.random()*4|0),VOL_PAS[type]*(court?1.45:1)*fort,type==="Pie"+"rre"?{varie:.08,echo:.28}:{varie:.1})}
+  const neige=type==="Neige";
+  son("pas"+type+(Math.random()*4|0),VOL_PAS[type]*(court?(neige?1.24:1.45):1)*fort,type==="Pie"+"rre"?{varie:.08,echo:.28}:{varie:neige?.035:.1})}
 function son(nom,volume,o={}){
   if(!ac||ac.state!=="running"||muet||!R.general||!R.volume)return;
   const enregistrement={orage:"meteo-tonnerre",plouf:"nage-brasse",eauEntree:"rive-entree",eauSortie:"rive-sortie",laveEntree:"magma-entree",laveSortie:"magma-sortie",lavePas:"magma-bulles"}[nom]
-    ||(nom.startsWith("pasSable")?"pas-sable":nom.startsWith("pasEau")?"rive-pas":null);
+    ||(nom.startsWith("pasSable")?"pas-sable":nom.startsWith("pasEau")?"rive-pas":nom.startsWith("pasNeige")?"pas-neige":null);
   const choix=cris[enregistrement];
   let fichier;
   if(choix?.length){
@@ -6822,6 +6826,7 @@ document.addEventListener("pointerlockerror",()=>echecCapture(serieCapture));
 let dernierMouv=0,dernierEchap=-1e9,clicDroit=false;
 let ignorerSouris=0;
 function fermer(sansCapture){
+  if(karhun.sequenceActive())return;
   const repere=enPause&&contenu.className==="atlas"?atlas?.choix:null;
   // La capture doit partir pendant le clic sur Reprendre, avant les opérations de fermeture.
   enPause=false;auMenu=false;panneau.hidden=true;$("jeu").classList.remove("au-menu");ignorerSouris=performance.now()+160;
@@ -7615,6 +7620,11 @@ async function basculerTest(){
 /* Alt+F4 doit toujours fermer le jeu : aucun écran (intro, barrière de la bêta…) ne doit le retenir */
 addEventListener("keydown",e=>{if(e.altKey&&e.code==="F4")e.stopImmediatePropagation()},true);
 addEventListener("keydown",e=>{
+  if(karhun.sequenceActive()){
+    if(!e.altKey&&!e.ctrlKey&&!e.metaKey)e.preventDefault();
+    if(e.code==="Enter"||e.code==="Space")karhun.reprendreGenerique();
+    return;
+  }
   if(e.target?.closest?.(".triSac")){
     if(e.key==="Enter"&&e.target.matches("input")){e.preventDefault();e.target.blur()}
     if(e.key==="Escape")e.target.blur();
@@ -12125,7 +12135,51 @@ function detour(m,c){
 }
 const MSG_PENTE="Pente trop raide : tu glisses. Cherche un passage plus doux.";
 const NIVEAU_REGION=[0,10,20],MSG_REGION=["","🔒 Niveau 10 requis pour entrer dans les terres glacées","🔒 Niveau 20 requis pour entrer dans les terres de feu"];
-let dernierRefus=0;
+const REGION_FEU=2,FEU_BIENTOT=true;
+const annonceFeu="Terres de feu · Bientôt disponible";
+let dernierRefus=0,frontiereFeu;
+function accesRegion(r){
+  return test||(!(FEU_BIENTOT&&r===REGION_FEU)&&s.niv>=NIVEAU_REGION[r]);
+}
+function limiterRegion(x0,z0){
+  const r=regionDe(J.x,J.z);
+  if(r===regionDe(x0,z0)||accesRegion(r))return;
+  J.x=x0;J.z=z0;
+  if(performance.now()-dernierRefus>2500){
+    dernierRefus=performance.now();
+    dire(FEU_BIENTOT&&r===REGION_FEU?annonceFeu:MSG_REGION[r],3);
+  }
+}
+function afficherFrontiereFeu(){
+  if(!FEU_BIENTOT||J.z<22||Math.hypot(J.x,J.z)<180){
+    if(frontiereFeu)frontiereFeu.visible=false;
+    return;
+  }
+  if(!frontiereFeu){
+    frontiereFeu=new THREE.Group();frontiereFeu.name="Frontière des Terres de feu";scene.add(frontiereFeu);
+    const c=document.createElement("canvas");c.width=512;c.height=144;
+    const g=c.getContext("2d");g.fillStyle="#221d1a";g.fillRect(0,0,c.width,c.height);
+    g.strokeStyle="#c17d47";g.lineWidth=7;g.strokeRect(4,4,c.width-8,c.height-8);
+    g.fillStyle="#f1dcc7";g.textAlign="center";g.font="bold 33px sans-serif";
+    g.fillText("Terres de feu",256,52);g.font="bold 32px sans-serif";g.fillText("Bientôt disponible",256,105);
+    const carte=new THREE.CanvasTexture(c);carte.encoding=THREE.sRGBEncoding;
+    const materiau=new THREE.SpriteMaterial({map:carte,fog:true,toneMapped:false});
+    // Chaque abscisse repère la limite de la région à la lisière jouable.
+    for(let x=-RAYON+18;x<RAYON;x+=24){
+      let z0=0,z1=Math.sqrt((RAYON-3)**2-x*x);
+      if(regionDe(x,z1)!==REGION_FEU)continue;
+      for(let i=0;i<13;i++){
+        const z=(z0+z1)/2;
+        if(regionDe(x,z)===REGION_FEU)z1=z;else z0=z;
+      }
+      const z=z0-2.1;
+      const panneau=new THREE.Sprite(materiau);panneau.position.set(x,sol(x,z)+3.35,z);panneau.scale.set(10,2.8,1);
+      frontiereFeu.add(panneau);
+    }
+  }
+  frontiereFeu.visible=true;
+  for(const p of frontiereFeu.children)p.visible=Math.hypot(p.position.x-J.x,p.position.z-J.z)<95;
+}
 /* les pentes : trop raide pour grimper (on est freiné), encore plus raide : on glisse vers le bas */
 const PENTE_MAX=.55,PENTE_GLISSE=.8;
 function pente(x,z){const e=.7;return[(sol(x+e,z)-sol(x-e,z))/(2*e),(sol(x,z+e)-sol(x,z-e))/(2*e)]}
@@ -12155,10 +12209,9 @@ function brider(o,dx,dz){
 function deplacer(o,dx,dz,r){
   if(!(o===J&&(enVol()||J.h>.3))&&!(o.t&&o.t.vole)&&!chroniques.dedans)[dx,dz]=brider(o,dx,dz);
   const x0=o.x,z0=o.z;o.x+=dx;o.z+=dz;chroniques.limiter(o);
-  if(o===J&&!test){const R=regionDe(o.x,o.z);if(R&&s.niv<NIVEAU_REGION[R]&&regionDe(x0,z0)!==R){o.x=x0;o.z=z0;if(performance.now()-dernierRefus>2500){dernierRefus=performance.now();dire(MSG_REGION[R],3)}return}}
   for(const b of voisins(o.x,o.z)){const ex=o.x-b.x,ez=o.z-b.z,d=Math.hypot(ex,ez),min=b.r+r;if(d<min&&d>0){o.x=b.x+ex/d*min;o.z=b.z+ez/d*min}}
   const chasseurDehors=o===J&&!dedans&&!chroniques.dedans;
-  if(chasseurDehors)karhun.limiterTrajet(o,x0,z0,r);
+  if(chasseurDehors){karhun.limiterTrajet(o,x0,z0,r);limiterRegion(x0,z0)}
   const d=Math.hypot(o.x,o.z);
   if(d>RAYON&&!(chasseurDehors&&karhun.dedansCite(o.x,o.z,3))){o.x*=RAYON/d;o.z*=RAYON/d}
   gardeCorps(o,x0,z0);
@@ -12282,7 +12335,7 @@ function teleporter(){
   for(let essai=0;essai<60;essai++){
     const a=hasard(0,6.283),d=hasard(18,30),x=depart.x+Math.cos(a)*d,z=depart.z+Math.sin(a)*d;
     const rayon=Math.hypot(x,z);
-    if(rayon<BASE+6||(rayon>RAYON-8&&!karhun.dedansCite(x,z))||relief(x,z)<EAU||
+    if(rayon<BASE+6||(rayon>RAYON-8&&!karhun.dedansCite(x,z))||relief(x,z)<EAU||!accesRegion(regionDe(x,z))||
       !karhun.trajetLibre(depart.x,depart.z,x,z))continue;
     gerbe(depart.x,depart.y,depart.z,0xff30d0,18,4,.6);
     J.x=x;J.z=z;J.y=sol(x,z);J.yaw=hasard(0,6.283);son("niveau",.3,{ton:1.8});return;
@@ -12481,7 +12534,7 @@ function maj(dt){
   const departX=J.x,departZ=J.z;
   if(monture&&J.h>6){ /* En altitude, seuls les remparts et la limite du monde arrêtent la monture. */
     J.x+=(sy*av-cy*cote)*v;J.z+=(cy*av+sy*cote)*v;
-    if(!dedans&&!chroniques.dedans)karhun.limiterTrajet(J,departX,departZ,.9,true);
+    if(!dedans&&!chroniques.dedans){karhun.limiterTrajet(J,departX,departZ,.9,true);limiterRegion(departX,departZ)}
     const d=Math.hypot(J.x,J.z);
     if(d>RAYON&&!karhun.dedansCite(J.x,J.z,3)){J.x*=RAYON/d;J.z*=RAYON/d}
   }else deplacer(J,(sy*av-cy*cote)*v,(cy*av+sy*cote)*v,monture?.9:.5);
@@ -13030,7 +13083,7 @@ function dessiner(dt){
   recul=Math.max(0,recul-dt*(recul*9+.1));
   const sy=Math.sin(J.yaw),cy=Math.cos(J.yaw),tang=J.pitch+recul*.12,ct=Math.cos(tang);
   if(auMenu||enPause)J.y=sol(J.x,J.z)+(auMenu?0:villages.hauteurMaison(J.x,J.z,J.hauteurMaison||0));
-  if(herbe.visible)semerHerbe(J.x,J.z);if(herbeLoin.visible)semerLoin(J.x,J.z);majDeco(dt);
+  if(herbe.visible)semerHerbe(J.x,J.z);if(herbeLoin.visible)semerLoin(J.x,J.z);majDeco(dt);afficherFrontiereFeu();
   cam.position.set(J.x,(J.y||0)+(J.h||0)+(J.oeil||1.65)+Math.abs(Math.cos(J.marche))*.05*J.amp,J.z);
   cam.lookAt(J.x+sy*ct,cam.position.y+Math.sin(tang),J.z+cy*ct);
   if(monture&&!auMenu)camMonture();

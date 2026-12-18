@@ -9,7 +9,9 @@ const karhun=(()=>{
   let ville,roi,indice,plan,action,horloge=0,icone,cour,magasinOuvert;
   const solPalais=.16,ivoire=mat(0xdbe7f0),glaceRoyale=lueurMat(0x93dfff);
   const anneauRoyal=new THREE.TorusGeometry(1,.058,6,24);
-  const gardeRoyale=[],service=[],magasins=[],metiers=[],duellistes=[];
+  const gardeRoyale=[],service=[],magasins=[],metiers=[],duellistes=[],spectateurs=[];
+  let gradins,etincellesDuel,paroleGradins,phaseImpact=-1;
+  const centreDuel={x:121,z:-25};
   function cyl(g,c,x,y,z,r,h){return piece(g,gCyl,c,r,h,r,x,y,z)}
   function obstacle(x,z,r){bloquer(X+x,Z+z,r)}
   function diamant(g,c,x,y,z,r,h){return piece(g,prisme,c,r,h,r,x,y,z)}
@@ -132,8 +134,17 @@ const karhun=(()=>{
     else if(trajetLibre(x,z,x,b,r,altitude))o.x=x;
     else{o.x=x;o.z=z}
   }
-  function coucherSousToit(x,z){
-    return abris.some(a=>Math.abs(x-X-a.x)<a.w&&Math.abs(z-Z-a.z)<a.d);
+  function abri(x,z){
+    return abris.find(a=>Math.abs(x-X-a.x)<a.w&&Math.abs(z-Z-a.z)<a.d);
+  }
+  function coucherSousToit(x,z){return !!abri(x,z)}
+  function surface(x,z){
+    if(!dedansCite(x,z))return "";
+    const couverture=abri(x,z);
+    if(couverture)return couverture.sol;
+    const px=Math.abs(x-X),pz=z-Z;
+    if(pz<avant&&pz>-204&&(px<8||Math.abs(px-79)<4.5||[-35,-92,-145,-199].some(r=>Math.abs(pz-r)<4.2)))return "Pie"+"rre";
+    return "";
   }
   function lanterne(g,x,y,z,h=1){
     const l=G(g,x,y,z);l.scale.setScalar(h);
@@ -344,7 +355,7 @@ const karhun=(()=>{
       B(h,bois,-4.35,.76,.95,1.62,1.52,1.6);mur(x-4.35,z+.95,1.62,1.6);
       lanterne(h,-4.35,1.53,.95,.53);
       for(const k of [-1,1])lanterne(h,k*5.2,2.75,2.5,.66);
-      abris.push({x,z,w:w/2-.25,d:d/2-.25});
+      abris.push({x,z,w:w/2-.25,d:d/2-.25,sol:"Bo"+"is"});
     }else{
       B(h,clair,0,haut/2,0,w,haut,d);mur(x,z,w,d);
       B(h,bois,0,1.64,d/2+.13,3.1,3.25,.22);
@@ -462,7 +473,7 @@ const karhun=(()=>{
     metiers.push({forge,p,apprenti,etincelles});
   }
   function terrainExercice(g){
-    const x=121,z=-25,terrain=G(g,x,0,z);
+    const {x,z}=centreDuel,terrain=G(g,x,0,z);
     B(terrain,0x806c56,0,.062,0,22,.12,16);
     for(const k of [-1,1]){
       B(terrain,bois,k*10.8,.6,0,.27,.25,16);
@@ -486,8 +497,21 @@ const karhun=(()=>{
       B(epee,cuivre,0,.38,0,.31,.069,.10);
       B(epee,dalleClaire,0,.71,0,.15,.65,.085);
       B(p.bras[0],acier,-.06,-.29,.21,.43,.48,.13);
-      duellistes.push({p,k,x,z});
+      duellistes.push({p,k});
     }
+    gradins=G(ville,x,0,z);gradins.name="Public du duel";
+    for(const k of [-1,1]){
+      for(let j=0;j<7;j++){
+        const d=j<5?k*(12.1+(j%2)*.73):k*(4+2.7*(j-4)),a=j<5?-6+j*2.85:9.6;
+        const p=nain(gradins,1+spectateurs.length);
+        p.g.name="Spectateur du duel";
+        p.g.position.set(d,.05,a);
+        p.g.rotation.y=Math.atan2(-d,-a);p.g.scale.setScalar(.91+.03*(j%3));
+        spectateurs.push(p);
+      }
+    }
+    etincellesDuel=G(ville,x,1,z);etincellesDuel.visible=false;
+    for(let i=0;i<5;i++)diamant(etincellesDuel,lampe,0,0,0,.041,.09);
   }
   function vieDuQuartier(x,z){
     for(const {p,apprenti,etincelles} of metiers){
@@ -504,20 +528,64 @@ const karhun=(()=>{
         etincelles.children.forEach((e,i)=>e.position.set(Math.cos(i*2.1)*t*.96,Math.sin(t*Math.PI)*(.25+i*.06),Math.sin(i*2.1)*t*.72));
       }
     }
-    for(const {p,k,x:cx,z:cz} of duellistes){
-      p.g.visible=Math.hypot(x-cx,z-cz)<78;
-      const t=((horloge+(k>0?1.8:0))%3.6)/1.8;
-      const attaque=t<1?Math.sin(t*Math.PI):0;
-      p.g.position.x=cx+k*(1.72-.72*attaque);
-      p.g.position.z=cz+k*.36*Math.sin(horloge*1.7);
-      p.g.rotation.y=-k*(Math.PI/2+.24*attaque);
-      animerPas(p,horloge*6,.21+.25*attaque);
-      p.bras[1].rotation.x=-.55-1.18*attaque;
-      p.bras[1].rotation.z=-.22-.38*attaque;
-      p.bras[0].rotation.x=-.78+(t<1?.29:0);
-      p.corps.rotation.y=k*.31*attaque;
+    animerDuel(x,z);
+  }
+  function animerDuel(x,z){
+    const {x:cx,z:cz}=centreDuel,distance=Math.hypot(x-cx,z-cz);
+    const visible=distance<66,manche=Math.floor(horloge/2.5),t=horloge%2.5;
+    const frappe=manche%3!==2,contact=doux(.77,1.04,t)*(1-doux(1.04,1.19,t));
+    const engagem=doux(.39,1.03,t)*(1-doux(1.17,1.98,t));
+    const repli=doux(1,1.24,t)*(1-doux(1.32,2.17,t));
+    const somme=Math.sin(horloge*1.35);
+    const attaquant=manche%2?1:-1;
+    for(const {p,k} of duellistes){
+      p.g.visible=visible;
+      if(!visible)continue;
+      const attaque=k===attaquant;
+      const armement=doux(.25,.55,t)*(1-doux(.61,.92,t));
+      const garde=doux(.6,.94,t)*(1-doux(1.05,1.45,t));
+      const ecart=attaque?1.88-.98*engagem:1.88-.79*engagem+(frappe?.48:.93)*repli;
+      p.g.position.set(cx+k*ecart,.12-.11*(attaque?contact:repli),cz+somme*.53+k*.20+(attaque?0:repli*.46));
+      p.g.rotation.y=-k*Math.PI/2+k*.18*somme+(attaque?.23*contact:-k*.34*repli);
+      animerPas(p,horloge*7,.16+.52*Math.max(engagem,repli));
+      p.corps.rotation.y=attaque?k*(.43*armement-.55*contact):k*.28*repli;
+      p.corps.rotation.z=-k*.20*(attaque?contact:-repli);
+      p.bras[1].rotation.x=attaque?-.64-1.42*armement+.53*contact:-.74-.32*garde;
+      p.bras[1].rotation.z=attaque?-.24-.69*armement+.84*contact:-.24;
+      p.bras[0].rotation.x=attaque?-.75:-.7-(frappe?.97:.47)*garde;
+      p.bras[0].rotation.z=.22+(!attaque&&frappe?.27*garde:0);
+    }
+    gradins.visible=visible;
+    const acclamation=doux(.94,1.20,t)*(1-doux(1.43,2.27,t));
+    for(const [i,p] of spectateurs.entries()){
+      if(!visible)break;
+      const bras=Math.sin(t*21+i*.68);
+      p.g.position.y=.05+.13*Math.abs(bras)*acclamation;
+      p.tete.rotation.y=.19*Math.sin(horloge*2.3+i);
+      p.bras[0].rotation.x=-.31-(i%3?1.49:2.13)*acclamation;
+      p.bras[1].rotation.x=-.29-(i%4?1.2:1.95)*acclamation;
+      p.bras[0].rotation.z=-.20+acclamation*(.28+.18*bras);
+      p.bras[1].rotation.z=.20-acclamation*(.28+.18*bras);
+    }
+    etincellesDuel.visible=visible&&frappe&&t>1.015&&t<1.17;
+    if(etincellesDuel.visible){
+      const p=(t-1.015)/.155;
+      etincellesDuel.position.set(cx+attaquant*.32,1.06,cz+somme*.53);
+      etincellesDuel.children.forEach((s,i)=>s.position.set(Math.cos(i*2.1)*p*.42,p*(.25-i*.12),Math.sin(i*2.1)*p*.45));
+    }
+    if(t>=1.02&&phaseImpact!==manche){
+      phaseImpact=manche;
+      if(frappe&&distance<30)son("impact",.36*(1-distance/30),{ton:1.23,varie:.14});
+      if(distance<24&&manche%2===0)jouerCri("duel-public",X+cx+(x<cx?-10:10),Z+cz,.21,1,.05);
+    }
+    paroleGradins=null;
+    if(distance<18&&t>1.16&&t<2.22){
+      const p=spectateurs[(x<cx?0:7)+(manche%5)];
+      const texte=frappe?(manche%2?"Bien paré !":"Allez !"):"Riposte !";
+      paroleGradins={objet:p.g,nom:"Spectateur",texte,aide:""};
     }
   }
+
   function boutiques(g){
     const offres=[
       [-53,"Comptoir du bois",[7,8],0x83573d],
@@ -598,32 +666,29 @@ const karhun=(()=>{
     reunir(seuil);
   }
   function dallesPalais(g,w,z0,profondeur){
-    const motif=texture(256,(ctx)=>{
-      ctx.fillStyle="#363944";ctx.fillRect(0,0,256,256);
-      for(let j=0;j<4;j++)for(let i=-1;i<4;i++){
-        const x=i*64+(j%2)*32,y=j*64,teinte=96+((i+4)*13+j*23)%32;
-        ctx.fillStyle=`rgb(${teinte},${teinte+5},${teinte+12})`;
+    // De grandes dalles mates et des joints doux évitent le scintillement à ras du sol.
+    const motif=texture(128,ctx=>{
+      ctx.fillStyle="#72767d";ctx.fillRect(0,0,128,128);
+      for(let j=0;j<2;j++)for(let i=-1;i<2;i++){
+        const x=i*64+(j%2)*32,y=j*64,teinte=122+((i+2)*3+j*5)%9;
+        ctx.fillStyle=`rgb(${teinte},${teinte+3},${teinte+8})`;
         ctx.fillRect(x+1,y+1,62,62);
-        ctx.fillStyle="#b1bac233";ctx.fillRect(x+2,y+2,59,2);
-        ctx.fillStyle="#20252f33";ctx.fillRect(x+2,y+59,59,3);
       }
     },1);
-    const stone=mat(0x9ca5b5,motif);
-    stone.emissive.set(0x151a25);
+    const pierreTamisee=mat(0xb3b6bc,motif);
+    pierreTamisee.emissive.set(0x17181c);
     const surface=new THREE.PlaneGeometry(2*w,profondeur);
     const uv=surface.attributes.uv;
     for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*8,uv.getY(i)*7);
     surface.rotateX(-Math.PI/2);
-    const plancher=piece(g,surface,stone,1,1,1,0,solPalais,z0);
+    const plancher=piece(g,surface,pierreTamisee,1,1,1,0,solPalais,z0);
     plancher.castShadow=false;plancher.name="Dalles du palais";
-    const tapis=mat(0x962733,txTissu);
+    const tapis=mat(0x742630);
     tapis.emissive.set(0x24080b);
     B(g,tapis,0,solPalais+.022,z0,6.4,.023,profondeur-2).name="Tapis royal";
     for(const k of [-1,1]){
-      B(g,or,k*3.06,solPalais+.039,z0,.13,.012,profondeur-2.2);
-      B(g,cuivre,k*3.25,solPalais+.04,z0,.13,.012,profondeur-2.2);
+      B(g,0x896a45,k*3.06,solPalais+.039,z0,.12,.012,profondeur-2.2);
     }
-    return stone;
   }
   function lance(g,x,elite){
     const l=G(g,x,0,.37);
@@ -726,8 +791,9 @@ const karhun=(()=>{
     const g=G(ville,0,0,0),entree=-204,fond=-262,w=32;
     const z0=(entree+fond)/2,profondeur=entree-fond;
     const sol=G(ville,0,0,0);
-    const pierreSol=dallesPalais(sol,w,z0,profondeur);
-    B(sol,dalleClaire,0,solPalais-.035,entree+.43,12,.07,1.05);
+    dallesPalais(sol,w,z0,profondeur);
+    const pierreSol=mat(0x7d838d);
+    B(sol,pierreSol,0,solPalais-.036,entree+.50,12,.07,1);
     cour=G(ville,0,0,0);
     cour.name="Cour de Durgan";cour.visible=false;
     B(g,ardoise,0,17,z0,2*w+2,2,profondeur+2);
@@ -750,7 +816,7 @@ const karhun=(()=>{
       diamant(g,cristal,k*1.9,4.7,roiZ-.7,.42,1.02);
       lanterne(g,k*4,0,roiZ+2.6,2.05);
     }
-    abris.push({x:0,z:z0,w:w-1,d:profondeur/2-1});
+    abris.push({x:0,z:z0,w:w-1,d:profondeur/2-1,sol:"Pie"+"rre"});
     B(g,pierreTaille,0,16.3,entree,15,7.5,3);
     B(g,cuivre,0,18,entree+1.62,24,.43,.42);
     B(g,ardoise,0,23,z0-7,29,12,29);
@@ -761,7 +827,7 @@ const karhun=(()=>{
     for(let i=0;i<3;i++){
       const largeur=7.4-i*.82,profondeur=6.1-i*.45,z=roiZ+2.55-i*.42,h=(i+1)*.15;
       B(g,pierreSol,0,solPalais+h/2,z,largeur,h,profondeur);
-      B(g,cuivre,0,solPalais+h-.04,z+profondeur/2+.011,largeur-.18,.018,.026);
+      B(g,0x896a45,0,solPalais+h-.04,z+profondeur/2+.011,largeur-.18,.024,.026);
     }
     B(g,soubassement,0,2.6,roiZ-1.42,3.3,4.9,.54);
     B(g,bleu,0,2.37,roiZ-1.09,2.84,4.08,.22);
@@ -814,7 +880,8 @@ const karhun=(()=>{
     cacheCarte.visible=true;
   }
   function bulle(){
-    if(!paroleGarde||enPause||auMenu)return null;
+    if(enPause||auMenu)return null;
+    if(!paroleGarde)return paroleGradins;
     return {
       objet:gardes[0].g,nom:"Garde de Karhûn",texte:paroleGarde,
       aide:MOBILE?"Touche le bouton d’interaction":R.touches.marchand[1]+" · "+"Interagir"
@@ -831,7 +898,7 @@ const karhun=(()=>{
   }
   function commencerOuverture(){
     annulerMonture();
-    ouvrir("<strong>"+"Garde de Karhûn"+"</strong><p>"+"Le sceau est intact. Ouvrons la porte."+"</p>"+bouton("kar:passerPorte","Passer"));
+    ouvrir("<strong>"+"Garde de Karhûn"+"</strong><p>"+"Le sceau est intact. Ouvrons la porte."+"</p>");
     contenu.className="conteKar";$("jeu").classList.add("dialogueVillage");
     ouvertureRoyale={debut:performance.now(),bruit:false};
     paroleGarde=null;
@@ -847,7 +914,7 @@ const karhun=(()=>{
   }
   function filmerOuverture(t){
     const sec=Math.max(0,(t-ouvertureRoyale.debut)/1000);
-    if(sec>=5.25){fermer();return false}
+    if(sec>=5.25){terminerOuverture();fermer();return false}
     const marche=doux(0,1.45,sec),pousse=doux(1.45,3.55,sec),retour=doux(3.55,5.25,sec);
     const reduit=matchMedia("(prefers-reduced-motion: reduce)").matches;
     ouverturePorte=pousse;tournerBattants();
@@ -879,24 +946,58 @@ const karhun=(()=>{
     if(!Number.isFinite(x0)||!Number.isFinite(z0)||z0<seuil||J.z>=seuil)return;
     const q=(z0-seuil)/(z0-J.z),x=x0+(J.x-x0)*q;
     if(Math.abs(x-X)>=portail.demi||!dedansCite(J.x,J.z))return;
-    ouvrir(`<h2>${KAR.nom}</h2><video controls playsinline preload="auto" aria-label="Karhûn"></video>`+bouton("fermer","Passer"));
-    contenu.className="generiqueKar";
-    contenu.insertAdjacentHTML("beforeend",bouton("kar:jouerGenerique","Lancer le générique",false,"go"));
-    const video=contenu.querySelector("video"),lire=contenu.querySelector('[data-a="kar:jouerGenerique"]');
-    lire.hidden=true;
-    filmEntree={video,erreur:false};
+    ouvrir('<video autoplay playsinline disablepictureinpicture disableremoteplayback preload="auto" aria-label="Karhûn"></video><p class="lectureKar" role="status" hidden></p>');
+    contenu.className="generiqueKar";$("jeu").classList.add("generiqueKarActif");
+    const video=contenu.querySelector("video"),message=contenu.querySelector(".lectureKar");
+    filmEntree={video,message};
     taire();audioGenerique=true;reglerVolumes();
-    video.onplaying=()=>{lire.hidden=true};
     video.volume=Math.max(0,Math.min(1,R.general));
     video.muted=muet;
-    video.onended=()=>fermer();
-    video.onerror=()=>{
-      if(filmEntree?.video!==video)return;
-      filmEntree.erreur=true;fermer();dire("Le générique de Karhûn est indisponible.",4);
+    video.onplaying=()=>{message.hidden=true};
+    video.onended=()=>terminerGenerique(true);
+    video.onerror=()=>terminerGenerique(false);
+    video.onpause=()=>{
+      if(!video.ended&&document.visibilityState==="visible")lireGenerique();
     };
+    contenu.onpointerup=reprendreGenerique;
     video.src=generiqueKarhun;
-    video.play()?.catch(()=>{if(filmEntree?.video===video)lire.hidden=false});
+    lireGenerique();
+    if(!document.fullscreenElement&&navigator.userActivation?.isActive&&document.fullscreenEnabled){
+      panneau.requestFullscreen?.().catch(()=>{});
+    }
   }
+  function lireGenerique(){
+    if(!filmEntree)return;
+    const {video,message}=filmEntree;
+    video.play().catch(e=>{
+      if(filmEntree?.video!==video||e.name==="AbortError")return;
+      if(e.name!=="NotAllowedError"){terminerGenerique(false);return}
+      if(!video.muted){video.muted=true;lireGenerique();return}
+      message.textContent="Touche l’écran pour lancer la lecture.";
+      message.hidden=false;
+    });
+  }
+  function reprendreGenerique(){
+    if(filmEntree&&!filmEntree.message.hidden)lireGenerique();
+  }
+  function terminerGenerique(termine){
+    if(!filmEntree)return;
+    const {video}=filmEntree;filmEntree=null;
+    contenu.onpointerup=null;
+    $("jeu").classList.remove("generiqueKarActif");
+    video.onended=video.onerror=video.onplaying=video.onpause=null;
+    video.pause();video.removeAttribute("src");video.load();video.remove();
+    audioGenerique=false;reglerVolumes();
+    if(termine){ic().generiqueVu=true;sauver()}
+    if(document.fullscreenElement===panneau)document.exitFullscreen()?.catch(()=>{});
+    fermer();
+    if(!termine)dire("Le générique de Karhûn est indisponible.",4);
+  }
+  function sequenceActive(){return !!(filmEntree||ouvertureRoyale)}
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState==="visible"&&filmEntree?.video.paused&&!filmEntree.video.ended)lireGenerique();
+  });
+
   function guerrier(id,k){
     const p=nain(ville,id);
     p.g.position.set(k*5.2,.10,avant+6.7);p.g.scale.setScalar(1.22);
@@ -926,7 +1027,7 @@ const karhun=(()=>{
     ajouterItineraires();
   }
   function maj(dt,x0,z0){
-    action=null;paroleGarde=null;
+    action=null;paroleGarde=null;paroleGradins=null;
     const x=J.x-X,z=J.z-Z,enVue=dedansCite(J.x,J.z,155);
     const dehors=!dedans&&!passage&&!chroniques.dedans&&!auMenu;
     if(dehors&&s.niv>=niveauKarhun&&Math.hypot(J.x-campNord.x,J.z-campNord.z)<24&&!s.kar?.rechercheCarte&&!s.kar?.admis){
@@ -1043,8 +1144,6 @@ const karhun=(()=>{
     return true;
   }
   function clic(v){
-    if(v==="jouerGenerique"&&filmEntree){filmEntree.video.play()?.catch(()=>{});return}
-    if(v==="passerPorte"&&ouvertureRoyale)return fermer();
     if(v==="suivreCarte"&&s.niv>=niveauKarhun&&!s.kar?.admis){s.guidage=-173;sauver();return fermer()}
     if(magasinOuvert&&/^achat\d+$/.test(v)){
       const i=Number(v.slice(5));
@@ -1063,13 +1162,6 @@ const karhun=(()=>{
   }
   function fin(){
     magasinOuvert=null;
-    if(ouvertureRoyale)terminerOuverture();
-    if(filmEntree){
-      const {video,erreur}=filmEntree;filmEntree=null;
-      audioGenerique=false;reglerVolumes();
-      video.onended=video.onerror=video.onplaying=null;video.pause();video.removeAttribute("src");video.load();video.remove();
-      if(!erreur){ic().generiqueVu=true;sauver()}
-    }
     if(plan){plan=null;$("jeu").classList.remove("dialogueVillage")}
   }
   const camera=new THREE.PerspectiveCamera(48,1,.05,300);
@@ -1110,5 +1202,5 @@ const karhun=(()=>{
     }
     return ligne("La princesse disparue",["Parle à Durgan dans le château, au bout de la grande avenue de Karhûn.","Cherche la moufle rouge à l’est de l’avenue enneigée, au sud de la porte.","Rapporte la moufle au roi Durgan.","Premier indice remis au roi · Chapitre terminé"][s.kar.etape],"");
   }
-  return {nain,maj,proximite,bulle,agir,fin,clic,cinema,guide,journal,dedansCite,limiterTrajet,trajetLibre,coucherSousToit,planCarte};
+  return {nain,maj,proximite,bulle,agir,sequenceActive,reprendreGenerique,fin,clic,cinema,guide,journal,dedansCite,limiterTrajet,trajetLibre,coucherSousToit,surface,planCarte};
 })();
