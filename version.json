@@ -1,10 +1,10 @@
 {
-  "version": 186,
-  "taille": 33263836,
-  "sha256": "036cd6609960b1d9a77c198dfd0c1065d334d7e84080d4384570955b4cb6487a",
+  "version": 187,
+  "taille": 33309512,
+  "sha256": "45c0b0bb01951e2f7ea661ac607aa1a11a29b43d7311dc3c4eeb462e1f3a1252",
   "nouveautes": [
-    "35 nouvelles créatures à invoquer",
-    "Cinq légendaires aux effets lumineux uniques"
+    "La 101ᵉ Lanterne · Chapitre I, dix quêtes principales et une récompense inédite",
+    "Journal sous le profil (L) · Suivi des objectifs et reprise de la campagne"
   ],
   "lanceur": {
     "taille": 25539484,

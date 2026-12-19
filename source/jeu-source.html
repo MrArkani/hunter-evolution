@@ -865,6 +865,7 @@ img.portrait-invocation{object-fit:cover;border-radius:5px}
 #duelEtat{color:#8ceaff}
 #jeu:has(#panneau:not([hidden])) #duelHud{display:none}
 </style>
+<link rel="stylesheet" href="campagne.css">
 <div id="jeu">
 <div id="duelHud" hidden><span id="duelNom"></span><i><b id="duelPv"></b></i><span id="duelEtat"></span></div>
 <div id="scene"></div>
@@ -895,7 +896,7 @@ img.portrait-invocation{object-fit:cover;border-radius:5px}
     </div>
   </div>
   <div class="e-bas"><span class="pilule or"><b id="hArgent">0 &#xE000;</b></span><span class="pilule sac"><u></u><b id="hSac"></b><em><i id="bSac"></i></em></span></div>
-  <div id="hZone"></div><div id="mission" hidden></div><div id="quete" hidden></div><div id="suivi51"></div>
+  <div id="hZone"></div><button id="bCampagne" type="button" hidden></button><div id="mission" hidden></div><div id="quete" hidden></div><div id="suivi51"></div>
 </div>
 <canvas id="roseVents" width="800" height="84" hidden aria-label="Boussole"></canvas>
 <div id="ciblePlan" hidden></div>
@@ -930,6 +931,7 @@ img.portrait-invocation{object-fit:cover;border-radius:5px}
   <button id="bCoffre" type="button" class="go" hidden>Ouvrir le coffre</button>
   <button id="bRecolte" type="button" class="go" hidden>Couper</button>
   <button id="bEntrer" type="button" class="go" hidden>Entrer</button>
+  <button id="bRecit" type="button" hidden></button>
   <button id="bService" type="button" class="go" hidden>Voir</button>
   <button id="bSortir" type="button" hidden>Sortir</button>
 </div>
@@ -3172,7 +3174,8 @@ function tracerAtlas(){
   quetes.surCarte(g,X,Y,dedans,k);
   if(alpha){g.fillStyle=paletteVue?.[4]||"#c58bff";g.beginPath();g.arc(X(alpha.x),Y(alpha.z),11,0,6.283);g.fill();g.stroke()}
   g.save();g.translate(X(J.x),Y(J.z));g.rotate(Math.PI-J.yaw);g.fillStyle=paletteVue?.[7]||"#6cc6e8";g.beginPath();g.moveTo(0,-17);g.lineTo(11,13);g.lineTo(0,7);g.lineTo(-11,13);g.closePath();g.stroke();g.fill();g.restore();
-  for(const p of [...balises().filter(b=>b.id!==atlas.choix?.id),...(atlas.choix?[atlas.choix]:[])]){
+  const cibleCampagne=campagne.guide();
+  for(const p of [...(cibleCampagne?[cibleCampagne]:[]),...balises().filter(b=>b.id!==atlas.choix?.id),...(atlas.choix?[atlas.choix]:[])]){
     const [symbole,nomType,c]=typesRepere[p.type],x=X(p.x),y=Y(p.z);
     g.save();
     if(p.id&&p.id===s.guidage){
@@ -6088,7 +6091,7 @@ function gagnerXp(n){
 function tuer(m){
   if(!monstres.includes(m))return;
   if(m.boss&&!m.special&&!test&&(!chroniques.duel||m!==alpha))return;
-  royaumes.chasse(m);villages.chasse(m);chroniques.victoire(m);quetes.evenement("tue",m.type,1,m);missionVictoire();s.tues=(s.tues||0)+1;
+  royaumes.chasse(m);villages.chasse(m);chroniques.victoire(m);quetes.evenement("tue",m.type,1,m);missionVictoire();campagne.victoire(m);s.tues=(s.tues||0)+1;
   const n=m.boss?0:m.t.xp>=28?2:1;
   for(let i=0;i<n;i++)lacherButin(tirage(),m.x+hasard(-.6,.6),m.z+hasard(-.6,.6));
   const gain=Math.round((m.boss?m.t.xp*(1+s.ici*2):m.t.xp*(1+s.ici*1.2))*difficulte().xp);
@@ -7374,7 +7377,7 @@ function boutonArene(){
   return !test&&chefAttendu()&&!chroniques.dedans&&!dedans?bouton("duel","Affronter le boss",false,"go"):"";
 }
 function pause(){
-  ouvrir(`<h2>Pause</h2>${boutonArene()}${bouton("fermer","Reprendre",false,"go")}${s.herbier?bouton("livreLiora:0","Herbier"):""}${rangLiora()&&nbSoins()?bouton("ceintureLiora",elixirs[fioleActive()].nom+" · "+"Ceinture"):""}${bouton("profil","Profil et inventaire")}${bouton("journal:pause","Journal de chasse")}${bouton("quete:ouvrir","Quêtes")}${bouton("carte","Carte")}${bouton("collection","Invocations")}${bouton("grimoire","Grimoire")}${bouton("soc:ouvrir",texteAmis())}${bouton("code","Code cadeau")}${bouton("reglages","Réglages")}${bouton("principal","Menu principal")}`);
+  ouvrir(`<h2>Pause</h2>${boutonArene()}${bouton("fermer","Reprendre",false,"go")}${s.herbier?bouton("livreLiora:0","Herbier"):""}${rangLiora()&&nbSoins()?bouton("ceintureLiora",elixirs[fioleActive()].nom+" · "+"Ceinture"):""}${bouton("profil","Profil et inventaire")}${bouton("journal:pause","Journal de chasse")}${campagne.boutonJournal()}${bouton("quete:ouvrir","Quêtes")}${bouton("carte","Carte")}${bouton("collection","Invocations")}${bouton("grimoire","Grimoire")}${bouton("soc:ouvrir",texteAmis())}${bouton("code","Code cadeau")}${bouton("reglages","Réglages")}${bouton("principal","Menu principal")}`);
   contenu.className="pause";
 }
 let confirmeEffacer=false;
@@ -7511,6 +7514,7 @@ contenu.addEventListener("click",e=>{
   if(a==="recette"){if(v==="livre")lireHerbier();else herboristerie(v==="quete"?v:+v);return}
   if(a==="duel"){fermer();chroniques.defier();return}
   if(a==="journal"){chroniques.clic(v);return}
+  if(a==="camp"){campagne.clic(b.dataset.a.slice(5));return}
   if(a==="quete"){quetes.clic(b.dataset.a.slice(6));return}
   if(a==="soc"){social(v,b.dataset.a.split(":")[2],b);return}
   if(a==="dl"){initAudio();if(v==="parler")parler(b.dataset.a.split(":")[2]||"gaspard");else dialogue(v,b.dataset.a.split(":")[2]);sauver();return}
@@ -7706,6 +7710,7 @@ addEventListener("keydown",e=>{
   if(est(e,"monter")&&!enPause){if(!e.repeat)basculerMonture();return}
   if(est(e,"perso")){if(enPause)fermer();else personnage();return}
   if(est(e,"carte")){if(!e.repeat){if(enPause)fermer();else ouvrirCarte()}return}
+  if(e.code==="KeyL"&&!campagne.touchePrise()){if(!e.repeat){if(enPause)fermer();else campagne.ouvrir()}return}
   if(e.code==="KeyK"){if(!e.repeat){if(enPause)fermer();else quetes.ouvrir()}return}
   if(est(e,"marchand")&&!e.repeat){if(enPause)fermer();else if(actionLieu()){}else if(presMarcel())parler("marcel");else dire(s.mission&&s.mission.n>=MISSION_BUT?"Mission : va voir Aldric (maison des quêtes)":"Retourne voir Gaspard au village");return}
   if(enPause)return;
@@ -11659,8 +11664,9 @@ let lieuAffiche="";
 let enPortail=false;
 function boutonsLieu(){
   if(enPortail)return;
+  campagne.comptoir();
   if(passage){for(const b of["bEntrer","bSortir","bService","bParler","bCoffre","bRecolte"])$(b).hidden=true;lieuAffiche=null;return}
-  const actionVillage=royaumes.proximite()||karhun.proximite()||villages.proximite();
+  const actionVillage=campagne.proximite()||royaumes.proximite()||karhun.proximite()||villages.proximite();
   if(actionVillage){
     lieuAffiche=null;
     for(const b of ["bSortir","bService","bParler","bCoffre","bRecolte"])$(b).hidden=true;
@@ -11669,12 +11675,12 @@ function boutonsLieu(){
   }
   const porte=dedans?null:lieuProche(),comptoir=presComptoir(),coffre=porte?null:coffreProche(),recolte=porte||coffre?null:recolteProche();
   const e_=R.touches.marchand[1],x_=R.touches.sortir[1];
-  const fp=dedans?fenetreProche():null,cle=(dedans?"d:"+dedans+comptoir+presPorteDedans()+(fp?"f"+fp.cible:""):porte?"p:"+porte:coffre?"c:"+coffre.armure:recolte?"r:"+recolte.genre+(recolte.genre==="plante"?recolte.c.ressource:etatOutil(recolte.genre)):"")+"|"+e_+"|"+x_;
+  const fp=dedans?fenetreProche():null,cle=(dedans?"d:"+dedans+comptoir+$("bRecit").hidden+presPorteDedans()+(fp?"f"+fp.cible:""):porte?"p:"+porte:coffre?"c:"+coffre.armure:recolte?"r:"+recolte.genre+(recolte.genre==="plante"?recolte.c.ressource:etatOutil(recolte.genre)):"")+"|"+e_+"|"+x_;
   if(cle===lieuAffiche)return;lieuAffiche=cle;
   $("bCoffre").hidden=!coffre;if(coffre)$("bCoffre").textContent=(coffre.armure?"Ouvrir le coffre d'armure":"Ouvrir le coffre")+(MOBILE?"":" ("+e_+")");
   $("bRecolte").hidden=!recolte;if(recolte)$("bRecolte").textContent=(recolte.genre==="plante"?RESS[recolte.c.ressource][0]+" · "+RESS[recolte.c.ressource][3]:etatOutil(recolte.genre))+(MOBILE?"":" ("+e_+")");
   $("bEntrer").hidden=!porte&&!fp;if(fp)$("bEntrer").textContent=(fp.cible?"Fermer la fenêtre":"Ouvrir la fenêtre")+(MOBILE?"":" ("+e_+")");if(porte)$("bEntrer").textContent="Ouvrir la porte : "+LIEUX[porte].titre+(MOBILE?"":" ("+e_+")");
-  $("bSortir").hidden=!dedans||!presPorteDedans();$("bService").hidden=!comptoir;if(dedans){$("bService").textContent=LIEUX[dedans].action+(MOBILE?"":" ("+e_+")");$("bSortir").textContent="Sortir"+(MOBILE?"":" ("+(comptoir?x_:e_)+")")}
+  $("bSortir").hidden=!dedans||!presPorteDedans();$("bService").hidden=!comptoir;if(dedans){$("bService").textContent=LIEUX[dedans].action+(MOBILE||!$("bRecit").hidden?"":" ("+e_+")");$("bSortir").textContent="Sortir"+(MOBILE?"":" ("+(comptoir?x_:e_)+")")}
   $("bParler").hidden=!comptoir;if(comptoir)$("bParler").textContent=texteParler(LIEUX[dedans].pnj);
 }
 const texteParler=pnj=>MOBILE?"Parler":"Parler à "+PNJ[pnj].nom+" (T)";
@@ -11775,14 +11781,14 @@ const presComptoir=()=>!!dedans&&Math.hypot(pieds.x,pieds.z+3.35)<3.2;
 const voisin=()=>dedans?presComptoir()?LIEUX[dedans].pnj:null:presMarcel()?"marcel":null;
 /* la touche « marchand » : boutique, porte, ou service */
 function actionLieu(){
-  if(passage)return true;
+  if(passage||campagne.agir())return true;
   if(dedans){if(presComptoir())presenter(LIEUX[dedans].pnj,LIEUX[dedans].ouvrir);else if(presPorteDedans())franchirSortie();else{const f=fenetreProche();if(f)basculerFenetre(f)}return true}
   if(royaumes.agir()||karhun.agir()||villages.agir())return true;
   const id=lieuProche();if(id){franchirEntree(id);return true}
   if(porteProche()){messagePorte(porteProche());return true}
   return ouvrirCoffre()||commencerRecolte("touche");
 }
-$("bEntrer").onclick=e=>{e.target.blur();if(royaumes.agir()||karhun.agir()||villages.agir())return;if(dedans){const f=fenetreProche();if(f)basculerFenetre(f);return}const id=lieuProche();if(id)franchirEntree(id)};
+$("bEntrer").onclick=e=>{e.target.blur();if(campagne.agir()||royaumes.agir()||karhun.agir()||villages.agir())return;if(dedans){const f=fenetreProche();if(f)basculerFenetre(f);return}const id=lieuProche();if(id)franchirEntree(id)};
 $("bCoffre").onclick=e=>{e.target.blur();ouvrirCoffre()};
 $("bRecolte").onpointerdown=e=>{
   if(e.button)return;
@@ -12533,7 +12539,7 @@ function missionVictoire(){
 }
 function missionRendue(){
   if(!s.mission||!(s.mission.n>=MISSION_BUT))return;
-  s.mission=null;s.argent+=MISSION_PRIME;sauver();majMission();son("vente",.3);
+  s.mission=null;s.argent+=MISSION_PRIME;campagne.aldric();sauver();majMission();son("vente",.3);
   saluer("aldric",`Trois bêtes, déjà ? Voilà ${argent(MISSION_PRIME)}, tu les as bien gagnés.`);
 }
 /* une image du dessin animé */
@@ -13117,7 +13123,7 @@ function maj(dt){
   // commande et le déplacement réel doivent tous deux comporter une avance.
   // Une petite dérive verticale du joystick pendant un balayage ne suffit pas.
   const nageAvant=nageActive&&!lave&&!atteint("brulure")&&av>Math.abs(cote)*.5&&avanceNage>Math.max(.25*dt,.4*Math.hypot(dxNage,dzNage));
-  royaumes.maj(dt);karhun.maj(dt,departX,departZ);villages.maj(dt);majRecolte(dt);quetes.maj(dt,nageAvant);
+  royaumes.maj(dt);karhun.maj(dt,departX,departZ);villages.maj(dt);majRecolte(dt);quetes.maj(dt,nageAvant);campagne.maj();
   const avantPas=Math.floor(J.marche/Math.PI);J.marche+=l*dt*10;
   if(!nage&&Math.floor(J.marche/Math.PI)!==avantPas&&!(J.h>.3))jouerPas(court);
   J.delai-=dt;J.flash-=dt;J.invu-=dt;
@@ -13214,7 +13220,7 @@ const angleCourt=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function guiderVue(){
   const cache=auMenu||enPause||dedans||passage||chroniques.dedans||cimetiere.actif||intro;
   ruban.hidden=!!cache;
-  const p=!cache&&(karhun.guide()||villages.guide()||balises().find(b=>b.id===s.guidage));
+  const p=!cache&&(campagne.guide()||karhun.guide()||villages.guide()||balises().find(b=>b.id===s.guidage));
   ciblePlan.hidden=!p;
   if(cache)return;
   // Les z décroissent vers le nord. Un tour de la caméra parcourt 40 graduations.
@@ -13237,7 +13243,9 @@ function guiderVue(){
   projectionPlan.set(p.x,Math.max(EAU,sol(p.x,p.z))+2.7,p.z).project(cam);
   const visibleEnLargeur=Math.abs(a)<Math.PI/2&&Math.abs(projectionPlan.x)<=.72;
   const hors=!visibleEnLargeur||projectionPlan.z>1||projectionPlan.z< -1;
-  const x=d<=2?50:visibleEnLargeur?50+projectionPlan.x*50:a<0?14:86;
+  const projX=d<=2?50:visibleEnLargeur?50+projectionPlan.x*50:a<0?14:86;
+  // Sur téléphone, garder l’indication entre le portrait et la minicarte.
+  const x=MOBILE&&p.id===campagne.idSuivi?Math.max(innerWidth<680?47:42,Math.min(68,projX)):projX;
   const y=d<=2?37:hors?44:Math.max(28,Math.min(68,50-projectionPlan.y*50-6));
   ciblePlan.style.left=x+"%";ciblePlan.style.top=y+"%";ciblePlan.style.color=couleur;
   const fleche=d<=2?"✓":!visibleEnLargeur?(a<0?"◀":"▶"):hors?"↑":"▼";
@@ -13294,7 +13302,7 @@ function minicarte(){
   if(chroniques.porte.visible)rond(chroniques.porte.position.x,chroniques.porte.position.z,7,"#76ffce");
   for(const c of quetes.cibles)if(Math.abs(c.x-J.x)<60&&Math.abs(c.z-J.z)<60)repere(c.x,c.z,c.grand?10:6,5,"#"+c.col.toString(16).padStart(6,"0"));
   for(const m of monstres)repere(m.x,m.z,m.boss?11:4,m.boss||m.special?4:3,m.special?"#ffcd6c":m.boss?"#c58bff":"#e8604c");
-  const cap=$("capPlan"),guide=!chroniques.dedans&&(karhun.guide()||villages.guide()||balises().find(p=>p.id===s.guidage));
+  const cap=$("capPlan"),guide=!chroniques.dedans&&(campagne.guide()||karhun.guide()||villages.guide()||balises().find(p=>p.id===s.guidage));
   cap.hidden=!guide;
   if(guide){
     const d=distanceCarte(guide),texte=d<4?"✓":d+" m";
@@ -13625,7 +13633,7 @@ function dessiner(dt){
   guiderVue();
   const majInfos=dt===0||performance.now()-dernierHud>100;
   if(majInfos){dernierHud=performance.now();
-  majMission();
+  majMission();campagne.hud();
   afficherNom();$("hNiv").textContent=s.niv;
   const qui=monChasseur();if(qui!==portraitHud){portraitHud=qui;const u=photoPerso(qui);if(u)$("hPortrait").src=u}$("hVie").textContent=nombre(Math.max(0,J.vie))+"/"+nombre(vieMax());
   $("bVie").style.width=Math.max(0,J.vie/vieMax()*100)+"%";
@@ -13687,6 +13695,7 @@ function boucle(t){
 <script src="chroniques.js"></script>
 <script src="cimetiere.js"></script>
 <script src="quetes.js"></script>
+<script src="campagne.js"></script>
 <script src="peuples.js"></script>
 <script src="villages.js"></script>
 <script src="karhun.js"></script>

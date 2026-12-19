@@ -1,10 +1,10 @@
 {
-  "version": 186,
-  "titre": "Le nouveau bestiaire d’invocation · The new summoning bestiary · El nuevo bestiario de invocación",
+  "version": 187,
+  "titre": "La 101ᵉ Lanterne · The 101st Lantern · El farol 101",
   "texte": [
-    "🇫🇷 35 créatures rejoignent le catalogue d’invocation, chacune avec son portrait. Les cinq légendaires ont leurs propres effets lumineux et élémentaires.",
-    "🇬🇧 35 creatures join the summoning roster, each with a portrait. The five legendary creatures have their own lighting and elemental effects.",
-    "🇪🇸 35 criaturas se incorporan al catálogo de invocación, cada una con su retrato. Las cinco legendarias tienen sus propios efectos de luz y de elemento."
+    "🇫🇷 Les oiseaux se sont tus dans la forêt. Ouvre le livre sous ton profil ou appuie sur L pour commencer le premier chapitre de la campagne. Dix quêtes t’attendent, avec une patrouille à secourir, une énigme et une lanterne à gagner. Tes quêtes d’Aldric restent sur K.",
+    "🇬🇧 The birds have fallen silent in the forest. Open the book below your profile or press L to start the first campaign chapter. Ten quests await, with a patrol to rescue, a puzzle to solve and a lantern to earn. Aldric’s quests are still on K.",
+    "🇪🇸 Las aves del bosque han enmudecido. Abre el libro bajo tu perfil o pulsa L para empezar el primer capítulo de la campaña. Te esperan diez misiones, una patrulla que rescatar, un acertijo y un farol que ganar. Las misiones de Aldric siguen en la tecla K."
   ],
   "image": "https://raw.githubusercontent.com/MrArkani/hunter-evolution/main/annonces/images/bandeau.jpg",
   "telephone": "https://mrarkani.github.io/hunter-evolution/",

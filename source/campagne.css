@@ -1,0 +1,93 @@
+/* Journal de campagne et raccourci du portrait */
+#etatJ #bCampagne{display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px;margin:6px 0 0;text-align:left;pointer-events:auto;color:#ffd47c;background:linear-gradient(110deg,#3b3020e8,#142320f5);border:1px solid #e6b46196;border-radius:9px;line-height:1.35}
+#etatJ #bCampagne:hover{border-color:var(--or)}
+#bCampagne svg{flex:none}
+#bCampagne small,#bCampagne b,#bCampagne span{display:block}
+#bCampagne small{font:600 10px "Chakra Petch",sans-serif;text-transform:uppercase;letter-spacing:1px}
+#bCampagne b{color:#fff3d4;font-size:13px;margin:2px 0}
+#bCampagne span span{color:#d4dfd7;font-size:12px}
+#etatJ #bCampagne:not([hidden])+#mission{display:none}
+.tel #etatJ #bCampagne{gap:6px;padding:4px 6px;min-height:42px}
+.tel #bCampagne svg{width:16px}
+.tel #bCampagne small{font-size:9px;letter-spacing:.5px}
+.tel #bCampagne b{display:none}
+.tel #bCampagne span span{font-size:11px}
+#jeu #contenu:is(.campagne,.recitCamp){box-sizing:border-box;gap:0;max-height:100%;background:#102124;border:1px solid #cfa75caa;border-radius:15px;box-shadow:0 12px 64px #000b;text-align:left;overflow:hidden}
+#jeu #contenu.campagne{width:min(980px,100%);height:min(820px,100%)}
+#contenu.campagne * ,#contenu.recitCamp *{box-sizing:border-box}
+.cpEntete{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;padding:17px 23px;border-bottom:1px solid #a87c3b;background:linear-gradient(100deg,#081819 12%,#1d3940 56%,#48646c)}
+.cpEntete .cpBois{position:absolute;z-index:-2;right:0;top:0;width:min(78%,540px);height:100%}
+.cpEntete:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0b191e 3%,#0b191ec9 36%,transparent 75%)}
+.cpEntete span,.cpTitre{display:flex;align-items:center;gap:9px;font:700 12px "Chakra Petch",sans-serif;text-transform:uppercase;letter-spacing:1.65px;color:#f6cb7e}
+#jeu #contenu.campagne .cpEntete h2{color:#fff0d3;font:normal clamp(27px,4vw,40px)/1.1 Georgia,serif;margin:4px 0 0}
+#jeu #contenu .cpRetour{flex:none;margin:0;font-size:13px;width:auto;min-height:40px;padding:7px 13px;background:#0e2024e8;color:#fff4db;border:1px solid #dbc38f8c;border-radius:7px}
+.cpPages{display:grid;grid-template-columns:31% minmax(0,1fr);flex:1;min-height:0}
+.cpIndex,.cpLecture,.cpTexte{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-color:#7f865c #0b171b;scrollbar-width:thin}
+.cpIndex{background:#0b171b;padding:20px 0;border-right:1px solid #354442}
+.cpTitre{justify-content:space-between;letter-spacing:1.3px}
+.cpTitre span:last-child{text-transform:none;color:#b9c9c2;font:400 12px "Inter",sans-serif;letter-spacing:0}
+.cpIndex .cpTitre{padding:0 17px 12px}
+#jeu #contenu .cpChap{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:9px;min-height:clamp(46px,6.6vh,66px);margin:0;width:100%;padding:6px 16px 6px 11px;background:none;border:0;border-left:3px solid transparent;text-align:left;border-radius:0;color:#d0dcd9;font:400 14px/1.35 "Inter",sans-serif;box-shadow:none}
+.cpChap b{color:#f3c779;font:normal 15px Georgia,serif;text-align:center}
+.cpChap small{font-size:15px}
+#jeu #contenu .cpChap[aria-pressed=true]{color:#ffdc91;background:#3a3123;border-color:#ffc66a;font-weight:600}
+#jeu #contenu .cpChap:hover{background:#394035}
+.cpLecture{padding:20px 26px;background:linear-gradient(145deg,#14282b,#101f22)}
+#jeu #contenu.campagne .cpLecture h3,#jeu #contenu.recitCamp h2{font:normal 28px/1.2 Georgia,serif;letter-spacing:0;text-transform:none;color:#fff0d3;margin:7px 0}
+.cpIntro,.cpTexte p{font:italic 16px/1.4 Georgia,serif;color:#cedad3;margin:6px 0 16px}
+.cpEtape{display:flex;align-items:center;gap:8px;min-height:clamp(34px,4.7vh,46px);padding:4px 10px;font-size:14px;border-top:1px solid #324548}
+.cpEtape .cpNo{width:19px;text-align:center;color:#ffcb6e}
+.cpEtape.cpFaite .cpNo,.cpFaite small{color:#91d6ad}
+.cpFaite small{margin-left:auto;font-size:11px}
+.cpFermee,.cpFermee .cpNo{color:#9baead}
+.cpActuelle{background:#193c35;border-radius:9px;padding:4px 14px 14px 10px;margin:4px 0 7px;border:1px solid #497261}
+.cpActuelle .cpEtape{font-weight:bold;font-size:16px;color:#ffde9e;border:none;padding-left:0}
+.cpActuelle p,.cpActuelle small,.cpActuelle .cpPrime,.cpActuelle .cpChoix{margin-left:27px}
+.cpActuelle p{color:#fff5da}
+.cpLecture small{display:block;color:#b9d1c9;font-size:12px;line-height:1.5;margin-top:3px}
+.cpPrime{color:#f1cb85;font-size:12px;margin:8px 0}
+.cpChoix{display:flex;gap:8px;flex-wrap:wrap}
+#jeu #contenu :is(.cpChoix,.cpFutur,.cpGain) button{width:auto;font-size:13px;min-height:40px;padding:8px 14px;margin:0;border-radius:7px}
+#jeu #contenu :is(.cpChoix,.cpFutur,.cpGain) button.go{background:linear-gradient(#ffdc90,#e9b65b);color:#322211;font-weight:bold}
+.cpGain{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;padding:12px 10px;border-top:1px solid #425751;color:#ffce7e}
+.cpGain div{flex:1;min-width:170px}
+.cpFutur{display:grid;justify-items:center;gap:12px;text-align:center;padding:6vh 16px;max-width:390px;margin:auto}
+.cpFutur span{color:#ffcb6e;font-size:40px}
+.cpTexte{padding:22px}
+.cpTexte p{font-size:19px;font-style:normal}
+.cpTexte [role=status]{color:#ffd27f;font:14px/1.5 "Inter",sans-serif}
+.cpRunes{padding:10px 0 18px;font-size:19px;color:#ffd27f}
+@media(max-height:570px),(max-width:780px){
+  .cpEntete{padding:8px 13px}.cpEntete span,.cpTitre{font-size:11px;letter-spacing:1px}
+  #jeu #contenu.campagne .cpEntete h2{font-size:24px}
+  #jeu #contenu .cpChap{min-height:43px;gap:5px;font-size:13px;padding:5px 10px 5px 4px}
+  .cpIndex{padding-top:12px}.cpLecture,.cpTexte{padding:12px 14px}
+  #jeu #contenu.campagne .cpLecture h3,#jeu #contenu.recitCamp h2{font-size:22px;margin:3px 0}
+  .cpIntro{font-size:14px;margin:4px 0 8px}.cpTexte p{font-size:16px}
+  .cpEtape,.cpActuelle .cpEtape{min-height:29px;font-size:13px}.cpActuelle{padding-bottom:10px}
+  .cpActuelle p,.cpActuelle small,.cpActuelle .cpPrime,.cpActuelle .cpChoix{margin-left:0}
+}
+@media(max-width:620px){
+  .cpPages{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr)}
+  .cpIndex{display:flex;padding:0;touch-action:pan-x;overflow-x:auto;border-bottom:1px solid #465350}
+  .cpIndex .cpTitre{display:none}
+  #jeu #contenu .cpChap{flex:none;white-space:nowrap;width:auto;border:0;border-bottom:2px solid transparent}
+  #jeu #contenu .cpRetour{font-size:11px;padding:6px}
+  .cpEntete span{font-size:10px}
+  #jeu #contenu.campagne .cpEntete h2{font-size:21px}
+}
+@media(max-height:395px){
+  .tel #etatJ #hZone{display:none}
+  .tel #etatJ #bCampagne{margin-top:3px}
+  .tel #bCampagne small{display:none}
+  .tel #jeu #bCampagne{padding:3px}
+}
+.cpFaite{cursor:pointer;list-style:none}
+.cpFaite:hover,.cpLecture details[open]{background:#1b3435}
+.cpMemo{font-size:13px;color:#c3d5ce;line-height:1.55;padding:2px 13px 10px 37px}
+.cpMemo strong{color:#f1cb85;font-weight:400}
+@media(min-height:720px) and (min-width:900px){
+  .cpEtape{min-height:34px}
+  .cpLecture{padding:16px 24px 12px}
+  .cpGain{padding-bottom:0}
+}

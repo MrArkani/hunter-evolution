@@ -15,7 +15,7 @@ with sync_playwright() as pw:
           const avant=viewport();
           ouvrirArrivee(false);
           const images=Object.values(intro.photos).filter(i=>i instanceof HTMLCanvasElement);
-          const ok=images.length===7&&images.every(c=>c.width===c.height&&c.width>0)&&avant===viewport();
+          const ok=images.length===1+Object.keys(LIEUX).length&&images.every(c=>c.width===c.height&&c.width>0)&&avant===viewport();
           const g=intro.toile.getContext("2d"), textes=[];
           g.fillText=t=>textes.push(t);
           Anime.debut(g,1,.016,{l:700,h:320});

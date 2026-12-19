@@ -21,7 +21,7 @@ with sync_playwright() as pw:
         erreurs = []
         page.on("pageerror", lambda e: erreurs.append(str(e)))
         page.goto("https://test.invalid/", timeout=120000)
-        page.wait_for_function("!barriere")
+        page.wait_for_function("!barriere", polling=50)
         page.evaluate('''
           s=neuf();s.niv=49;s.chapitre=4;s.argent=1000000;s.eclats[0]=1;
           onglet="invoc";boutique();
@@ -145,7 +145,7 @@ with sync_playwright() as pw:
           }
         """)
         assert page.evaluate("verifierRelique(0,1)")
-        page.wait_for_function("sceneInvo.texturesReliques.every(t=>t.image?.width===576)")
+        page.wait_for_function("sceneInvo.texturesReliques.every(t=>t.image?.width===576)", polling=50)
         assert page.evaluate("""
           invocation.t=3.95;dessinerInvocation(0);
           sceneInvo.eclats[0].userData.relique.material.map===sceneInvo.texturesReliques[0]
@@ -169,7 +169,7 @@ with sync_playwright() as pw:
           sceneInvo.eclats.every(o=>!o.visible)&&sceneInvo.debris.some(o=>o.visible)
         """)
         page.reload(timeout=120000)
-        page.wait_for_function("!barriere")
+        page.wait_for_function("!barriere", polling=50)
         assert page.evaluate('s.essenceInvocation===3&&s.invoc.kitsuma===4&&s.invoc["sanglier-sauvage"]===5')
         assert not erreurs, erreurs
         print(f"{largeur}px OK", flush=True)
