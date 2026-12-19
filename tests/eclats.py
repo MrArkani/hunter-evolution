@@ -80,7 +80,7 @@ with sync_playwright() as pw:
               invoquer(0,3);
               const {lots}=invocation;
               return lots[0].nouveau&&lots.slice(1).every(l=>!l.nouveau&&l.id===lots[0].id)&&
-                s.invoc.flambichou===1&&s.invoc.kitsuma===4&&s.essenceInvocation===2&&
+                s.invoc["sanglier-sauvage"]===1&&s.invoc.kitsuma===4&&s.essenceInvocation===2&&
                 s.argent===1000&&s.eclats[0]===1&&
                 lirePartie(localStorage.getItem(CLE)).essenceInvocation===2;
             }finally{Math.random=hasard}
@@ -90,10 +90,10 @@ with sync_playwright() as pw:
         assert page.locator("#invoResultats .carte-r", has_text="+1 essence").count() == 2
         assert page.evaluate("""
           ()=>{
-            s.invoc.flambichou=5;
+            s.invoc["sanglier-sauvage"]=5;
             const hasard=Math.random;
             try{Math.random=()=>0;invoquer(0)}finally{Math.random=hasard}
-            return s.invoc.flambichou===5&&s.essenceInvocation===3&&s.argent===1000;
+            return s.invoc["sanglier-sauvage"]===5&&s.essenceInvocation===3&&s.argent===1000;
           }
         """)
         page.evaluate("passerInvocation();dessinerInvocation(0)")
@@ -113,6 +113,37 @@ with sync_playwright() as pw:
             });
           };
         }""")
+        assert page.evaluate("""
+          async()=>{
+            for(const id of CATALOGUE_INVOCATION){
+              const creature=ALLIES[id],don=DON_ALLIE[id],portrait=PORTRAITS_INVOCATION[id];
+              if(!creature||!don||!ELEMENTS_DON[don.el]||!GESTES_DON[don.geste]||!portrait)return false;
+              const image=new Image();image.src=portrait;await image.decode();
+              if(image.naturalWidth<230||image.naturalHeight<230)return false;
+              const g=fabriquerAllie(id);animerAllie(g,1.7,3,.6);g.updateMatrixWorld(true);
+              if(!g.userData.selle.every(Number.isFinite)||new THREE.Box3().setFromObject(g).isEmpty())return false;
+              libererLueurAllie(g);
+            }
+            return true;
+          }
+        """)
+        assert page.evaluate("""
+          ()=>{
+            const attendus=["belier-dombre","dragon-dambre","chimere-de-rubis","loup-de-givre","cerf-demeraude"];
+            if(INVOCATIONS_LANCEMENT[2].join()!==attendus.join())return false;
+            for(const id of attendus){
+              jouerInvocation(2,[{id,rang:2,note:"",court:"",nouveau:true}]);
+              invocation.t=6;dessinerInvocation(0);
+              const g=invocation.g,effet=g.userData.legende;
+              if(!effet||!g.visible||!Number.isFinite(invocation.ech)||!HISTOIRES[id])return false;
+              const avant=effet.positions.getY(2),lumiere=effet.matiere.emissiveIntensity;
+              animerAllie(g,6.2,0,.8);
+              if(effet.positions.getY(2)===avant||effet.matiere.emissiveIntensity<=lumiere)return false;
+              quitterInvocation();
+            }
+            return true;
+          }
+        """)
         assert page.evaluate("verifierRelique(0,1)")
         page.wait_for_function("sceneInvo.texturesReliques.every(t=>t.image?.width===576)")
         assert page.evaluate("""
@@ -139,7 +170,7 @@ with sync_playwright() as pw:
         """)
         page.reload(timeout=120000)
         page.wait_for_function("!barriere")
-        assert page.evaluate("s.essenceInvocation===3&&s.invoc.kitsuma===4&&s.invoc.flambichou===5")
+        assert page.evaluate('s.essenceInvocation===3&&s.invoc.kitsuma===4&&s.invoc["sanglier-sauvage"]===5')
         assert not erreurs, erreurs
         print(f"{largeur}px OK", flush=True)
         page.close()

@@ -1,10 +1,10 @@
 {
-  "version": 185,
-  "taille": 32173847,
-  "sha256": "6ba5468d9fe9965db5fc094f47e0b7438b25c97b603366cab9e877eabd386828",
+  "version": 186,
+  "taille": 33263836,
+  "sha256": "036cd6609960b1d9a77c198dfd0c1065d334d7e84080d4384570955b4cb6487a",
   "nouveautes": [
-    "Animation d’invocation retravaillée",
-    "35 créatures à invoquer et une ressource pour les doublons"
+    "35 nouvelles créatures à invoquer",
+    "Cinq légendaires aux effets lumineux uniques"
   ],
   "lanceur": {
     "taille": 25539484,

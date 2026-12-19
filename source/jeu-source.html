@@ -387,6 +387,20 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)}
 .bestioles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
 .bestioles button{width:auto;margin:0;padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid color-mix(in srgb,var(--r) 45%,transparent);background:#0a0f16cc}
 .bestioles button.actif{border-color:var(--r);box-shadow:0 0 0 2px var(--r) inset}.bestioles img{width:100%;aspect-ratio:4/3}
+img.portrait-invocation{object-fit:cover;border-radius:5px}
+.bestioles button.legendaire,.resultats button.legendaire{
+  position:relative;isolation:isolate;border:1px solid #e8ba6e;
+  background:linear-gradient(145deg,#392519,#110d17 46%,#332118);
+  box-shadow:inset 0 0 0 2px #f4ba6244,0 0 10px color-mix(in srgb,var(--lueur) 32%,transparent);
+}
+.bestioles button.legendaire.actif{border-color:#ffe3a2;box-shadow:inset 0 0 0 2px #ffe3a2aa,0 0 14px var(--lueur)}
+.bestioles button.legendaire::after,.resultats button.legendaire::after{
+  content:"";position:absolute;inset:3px;border-radius:5px;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--lueur) 42%,transparent),transparent 68%);
+  mix-blend-mode:screen;animation:lueurCarte 3.8s ease-in-out infinite alternate;
+}
+@keyframes lueurCarte{from{opacity:.22}to{opacity:.82}}
+@media(prefers-reduced-motion:reduce){.bestioles button.legendaire::after,.resultats button.legendaire::after{animation:none;opacity:.5}}
 .bestioles i{font-style:normal;width:100%;aspect-ratio:4/3;display:grid;place-items:center;font-size:30px;color:var(--r);opacity:.5}.bestioles small{font-size:11px}
 @media(max-height:500px){
   .tel #contenu.collection{width:100%;gap:5px}.tel .compagnon{padding:4px 10px}.tel .compagnon img{width:84px;height:63px}.tel .compagnon strong{font-size:16px}.tel .compagnon span{font-size:11px}
@@ -7930,14 +7944,56 @@ allie("scorpyrex","Scorpyrex",2,"insecte",0xa82818,0x300c08,0xff8020,{pinces:1,d
 allie("astrea","Astréa",2,"esprit",0xfff0f8,0xff90c8,0xff70d0,{forme:"fee",x:"epees",k:"couronne",d:"ailesLumiere",quadruple:1},"tir soin");
 allie("aurorix","Aurorix",2,"esprit",0xc8fff0,0x60b8e8,0x40ffc0,{forme:"flocon",x:"anneau",k:"bois"},"gel soin");
 allie("neantis","Néantis",2,"esprit",0x1a1028,0x3a2060,0xd030ff,{forme:"nuage",cyclope:1,x:"orbes",k:"deux",q:"pointe",d:"ailes",crocs:1},"zone gel");
-// Garder les autres définitions pour les créatures des anciennes sauvegardes.
-const INVOCATIONS_LANCEMENT=[
-  ["flambichou","moussuron","voltinou","givrelin","cailloton","feuillard","nuagille","piquebulle","ombrechat","champirou",
-    "libellame","carapouf","ondulin","hiboulune","chauvrillon","dunelin","lucioline","rochibou","ronceval","pyrocrabe"],
-  ["pyrogriffe","sylvecorne","glacedrake","obsidor","foudrailes","venimantis","abyssile","luminelle","magmator","spectrelame"],
-  ["solarion","nyxaria","yggdrok","voltharion","eternis"]
+const BESTIAIRE_INVOCATION=[
+  [
+    ["sanglier-sauvage", "Sanglier Sauvage", "bete", 0x775040,0xc59670,0xebd5a0, {"modele":"sanglier"}, "griffes", ["Charge des sous-bois", "vague", "roche"]],
+    ["loup-des-forets", "Loup des Forêts", "bete", 0x555b5a,0xadaaa1,0xbcdc9f, {"modele":"loup"}, "griffes", ["Morsure du pisteur", "griffure", "roche"]],
+    ["chauve-souris", "Chauve-Souris", "volant", 0x493039,0x9b6b70,0xc3a8ff, {"d":"ailes","o":"pointe","crocs":1}, "tir", ["Cri funèbre", "vague", "ombre"]],
+    ["araignee-des-roches", "Araignée des Roches", "insecte", 0x674c3d,0x946e55,0xdf9966, {"modele":"araigneegeante"}, "garde", ["Toile des cavernes", "cage", "roche"]],
+    ["mouflon-cornu", "Mouflon Cornu", "bete", 0x76503a,0xc9b195,0xf3d9b4, {"k":"belier","laine":1,"o":"pointe","defenses":0}, "garde", ["Coup de bélier", "nova", "roche"]],
+    ["lezard-des-marais", "Lézard des Marais", "bete", 0x556040,0x9ba653,0xc2d753, {"modele":"komodo"}, "griffes", ["Embuscade du marais", "griffure", "poison"]],
+    ["aigle-geant", "Aigle Géant", "volant", 0x624132,0xf4e7d4,0xeca848, {"d":"plumes","bec":1,"grand":1,"q":"phenix","teteClaire":1}, "tir", ["Serres des falaises", "griffure", "vent"]],
+    ["ours-des-bois", "Ours des Bois", "bete", 0x614638,0xa47a60,0xf2ad61, {"modele":"grizzly"}, "garde", ["Fracas du sous-bois", "pics", "roche"]],
+    ["raptor-des-plaines", "Raptor des Plaines", "raptor", 0x566e3d,0xb9aa6c,0xf4a145, {"q":"pointe","crocs":1}, "griffes", ["Bond du raptor", "griffure", "nature"]],
+    ["rat-des-egouts", "Rat des Égouts", "bete", 0x62575e,0xb79b98,0xe48684, {"bas":1,"o":"rond","q":"pointe","museauLong":1}, "griffes", ["Morsure des égouts", "griffure", "eau"]],
+    ["serpent-de-sable", "Serpent de Sable", "serpent", 0xa66e35,0xe4c488,0xf6e492, {"capuche":1,"crocs":1}, "tir", ["Venin des dunes", "jet", "poison"]],
+    ["cerf-des-forets", "Cerf des Forêts", "bete", 0x795036,0xe5c595,0xe4d08e, {"haut":1,"fin":1,"k":"bois","o":"pointe"}, "garde", ["Ramure du guet", "sceau", "roche"]],
+    ["blaireau-feroce", "Blaireau Féroce", "bete", 0x49474b,0xe0d9ce,0xe5b67e, {"bas":1,"gros":1,"o":"rond","museauLong":1,"masque":1}, "griffes", ["Coup de griffe", "lames", "roche"]],
+    ["scorpion-geant", "Scorpion Géant", "insecte", 0x78503b,0xad6543,0xed9329, {"modele":"scorpion"}, "griffes", ["Dard des sables", "salve", "poison"]],
+    ["salamandre-deau", "Salamandre d’Eau", "bete", 0x397794,0x86ceea,0xf895c4, {"bas":1,"museauLong":1,"branchies":1,"q":"pointe"}, "soin", ["Remous apaisant", "bulles", "eau"]],
+    ["lynx-des-neiges", "Lynx des Neiges", "bete", 0xbac7ce,0xe7ecf2,0xaedaff, {"o":"pointe","pelage":1,"taches":1,"q":"touffe"}, "gel", ["Embuscade blanche", "griffure", "glace"]],
+    ["crabe-de-pierre", "Crabe de Pierre", "insecte", 0x746d65,0xb1a193,0xe6b575, {"bas":1,"huit":1,"pinces":1,"crabe":1,"d":"rocs"}, "garde", ["Pinces minérales", "cage", "roche"]],
+    ["hyene-sauvage", "Hyène Sauvage", "bete", 0x987855,0x564135,0xebc279, {"modele":"hyene"}, "griffes", ["Ricanement de chasse", "disque", "ombre"]],
+    ["vautour-geant", "Vautour Géant", "volant", 0x48322c,0xa17e54,0xdc7670, {"d":"plumes","bec":1,"grand":1,"teteNue":1}, "tir", ["Souffle des charognes", "jet", "vent"]],
+    ["tortue-epineuse", "Tortue Épineuse", "bete", 0x737d3b,0x434c27,0xcdd471, {"bas":1,"gros":1,"d":"carapace","coquilleEpines":1}, "garde", ["Carapace hérissée", "sceau", "nature"]]
+  ],
+  [
+    ["griffon-dorage", "Griffon d’Orage", "bete", 0x654745,0xe4e7ef,0x95bbff, {"d":"plumes","bec":1,"teteClaire":1,"vole":1,"haut":1,"grand":1}, "tir zone", ["Serres du tonnerre", "griffure", "foudre"]],
+    ["panthere-dombre", "Panthère d’Ombre", "bete", 0x211d34,0x4b3863,0xbc67ff, {"o":"rond","long":1,"fin":1,"q":"pointe","crocs":1}, "griffes zone", ["Pas dans l’ombre", "rayon", "ombre"]],
+    ["golem-dobsidienne", "Golem d’Obsidienne", "bipede", 0x27252d,0x50405a,0xff7638, {"modele":"golem","genre":"golem","teinte":11174536}, "garde zone", ["Faille d’obsidienne", "pics", "feu"]],
+    ["hydre-abyssale", "Hydre Abyssale", "serpent", 0x184a60,0x397688,0x7feef0, {"tetes":1,"grand":1,"d":"crete","crocs":1,"nageoires":1,"q":"pointe"}, "tir zone", ["Marée à trois gueules", "vague", "eau"]],
+    ["loup-de-magma", "Loup de Magma", "bete", 0x332323,0x772e1c,0xff690e, {"d":"flammes","o":"pointe","q":"flamme","crocs":1,"museauLong":1}, "griffes zone", ["Crocs de magma", "griffure", "feu"]],
+    ["vouivre-des-vents", "Vouivre des Vents", "volant", 0x4b7653,0xb5b76d,0xbcf4da, {"dragon":"wyvern","d":"ailes"}, "tir gel", ["Rafale des crêtes", "vague", "vent"]],
+    ["ours-de-foudre", "Ours de Foudre", "bete", 0x476798,0x576b8b,0x92c9ff, {"modele":"grizzly","genre":"ours","teinte":9615359}, "garde zone", ["Étreinte du tonnerre", "cage", "foudre"]],
+    ["basilic-toxique", "Basilic Toxique", "serpent", 0x355627,0x76913d,0xbbff60, {"d":"crete","k":"couronne","capuche":1,"crocs":1}, "tir gel", ["Venin pétrifiant", "orbe", "poison"]],
+    ["manticore", "Manticore", "bete", 0x974634,0xc28b58,0xe69d57, {"d":"ailes","o":"rond","criniere":1,"q":"dard","crocs":1,"vole":1}, "griffes tir", ["Dard de la manticore", "lames", "poison"]],
+    ["chouette-celeste", "Chouette Céleste", "volant", 0xd8dcef,0xfff0cd,0xffe69b, {"d":"plumes","bec":1,"disqueFacial":1,"teteClaire":1}, "soin tir", ["Veille céleste", "disque", "lumiere"]]
+  ],
+  [
+    ["belier-dombre", "Bélier d’Ombre", "bete", 0x211631,0x5a3675,0xb65bff, {"legende":"ombre","k":"belier","pelage":1,"haut":1,"gros":1,"o":"pointe","museauLong":1}, "garde zone", ["Fracture du crépuscule", "pics", "ombre"], "Des runes violettes courent le long de ses cornes. À chacun de ses pas, la brume se replie autour de lui."],
+    ["dragon-dambre", "Dragon d’Ambre", "volant", 0x9c5510,0xf4bd4e,0xffc64e, {"legende":"ambre","dragon":"rouge","d":"ailes"}, "tir zone", ["Fournaise d’ambre", "jet", "feu"], "Le sang de ce dragon brille sous ses écailles comme de l’ambre en fusion. Ses battements d’ailes dispersent des étincelles dorées."],
+    ["chimere-de-rubis", "Chimère de Rubis", "bete", 0x570f24,0x9f2538,0xff4e62, {"legende":"rubis","modele":"cerbere","teinte":16742254,"chimere":1,"gros":1,"haut":1,"criniere":1,"crocs":1,"q":"dard"}, "griffes zone", ["Déferlante de rubis", "vague", "cristal"], "Trois têtes veillent à travers son armure de rubis. En plein combat, la lumière rouge jaillit entre ses plaques."],
+    ["loup-de-givre", "Loup de Givre", "bete", 0x749bb1,0xe6f7ff,0x9cecff, {"legende":"givre","modele":"loupblanc","teinte":13166591,"pelage":1,"haut":1,"fin":1,"museauLong":1,"o":"pointe","q":"cristal","crocs":1}, "gel zone", ["Morsure du blizzard", "nova", "glace"], "Sa crinière de glace ne fond jamais. Les cristaux s’illuminent lorsqu’il appelle le blizzard."],
+    ["cerf-demeraude", "Cerf d’Émeraude", "bete", 0x244332,0x4b9d65,0x89ffae, {"legende":"emeraude","k":"bois","o":"pointe","haut":1,"fin":1,"pelage":1}, "soin garde", ["Couronne de la forêt", "pluie", "nature"], "Sa ramure éclaire les sous-bois. Des lueurs vertes tournoient autour de lui et ses foulées laissent flotter des feuilles lumineuses."]
+  ]
 ];
+// Les anciennes créatures restent disponibles pour les joueurs qui les ont déjà obtenues.
+const INVOCATIONS_LANCEMENT=BESTIAIRE_INVOCATION.map((rang,r)=>rang.map(([id,nom,plan,c1,c2,lu,det,roles])=>{
+  allie(id,nom,r,plan,c1,c2,lu,det,roles);
+  return id;
+}));
 const CATALOGUE_INVOCATION=new Set(INVOCATIONS_LANCEMENT.flat());
+const PORTRAITS_INVOCATION={};
 const HISTOIRES_PLUS={
 cerbraise:"Le chien à trois têtes qui gardait un volcan. Aucune de ses têtes ne dort en même temps que les autres.",
 kitsuma:"La renarde aux neuf queues. Chaque queue garde un siècle de magie.",
@@ -8036,9 +8092,72 @@ eternis:"Le phénix éternel. Ses flammes détruisent les ennemis et sa chaleur 
 };
 
 Object.assign(HISTOIRES,HISTOIRES_PLUS);
+for(const [id,,,,,,,,,histoire] of BESTIAIRE_INVOCATION.flat())if(histoire)HISTOIRES[id]=histoire;
 
 /* ---------- Leur apparence ---------- */
 const gDisque=new THREE.CircleGeometry(1,40),gAnneau=new THREE.TorusGeometry(1,.04,8,56),gCristal=new THREE.OctahedronGeometry(1);
+const LEGENDES_INVOCATION={
+  ombre:{hauteur:1.55,rayon:.64,grain:.25,vitesse:.42},
+  ambre:{hauteur:1.25,rayon:1.1,grain:.18,vitesse:.78},
+  rubis:{hauteur:1.45,rayon:.83,grain:.14,vitesse:.52},
+  givre:{hauteur:1.05,rayon:.93,grain:.22,vitesse:-.36},
+  emeraude:{hauteur:1.65,rayon:.68,grain:.18,vitesse:.32}
+};
+const matiereLegende=a=>new THREE.MeshStandardMaterial({color:a.c2,emissive:a.lu,
+  emissiveIntensity:.75,metalness:.28,roughness:.36});
+const grainsLegende={};
+function textureGrainLegende(nom){
+  if(nom==="ombre")return txPoint;
+  if(grainsLegende[nom])return grainsLegende[nom];
+  const toile=document.createElement("canvas");toile.width=toile.height=64;
+  const ctx=toile.getContext("2d");ctx.translate(32,32);
+  const halo=ctx.createRadialGradient(0,0,1,0,0,29);
+  halo.addColorStop(0,"#ffffff");halo.addColorStop(.4,"#ffffff40");halo.addColorStop(1,"#ffffff00");
+  ctx.fillStyle=halo;ctx.fillRect(-32,-32,64,64);ctx.fillStyle="#fff";ctx.strokeStyle="#fff";
+  ctx.beginPath();
+  if(nom==="givre"){
+    for(let i=0;i<6;i++){
+      ctx.moveTo(0,0);ctx.lineTo(0,17);ctx.moveTo(-5,9);ctx.lineTo(0,12);ctx.lineTo(5,9);
+      ctx.rotate(Math.PI/3);
+    }
+    ctx.lineWidth=2;ctx.stroke();
+  }else if(nom==="emeraude"){
+    ctx.moveTo(-12,10);ctx.quadraticCurveTo(-14,-10,14,-16);ctx.quadraticCurveTo(13,10,-12,10);ctx.fill();
+  }else{
+    const r=nom==="rubis"?12:7;
+    ctx.moveTo(7,-r-4);ctx.lineTo(r,0);ctx.lineTo(-7,r+4);ctx.lineTo(-r,0);ctx.fill();
+  }
+  return grainsLegende[nom]=new THREE.CanvasTexture(toile);
+}
+function lueurLegende(g,a,matiere){
+  const style=LEGENDES_INVOCATION[a.det.legende],corps=g.userData.corps;
+  const geo=new THREE.BufferGeometry();
+  const positions=new THREE.BufferAttribute(new Float32Array(24*3),3).setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute("position",positions);
+  const grains=new THREE.Points(geo,new THREE.PointsMaterial({color:a.lu,size:style.grain,map:textureGrainLegende(a.det.legende),
+    transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));
+  grains.frustumCulled=false;corps.add(grains);
+  const aura=halo(a.lu,style.rayon*3.1,true);aura.position.set(0,style.hauteur*.72,-.2);corps.add(aura);
+  g.userData.legende={style,matiere,positions,grains,aura};
+}
+function animerLueurLegende(e,t,coup){
+  const {style,matiere,positions,grains,aura}=e;
+  const souffle=.5+.5*Math.sin(t*2.35);
+  matiere.emissiveIntensity=.36+souffle*.46+coup*.9;
+  grains.material.opacity=.55+souffle*.16+coup*.22;
+  aura.material.opacity=.16+souffle*.13+coup*.28;
+  for(let i=0;i<positions.count;i++){
+    const cycle=(i*.618+t*style.vitesse*.42%1+1)%1;
+    const an=i*2.399+t*(1.15+coup*.5),r=style.rayon*(.5+.65*cycle)+coup*.44;
+    positions.setXYZ(i,Math.cos(an)*r,.18+cycle*style.hauteur*1.35,Math.sin(an)*r*.9);
+  }
+  positions.needsUpdate=true;
+}
+function libererLueurAllie(g){
+  if(g.userData.peau)g.userData.peau.dispose();
+  const e=g.userData.legende;if(!e)return;
+  e.grains.geometry.dispose();e.grains.material.dispose();e.aura.material.dispose();e.matiere.dispose();
+}
 function fabriquerAllie(id){
   const a=ALLIES[id],d=a.det,g=new THREE.Group(),c=new THREE.Group();g.add(c);
   const u={corps:c,pattes:[],ailes:[],queue:null,orbes:[],anneaux:[],segments:[],tete:null,vole:!!(d.vole||a.plan==="volant"||a.plan==="esprit")};
@@ -8046,17 +8165,92 @@ function fabriquerAllie(id){
   const p=(parent,geo,m,sx,sy,sz,x,y,z,rx=0,ry=0,rz=0)=>{const o=piece(parent,geo,m,sx,sy,sz,x,y,z);o.rotation.set(rx,ry,rz);return o};
   const groupe=(parent,x,y,z)=>{const o=new THREE.Group();o.position.set(x,y,z);parent.add(o);return o};
   const jambe=(x,y,z,long,ep,phase,m=m1)=>{const h=groupe(c,x,y,z);p(h,gMembre,m,ep,long,ep,0,0,0);p(h,gBoule,m2,ep*1.15,ep*.7,ep*1.4,0,-long,ep*.4);u.pattes.push({o:h,phase});return h};
+  if(d.modele){
+    const rig=MODELES[d.modele]?.rig;
+    if(rig){
+      const taille=(d.haut?1.58:a.plan==="insecte"?.82:a.plan==="bipede"?1.8:1.35)/(rig.max[1]-rig.min[1]);
+      if(rig.anims){
+        fabriquerAnime(g,c,{anime:d.modele,haut:1.9,ech:1,peau:d.teinte,lueur:0xac330e});
+        u.anime=g.userData.anime;
+      }else{
+        fabriquerBete(g,c,{bete:d.modele,taille,peau:d.teinte,lueur:d.legende==="rubis"?0x6a1420:undefined});
+        u.squelette=g.userData.bete;
+        u.squelette.dedans.position.y=-rig.min[1]*taille;
+      }
+      u.selle=[0,(rig.anims?1.9:(rig.max[1]-rig.min[1])*taille)*.88,0];
+      u.animal={g,t:{genre:d.genre||d.modele,bete:d.modele,anime:rig.anims?d.modele:"",ech:1}};
+      g.userData=u;
+      if(d.legende){
+        const metal=matiereLegende(a),rubis=d.legende==="rubis";
+        const os=u.squelette.os;
+        const dos=groupe(os[0],0,.25,0),criniere=groupe(os[rig.roles.nuque],0,.13,-.02);
+        for(let i=0;i<15;i++){
+          const x=(i%5-2)*.072,z=.26-Math.floor(i/5)*.24;
+          p(dos,gCristal,metal,.052,(rubis?.27:.34)-Math.abs(x)*.63,.068,x,.17-Math.abs(x)*.62,z,-.52,0,-x*5);
+        }
+        for(const x of[-1,1])for(let i=0;i<3;i++){
+          p(criniere,gCristal,metal,.065,.22-i*.034,.055,x*(.10+i*.037),.09-i*.043,.025-i*.043,-.55,0,-x*(.4+i*.35));
+        }
+        const tete=os[rig.roles.tete];
+        for(const x of[-1,1])p(tete,gBoule,metal,.021,.011,.014,x*(rubis?.054:.061),.035,.13);
+        compacter(dos,"cristaux-dos:"+id);compacter(criniere,"cristaux-tete:"+id);
+        lueurLegende(g,a,metal);
+      }
+      return g;
+    }
+  }
+  if(d.dragon&&MODELES[d.dragon]){
+    fabriquerDragonVolant(g,c,{modele:d.dragon,haut:2.05,ech:1});
+    const dragon=g.userData.dragon;dragon.pivot.scale.setScalar(d.legende?.56:.49);
+    const peau=dragon.pivot.children[0].children[0];
+    const m=peau.material.clone();m.color.setHex(d.legende?0xffbc56:0xb1e5ab);
+    if(d.legende){
+      m.emissive.setHex(0xd67a11);m.emissiveIntensity=.6;
+      m.emissiveMap=null;
+      for(const x of[-1,1])p(dragon.gueule,gCristal,lu,.055,.085,.057,x*.13,.09,-.28);
+    }else m.emissive.setHex(0x466438);
+    peau.material=m;u.dragon=dragon;u.selle=[0,1.58,-.06];
+    g.userData=u;if(d.legende)lueurLegende(g,a,m);else u.peau=m;
+    return g;
+  }
   const tete=groupe(c,0,0,0);u.tete=tete;
+  const peau=d.pelage?gFourrure:gBoule;
+  const metal=d.legende?matiereLegende(a):m2;
+  const branche=(parent,m,a,b,rayon)=>{
+    const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),v=B.clone().sub(A);
+    const o=p(parent,gCone,m,rayon,v.length(),rayon,...A.lerp(B,.5).toArray());
+    o.quaternion.setFromUnitVectors(HAUT_DON,v.normalize());return o;
+  };
   let dos=[],queue=[0,.8,-.7],flanc=[.35,1,0],t=.3; /* t : taille de la tête */
 
   if(a.plan==="bete"){
     const h=d.bas?.42:d.haut?.95:.66,gros=d.gros?1.2:1,y=h+.22;
-    p(c,gBoule,m1,.4*gros,.38*gros,d.long?.72:.6,0,y,0);p(c,gBoule,m2,.3*gros,.28*gros,.34,0,y-.1,.34);
-    for(const[x,z,f]of[[-.27,.34,0],[.27,.34,Math.PI],[-.27,-.34,Math.PI],[.27,-.34,0]])jambe(x*gros,y-.1,z,h-.04,d.bas?.14:.12,f);
+    p(c,peau,m1,(d.fin?.34:.4)*gros,.38*gros,d.long?.72:.6,0,y,0);p(c,peau,m2,.3*gros,.28*gros,.34,0,y-.1,.34);
+    for(const[x,z,f]of[[-.27,.34,0],[.27,.34,Math.PI],[-.27,-.34,Math.PI],[.27,-.34,0]]){
+      const patte=jambe(x*gros,y-.1,z,h-.04,d.fin?.087:d.bas?.14:.12,f);
+      if(d.legende)for(let i=0;i<3;i++)p(patte,gCristal,metal,.056,.104,.043,x*.19,-h*.25-i*.12,.03);
+    }
+    if(d.legende==="ombre")for(let i=0;i<12;i++){
+      const an=i*2.399,x=Math.cos(an)*.25,z=.36+Math.sin(an)*.17;
+      p(c,gFourrure,i%3?m1:m2,.17,.27,.15,x,y+.08+(i%4)*.08,z,-.26,0,x*2);
+      if(i<6)p(c,gCone,m1,.13,.43,.09,x*.94,y+.22,z+.14,Math.PI+.24,0,x*1.7);
+    }
     if(d.laine)for(let i=0;i<14;i++){const an=i*2.4,r=.34;p(c,gBoule,m1,.2,.2,.2,Math.cos(an)*r,y+.12+Math.sin(an)*.14,(i/14-.5)*1.05)}
     tete.position.set(0,y+(d.bas?.16:.36),.62);t=.32*(d.gros?1.15:1);
     if(!d.bas)p(c,gBoule,m1,.22,.34,.24,0,y+.18,.46,.5);
     dos=[[0,y+.34*gros,.28],[0,y+.38*gros,0],[0,y+.34*gros,-.3]];queue=[0,y+.08,-.58];flanc=[.34*gros,y+.2,.05];
+  }else if(a.plan==="raptor"){
+    p(c,gBoule,m1,.32,.28,.61,0,.92,-.13,.14);
+    p(c,gBoule,m2,.25,.19,.4,0,.79,.07,.26);
+    for(const x of[-1,1]){
+      const cuisse=jambe(x*.22,.92,-.15,.59,.11,x<0?0:Math.PI);
+      p(cuisse,gBoule,m1,.18,.27,.15,0,-.16,-.03);
+      p(cuisse,gMembre,m1,.045,.30,.045,0,-.58,.08,-.8);
+      p(cuisse,gCone,noir,.045,.16,.045,.035,-.66,.25,1.4);
+      p(c,gMembre,m1,.047,.31,.043,x*.22,.87,.27,-.64,0,x*.18);
+    }
+    p(c,gBoule,m1,.15,.46,.18,0,1.14,.28,-.55);
+    tete.position.set(0,1.44,.55);t=.25;queue=[0,1,-.60];
   }else if(a.plan==="bipede"){
     const k=d.grand?1.12:1;
     if(!d.spectre)for(const[x,f]of[[-.2,0],[.2,Math.PI]])jambe(x*k,.6,0,.55,.15,f);
@@ -8082,8 +8276,8 @@ function fabriquerAllie(id){
     dos=[];queue=[0,.3,-1.8];flanc=[.24,1,.25];
     if(d.capuche)p(tete,gBoule,m2,.5,.42,.1,0,-.05,-.16);
   }else if(a.plan==="insecte"){
-    const h=d.haut?.62:.38,k=d.grand?1.12:1;
-    p(c,gBoule,d.ventre?lu:m1,.36*k,.3*k,.46*k,0,h+.2,-.4);p(c,gBoule,m2,.24,.22,.26,0,h+.22,.06);
+    const h=d.haut?.62:.38,k=d.crabe?1.21:d.grand?1.12:1;
+    p(c,d.crabe?gCristal:gBoule,d.ventre?lu:m1,(d.crabe?.58:.36)*k,(d.crabe?.2:.3)*k,.46*k,0,h+.2,-.4);p(c,gBoule,m2,.24,.22,.26,0,h+.22,.06);
     if(d.rayures)for(const z of[-.25,-.55])p(c,gBoule,m2,.375,.312,.07,0,h+.2,z);
     const n=d.huit?4:3;
     for(let i=0;i<n;i++)for(const x of[-1,1]){const pt=groupe(c,x*.2,h+.18,.2-i*(n>3?.18:.25));p(pt,gMembre,m2,.05,.36,.05,0,0,0,0,0,x*1.9);p(pt,gMembre,m2,.04,h+.3,.04,x*.34,.12,0,0,0,x*.25);u.pattes.push({o:pt,phase:(i+(x>0?1:0))*Math.PI,court:1})}
@@ -8105,15 +8299,34 @@ function fabriquerAllie(id){
   }
   /* le visage */
   const grands=d.yeuxHauts,ey=grands?t*.82:t*.14,ez=grands?t*.5:t*.84;
-  if(a.plan!=="esprit")p(tete,gBoule,m1,t,t*.92,t*.96,0,0,0);
+  if(a.plan!=="esprit")p(tete,peau,d.teteClaire?blanc:d.teteNue?m2:m1,t,t*.92,t*.96,0,0,0);
+  if(d.disqueFacial)for(const x of[-1,1])p(tete,gBoule,blanc,t*.58,t*.67,t*.25,x*t*.43,0,t*.73,0,x*.24,0);
+  if(d.masque)for(const x of[-1,1])p(tete,gBoule,noir,t*.21,t*.44,t*.18,x*t*.45,t*.2,t*.77,0,0,x*.35);
+  if(d.branchies)for(const x of[-1,1])for(let i=0;i<3;i++)p(tete,gCone,lu,t*.12,t*(.92-i*.13),t*.12,x*t*(.9+i*.1),t*(.48-i*.25),-t*.17,0,0,-x*(1.1+i*.36));
+  if(d.taches)for(let i=0;i<24;i++){
+    const an=i*2.399;
+    p(c,gBoule,m2,.055,.047,.058,Math.cos(an)*.326,dos[1][1]-.35+Math.sin(an)*.32,(i/23-.5)*.8);
+  }
   for(const x of(d.cyclope?[0]:[-1,1])){
     const gr=d.cyclope?1.7:1,oeil=d.cyclope?0:x;
     if(grands)p(tete,gBoule,m1,t*.36,t*.36,t*.36,x*t*.5,t*.72,t*.3);
     const clair=d.forme==="lanterne";
-    p(tete,gBoule,clair?noir:blanc,t*.23*gr,t*.27*gr,t*.14,oeil*t*.42,ey,ez);p(tete,gBoule,clair?noir:lu,t*.15*gr,t*.19*gr,t*.1,oeil*t*.42,ey,ez+t*.09);p(tete,gBoule,noir,t*.07*gr,t*.11*gr,t*.06,oeil*t*.42,ey,ez+t*.17);
+    if(d.legende){
+      p(tete,gBoule,noir,t*.25,t*.13,t*.18,x*t*.57,.09,ez,0,x*.30,x*.16);
+      p(tete,gBoule,lu,t*.15,t*.055,t*.075,x*t*.60,.083,ez+t*.133,0,x*.34,x*.2);
+      p(tete,gBoule,peau===gFourrure?m1:m2,t*.33,t*.16,t*.16,x*t*.55,.16,ez-.018,0,x*.27,x*.28);
+    }else{
+      p(tete,gBoule,clair?noir:blanc,t*.23*gr,t*.27*gr,t*.14,oeil*t*.42,ey,ez);
+      p(tete,gBoule,clair?noir:lu,t*.15*gr,t*.19*gr,t*.1,oeil*t*.42,ey,ez+t*.09);
+      p(tete,gBoule,noir,t*.07*gr,t*.11*gr,t*.06,oeil*t*.42,ey,ez+t*.17);
+    }
   }
   if(d.bec)p(tete,gCone,mat(0xf0a828),t*.3,t*.65,t*.24,0,-t*.22,t*1.02,Math.PI/2);
-  else if(a.plan==="bete"){p(tete,gBoule,m2,t*.5,t*.36,t*.52,0,-t*.3,t*.76);p(tete,gBoule,noir,t*.14,t*.11,t*.1,0,-t*.18,t*1.25)}
+  else if(a.plan==="bete"||a.plan==="raptor"){
+    const long=d.museauLong||a.plan==="raptor";
+    p(tete,peau,m2,t*.5,t*.36,t*(long?.81:.52),0,-t*.3,t*(long?1:.76));
+    p(tete,gBoule,noir,t*.18,t*.13,t*.1,0,-t*.18,t*(long?1.75:1.25));
+  }
   if(d.crocs)for(const x of[-.22,.22])p(tete,gCone,blanc,t*.08,t*.34,t*.08,x*t,-t*.62,t*1.02,Math.PI);
   if(d.o)for(const x of[-1,1]){
     if(d.o==="pointe"){p(tete,gCone,m1,t*.3,t*.82,t*.18,x*t*.58,t*.95,0,0,0,-x*.3);p(tete,gCone,m2,t*.17,t*.52,t*.1,x*t*.57,t*.9,t*.11,0,0,-x*.3)}
@@ -8123,10 +8336,44 @@ function fabriquerAllie(id){
   const corne=(x,y,z,r,h,rx,rz,m=blanc)=>p(tete,gCone,m,t*r,t*h,t*r,x*t,y*t,z*t,rx,0,rz);
   if(d.k==="une")corne(0,1.15,.4,.2,1,.5,0,lu);
   if(d.k==="deux")for(const x of[-1,1])corne(x*.55,1.05,-.15,.2,.95,-.45,-x*.45);
-  if(d.k==="belier")for(const x of[-1,1])p(tete,gAnneau,m2,t*.5,t*.5,t*2.6,x*t*.92,t*.25,-t*.1,0,Math.PI/2,0);
+  if(d.k==="belier")for(const x of[-1,1]){
+    const points=Array.from({length:29},(_,i)=>{
+      const k=i/28,a=k*5.2,r=t*(1.06-k*.6);
+      if(d.legende)return new THREE.Vector3(x*t*(1.56+k*.27-Math.cos(a)*r/t),t*(.33-Math.sin(a)*r/t),-t*(.25+.29*Math.sin(a)-k*.52));
+      return new THREE.Vector3(x*t*(.79+k*.99),t*.24+Math.cos(a)*r,-t*.25-Math.sin(a)*r);
+    });
+    const trace=new THREE.CatmullRomCurve3(points),tube=new THREE.TubeGeometry(trace,36,t*.29,8,false);
+    const v=tube.attributes.position;
+    for(let i=0;i<=36;i++){
+      const centre=trace.getPointAt(i/36);
+      for(let j=0;j<=8;j++){
+        const k=i*9+j,r=1-.94*(i/36)**1.4;
+        v.setXYZ(k,centre.x+(v.getX(k)-centre.x)*r,centre.y+(v.getY(k)-centre.y)*r,centre.z+(v.getZ(k)-centre.z)*r);
+      }
+    }
+    tube.computeVertexNormals();p(tete,tube,m2,1,1,1,0,0,0);
+    if(d.legende)for(let i=2;i<12;i++){
+      const pos=trace.getPointAt(i/14),tangente=trace.getTangentAt(i/14);
+      const rune=p(tete,gAnneau,metal,t*(.34-i*.014),t*(.34-i*.014),t*.45,...pos.toArray());
+      rune.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),tangente);
+    }
+  }
   if(d.k==="couronne")for(let i=-2;i<=2;i++)corne(i*.3,1.18-Math.abs(i)*.1,-.05,.11,.75-Math.abs(i)*.14,-.2,-i*.22,lu);
-  if(d.k==="bois")for(const x of[-1,1]){const bois=mat(0xc8a878);p(tete,gMembre,bois,t*.1,t*1.5,t*.1,x*t*.95,t*2,-t*.3,.3,0,x*.55);
-    for(const[h,l]of[[1.25,.8],[1.65,.6]])p(tete,gMembre,bois,t*.075,t*l,t*.075,x*t*(.65+h*.5),t*(h+l*.7),-t*.25,.2,0,-x*.35);p(tete,gBoule,lu,t*.12,t*.12,t*.12,x*t*.95,t*2.05,-t*.3)}
+  if(d.k==="bois")for(const x of[-1,1]){
+    const k=d.legende?1.38:1,bois=d.legende?metal:mat(0xc8a878);
+    const pt=(a,b,c)=>[x*t*a*k,t*b*k,t*c];
+    const base=pt(.42,.63,-.26),coude=pt(1.05,1.52,-.41),milieu=pt(1.86,1.91,-.6),haut=pt(2.4,2.52,-.69);
+    branche(tete,bois,base,coude,t*.16);branche(tete,bois,coude,milieu,t*.13);
+    branche(tete,bois,milieu,haut,t*.105);
+    branche(tete,bois,coude,pt(.74,2.32,.08),t*.09);
+    branche(tete,bois,milieu,pt(1.72,2.79,-.29),t*.09);
+    branche(tete,bois,haut,pt(2.9,3.04,-.65),t*.08);
+    if(d.legende){
+      branche(tete,bois,haut,pt(2.40,3.20,-.77),t*.07);
+      branche(tete,bois,milieu,pt(2.42,2.12,-.14),t*.065);
+      for(const pos of [milieu,haut,pt(.74,2.32,.08),pt(1.72,2.79,-.29)])p(tete,gCristal,lu,.038,.068,.035,...pos);
+    }
+  }
   if(d.barbillons)for(const x of[-1,1])p(tete,gMembre,lu,t*.07,t*2,t*.07,x*t*.55,-t*.3,t*.75,-.5,0,x*.7);
   if(d.criniere)for(let i=0;i<13;i++){const an=i/13*6.283;p(tete,gCone,i%2?m2:lu,t*.24,t*.85,t*.16,Math.sin(an)*t*1.02,Math.cos(an)*t*1.02,-t*.3,-.25,0,-an)}
   if(d.defenses)for(const x of[-1,1]){p(tete,gCone,blanc,t*.13,t*.8,t*.13,x*t*.68,-t*.5,t*.9,2.1,0,x*.25);p(tete,gCone,blanc,t*.08,t*.45,t*.08,x*t*.8,-t*.4,t*1.4,.7,0,x*.2)}
@@ -8135,6 +8382,29 @@ function fabriquerAllie(id){
   if(d.tetes)for(const x of[-1,1]){
     const autre=tete.clone();autre.scale.setScalar(.74);autre.position.set(tete.position.x+x*t*1.75,tete.position.y-t*.3,tete.position.z-t*.25);autre.rotation.set(0,x*.45,-x*.12);c.add(autre);
     p(c,gMembre,m1,t*.34,t*1.9,t*.34,tete.position.x+x*t*.35,tete.position.y-t*1.35,tete.position.z-t*.6,.25,0,x*2.35);
+  }
+  if(d.chimere){
+    const corneChevre=mat(0xa48676);
+    for(const x of[-1,1]){
+      const autre=groupe(c,x*.56,tete.position.y-.2,tete.position.z-.28);
+      autre.rotation.y=x*.36;
+      p(autre,gMembre,m1,.16,.51,.16,0,0,-.16,.85);
+      p(autre,gFourrure,m1,.21,.23,.26,0,0,0);
+      p(autre,gBoule,m2,.16,.11,x<0?.29:.37,0,-.09,.22);
+      for(const cote of[-1,1]){
+        p(autre,gBoule,lu,.04,.034,.024,cote*.119,.07,.195);
+        p(autre,gCone,x<0?corneChevre:metal,.069,x<0?.43:.24,.066,cote*.103,.22,-.055,-.5,-cote*.4,cote*.31);
+      }
+    }
+  }
+  if(d.legende)for(const [i,[x,y,z]] of dos.entries()){
+    if(d.legende==="rubis"||d.legende==="givre")for(let j=-2;j<=2;j++){
+      const grand=d.legende==="givre"?.42:.32;
+      p(c,gCristal,metal,.09,grand-Math.abs(j)*.06,.105,x+j*.125,y+.1-Math.abs(j)*.045,z,-.48-i*.13,0,-j*.31);
+    }
+    if(d.legende==="ombre"||d.legende==="emeraude")for(const cote of[-1,1]){
+      p(c,gCristal,metal,.035,.15+i*.02,.032,x+cote*.33,y-.085,z,-.38,0,cote*.74);
+    }
   }
   /* des épaulières et une gemme sur le poitrail */
   if(d.armure){for(const x of[-1,1]){const ex=x*Math.max(.3,flanc[0])*1.15,ey_=flanc[1]+.04,ez_=a.plan==="bete"?.3:flanc[2]+.1;p(c,gBoule,m2,.2,.13,.24,ex,ey_,ez_,0,0,-x*.35);p(c,gCone,lu,.06,.26,.06,ex+x*.1,ey_+.15,ez_,0,0,-x*.5)}
@@ -8170,6 +8440,10 @@ function fabriquerAllie(id){
   /* la queue (ou les neuf queues) */
   if(d.q){const base=groupe(c,...queue);u.queue=base;const n=d.queues||1;
    for(let k=0;k<n;k++){const q=n>1?groupe(base,0,0,0):base;if(n>1)q.rotation.set(.25+Math.abs(k-(n-1)/2)*-.04,(k-(n-1)/2)*.3,0);
+    if(d.q==="dard"){
+      for(let i=0;i<7;i++)p(q,gBoule,m2,.105-i*.009,.105-i*.01,.12,0,.11*i,-.58*Math.sin(i*.27));
+      p(q,gCone,d.legende?metal:lu,.10,.26,.085,0,.72,-.52,1.15);
+    }
     if(d.q==="touffe"){p(q,gBoule,m1,.13,.13,.3,0,.1,-.22,.5);p(q,gBoule,m2,.19,.19,.24,0,.26,-.45,.6)}
     if(d.q==="pointe"){for(let i=0;i<5;i++)p(q,gBoule,m1,.11-i*.015,.11-i*.015,.14,0,i*.04,-i*.16);p(q,gCone,lu,.09,.24,.04,0,.22,-.86,-1.3)}
     if(d.q==="flamme"){p(q,gBoule,m1,.1,.1,.28,0,.1,-.2,.5);p(q,gCone,lu,.17,.46,.17,0,.4,-.45,-.5);p(q,gCone,blanc,.07,.22,.07,0,.33,-.42,-.5)}
@@ -8187,12 +8461,37 @@ function fabriquerAllie(id){
     else{p(o,gCone,lu,.11,.34,.11,0,.08,0);p(o,gBoule,lu,.09,.09,.09,0,-.08,0)}
     u.orbes.push({o,i,n:4})}
   if(d.x==="orbes"||d.x==="lunes")for(let i=0;i<(d.x==="lunes"?4:3);i++){const o=groupe(c,0,1,0);p(o,d.x==="lunes"?gBoule:gCristal,lu,.09,d.x==="lunes"?.09:.15,.09,0,0,0);if(d.x==="lunes")p(o,gAnneau,blanc,.153,.153,.09,0,0,0,1.1);u.orbes.push({o,i,n:d.x==="lunes"?4:3})}
-  if(a.rang===2){const h=halo(a.lu,3.2,true);h.position.set(0,1.1,-.1);h.material.opacity=.35;c.add(h);u.aura=h}
-  compacter(g,"allie:"+id);g.userData=u;return g;
+  if(a.rang===2&&!d.legende){const h=halo(a.lu,3.2,true);h.position.set(0,1.1,-.1);h.material.opacity=.35;c.add(h);u.aura=h}
+  compacter(g,"allie:"+id);g.userData=u;
+  if(d.legende)lueurLegende(g,a,metal);
+  return g;
 }
 /* le mouvement : pas, ailes, queue, flottement ; « coup » vaut de 1 à 0 pendant une attaque */
 function animerAllie(g,temps,vit,coup){
   const u=g.userData,k=Math.min(1,vit/2),el=Math.sin(Math.min(1,coup)*Math.PI);
+  if(u.legende)animerLueurLegende(u.legende,temps,coup);
+  if(u.animal){
+    const m=u.animal;
+    u.corps.rotation.set(0,0,0);
+    const dt=Math.max(0,Math.min(.1,temps-(m.anim??temps))),recul=Math.max(0,coup-.65)*1.8;
+    Object.assign(m,{dt,allure:k,course:Math.min(1,vit/7),anim:temps,pas:temps*(1.25+2*k),alerte:coup>0});
+    if(u.anime)animerAnime(m,u.anime,el,recul,0);
+    else animerBete(m,u.squelette,el,recul,0);
+    return;
+  }
+  if(u.dragon){
+    const d=u.dragon,cycle=temps*d.D.cadence,nez=.17+.13*el;
+    d.pivot.rotation.x=d.D.debout+.44*k;
+    ailesDragon(d,poseAiles(cycle,.77+.16*k));
+    viserTete(d,nez,Math.sin(temps*1.3)*.10);
+    d.D.cou.forEach(([x,y],i)=>tourner(d.os[9+i],x-.24*el,y+Math.sin(cycle*6.28-i)*.08));
+    d.D.queue.forEach(([x,y],i)=>tourner(d.os[12+i],x+.22*Math.sin(cycle*6.28-i*.65),y));
+    u.corps.position.set(0,.3+.14*Math.sin(cycle*6.28),el*.18);
+    u.corps.rotation.x=-.06*el;
+    d.braise.visible=!!u.legende||coup>0;
+    d.braise.material.opacity=.27+.17*Math.sin(temps*3.3)+el*.45;
+    return;
+  }
   u.corps.position.y=(u.vole?.28+Math.sin(temps*2.6)*.13:Math.abs(Math.sin(temps*9))*.06*k+Math.sin(temps*2.2)*.012);
   u.corps.position.z=el*.45;u.corps.rotation.x=el*.22-(u.vole?.0:0);
   for(const p of u.pattes)p.o.rotation.x=Math.sin(temps*(p.court?16:9)+p.phase)*(p.court?.35:.65)*k-el*(p.phase?.9:.3);
@@ -8261,7 +8560,7 @@ function ficheNiveau(id){
 }
 const reductionGardien=()=>compagnon&&compagnon.ko<=0&&aRole("garde")?statsAllie(compagnon.a.id).garde:1;
 function renvoyerCompagnon(){
-  if(!compagnon)return;annulerMonture();scene.remove(compagnon.g);compagnon=null;effetsDon.splice(0).forEach(oublierDon);
+  if(!compagnon)return;annulerMonture();scene.remove(compagnon.g);libererLueurAllie(compagnon.g);compagnon=null;effetsDon.splice(0).forEach(oublierDon);
 }
 function faireVenir(c){
   const sy=Math.sin(J.yaw),cy=Math.cos(J.yaw);
@@ -8469,6 +8768,7 @@ const GESTES_DON={jet:"crache un souffle",orbe:"lance une grosse boule",salve:"t
   griffure:"lacère sa cible",vague:"envoie une vague",colonne:"dresse un pilier",essaim:"lâche un essaim",cage:"enferme sa cible",bulles:"fait monter des bulles",disque:"lance un disque qui revient",sceau:"trace un sceau magique"};
 const DON_ALLIE={};
 for(const l of DONS.split("\n")){const[id,nom,geste,el]=l.split(":");DON_ALLIE[id]={nom:TR(nom),geste,el}}
+for(const [id,,,,,,,,[nom,geste,el]] of BESTIAIRE_INVOCATION.flat())DON_ALLIE[id]={nom,geste,el};
 const texteDon=id=>{const d=DON_ALLIE[id];return d?`✦ <b>${d.nom}</b> : ${GESTES_DON[d.geste]} · ${ELEMENTS_DON[d.el].texte}`:""};
 
 /* un grain de l'élément : un éclat de matière pour la glace, la roche, les feuilles… une lueur pour le feu, l'ombre… */
@@ -8869,7 +9169,10 @@ function jouerInvocation(eclat,lots){
     const t=boite.getSize(new THREE.Vector3());ech=Math.min(2.8/t.y,3.8/Math.max(t.x,t.z));bas=boite.min.y;
     g.visible=false;S.sc.add(g);
   }else lots.forEach(l=>vignetteAllie(l.id));
-  const suivante={eclat,lots,seul,g,ech,bas,meilleur,t:0,fini:false,eclairs:[],faits:{},flash:0,secousse:0};
+  const modele=seul?ALLIES[lots[0].id]:null;
+  const legende=modele?.det.legende?new THREE.Color(modele.lu):null;
+  const couleurRang=new THREE.Color(RANGS[meilleur].c);
+  const suivante={eclat,lots,seul,g,ech,bas,meilleur,legende,couleurRang,t:0,fini:false,eclairs:[],faits:{},flash:0,secousse:0};
   ouvrir(`<div class="invo-titre" style="color:${RANGS[eclat].css}">Éclat ${RANGS[eclat].nom.toLowerCase()}${seul?"":" × "+lots.length}</div><div id="invoFlash"></div>
     <div id="invoFiche" hidden></div><div id="invoResultats" hidden></div>
     <div class="invo-boutons">${bouton("invoPasser","Passer",false)}</div>`);
@@ -8889,7 +9192,7 @@ function cartesResultats(){
   const I=invocation,e=I.eclat,reste=Math.min(10,s.eclats[e]);
   $("invoResultats").hidden=false;
   $("invoResultats").innerHTML=`<h2>Tes ${I.lots.length} invocations</h2><p>${MOBILE?"Touche une créature pour en faire ton compagnon. Maintiens le doigt pour la voir en grand.":"Clique sur une créature pour en faire ton compagnon. Maintiens le clic pour la voir en grand."}</p><div class="resultats">${I.lots.map((l,i)=>{const a=ALLIES[l.id],r=RANGS[a.rang];
-    return`<button type="button" class="carte-r rang${a.rang}" style="--r:${r.css};animation-delay:${i*.13}s" data-a="choisir:${l.id}:res">${imageAllie(l.id)}<strong>${a.nom}</strong><em>${r.nom}</em><small${l.nouveau?' class="neuf"':""}>${l.court}</small>${s.allie===l.id?"<i>✔</i>":""}</button>`}).join("")}</div>`;
+    return`<button type="button" class="carte-r rang${a.rang}${carteLegendaire(a)}" style="--r:${r.css}${couleurLegendaire(a)};animation-delay:${i*.13}s" data-a="choisir:${l.id}:res">${imageAllie(l.id)}<strong>${a.nom}</strong><em>${r.nom}</em><small${l.nouveau?' class="neuf"':""}>${l.court}</small>${s.allie===l.id?"<i>✔</i>":""}</button>`}).join("")}</div>`;
   contenu.querySelector(".invo-boutons").innerHTML=(reste>1?bouton("inv:"+e+":"+reste,"Encore × "+reste,false,"go"):reste?bouton("inv:"+e+":1","Encore",false,"go"):"")+bouton("invoFin","Retour au sac")+(!auMenu?bouton("fermer","Reprendre la partie",false,"go"):"");
 }
 function finInvocation(){
@@ -8897,7 +9200,7 @@ function finInvocation(){
   I.fini=true;
   if(!I.seul){contenu.querySelector(".invo-titre").hidden=true;cartesResultats();return}
   const f=$("invoFiche");if(!f)return;const l=I.lots[0],a=ALLIES[l.id],r=RANGS[a.rang];
-  f.innerHTML=`<em style="color:${r.css}">${"✦".repeat(a.rang+1)} ${r.nom} ✦</em><strong>${a.nom}</strong><p>${HISTOIRES[l.id]}</p><span>${a.roles.map(k=>`<b>${ROLES[k][0]}</b> : ${ROLES[k][1]}`).join("<br>")}</span><small>${l.note}</small>`;f.hidden=false;
+  f.innerHTML=`<em style="color:${r.css}">${"✦".repeat(a.rang+1)} ${r.nom} ✦</em><strong>${a.nom}</strong>${HISTOIRES[l.id]?`<p>${HISTOIRES[l.id]}</p>`:""}<span>${a.roles.map(k=>`<b>${ROLES[k][0]}</b> : ${ROLES[k][1]}`).join("<br>")}</span><small>${l.note}</small>`;f.hidden=false;
   contenu.querySelector(".invo-boutons").innerHTML=(s.allie===l.id?bouton("","Ton compagnon",true):bouton("choisir:"+l.id+":invo","Prendre avec moi",false,"go"))+
     (s.eclats[I.eclat]?bouton("inv:"+I.eclat+":1",`Encore (${s.eclats[I.eclat]} dans le sac)`):"")+bouton("invoFin","Retour au sac")+(!auMenu?bouton("fermer","Reprendre la partie",false,"go"):"");
 }
@@ -8907,7 +9210,7 @@ function passerInvocation(){
   I.t=Math.max(I.t,I.seul?T_BRISE+2.25:T_BRISE+1.25);I.eclairs.length=0;
 }
 function quitterInvocation(){
-  if(!invocation)return;if(invocation.g)sceneInvo.sc.remove(invocation.g);invocation=null;panneau.classList.remove("invo");
+  if(!invocation)return;if(invocation.g){sceneInvo.sc.remove(invocation.g);libererLueurAllie(invocation.g)}invocation=null;panneau.classList.remove("invo");
 }
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),doux_=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 function dessinerInvocation(dt){
@@ -9009,6 +9312,11 @@ function dessinerInvocation(dt){
   portail.material.uniforms.temps.value=t;
   S.coeurLum.intensity=apres<0?vol*(.54+orage*1.5):1.47+ouverture*(2.45+.22*Math.sin(t*18));
   S.coeurLum.position.set(0,apres<0?2.65:1.75,apres<0?0:-.6);
+  if(I.legende&&apres>0){
+    S.coeurLum.color.lerpColors(I.couleurRang,I.legende,doux(.17,1.3,apres));
+    S.coeurLum.intensity+=doux(.25,1.4,apres)*(.75+.4*Math.sin(t*2.35));
+    S.passageInvo.material.uniforms.teinte.value.copy(S.coeurLum.color);
+  }
   S.cercle.material.opacity=Math.min(1,.12+vol*.25+orage*.65);S.cercle.rotation.z=t*(.12+orage*.7);
   S.runeMat.opacity=.2+orage*.8+Math.sin(t*5)*.08;
   for(const b of S.braises){const p=(t*1.3+b.p)%1;b.s.position.set(b.x+Math.sin(p*9+b.p*20)*.12*p,1.25+p*.95,2.4+Math.cos(p*7+b.p*9)*.1*p);b.s.scale.setScalar(.55*(1-p)+.08);b.s.material.opacity=1-p;b.l.intensity=.9+Math.sin(t*17+b.x)*.15}
@@ -9076,10 +9384,14 @@ function dessinerInvocation(dt){
 /* ---------- La collection ---------- */
 let vueAllie="",retourCollection="menu",ongletColl="creatures";
 const vignettes={};let fileAllies=Promise.resolve();
+const illustrationAllie=id=>CATALOGUE_INVOCATION.has(id)?PORTRAITS_INVOCATION[id]||`inventaire/creatures/${id}.webp`:"";
+const carteLegendaire=a=>a.det.legende?" legendaire":"";
+const couleurLegendaire=a=>a.det.legende?";--lueur:#"+a.lu.toString(16).padStart(6,"0"):"";
 /* la photo d'une créature, à la taille voulue */
 function portraitAllie(id,w,h){
   const g=fabriquerAllie(id);animerAllie(g,.4,0,0);if(g.userData.aura)g.userData.aura.visible=false;
-  return photoObjet(g,w,h);
+  const portrait=photoObjet(g,w,h);libererLueurAllie(g);
+  return portrait;
 }
 /* n'importe quel modèle, cadré au plus près */
 function photoObjet(g,w,h){
@@ -9096,7 +9408,10 @@ function photoObjet(g,w,h){
   atelier.setSize(w,h,false);atelier.render(sc,cam_);const image=atelier.domElement.toDataURL();atelier.setSize(520,390,false);return image;
 }
 function vignetteAllie(id){
-  if(vignettes[id]!==undefined)return;vignettes[id]=null;
+  if(vignettes[id]!==undefined)return;
+  const illustration=illustrationAllie(id);
+  if(illustration){vignettes[id]=illustration;return}
+  vignettes[id]=null;
   fileAllies=fileAllies.then(async()=>{
     await new Promise(f=>setTimeout(f,10));
     try{
@@ -9105,7 +9420,10 @@ function vignetteAllie(id){
     for(const img of contenu.querySelectorAll(`img[data-allie="${id}"]`))if(vignettes[id]){img.src=vignettes[id];img.hidden=false}
   });
 }
-const imageAllie=id=>{vignetteAllie(id);return`<img data-allie="${id}" alt="" ${vignettes[id]?`src="${vignettes[id]}"`:"hidden"}>`};
+const imageAllie=id=>{
+  vignetteAllie(id);
+  return `<img data-allie="${id}" ${CATALOGUE_INVOCATION.has(id)?'class="portrait-invocation" decoding="async"':""} alt="" ${vignettes[id]?`src="${vignettes[id]}"`:"hidden"}>`;
+};
 function entete(){
   const total=s.eclats.reduce((a,b)=>a+b,0);
   return`<header><div class="onglets">${bouton("sacEclats","Sac d'éclats ("+total+")",false,ongletColl==="sac"?"actif":"")}${bouton("voirC","Mes créatures",false,ongletColl==="creatures"?"actif":"")}</div>${bouton("collFin","Fermer")}</header>`;
@@ -9127,9 +9445,9 @@ function collection(){
   const fiche=a?`<div class="compagnon">${imageAllie(a.id)}<div><em style="color:${RANGS[a.rang].css}">${RANGS[a.rang].nom} ${"★".repeat(etoiles(a.id))}</em><strong>${a.nom}</strong><span>${texteDon(a.id)}<br>${a.roles.map(k=>`<b>${ROLES[k][0]}</b> : ${ROLES[k][1]}`).join("<br>")}</span><span>${saitVoler(a)?"🪽 Monture volante":"🐾 Monture"}</span></div>${s.allie===a.id?bouton("laisser","Laisser à la base"):bouton("choisir:"+a.id,"Prendre avec moi",false,"go")}</div>`
     :`<p>Ouvre un éclat dans ton sac pour invoquer ta première créature. Gaspard en vend à partir du niveau 50.</p>`;
   const carte=i=>{
-    const r=RANGS[ALLIES[i].rang];
+    const a=ALLIES[i],r=RANGS[a.rang];
     return s.invoc[i]
-      ?`<button type="button" data-a="voir:${i}" class="${i===vueAllie?"actif":""}" style="--r:${r.css}">${imageAllie(i)}<small>${s.allie===i?"✔ ":""}${ALLIES[i].nom}</small><small class="niv">Niv. ${nivC(i)}</small></button>`
+      ?`<button type="button" data-a="voir:${i}" class="${i===vueAllie?"actif":""}${carteLegendaire(a)}" style="--r:${r.css}${couleurLegendaire(a)}">${imageAllie(i)}<small>${s.allie===i?"✔ ":""}${ALLIES[i].nom}</small><small class="niv">Niv. ${nivC(i)}</small></button>`
       :`<button type="button" disabled style="--r:${r.css}"><i>?</i><small>Inconnu</small></button>`;
   };
   const rangs=[2,1,0].map(r=>{
@@ -9153,9 +9471,9 @@ const appuiLongTexte=()=>(MOBILE?"Appui long":"Clic long")+" sur une créature p
 function fermerGrand(){const g=$("grandeVue");if(g)g.remove()}
 function voirEnGrand(id){
   const a=ALLIES[id];if(!a)return;const r=RANGS[a.rang];fermerGrand();
-  if(!grands[id])try{grands[id]=portraitAllie(id,800,600)}catch(e){console.warn("portrait",id,e)}
+  if(!grands[id])try{grands[id]=illustrationAllie(id)||portraitAllie(id,800,600)}catch(e){console.warn("portrait",id,e)}
   const g=document.createElement("div");g.id="grandeVue";g.style.setProperty("--r",r.css);
-  g.innerHTML=`<div class="grande-carte"><img alt="" draggable="false" src="${grands[id]||vignettes[id]||""}"><div><em>${"✦".repeat(a.rang+1)} ${r.nom} ${"★".repeat(etoiles(id))}${s.invoc[id]?" · Niv. "+nivC(id):""}</em><strong>${a.nom}</strong><p>${HISTOIRES[id]||""}</p><span>${a.roles.map(k=>`<b>${ROLES[k][0]}</b> : ${ROLES[k][1]}`).join("<br>")}</span><nav><button type="button" data-g="prendre" ${s.allie===id?"disabled":'class="go"'}>${s.allie===id?"Ton compagnon":"Prendre avec moi"}</button><button type="button" data-g="fermer">Fermer</button></nav></div></div>`;
+  g.innerHTML=`<div class="grande-carte"><img alt="" draggable="false" src="${grands[id]||vignettes[id]||""}"><div><em>${"✦".repeat(a.rang+1)} ${r.nom} ${"★".repeat(etoiles(id))}${s.invoc[id]?" · Niv. "+nivC(id):""}</em><strong>${a.nom}</strong>${HISTOIRES[id]?`<p>${HISTOIRES[id]}</p>`:""}<span>${a.roles.map(k=>`<b>${ROLES[k][0]}</b> : ${ROLES[k][1]}`).join("<br>")}</span><nav><button type="button" data-g="prendre" ${s.allie===id?"disabled":'class="go"'}>${s.allie===id?"Ton compagnon":"Prendre avec moi"}</button><button type="button" data-g="fermer">Fermer</button></nav></div></div>`;
   g.addEventListener("click",e=>{
     e.stopPropagation();const b=e.target.closest("button");
     if(!b){if(e.target===g)fermerGrand();return}
